@@ -199,3 +199,62 @@ fn scanner_and_control_input_never_follow_an_outside_link() {
     assert!(report.example_environment.is_none());
     assert!(read_control_file(&sample_link, 4096).is_err());
 }
+
+#[cfg(windows)]
+#[test]
+fn scanner_keeps_directory_junctions_outside_the_workspace() {
+    use configwitness_core::{Scenario, WorkspaceError, scan_workspace};
+    use std::{fs, path::PathBuf, process::Command};
+
+    struct Scratch(PathBuf);
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir(self.0.join("chosen/nested"));
+            let _ = fs::remove_dir(self.0.join("chosen"));
+            let _ = fs::remove_file(self.0.join("outside/.env.example"));
+            let _ = fs::remove_dir(self.0.join("outside"));
+            let _ = fs::remove_dir(&self.0);
+        }
+    }
+
+    let root = std::env::temp_dir().join(format!("cw-junction-test-{}", std::process::id()));
+    fs::create_dir(&root).unwrap();
+    let root = Scratch(root);
+    let chosen = root.0.join("chosen");
+    let outside = root.0.join("outside");
+    fs::create_dir(&chosen).unwrap();
+    fs::create_dir(&outside).unwrap();
+    fs::write(outside.join(".env.example"), "OUTSIDE_CANARY=synthetic\n").unwrap();
+
+    let result = Command::new("powershell.exe")
+        .args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "$ErrorActionPreference = 'Stop'; New-Item -ItemType Junction -Path $env:CW_TEST_JUNCTION -Target $env:CW_TEST_JUNCTION_TARGET | Out-Null",
+        ])
+        .env("CW_TEST_JUNCTION", chosen.join("nested"))
+        .env("CW_TEST_JUNCTION_TARGET", &outside)
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "junction creation failed: {}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert_eq!(
+        fs::read_to_string(chosen.join("nested/.env.example")).unwrap(),
+        "OUTSIDE_CANARY=synthetic\n"
+    );
+
+    let mut scenario = Scenario::working_tree();
+    let report = scan_workspace(&chosen, &scenario).unwrap();
+    assert!(report.files.is_empty());
+    assert!(report.example_environment.is_none());
+
+    scenario.root = Some(RelativePath::new("nested").unwrap());
+    assert!(matches!(
+        scan_workspace(&chosen, &scenario),
+        Err(WorkspaceError::RootUnavailable)
+    ));
+}

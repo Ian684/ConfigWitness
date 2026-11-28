@@ -1,0 +1,123 @@
+{
+  "schema_version": "configwitness-archive-quickstart/1",
+  "timestamp_utc": "2026-11-28T12:09:32+00:00",
+  "source_commit": "9c75c96056d6146f57286cc4d7fa4f0781cf825e",
+  "platform": {
+    "os": "Darwin",
+    "release": "25.6.0",
+    "architecture": "arm64",
+    "processor": "arm",
+    "logical_cpus": 3,
+    "physical_memory_bytes": 7516192768
+  },
+  "python": "3.12.10",
+  "network_interfaces": null,
+  "isolated_network_verified": false,
+  "scope": "Archive extraction through first source-backed diagnostic in a generated fixture",
+  "summary": {
+    "count": 5,
+    "failed": 0,
+    "median_s": 0.05613716599998497,
+    "p95_nearest_rank_s": 0.07477899999997817,
+    "peak_rss_bytes": null
+  },
+  "goal_s": 60,
+  "passed": true,
+  "raw": [
+    {
+      "archive": "configwitness-0.1.0-dev-macos-arm64.tar.gz",
+      "sha256": "215422bc84e4babd1ee83095350ac0de57fd1555d546f847c4ac33f71265d22d",
+      "binary_sha256": "cf11d655a17f1d0c233308ccde12db397a8be5509094ceeeffdeffc9342d5c0f",
+      "doctor": "ConfigWitness 0.1.0 (aarch64-macos)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.0345544999999845,
+        "doctor": 0.00964049999998906,
+        "demo": 0.004728249999999434,
+        "scan": 0.006647125000000642,
+        "witness": 0.0049765419999801
+      },
+      "first_diagnostic_seconds": 0.05613716599998497,
+      "repeat": 0,
+      "ok": true,
+      "elapsed_s": 0.05613716599998497,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-macos-arm64.tar.gz",
+      "sha256": "215422bc84e4babd1ee83095350ac0de57fd1555d546f847c4ac33f71265d22d",
+      "binary_sha256": "cf11d655a17f1d0c233308ccde12db397a8be5509094ceeeffdeffc9342d5c0f",
+      "doctor": "ConfigWitness 0.1.0 (aarch64-macos)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.03610916700000644,
+        "doctor": 0.00904916700000058,
+        "demo": 0.007229666999990059,
+        "scan": 0.007897708000001558,
+        "witness": 0.004925082999989172
+      },
+      "first_diagnostic_seconds": 0.06142054199997915,
+      "repeat": 1,
+      "ok": true,
+      "elapsed_s": 0.06142054199997915,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-macos-arm64.tar.gz",
+      "sha256": "215422bc84e4babd1ee83095350ac0de57fd1555d546f847c4ac33f71265d22d",
+      "binary_sha256": "cf11d655a17f1d0c233308ccde12db397a8be5509094ceeeffdeffc9342d5c0f",
+      "doctor": "ConfigWitness 0.1.0 (aarch64-macos)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.032154458000007935,
+        "doctor": 0.008547958000008293,
+        "demo": 0.006888291999985086,
+        "scan": 0.006731874999985621,
+        "witness": 0.005072624999996833
+      },
+      "first_diagnostic_seconds": 0.05493841700001667,
+      "repeat": 2,
+      "ok": true,
+      "elapsed_s": 0.05493841700001667,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-macos-arm64.tar.gz",
+      "sha256": "215422bc84e4babd1ee83095350ac0de57fd1555d546f847c4ac33f71265d22d",
+      "binary_sha256": "cf11d655a17f1d0c233308ccde12db397a8be5509094ceeeffdeffc9342d5c0f",
+      "doctor": "ConfigWitness 0.1.0 (aarch64-macos)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.03304199999999469,
+        "doctor": 0.007713790999986259,
+        "demo": 0.004869332999987819,
+        "scan": 0.005211708999979692,
+        "witness": 0.005024749999989808
+      },
+      "first_diagnostic_seconds": 0.051520500000009406,
+      "repeat": 3,
+      "ok": true,
+      "elapsed_s": 0.051520500000009406,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-macos-arm64.tar.gz",
+      "sha256": "215422bc84e4babd1ee83095350ac0de57fd1555d546f847c4ac33f71265d22d",
+      "binary_sha256": "cf11d655a17f1d0c233308ccde12db397a8be5509094ceeeffdeffc9342d5c0f",
+      "doctor": "ConfigWitness 0.1.0 (aarch64-macos)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.056353957999988324,
+        "doctor": 0.00707879200001571,
+        "demo": 0.005028917000004185,
+        "scan": 0.005699875000004795,
+        "witness": 0.004498832999985325
+      },
+      "first_diagnostic_seconds": 0.07477899999997817,
+      "repeat": 4,
+      "ok": true,
+      "elapsed_s": 0.07477899999997817,
+      "peak_rss_bytes": null
+    }
+  ]
+}
