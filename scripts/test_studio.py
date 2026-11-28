@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import queue
+import shutil
 import subprocess
 import threading
 import time
@@ -152,6 +153,10 @@ def test_studio_session_guard_and_real_analysis():
 
 def test_studio_draft_cli_interchange(tmp_path):
     binary = binary_path()
+    workspace = shutil.copytree(FIXTURE, tmp_path / "workspace")
+    (workspace / "comparison-base.yaml").write_text(
+        "services:\n  api:\n    environment:\n      PORT: '8077'\n", encoding="utf-8",
+    )
     base = json.loads((FIXTURE / "scenario-testing.json").read_bytes())
     base.update(id="portable-base", compose_files=[], env_files=[],
                 environment_ref=None, image_metadata_ref=None)
@@ -159,7 +164,9 @@ def test_studio_draft_cli_interchange(tmp_path):
     base_path = tmp_path / "base.json"
     base_path.write_text(json.dumps(base), encoding="utf-8")
 
-    with serve(binary, FIXTURE, "--scenario", base_path) as (call, job):
+    with serve(binary, workspace, "--scenario", base_path,
+               "--compare-scenario", FIXTURE / "scenario-testing.json",
+               "--drift-policy", FIXTURE / "drift-policy.json") as (call, job):
         status, data = call("/api/v1/scenario-drafts/template")
         assert status == 200
         draft = json.loads(data)
@@ -175,13 +182,24 @@ def test_studio_draft_cli_interchange(tmp_path):
         status, data = call(f"/api/v1/analyses/{analysis}")
         assert status == 200
         studio_report = json.loads(data)
+        base_draft = {**draft, "id": "workspace", "compose_files": ["comparison-base.yaml"],
+                      "env_files": [], "environment_ref": None, "image_metadata_ref": None}
+        comparison = job("scenario-comparison", {"base_draft": base_draft, "draft": draft})
+        assert comparison["base_scenario"] == "workspace"
+        assert comparison["head_scenario"] == "testing"
+        changed = next(finding for finding in comparison["findings"]
+                       if finding["rule_id"] == "intentional-difference")
+        assert changed["status"] == "proven_in_model"
+        assert {source["path"] for source in changed["sources"]} >= {
+            "comparison-base.yaml", "with-declared-env.yaml",
+        }
 
     command = [binary, "scenario", "--draft", draft_path, "--base", base_path]
     materialized = subprocess.check_output(command, cwd=ROOT, timeout=10)
     assert json.loads(materialized) == {**base, **draft}
     scenario = tmp_path / "scenario.json"
     scenario.write_bytes(materialized)
-    output = subprocess.check_output([binary, "scan", FIXTURE, "--scenario", scenario,
+    output = subprocess.check_output([binary, "scan", workspace, "--scenario", scenario,
                                       "--format", "json", "--fail-on", "never"], cwd=ROOT, timeout=10)
     assert json.loads(output) == studio_report
 

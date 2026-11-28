@@ -8,7 +8,7 @@ const S = {language: localStorage.getItem("cw-language") || "en", view: "overvie
   job: null, scan: null, analysis: null, graph: null, capabilities: {}, query: "", scope: "",
   diff: null, witness: null, repair: null, coverage: null, comparison: null, receipt: null, benchmark: null, finding: "",
   graphFilter: "", graphDirection: "forward", resultStatus: "", type: "",
-  scenarioDraft: null, draftResult: null, draftComparison: null, witnessDomains: {}};
+  scenarioDraft: null, draftBase: null, draftResult: null, draftComparison: null, witnessDomains: {}};
 const tr = (english, chinese) => S.language === "zh" ? chinese : english;
 const pages = [
   ["overview","Overview","總覽"], ["config","Config Explorer","設定探索"],
@@ -465,32 +465,41 @@ function coverage() {
   }
 }
 
+function draftFile(caption, loaded) {
+  const file = input(caption, "", "file");
+  file.accept = ".json,application/json";
+  file.addEventListener("change", async () => {
+    const selected = file.files[0];
+    if (!selected) return;
+    let document;
+    try {
+      if (selected.size > 4096) throw new Error();
+      document = await api("scenario-drafts/document", "POST", JSON.parse(await selected.text()));
+    } catch {
+      file.value = "";
+      status(tr("Invalid scenario draft. Select a Studio draft JSON file up to 4 KB.","情境草稿無效。請選擇 4 KB 以內的 Studio 草稿 JSON 檔。"), true);
+      return;
+    }
+    file.value = "";
+    loaded(document.draft);
+  });
+  return element("label", {class:"draft-field"}, caption, file);
+}
+
 function scenarioDraft() {
   const title = tr("Scenario draft","情境草稿");
   const version = "configwitness-scenario-draft/1";
   if (!S.scenarioDraft) {
-    const file = input(tr("Import a scenario draft","匯入情境草稿"),"", "file");
-    file.accept = ".json,application/json";
-    file.addEventListener("change", async () => {
-      const selected = file.files[0];
-      if (!selected) return;
-      try {
-        if (selected.size > 4096) throw new Error();
-        const document = await api("scenario-drafts/document","POST",JSON.parse(await selected.text()));
-        S.scenarioDraft = document.draft;
-        status(tr("Draft loaded","已載入草稿"));
-        render();
-      } catch {
-        file.value = "";
-        status(tr("Invalid scenario draft. Select a Studio draft JSON file up to 4 KB.","情境草稿無效。請選擇 4 KB 以內的 Studio 草稿 JSON 檔。"), true);
-      }
-    });
     return card(title, element("div",{class:"filters"},button(tr("Copy launch scenario","複製啟動情境"), async () => {
       try {
         S.scenarioDraft = await api("scenario-drafts/template");
         render();
       } catch (error) { status(error.message, true); }
-    }), element("label",{class:"draft-field"},tr("Import a scenario draft","匯入情境草稿"),file)));
+    }), draftFile(tr("Import a scenario draft","匯入情境草稿"), (draft) => {
+      S.scenarioDraft = draft;
+      status(tr("Draft loaded","已載入草稿"));
+      render();
+    })));
   }
   const draft = S.scenarioDraft;
   const fields = [
@@ -519,19 +528,37 @@ function scenarioDraft() {
   const result = S.draftResult;
   const comparison = S.draftComparison;
   const head = S.capabilities.comparison_head;
+  const base = S.draftBase;
   return card(title, muted(fieldsHelp), element("div",{class:"draft-fields"},fields),
+    head && element("div", {class:"filters"},
+      draftFile(tr("Import comparison base draft", "匯入比較用基準草稿"), (selected) => {
+        const expected = S.capabilities.comparison_base;
+        if (selected.id !== expected) {
+          status(tr("The drift policy expects base ID", "差異政策要求基準識別碼為") + " " + expected, true);
+          return;
+        }
+        S.draftBase = selected;
+        S.draftComparison = null;
+        render();
+      }),
+      base && muted(tr("Base draft loaded: ", "已載入基準草稿 ") + base.id),
+      base && button(tr("Use launch scenario as base", "改用啟動情境當基準"), () => {
+        S.draftBase = null;
+        S.draftComparison = null;
+        render();
+      })),
     element("div",{class:"filters"},
       button(tr("Analyze draft","分析草稿"), () => runJob("scenario-drafts",draft,async ({analysis_id:id}) => {
         const report = await api("analyses/" + id);
         if (S.scenarioDraft === draft) S.draftResult = report;
       }), {class:"primary"}),
-      head ? button(tr("Compare draft with launch","比較草稿與啟動情境"), () => {
+      head ? button(base ? tr("Compare drafts", "比較兩份草稿") : tr("Compare draft with launch","比較草稿與啟動情境"), () => {
         if (draft.id !== head) {
           status(tr("The drift policy expects draft ID","差異政策要求草稿識別碼為") + " " + head, true);
           return;
         }
-        runJob("scenario-comparison",{draft},(report) => {
-          if (S.scenarioDraft === draft) S.draftComparison = report;
+        runJob("scenario-comparison",{draft, base_draft:base},(report) => {
+          if (S.scenarioDraft === draft && S.draftBase === base) S.draftComparison = report;
         });
       }) : null,
       button(tr("Download draft","下載草稿"), async () => {

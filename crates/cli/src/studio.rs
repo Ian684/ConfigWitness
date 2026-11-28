@@ -132,6 +132,7 @@ struct ScanInput {
 #[serde(deny_unknown_fields)]
 struct CompareInput {
     draft: Option<ScenarioDraft>,
+    base_draft: Option<ScenarioDraft>,
 }
 
 #[derive(Deserialize)]
@@ -349,7 +350,8 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
                 "witnesses":!studio.rules.is_empty(),"repairs":studio.domain.is_some(),
                 "witness_default_domain":studio.domain.is_some(),
                 "scenario_comparison":studio.comparison.is_some(),
-                "comparison_head":studio.comparison.as_ref().map(|(scenario, _)| &scenario.id),
+                "comparison_base":studio.comparison.as_ref().map(|(_, policy)| policy.scenario_ids().0),
+                "comparison_head":studio.comparison.as_ref().map(|(_, policy)| policy.scenario_ids().1),
                 "repair_apply":studio.allow_repair_apply,
                 "demo_replay":studio.allow_demo_replay,
             }),
@@ -413,17 +415,18 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
         }
         ("POST", "scenario-comparison") => {
             submit::<CompareInput>(studio, &request.body, |studio, input, stop| {
-                let (scenario, policy) = studio.comparison.as_ref().ok_or(())?;
-                let draft = if let Some(draft) = input.draft {
-                    if draft.id != scenario.id {
-                        return Err(());
-                    }
-                    Some(draft.into_scenario(&studio.scenario).map_err(|_| ())?)
-                } else {
-                    None
-                };
-                let before = studio.analyze_local(&studio.scenario, stop)?;
-                let after = studio.analyze_local(draft.as_ref().unwrap_or(scenario), stop)?;
+                let (configured_head, policy) = studio.comparison.as_ref().ok_or(())?;
+                let materialize =
+                    |draft: ScenarioDraft| draft.into_scenario(&studio.scenario).map_err(|_| ());
+                let base = input.base_draft.map(materialize).transpose()?;
+                let head = input.draft.map(materialize).transpose()?;
+                let base = base.as_ref().unwrap_or(&studio.scenario);
+                let head = head.as_ref().unwrap_or(configured_head);
+                if (base.id.as_str(), head.id.as_str()) != policy.scenario_ids() {
+                    return Err(());
+                }
+                let before = studio.analyze_local(base, stop)?;
+                let after = studio.analyze_local(head, stop)?;
                 let compared = policy.evaluate(&before, &after).map_err(|_| ())?;
                 serde_json::to_value(compared)
                     .map(Completed::Json)

@@ -575,12 +575,28 @@
     },
     "/scenario-comparison": {
       "post": {
+        "description": "Compare the configured scenarios or substitute either side with a draft that matches the configured drift policy. Drafts inherit launch workspace options.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "base_draft": {
+                    "oneOf": [
+                      {"$ref": "../../schemas/scenario-draft/v1.json#/properties/draft"},
+                      {"type": "null"}
+                    ]
+                  },
+                  "draft": {
+                    "oneOf": [
+                      {"$ref": "../../schemas/scenario-draft/v1.json#/properties/draft"},
+                      {"type": "null"}
+                    ]
+                  }
+                }
               }
             }
           }

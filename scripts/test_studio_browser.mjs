@@ -72,6 +72,7 @@ try {
   const project = join(scratch, "fixture");
   const fixtures = join(root, "fixtures", "workspace");
   await cp(fixtures, project, {recursive: true});
+  await writeFile(join(project, "comparison-base.yaml"), "services:\n  api:\n    environment:\n      PORT: '8077'\n");
   const git = (...args) => execFileSync("git", [
     "-c", "user.name=ConfigWitness fixture", "-c", "user.email=fixture@example.invalid",
     "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", ...args
@@ -220,6 +221,28 @@ try {
   await contains("#draft-comparison", "CW008 · service-port");
   await click("#draft-comparison button", "CW008 · service-port");
   await contains("#inspector", "with-declared-env.yaml:");
+
+  const baseDraftPath = join(scratch, "comparison-base.json");
+  await writeFile(baseDraftPath, JSON.stringify({schema_version: "configwitness-scenario-draft/1", draft: {
+    id: "workspace", profiles: [], compose_files: ["comparison-base.yaml"], env_files: [],
+    environment_ref: null, image_metadata_ref: null,
+  }}));
+  const {root: comparisonDocument} = await cdp.command("DOM.getDocument");
+  const {nodeId: baseInput} = await cdp.command("DOM.querySelector", {
+    nodeId: comparisonDocument.nodeId, selector: 'input[aria-label="Import comparison base draft"]',
+  });
+  assert.ok(baseInput, "The draft editor has a separate comparison-base import");
+  await cdp.command("DOM.setFileInputFiles", {nodeId: baseInput, files: [baseDraftPath]});
+  await contains("#main", "Base draft loaded: workspace");
+  await click("#main button", "Compare drafts");
+  await contains("#draft-comparison", "CW008 · intentional-difference");
+  await click("#draft-comparison button", "CW008 · intentional-difference");
+  await contains("#inspector", "comparison-base.yaml:");
+  await contains("#inspector", "with-declared-env.yaml:");
+  await click("#main button", "Use launch scenario as base");
+  await click("#main button", "Compare draft with launch");
+  await contains("#draft-comparison", "CW008 · service-port");
+  assert(!(await evaluate(() => document.querySelector("#draft-comparison").textContent.includes("intentional-difference"))));
   await page("Benchmark & Replay");
   await contains("#main", "No replay receipt in this session.");
   const evidence = JSON.parse(await readFile(join(root, "benchmarks", "raw", "repair-replay-windows-wsl-20261128.json"), "utf8"));

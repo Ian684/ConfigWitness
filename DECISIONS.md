@@ -87,3 +87,5 @@ The same harness drives command prompts through the isolated workbench renderer 
 ## ADR-018 · 2026-11-28 · Materialize Studio drafts against an explicit base
 
 The CLI and Studio share the versioned draft parser and overlay rules. A draft carries editable selectors. Materialization inherits paths, platform, limits and policy from the selected base scenario. The workspace is still selected by the subsequent scan command. Conversion reads the draft and optional base and prints scenario JSON, so every existing scenario consumer can reuse the output.
+
+In Studio, each comparison draft independently overlays the launch scenario. The drift policy supplies both expected IDs. The editor holds an imported base separately from the editable head, and switching to the launch base clears the previous comparison result.

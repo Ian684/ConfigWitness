@@ -164,6 +164,11 @@ pub struct ScenarioComparison {
 }
 
 impl DriftPolicy {
+    /// Return the scenario identifiers required for both sides of the comparison.
+    pub fn scenario_ids(&self) -> (&str, &str) {
+        (&self.base_scenario, &self.head_scenario)
+    }
+
     pub fn parse_json(bytes: &[u8]) -> Result<Self, &'static str> {
         if bytes.len() > 128 * 1024 {
             return Err("Drift policy exceeds the input limit.");
