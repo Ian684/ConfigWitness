@@ -132,9 +132,9 @@ function activate(context) {
     const document=await vscode.workspace.openTextDocument({language,content:language==="json"?JSON.stringify(content,null,2):content});
     await vscode.window.showTextDocument(document,{preview:true});
   }
-  async function chooseFile(label) {
+  async function chooseFile(label, folder) {
     return (await vscode.window.showOpenDialog({canSelectFiles:true,canSelectMany:false,openLabel:label,
-      filters:{"JSON files":["json"]}}))?.[0]?.fsPath;
+      defaultUri:folder.uri,filters:{"JSON files":["json"]}}))?.[0]?.fsPath;
   }
   guarded("scan",scan);
   guarded("diff",async(folder)=>{
@@ -147,16 +147,16 @@ function activate(context) {
     await display(await execute(folder,["diff",base,head,"--root",folder.uri.fsPath,"--fail-on","never",...rules]));
   });
   guarded("witness",async(folder)=>{
-    const rules=await chooseFile("Select rules");
+    const rules=await chooseFile("Select rules", folder);
     if(!rules)return;
-    const domain=await chooseFile("Select finite domain");
+    const domain=await chooseFile("Select finite domain", folder);
     if(!domain)return;
     await display(await execute(folder,["counterexamples","--root",folder.uri.fsPath,"--rules",rules,"--domain",domain]));
   });
   guarded("repair",async(folder)=>{
-    const rules=await chooseFile("Select rules");
+    const rules=await chooseFile("Select rules", folder);
     if(!rules)return;
-    const domain=await chooseFile("Select repair domain");
+    const domain=await chooseFile("Select repair domain", folder);
     if(!domain)return;
     const finding=await vscode.window.showInputBox({prompt:"Finding or rule identifier"});
     if(!finding)return;

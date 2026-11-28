@@ -53,6 +53,7 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
   }
 
   async function answer(label, value, key = "Enter") {
+    const fileName = typeof value === "string" && path.isAbsolute(value) ? path.basename(value) : null;
     await waitFor(async () => {
       const {result} = await send("Runtime.evaluate", {returnByValue: true, expression: `(() => {
         const input = document.activeElement;
@@ -61,12 +62,26 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
         const labels = [...widget.querySelectorAll('[aria-label], [title]')]
           .flatMap(node => [node.getAttribute('aria-label'), node.getAttribute('title')]);
         if (!widget.innerText.includes(${JSON.stringify(label)}) && !labels.includes(${JSON.stringify(label)})) return false;
+        if (${Boolean(fileName)} && !widget.querySelector('.monaco-list-row')) return false;
         if (${value !== undefined}) input.select();
         return true;
       })()`});
       return result.value;
     }, label);
     if (value !== undefined) await send("Input.insertText", {text: value});
+    if (fileName) {
+      await waitFor(async () => {
+        const {result} = await send("Runtime.evaluate", {returnByValue: true, expression: `(() => {
+          const input = document.activeElement;
+          const widget = input.closest('.quick-input-widget');
+          if (!widget || !input.value?.endsWith(${JSON.stringify(fileName)})) return false;
+          const active = input.getAttribute('aria-activedescendant');
+          const row = (active && document.getElementById(active)) || widget.querySelector('.monaco-list-row.focused');
+          return Boolean(row && row.textContent.trim() === ${JSON.stringify(fileName)});
+        })()`});
+        return result.value;
+      }, `file picker selection for ${fileName}`);
+    }
     const keystroke = {key, code: key, windowsVirtualKeyCode: key === "Enter" ? 13 : 27};
     await send("Input.dispatchKeyEvent", {type: "keyDown", ...keystroke});
     await send("Input.dispatchKeyEvent", {type: "keyUp", ...keystroke});
