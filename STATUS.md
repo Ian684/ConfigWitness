@@ -33,4 +33,6 @@ Failed required Compose interpolation now produces a source-backed CW004. Explic
 
 CW009 now recognizes required inputs evaluated before Compose overrides and profile filtering. Both pinned Compose replay cases passed. The truly unused sample setting remains a candidate with its source span.
 
-Next local task: validate declared cross-scope rules and their source evidence. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.
+Declared rules now include the selected or contending configuration sources in JSON and SARIF. Four CW005 comparisons verified a matching port, a host-only mapping change, an internal mismatch, and undisclosed input. Moving a definition updated the evidence and preserved the finding identity. The Compose and Pydantic suites passed 43 tests together, and the Windows gate and Edge smoke passed.
+
+Next local task: expand CW006 and CW007 controls, cyclic dependency coverage, and the independent holdout. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.

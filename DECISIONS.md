@@ -57,3 +57,7 @@ Draft comparison uses the configured launch drift policy and requires its head s
 The Compose evaluator records whether each host lookup supplies a value or selects a fallback or alternative. A guard-only dependency stays reachable for impact analysis while CW004 evaluates direct references. A direct lookup takes precedence when the same key has both roles in one binding. The parser records the nested expressions evaluated in the selected scenario.
 
 Required environment interpolations retain their source spans through Compose merging. A constraint edge records the validation performed on an overridden setting or an inactive profile. CW009 can recognize this use independently of the effective environment value.
+
+## ADR-012 · 2026-11-28 · Preserve rule identity when evidence moves
+
+Typed rule findings keep the fingerprint derived from the rule and scoped keys. Workspace reports append the selected or contending input spans after evaluation. JSON, SARIF, Studio and editor integrations can display the evidence even if a definition moves between files.

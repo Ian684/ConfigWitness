@@ -1,13 +1,13 @@
 use crate::dockerfile::parse_dockerfile_env_selected;
 use crate::workspace::{Inventory, WorkspaceFile, check_cancel, inventory};
 use crate::{
-    ComposeYamlError, ConfigValue, Definition, DependencyEdge, DependencyGraph, DependencyKind,
-    DiagnosticStatus, EvidenceKind, Finding, KeyId, LinkGuard, Platform, PrecedenceRules,
-    PythonCast, PythonReadKind, RelativePath, Resolution, Rule, RuleCode, RuleExpr, RuleValue,
-    Scalar, ScalarType, ScanLimits, Scenario, ScenarioVersion, ScopeKind, SecretPolicy, Severity,
-    SourceSpan, StructuralFormat, UnknownReason, WorkspaceError, WorkspaceFileKind, WorkspaceIssue,
-    WorkspaceIssueKind, evaluate_rules, parse_compose_dotenv, parse_compose_files,
-    parse_python_env, parse_structure, resolve_definitions,
+    CandidateStatus, ComposeYamlError, ConfigValue, Definition, DependencyEdge, DependencyGraph,
+    DependencyKind, DiagnosticStatus, EvidenceKind, Finding, KeyId, LinkGuard, Platform,
+    PrecedenceRules, PythonCast, PythonReadKind, RelativePath, Resolution, Rule, RuleCode,
+    RuleExpr, RuleValue, Scalar, ScalarType, ScanLimits, Scenario, ScenarioVersion, ScopeKind,
+    SecretPolicy, Severity, SourceSpan, StructuralFormat, UnknownReason, WorkspaceError,
+    WorkspaceFileKind, WorkspaceIssue, WorkspaceIssueKind, evaluate_rules, parse_compose_dotenv,
+    parse_compose_files, parse_python_env, parse_structure, resolve_definitions,
 };
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -48,12 +48,43 @@ impl WorkspaceScan {
     }
 
     pub fn add_rules(&mut self, rules: &[Rule]) -> Result<(), WorkspaceError> {
-        let values = self
+        if rules.is_empty() {
+            return self.finish();
+        }
+        let resolutions: BTreeMap<_, _> = self
             .values
             .iter()
-            .map(|value| (value.key.clone(), value.value.clone()))
+            .map(|resolution| (&resolution.key, resolution))
             .collect();
-        self.findings.extend(evaluate_rules(rules, &values));
+        let values = resolutions
+            .values()
+            .map(|resolution| (resolution.key.clone(), resolution.value.clone()))
+            .collect();
+        let mut findings = evaluate_rules(rules, &values);
+        for finding in &mut findings {
+            // Evidence can move without changing the identity of the rule result.
+            let evidence = finding
+                .keys
+                .iter()
+                .filter_map(|key| resolutions.get(key))
+                .flat_map(|resolution| &resolution.candidates)
+                .filter(|candidate| {
+                    matches!(
+                        candidate.status,
+                        CandidateStatus::Selected | CandidateStatus::Contending
+                    )
+                })
+                .map(|candidate| &candidate.definition.source);
+            for source in evidence {
+                if finding.sources.len() == 32 {
+                    break;
+                }
+                if !finding.sources.contains(source) {
+                    finding.sources.push(source.clone());
+                }
+            }
+        }
+        self.findings.extend(findings);
         self.checked_rules.extend_from_slice(rules);
         self.finish()
     }

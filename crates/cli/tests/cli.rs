@@ -130,9 +130,26 @@ fn scan_exports_typed_findings_and_redacted_sarif() {
             "{findings:?}"
         );
     }
+    let contract = findings
+        .iter()
+        .find(|finding| finding["rule_id"] == "published-port-contract")
+        .unwrap();
+    let sources = contract["sources"].as_array().unwrap();
+    assert_eq!(sources.len(), 2);
+    assert!(
+        sources
+            .iter()
+            .all(|source| source["path"] == "compose.yaml")
+    );
+    assert_ne!(sources[0]["line"], sources[1]["line"]);
     let sarif = scan("sarif");
     assert_eq!(sarif["version"], "2.1.0");
     let findings = sarif["runs"][0]["results"].as_array().unwrap();
+    let contract = findings
+        .iter()
+        .find(|finding| finding["ruleId"] == "CW005")
+        .unwrap();
+    assert_eq!(contract["locations"].as_array().unwrap().len(), 2);
     assert!(findings.iter().any(|finding| {
         finding["ruleId"] == "CW002"
             && finding["kind"] == "fail"

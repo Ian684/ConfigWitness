@@ -76,7 +76,7 @@ def spec(environment, **other):
     return {"services": {"api": {"image": "synthetic:test", "environment": environment, **other}}}
 
 
-def scan_compose_fixture(directory, *, files=1, env_files=(), host_values=None):
+def scan_compose_fixture(directory, *, files=1, env_files=(), host_values=None, rules=None):
     scenario = {
         "schema_version": "configwitness-scenario/1", "id": "reference", "platform": "linux",
         "compose_files": [f"compose-{index}.json" for index in range(files)],
@@ -101,10 +101,13 @@ def scan_compose_fixture(directory, *, files=1, env_files=(), host_values=None):
     executable = "configwitness.exe" if os.name == "nt" else "configwitness"
     target = Path(os.environ.get("CARGO_TARGET_DIR", root / "target"))
     binary = Path(os.environ.get("CW_TEST_BIN", target / "debug" / executable)).resolve(strict=True)
-    return json.loads(subprocess.check_output(
-        [binary, "scan", directory, "--scenario", scenario_path, "--format", "json", "--fail-on", "never"],
-        cwd=root, timeout=10,
-    ))
+    command = [binary, "scan", directory, "--scenario", scenario_path, "--format", "json", "--fail-on", "never"]
+    if rules is not None:
+        rule_path = directory / "rules.json"
+        rule_path.write_text(json.dumps({"schema_version": "configwitness-rules/1", "rules": rules}),
+                             encoding="utf-8")
+        command.extend(["--rules", rule_path])
+    return json.loads(subprocess.check_output(command, cwd=root, timeout=10))
 
 
 def test_empty_vs_unset_and_literal_dollar(compose):
@@ -295,6 +298,49 @@ def test_cw009_retains_a_premerge_required_input(compose, tmp_path, inactive_pro
     assert any(edge["kind"] == "constraint" and edge["from"]["name"] == "CW_CHECK"
                and edge["to"]["name"] == "VALUE" and edge["source"]["path"] == "compose-0.json"
                for edge in report["dependencies"])
+
+
+@pytest.mark.parametrize(
+    "internal,published,expected",
+    [("8080", "9080", None), ("8080", "9180", None),
+     ("8180", "9080", "proven_in_model"), (None, "9080", "inconclusive")],
+    ids=["matching", "only-host-port-changes", "internal-setting-mismatch", "undisclosed-internal-setting"],
+)
+def test_cw005_declared_service_contract_has_scoped_evidence(compose, tmp_path, internal, published, expected):
+    declared = {"EXPECTED_PORT": "8080"}
+    reference = compose([
+        spec({} if internal is None else {"PORT": internal}, ports=[f"{published}:8080"]),
+    ], declared)
+    assert reference.returncode == 0, reference.stderr
+    api = json.loads(reference.stdout)["services"]["api"]
+    actual_port = api.get("environment", {}).get("PORT")
+    assert actual_port == internal
+    assert api["ports"][0]["published"] == published
+    assert api["ports"][0]["target"] == 8080
+    if actual_port is not None:
+        assert (actual_port != declared["EXPECTED_PORT"]) == (expected == "proven_in_model")
+
+    host_key = {"name": "EXPECTED_PORT", "scope": "host_interpolation", "owner": "reference"}
+    runtime_key = {"name": "PORT", "scope": "container_runtime", "owner": "api"}
+    rule = {"id": "declared-internal-port", "code": "CW005", "severity": "error", "requires": {
+        "op": "compare", "operation": "equal", "left": {"kind": "key", "key": host_key},
+        "right": {"kind": "key", "key": runtime_key},
+    }}
+    report = scan_compose_fixture(tmp_path, host_values=declared, rules=[rule])
+    findings = [finding for finding in report["findings"] if finding["rule"] == "CW005"]
+    assert [finding["status"] for finding in findings] == ([expected] if expected else [])
+    if expected:
+        assert all(key in findings[0]["keys"] for key in [host_key, runtime_key])
+        sources = {span["path"] for span in findings[0]["sources"]}
+        assert sources == ({"metadata.json", "compose-0.json"} if internal else {"metadata.json"})
+    if expected == "proven_in_model":
+        relocated = compose([spec({}), spec({"PORT": internal}, ports=[f"{published}:8080"])], declared)
+        assert relocated.returncode == 0, relocated.stderr
+        assert json.loads(relocated.stdout)["services"] == json.loads(reference.stdout)["services"]
+        rescanned = scan_compose_fixture(tmp_path, files=2, host_values=declared, rules=[rule])
+        moved = next(finding for finding in rescanned["findings"] if finding["rule"] == "CW005")
+        assert moved["fingerprint"] == findings[0]["fingerprint"]
+        assert {span["path"] for span in moved["sources"]} == {"metadata.json", "compose-1.json"}
 
 
 def test_port_scope_and_separate_host_environment(compose):
