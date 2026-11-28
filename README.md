@@ -29,6 +29,8 @@ In Benchmark & Replay, load the built-in experiment receipts to inspect timings,
 
 After analyzing the Demo project, use Reports & Settings to download a PNG with the synthetic scan counts and source-backed findings.
 
+The [GitHub Actions SARIF example](.github/workflows/sarif-example.yml) builds the CLI and produces a redacted report artifact with repository-relative source paths. Run it manually with `upload_code_scanning` to opt in to Code Scanning on the default branch.
+
 To reuse a Studio draft in the CLI, download it from Scenario & Coverage and run `configwitness scenario --draft scenario-draft.json > scenario.json`. Pass `--base` with the scenario file used to launch Studio if you selected one. Use the result with `scan --scenario scenario.json` from the same workspace.
 
 See the [support matrix](docs/semantics/SUPPORT.md), [繁體中文快速入門](docs/quickstart-zh-TW.md), and [development status](STATUS.md). The current local artifacts are development builds.
