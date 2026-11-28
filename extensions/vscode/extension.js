@@ -8,7 +8,7 @@ const fs = require("node:fs/promises");
 const {execFile} = require("node:child_process");
 const {promisify} = require("node:util");
 const exec = promisify(execFile);
-const areas = ["dotenv", "dockerfile", "python", "json", "yaml", "toml"].map((language)=>({scheme:"file",language}));
+const areas = ["dotenv", "dockerfile", "dockercompose", "python", "json", "yaml", "toml"].map((language)=>({scheme:"file",language}));
 
 function contained(root, candidate) {
   const relative = path.relative(root,candidate);

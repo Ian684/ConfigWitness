@@ -57,4 +57,6 @@ Studio passed all ten views at 390 px and 320 px without page-width overflow. Th
 
 Fresh native Windows and Linux development archives were built in `dist/rechecked-20261128/` with SHA-256 checksums. Five automated archive quickstarts passed on each platform. Median time from extraction through a source-backed diagnostic was 283 ms on Windows and 94 ms on Linux. Linux was tested in a loopback-only namespace. Windows used a minimal environment with no enforced network isolation.
 
-Next local task: expand the IDE workflow acceptance with the latest native CLI. V1 release also requires a native macOS dry-run and related research gates. Publication approval remains open.
+The VS Code 1.148.0 Extension Development Host passed with the current Windows CLI and a fresh profile. It showed CW002, surfaced the host interpolation value in `compose.yaml`, jumped to the declaration in `.env.example`, and refreshed the hover after saving an edit to the temporary fixture. The initial hover test failed because VS Code assigns Compose files a dedicated language ID. The providers now support that ID alongside YAML.
+
+Next local task: investigate the Compose reference discrepancy with separate regression fixtures. V1 release also requires a native macOS dry-run and related research gates. Publication approval remains open.

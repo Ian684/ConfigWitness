@@ -77,3 +77,7 @@ Incremental updates visit downstream users in both the previous and current indi
 ## ADR-016 · 2026-11-28 · Run ablations outside the production interfaces
 
 The report experiment projects synthetic model inputs or report evidence. Pruning and verifier variants compile from a temporary Git archive with exact checked substitutions. The solver experiment tests one deliberately incomplete projection against an independent witness check. The shipped CLI has no switch to skip validation.
+
+## ADR-017 · 2026-11-28 · Verify IDE providers in the native editor
+
+The extension host opens the Compose fixture with its real editor language association and invokes the public hover and definition commands. The runner uses a disposable user profile and workspace copy so save-triggered tests can edit values without changing repository fixtures or editor settings.
