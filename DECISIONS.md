@@ -61,3 +61,7 @@ Required environment interpolations retain their source spans through Compose me
 ## ADR-012 · 2026-11-28 · Preserve rule identity when evidence moves
 
 Typed rule findings keep the fingerprint derived from the rule and scoped keys. Workspace reports append the selected or contending input spans after evaluation. JSON, SARIF, Studio and editor integrations can display the evidence even if a definition moves between files.
+
+## ADR-013 · 2026-11-28 · Keep proven cycles when guards may extend them
+
+Cycle analysis compares strongly connected components from established edges and from all potentially active edges. A proven component retains its own finding and proof when unresolved edges extend it into a larger component. Evidence is grouped by outgoing key and stays in scan order.

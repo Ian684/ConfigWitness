@@ -1,6 +1,7 @@
 use crate::{
-    CandidateStatus, ConfigValue, DependencyGraph, DependencyKind, DiagnosticStatus, EvidenceKind,
-    Finding, KeyId, LinkGuard, RuleCode, ScopeKind, Severity, WorkspaceError, WorkspaceScan,
+    CandidateStatus, ConfigValue, DependencyEdge, DependencyGraph, DependencyKind,
+    DiagnosticStatus, EvidenceKind, Finding, KeyId, LinkGuard, RuleCode, ScopeKind, Severity,
+    WorkspaceError, WorkspaceScan,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -92,31 +93,44 @@ pub(crate) fn findings(scan: &WorkspaceScan) -> Result<Vec<Finding>, WorkspaceEr
             scan.values.iter().map(|value| value.key.clone()),
             scan.dependencies
                 .iter()
-                .filter(|edge| {
-                    matches!(edge.guard, LinkGuard::Always | LinkGuard::TrueInModel)
-                        && matches!(
-                            edge.evidence,
-                            EvidenceKind::Observed | EvidenceKind::Derived
-                        )
-                })
+                .filter(|edge| known_cycle_edge(edge))
                 .cloned(),
             65536,
         )
         .map_err(|_| WorkspaceError::AnalysisLimit)?
         .cycles();
-        for cycle in cycles {
-            let known = certain.iter().any(|component| component == &cycle);
-            let members = cycle.iter().collect::<BTreeSet<_>>();
-            let sources = scan
-                .dependencies
+        let mut outgoing = BTreeMap::<_, Vec<_>>::new();
+        for (position, edge) in scan.dependencies.iter().enumerate() {
+            if edge.guard != LinkGuard::FalseInModel {
+                outgoing
+                    .entry(&edge.from)
+                    .or_default()
+                    .push((position, edge));
+            }
+        }
+        let possible = cycles
+            .into_iter()
+            .filter(|cycle| certain.binary_search(cycle).is_err())
+            .map(|cycle| (cycle, false))
+            .collect::<Vec<_>>();
+        for (cycle, known) in certain
+            .into_iter()
+            .map(|cycle| (cycle, true))
+            .chain(possible)
+        {
+            let mut edges = cycle
                 .iter()
-                .filter(|edge| {
-                    edge.guard != LinkGuard::FalseInModel
-                        && members.contains(&edge.from)
-                        && members.contains(&edge.to)
+                .filter_map(|key| outgoing.get(key))
+                .flatten()
+                .filter(|(_, edge)| {
+                    (!known || known_cycle_edge(edge)) && cycle.binary_search(&edge.to).is_ok()
                 })
+                .collect::<Vec<_>>();
+            edges.sort_unstable_by_key(|(position, _)| *position);
+            let sources = edges
+                .into_iter()
                 .take(32)
-                .map(|edge| edge.source.clone())
+                .map(|(_, edge)| edge.source.clone())
                 .collect();
             findings.push(Finding::new(
                 RuleCode::CW004,
@@ -136,4 +150,74 @@ pub(crate) fn findings(scan: &WorkspaceScan) -> Result<Vec<Finding>, WorkspaceEr
         return Err(WorkspaceError::AnalysisLimit);
     }
     Ok(findings)
+}
+
+fn known_cycle_edge(edge: &DependencyEdge) -> bool {
+    matches!(edge.guard, LinkGuard::Always | LinkGuard::TrueInModel)
+        && matches!(
+            edge.evidence,
+            EvidenceKind::Observed | EvidenceKind::Derived
+        )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::SourceSpan;
+
+    #[test]
+    fn an_uncertain_extension_preserves_the_proven_dependency_cycle() {
+        let key = |name: &str| KeyId {
+            scope: ScopeKind::Project,
+            owner: "test".to_owned(),
+            name: name.to_owned(),
+        };
+        let edge = |from, to, guard, path| DependencyEdge {
+            from: key(from),
+            to: key(to),
+            kind: DependencyKind::DependsOn,
+            guard,
+            evidence: EvidenceKind::Derived,
+            source: SourceSpan::new(path, 0, 1, 1, 1).unwrap(),
+        };
+        let scan = WorkspaceScan {
+            schema_version: "configwitness-scan/1",
+            scenario_id: "test".to_owned(),
+            analysis_id: String::new(),
+            files: Vec::new(),
+            values: Vec::new(),
+            dependencies: vec![
+                edge("A", "B", LinkGuard::Always, "a.json"),
+                edge("B", "A", LinkGuard::TrueInModel, "b.json"),
+                edge("A", "B", LinkGuard::Unknown, "possible.json"),
+                edge("B", "C", LinkGuard::Unknown, "c.json"),
+                edge("C", "B", LinkGuard::Always, "d.json"),
+                edge("D", "D", LinkGuard::FalseInModel, "inactive.json"),
+            ],
+            findings: Vec::new(),
+            issues: Vec::new(),
+            example_environment: None,
+            checked_rules: Vec::new(),
+        };
+        let result = findings(&scan).unwrap();
+        let proven = result
+            .iter()
+            .find(|finding| finding.status == DiagnosticStatus::ProvenInModel)
+            .expect("the certain A/B subset must be reported");
+        assert_eq!(proven.keys, [key("A"), key("B")]);
+        assert_eq!(
+            proven
+                .sources
+                .iter()
+                .map(|source| source.path.as_str())
+                .collect::<Vec<_>>(),
+            ["a.json", "b.json"]
+        );
+        let possible = result
+            .iter()
+            .find(|finding| finding.status == DiagnosticStatus::Inconclusive)
+            .unwrap();
+        assert_eq!(possible.keys, [key("A"), key("B"), key("C")]);
+        assert_eq!(result.len(), 2);
+    }
 }

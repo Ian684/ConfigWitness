@@ -39,4 +39,6 @@ Nine new CW006 and CW007 controls cover active and inactive features, known and 
 
 Six CW008 and CW010 controls passed. Declared drift includes both source locations, excludes a policy-authorized override and preserves uncertainty for masked input. Coverage distinguishes absent observations from observed zero and retains skip evidence.
 
-Next local task: extend cycle coverage and independent holdout cases. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.
+CW004 cycle diagnostics preserve a proven inner cycle when unresolved guards can extend it into a larger possible cycle. The proof contains only observed or derived edges with established guards. The final gate passed 70 Windows and 71 native Ubuntu-D Rust tests, 58 Compose and rule-oracle tests, and the ten-view Edge smoke.
+
+Next local task: lock additional case families for the independent holdout and extend the evaluation receipt. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.
