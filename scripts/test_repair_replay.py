@@ -1,6 +1,7 @@
 
 """Opt-in end-to-end receipt for the fixed synthetic cache inspector."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -18,11 +19,14 @@ def main():
     with tempfile.TemporaryDirectory(prefix="configwitness-e2e-") as directory:
         root = Path(directory)
 
-        def cli(*command):
+        def cli_bytes(*command):
             process = subprocess.run([binary, *command], cwd=root, capture_output=True, timeout=145)
             if process.returncode:
                 raise RuntimeError(f"CLI exited {process.returncode} for {command[0]}")
-            return json.loads(process.stdout)
+            return process.stdout
+
+        def cli(*command):
+            return json.loads(cli_bytes(*command))
 
         def git(*command):
             subprocess.run(
@@ -43,6 +47,7 @@ def main():
             "schema_version":"configwitness-rules/1",
             "rules":[
                 {"id":"cache-or-fallback","code":"CW006","severity":"error",
+                 "when":equals("RUNTIME_MODE","live"),
                  "requires":{"op":"or","terms":[equals("CACHE_ENABLED","1"),equals("FALLBACK_ENABLED","1")]}},
                 {"id":"protect-fallback","code":"CW005","severity":"error",
                  "requires":equals("FALLBACK_ENABLED","0")},
@@ -51,22 +56,51 @@ def main():
         domain = {"schema_version":"configwitness-domain/1","variables":[
             {"key":key("host_interpolation","workspace","CACHE_ENABLED"),"weight":2,
              "values":[{"state":"known","value":{"type":"string","value":"1"}}]}]}
+        witness_domain = {"schema_version":"configwitness-domain/1","variables":[
+            {"key":key("service","api",name),"weight":weight,
+             "values":[{"state":"known","value":{"type":"string","value":value}} for value in ("0","1")]}
+            for name, weight in (("CACHE_ENABLED", 2), ("FALLBACK_ENABLED", 3))]}
         (root/"rules.json").write_text(json.dumps(rules),encoding="ascii")
         (root/"domain.json").write_text(json.dumps(domain),encoding="ascii")
+        (root/"witness-domain.json").write_text(json.dumps(witness_domain),encoding="ascii")
         (root/"compose.yaml").write_text(
             'services:\n  api:\n    environment:\n      CACHE_ENABLED: "${CACHE_ENABLED}"\n'
-            '      FALLBACK_ENABLED: "${FALLBACK_ENABLED}"\n', encoding="ascii")
+            '      FALLBACK_ENABLED: "${FALLBACK_ENABLED}"\n      RUNTIME_MODE: "live"\n', encoding="ascii")
+        canary = "cw-acceptance-canary-only"
+        (root/"app.py").write_text(f'import os\nvalue = os.getenv("SERVICE_TOKEN", "{canary}")\n', encoding="ascii")
         git("init","-q")
         sample = root/".env.example"
         sample.write_bytes(b"CACHE_ENABLED=1\nFALLBACK_ENABLED=0\n")
         git("add","-A")
         git("commit","-qm","baseline")
+        baseline = cli("scan",".","--rules","rules.json","--format","json","--fail-on","never")
+        assert not any(finding["rule_id"]=="cache-or-fallback" for finding in baseline["findings"])
+        for scope, kind in (("host-interpolation:workspace", "host_interpolation"), ("service:api", "service")):
+            explained = cli("explain","CACHE_ENABLED","--scope",scope,"--format","json")
+            assert len(explained["matches"])==1
+            assert explained["matches"][0]["key"]["scope"] == kind
+        workspace_witness = cli(
+            "counterexamples","--root",".","--rules","rules.json","--domain","witness-domain.json",
+            "--rule","cache-or-fallback",
+        )
+        assert workspace_witness["analysis_id"]==baseline["analysis_id"]
+        query = workspace_witness["queries"][0]
+        assert query["status"]=="sat" and query["optimal"], query
+        chosen = query["witnesses"][0]
+        assert chosen["cost"]==2
         sample.write_bytes(b"CACHE_ENABLED=0\nFALLBACK_ENABLED=0\n")
         git("add",".env.example")
         git("commit","-qm","regression")
         diff = cli("diff","HEAD~1","HEAD","--rules","rules.json","--fail-on","never")
         assert any(change["transition"]=="new" and change["head"]["rule"]=="CW006" for change in diff["findings"])
         witness = cli("counterexamples")
+        demo_witness = witness["queries"][0]["witnesses"][0]
+        flags = ("CACHE_ENABLED", "FALLBACK_ENABLED")
+        workspace_flags = {entry["key"]["name"]:entry["value"]["value"]["value"]=="1"
+                           for entry in chosen["assignment"] if entry["key"]["name"] in flags}
+        replay_flags = {entry["key"]["name"]:entry["value"]["value"]["value"]
+                        for entry in demo_witness["assignment"] if entry["key"]["name"] in flags}
+        assert workspace_flags==replay_flags==dict.fromkeys(flags, False)
         witness_path = root/"witness.json"
         witness_path.write_text(json.dumps(witness),encoding="ascii")
         repair_args = ("repair","--rules","rules.json","--domain","domain.json",
@@ -85,13 +119,24 @@ def main():
         assert sample.read_bytes()==b"CACHE_ENABLED=1\nFALLBACK_ENABLED=0\n"
         checked = cli("scan",".","--rules","rules.json","--format","json")
         assert not any(f["rule_id"] in ("cache-or-fallback","protect-fallback") for f in checked["findings"])
+        assert any(item["key"]["name"] == "SERVICE_TOKEN" and any(
+            candidate["definition"]["value"]["state"] == "redacted" for candidate in item["candidates"]
+        ) for item in checked["values"])
+        for format_ in ("json", "html"):
+            assert canary.encode("ascii") not in cli_bytes("report","--rules","rules.json","--format",format_)
+        assert canary.encode("ascii") not in cli_bytes("scan",".","--format","sarif","--fail-on","never")
         isolate = ["--wsl-distro",args.wsl_distro] if args.wsl_distro else []
         replay = cli("replay",witness_path,"--allow-execution","--repair-check",sample,*isolate)
         assert replay["status"]=="replay_confirmed", replay
         assert replay["repair_status"]=="replay_confirmed", replay
         result = {"schema_version":"configwitness-repair-evaluation/1",
+                  "binary_sha256":hashlib.sha256(binary.read_bytes()).hexdigest(),
                   "fixture":"synthetic-cache-or-fallback","diff_new_finding":"CW006",
-                  "witness_cost":witness["queries"][0]["witnesses"][0]["cost"],
+                  "baseline_analysis":baseline["analysis_id"],
+                  "workspace_witness_cost":chosen["cost"], "workspace_witness_optimal":query["optimal"],
+                  "workspace_matches_replay_flags":True,
+                  "redacted_exports":["json","html","sarif"],
+                  "witness_cost":demo_witness["cost"],
                   "repair_weight":candidate["cost"]["weight"],
                   "protected_rule":"protect-fallback","git_patch_check":True,
                   "workspace_preserved_in_preview":True,"backup_identical":True,
