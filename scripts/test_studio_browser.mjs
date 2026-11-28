@@ -407,6 +407,7 @@ try {
   await page("Reports & Settings");
   await field('select[aria-label="Theme"]', "light");
   assert.equal(await evaluate(() => document.documentElement.dataset.theme), "light");
+  assert.equal(await evaluate(() => document.activeElement.id), "studio-theme");
   await cdp.command("Browser.setDownloadBehavior", {behavior:"allow", downloadPath:scratch});
   await click("#main button", "SARIF");
   const sarif = await waitFor(async () => {
@@ -436,6 +437,7 @@ try {
   await contains("dialog[open]", "Clear session cache?");
   assert.equal(await evaluate(() => document.activeElement.textContent), "Cancel");
   await click("dialog[open] button", "Cancel");
+  await waitFor(() => evaluate(() => document.activeElement.textContent === "Clear session cache"), "cache dialog focus return");
   assert(await evaluate(() => Array.from(document.querySelectorAll("#main button"))
     .some((button) => button.textContent === "SARIF")));
   await click("#main button", "Clear session cache");

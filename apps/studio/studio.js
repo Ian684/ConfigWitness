@@ -9,6 +9,7 @@ import {clearDependencyGraph, renderDependencyGraph} from "./dependency-graph.ts
 import {clearSemanticDiff, renderSemanticDiff} from "./semantic-diff.tsx";
 import {clearRepairPreview, renderRepairPreview} from "./repair-preview.tsx";
 import {clearCounterexampleLab, renderCounterexampleLab} from "./counterexample-lab.tsx";
+import {clearReportsSettings, renderReportsSettings} from "./reports-settings.tsx";
 import {parseExactJson, stringifyWireJson} from "./wire-json.ts";
 
 const byId = (id) => document.getElementById(id);
@@ -183,6 +184,7 @@ function render() {
   if (S.view !== "diff" || !S.capabilities.diff) clearSemanticDiff();
   if (S.view !== "repair" || !S.capabilities.repairs || S.target !== "local") clearRepairPreview();
   if (S.view !== "witness" || !canSearchWitness()) clearCounterexampleLab();
+  if (S.view !== "reports") clearReportsSettings();
   document.documentElement.lang = S.language === "zh" ? "zh-Hant" : "en";
   byId("workspace-label").textContent = tr("Workspace","工作區");
   byId("analyze").textContent = tr("Analyze","分析");
@@ -706,75 +708,41 @@ async function clearSessionCache() {
   }
 }
 
+async function exportReport(format) {
+  try {
+    const endpoint = "analyses/" + S.analysis + "/reports";
+    const result = await api(format === "json" ? endpoint : endpoint + "/" + format, "GET", undefined, format === "json");
+    download("configwitness." + format, format === "json" ? result : result.content,
+      format === "json" ? "application/json" : "text/" + (format === "sarif" ? "plain" : "html"));
+  } catch (error) {
+    status(error.message, true);
+  }
+}
 function reports() {
-  const exportReport=async(format)=>{
-    try{
-      const endpoint="analyses/"+S.analysis+"/reports";
-      const result=await api(format==="json"?endpoint:endpoint+"/"+format, "GET", undefined, format==="json");
-      download("configwitness."+format,format==="json"?result:result.content,
-        format==="json"?"application/json":"text/"+(format==="sarif"?"plain":"html"));
-    }catch(error){status(error.message,true);}
-  };
-  const language=select(tr("Language","語言"),S.language,[["en","English"],["zh","繁體中文"]],(value)=>{
-    S.language=value;localStorage.setItem("cw-language",value);render();
-  });
-  const theme=select(tr("Theme","主題"),document.documentElement.dataset.theme,
-    [["dark",tr("Dark","深色")],["light",tr("Light","淺色")]],(value)=>{
-      document.documentElement.dataset.theme=value;localStorage.setItem("cw-theme",value);render();
-    });
-  const limits = S.capabilities.launch_scan_limits;
-  const capabilityRows = [
-    [tr("Local workspace","本機工作區"), S.capabilities.workspace],
-    [tr("Revision comparison","版本比較"), S.capabilities.diff],
-    [tr("Scenario drift comparison","情境漂移比較"), S.capabilities.scenario_comparison],
-    [tr("Apply verified repairs","套用已驗證修復"), S.capabilities.repair_apply],
-    [tr("Isolated demo replay","隔離範例重播"), S.capabilities.demo_replay],
-  ].map(([name, enabled]) => [name, enabled ? tr("Available","可用") : tr("Unavailable in this session","此工作階段無法使用")]);
-  const cachePrompt = element("dialog", {class:"card", "aria-labelledby":"cache-clear-heading"});
-  cachePrompt.append(
-    element("h2", {id:"cache-clear-heading"}, tr("Clear session cache?","要清除工作階段快取嗎？")),
-    muted(tr("This removes cached analyses and job results for this session.","這會清除目前工作階段快取的分析與工作結果。")),
-    element("div", {class:"filters"},
-      button(tr("Cancel","取消"), () => cachePrompt.close(), {autofocus:""}),
-      button(tr("Clear cached results","清除快取結果"), () => {
-        cachePrompt.close();
-        clearSessionCache();
-      }, {class:"primary"})));
-  root.append(card(tr("Export","匯出"),S.analysis?element("div",{class:"filters"},
-    ...["json","html","sarif"].map((format)=>button(format.toUpperCase(),()=>exportReport(format))),
-    S.target === "demo" && S.scan?.scenario_id === "synthetic-demo"
-      ? button(tr("Download demo PNG","下載範例 PNG"),downloadDemoSnapshot) : null):
-    empty(tr("Analyze a workspace first.","請先分析工作區。"))),
-    card(tr("Display","顯示設定"),element("div",{class:"filters"},language,theme)),
-    limits ? card(tr("Resource limits","資源上限"),details([
-      [tr("Launch scenario file limit","啟動情境檔案數"),String(limits.files)],
-      [tr("Bytes per file","每檔案位元組數"),String(limits.bytes_per_file)],
-      [tr("Directory depth","目錄深度"),String(limits.depth)],
-      [tr("Concurrent jobs","同時執行工作數"),String(S.capabilities.active_job_limit)],
-      [tr("Standard job timeout (s)","一般工作逾時（秒）"),String(S.capabilities.job_deadline_seconds)],
-    ])) : null,
-    card(tr("Session cache","工作階段快取"),
-      button(tr("Clear session cache","清除工作階段快取"), () => {
-        if (!S.job && !S.requesting && !cachePrompt.open) cachePrompt.showModal();
-      }), cachePrompt),
-    limits ? card(tr("Session capabilities","工作階段功能"),details(capabilityRows)) : null,
-    card(tr("Privacy and support","隱私與支援"),
-      element("ul", {},
-        element("li", {}, tr("Analysis runs locally. Studio connects through a loopback session.",
-          "分析在本機執行，Studio 透過本機迴路連線。")),
-        element("li", {}, tr("Reports redact sensitive values and preserve setting names and relative source paths.",
-          "報告會遮蔽敏感值，並保留設定名稱與來源的相對路徑。")),
-        element("li", {}, tr("Analysis results stay in session memory. Language and theme are stored in this browser.",
-          "分析結果保留在工作階段記憶體。語言與主題設定儲存在此瀏覽器。"))),
-      ...(S.documentation ? [
-        element("details", {id:"support-matrix"}, element("summary", {}, tr("Support matrix","支援範圍")),
-          element("pre", {}, S.documentation.support_markdown)),
-        element("details", {id:"security-model"}, element("summary", {}, tr("Security model","安全模型")),
-          element("pre", {}, S.documentation.security_markdown)),
-      ] : [button(tr("Load offline documentation","載入離線說明"), async () => {
-        try { S.documentation = await api("documentation"); render(); }
-        catch (error) { status(error.message, true); }
-      })])));
+  root.append(renderReportsSettings({
+    language: S.language, theme: document.documentElement.dataset.theme,
+    hasAnalysis: Boolean(S.analysis), canExportDemo: S.target === "demo" && S.scan?.scenario_id === "synthetic-demo",
+    capabilities: S.capabilities, documentation: S.documentation,
+    onExport: exportReport, onExportDemo: downloadDemoSnapshot,
+    onLanguage: (language) => {
+      S.language = language;
+      localStorage.setItem("cw-language", language);
+      render();
+      byId("studio-language").focus();
+    },
+    onTheme: (theme) => {
+      document.documentElement.dataset.theme = theme;
+      localStorage.setItem("cw-theme", theme);
+      render();
+      byId("studio-theme").focus();
+    },
+    canClear: () => !S.job && !S.requesting,
+    onClear: clearSessionCache,
+    onLoadDocumentation: async () => {
+      try { S.documentation = await api("documentation"); render(); }
+      catch (error) { status(error.message, true); }
+    },
+  }));
 }
 byId("analyze").addEventListener("click",()=>analyze());
 byId("global-search").addEventListener("input",(event)=>{ S.query=event.target.value; if(S.view!=="config") S.view="config"; render(); });
