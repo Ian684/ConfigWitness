@@ -89,4 +89,6 @@ Refreshed Windows and Ubuntu-D archives are available in `dist/studio-source-ref
 
 For case-sensitive POSIX scenarios, Pydantic string settings now apply explicit process metadata in declared alias order and respect `env_ignore_empty`. The selected value points to its metadata span and the source default stays in the report. Omitted and redacted aliases retain uncertainty. Nine targeted checks passed against pinned Pydantic Settings, including four previously failing effective-value cases. The Windows phase gate and all 84 selected Python and Studio API tests exited 0.
 
-Next local task: extend Pydantic precedence to case-insensitive explicit bindings and gather the remaining release evidence. The native macOS run requires an authorized GitHub repository, and publication requires approval.
+The Pydantic adapter also matches case-insensitive ASCII aliases while preserving the original declaration spelling and metadata span. A folded alias with multiple declared spellings stays Unknown. The Windows gate, 93 selected Python and Studio API tests, and the full Edge smoke exited 0.
+
+Next local task: extend explicit Pydantic overrides to supported typed integers and booleans. The native macOS run requires an authorized GitHub repository, and publication requires approval.

@@ -83,6 +83,7 @@ def test_cw002_default_matches_reference(binary, tmp_path, declaration, config, 
                    for issue in report["issues"]), report["issues"]
 
 
+@pytest.mark.parametrize("case_sensitive", [True, False], ids=["exact-case", "folded-case"])
 @pytest.mark.parametrize("primary,secondary,ignore_empty", [
     ("new", "old", False), (None, "old", False), (None, None, False),
     ("", "old", False), ("", "old", True), ("", None, True),
@@ -90,20 +91,22 @@ def test_cw002_default_matches_reference(binary, tmp_path, declaration, config, 
     pytest.param("only-synthetic-canary", "old", False, id="primary-redacted"),
     pytest.param("only-synthetic-canary", "old", True, id="redacted-possibly-empty"),
 ])
-def test_pydantic_declared_string_environment_precedence(binary, tmp_path, primary, secondary, ignore_empty):
+def test_pydantic_declared_string_environment_precedence(binary, tmp_path, primary, secondary, ignore_empty, case_sensitive):
     assert version("pydantic-settings") == "2.10.1"
     source = tmp_path / "settings.py"
     source.write_text(
         "from pydantic import AliasChoices, Field\n"
         "from pydantic_settings import BaseSettings, SettingsConfigDict\n"
         "class Settings(BaseSettings):\n"
-        f"    model_config = SettingsConfigDict(case_sensitive=True, env_ignore_empty={ignore_empty})\n"
+        f"    model_config = SettingsConfigDict(case_sensitive={case_sensitive}, env_ignore_empty={ignore_empty})\n"
         '    flavor: str = Field("default", validation_alias=AliasChoices("NEW_FLAVOR", "OLD_FLAVOR"))\n',
         encoding="utf-8",
     )
-    declared = {"OLD_FLAVOR": secondary}
+    primary_name = "NEW_FLAVOR" if case_sensitive else "new_flavor"
+    secondary_name = "OLD_FLAVOR" if case_sensitive else "Old_Flavor"
+    declared = {secondary_name: secondary}
     if primary is not ...:
-        declared["NEW_FLAVOR"] = primary
+        declared[primary_name] = primary
     with patch.dict(os.environ, {name: value for name, value in declared.items() if value is not None}, clear=True):
         settings = runpy.run_path(str(source))["Settings"]
         expected = settings().flavor
@@ -116,17 +119,20 @@ def test_pydantic_declared_string_environment_precedence(binary, tmp_path, prima
                     image_metadata_ref=None, versions={"pydantic-settings": "2.10.1"})
     scenario_path = tmp_path / "scenario.json"
     scenario_path.write_text(json.dumps(scenario), encoding="utf-8")
-    (tmp_path / "environment.json").write_text(json.dumps({
+    metadata = {
         "schema_version": "configwitness-environment/1", "bindings": [{
             "key": {"scope": "process", "owner": "settings.py", "name": name},
             "value": ({"state": "missing"} if value is None else
                       {"state": "redacted"} if value == "only-synthetic-canary" else
                       {"state": "known", "value": {"type": "string", "value": value}}),
         } for name, value in declared.items()],
-    }), encoding="utf-8")
-    output = subprocess.check_output([
+    }
+    metadata_path = tmp_path / "environment.json"
+    metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+    command = [
         binary, "scan", tmp_path, "--scenario", scenario_path, "--format", "json", "--fail-on", "never",
-    ], cwd=ROOT, timeout=10)
+    ]
+    output = subprocess.check_output(command, cwd=ROOT, timeout=10)
     result = json.loads(output)
     field = next(item for item in result["values"] if item["key"]["scope"] == "app_settings"
                  and item["key"]["name"] == "flavor")
@@ -148,7 +154,20 @@ def test_pydantic_declared_string_environment_precedence(binary, tmp_path, prima
         assert winner["precedence_rule"] == "pydantic/declared-environment"
         assert winner["source"]["path"] == "environment.json"
         dependency = next(edge for edge in dependencies if edge["guard"] == "true_in_model")
-        assert dependency["from"]["name"] == ("NEW_FLAVOR" if expected == primary else "OLD_FLAVOR")
+        assert dependency["from"]["name"] == (primary_name if expected == primary else secondary_name)
+
+    if not case_sensitive and primary == "new" and not ignore_empty:
+        metadata["bindings"].append({
+            "key": {"scope": "process", "owner": "settings.py", "name": "New_Flavor"},
+            "value": {"state": "known", "value": {"type": "string", "value": "different"}},
+        })
+        metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+        ambiguous = json.loads(subprocess.check_output(command, cwd=ROOT, timeout=10))
+        field = next(item for item in ambiguous["values"] if item["key"]["scope"] == "app_settings"
+                     and item["key"]["name"] == "flavor")
+        assert field["value"]["state"] == "unknown"
+        assert not any(edge["to"] == field["key"] and edge["guard"] == "true_in_model"
+                       for edge in ambiguous["dependencies"])
 
 
 def test_cw008_declared_drift_preserves_redacted_uncertainty(binary):

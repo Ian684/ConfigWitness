@@ -97,3 +97,5 @@ Config Explorer builds its file tree from the scan's bounded file inventory. The
 ## ADR-020 · 2026-11-28 · Resolve declared Pydantic string inputs in alias order
 
 The settings adapter uses explicit process metadata for case-sensitive string settings in modeled POSIX scenarios. It chooses the first eligible alias and retains the field default as a lower-priority candidate. The selected definition points to the original metadata span. An undisclosed alias or a redacted alias that may be empty keeps downstream selection uncertain. The adapter reports a coverage gap when an explicit binding reaches a field outside this modeled subset.
+
+Case-insensitive string settings use a per-process index of ASCII-folded metadata names. A unique spelling keeps its original key and source. Multiple spellings that fold to the same name produce an uncertain selection.

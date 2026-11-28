@@ -956,6 +956,15 @@ impl Analysis<'_> {
             )?;
             count += 1;
         }
+        let folded = if document
+            .settings
+            .iter()
+            .any(|class| class.case_sensitive == Some(false))
+        {
+            self.folded_process_names(path)
+        } else {
+            BTreeMap::new()
+        };
         for class in document.settings {
             check_cancel(self.stop)?;
             if !self.supports("pydantic-settings", "2.10.1") {
@@ -969,10 +978,24 @@ impl Analysis<'_> {
             for field in class.fields {
                 check_cancel(self.stop)?;
                 let settings = key(ScopeKind::AppSettings, &owner, &field.name);
+                let mut ambiguous = BTreeSet::new();
                 let process_keys: Vec<_> = field
                     .environment_names
                     .iter()
-                    .map(|name| key(ScopeKind::Process, path.as_str(), name))
+                    .enumerate()
+                    .map(|(index, name)| {
+                        let mut input = key(ScopeKind::Process, path.as_str(), name);
+                        if class.case_sensitive == Some(false) {
+                            match folded.get(&name.to_ascii_lowercase()) {
+                                Some(Some(spelling)) => input.name.clone_from(spelling),
+                                Some(None) => {
+                                    ambiguous.insert(index);
+                                }
+                                None => {}
+                            }
+                        }
+                        input
+                    })
                     .collect();
                 if class.coverage_gaps.is_empty() {
                     if matches!(field.default, ConfigValue::Missing {}) && !process_keys.is_empty()
@@ -1034,17 +1057,23 @@ impl Analysis<'_> {
                         );
                     }
                 }
-                let explicit_environment = process_keys
-                    .iter()
-                    .any(|key| self.declared_process_sources.contains_key(key));
+                let explicit_environment = !ambiguous.is_empty()
+                    || process_keys
+                        .iter()
+                        .any(|key| self.declared_process_sources.contains_key(key));
+                let supported_case = match class.case_sensitive {
+                    Some(false) => field.environment_names.iter().all(|name| name.is_ascii()),
+                    Some(true) => self.scenario.platform != Platform::Windows,
+                    None => false,
+                };
                 let environment = if explicit_environment
                     && class.coverage_gaps.is_empty()
                     && field.kind == Some("string")
-                    && class.case_sensitive == Some(true)
-                    && self.scenario.platform != Platform::Windows
+                    && supported_case
                 {
                     self.pydantic_string_environment(
                         &process_keys,
+                        &ambiguous,
                         class.env_ignore_empty == Some(true),
                     )
                 } else {
@@ -1102,9 +1131,13 @@ impl Analysis<'_> {
     fn pydantic_string_environment(
         &self,
         names: &[KeyId],
+        ambiguous: &BTreeSet<usize>,
         ignore_empty: bool,
     ) -> Option<(usize, ConfigValue, Option<SourceSpan>)> {
         for (index, input) in names.iter().enumerate() {
+            if ambiguous.contains(&index) {
+                return Some((index, unknown(), None));
+            }
             let Some(source) = self.declared_process_sources.get(input) else {
                 return Some((index, unknown(), None));
             };
@@ -1118,6 +1151,23 @@ impl Analysis<'_> {
             }
         }
         None
+    }
+
+    fn folded_process_names(&self, path: &RelativePath) -> BTreeMap<String, Option<String>> {
+        let mut names = BTreeMap::new();
+        let first = key(ScopeKind::Process, path.as_str(), "");
+        for (input, _) in self.declared_process_sources.range(first..) {
+            if input.scope != ScopeKind::Process || input.owner != path.as_str() {
+                break;
+            }
+            if input.name.is_ascii() {
+                names
+                    .entry(input.name.to_ascii_lowercase())
+                    .and_modify(|spelling| *spelling = None)
+                    .or_insert_with(|| Some(input.name.clone()));
+            }
+        }
+        names
     }
 
     fn dockerfile(
