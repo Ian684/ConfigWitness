@@ -1,0 +1,5 @@
+# CW002 settings source holdout
+
+These authored synthetic cases pair one typed Pydantic setting with explicit process evidence. They cover environments that replace an invalid default, alias order, missing and empty alias inputs, coercion followed by bounds, and information unavailable to the scanner. The labels identify the exact pinned Pydantic error and the expected ConfigWitness status. For a known success the scanner must match the independently constructed settings value. Proven diagnoses must point to the declaration and identify the selected environment source when applicable.
+
+The reference instantiates the pinned Pydantic Settings package in a clean process. A key-only baseline accepts any populated name, and a raw text baseline validates the first textual name or alias without case-folding, empty filtering, or type coercion. Score the binary supported cases against the independent result. Preserve and check the separately labeled Unknown cases. Similar single-axis conformance cases remain in the existing test suite. The holdout counts each frozen row as one authored evaluation entry.

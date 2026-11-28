@@ -1,0 +1,22 @@
+{
+  "schema_version": "configwitness-settings-source-holdout/1",
+  "source": "Repository-authored synthetic Pydantic settings",
+  "license": "Repository evaluation data; public release license pending",
+  "split": "frozen-holdout",
+  "pydantic": "2.11.7",
+  "pydantic_settings": "2.10.1",
+  "cases": [
+    {"id":"selected-env-replaces-invalid-default","family":"source-before-default-validation","field":"attempts","type":"int","default":-10,"minimum":1,"aliases":[],"env":{"ATTEMPTS":"8"},"error":null,"scanner":"clear"},
+    {"id":"invalid-primary-blocks-valid-legacy-alias","family":"ordered-alias-validation","field":"port","type":"int","default":80,"aliases":["PRIMARY_PORT","LEGACY_PORT"],"env":{"PRIMARY_PORT":"bad","LEGACY_PORT":"12"},"error":"int_parsing","scanner":"defect"},
+    {"id":"absent-primary-uses-typed-legacy-alias","family":"alias-fallback","field":"workers","type":"int","default":3,"aliases":["WORKERS_CURRENT","WORKERS_LEGACY"],"env":{"WORKERS_LEGACY":"12.000"},"error":null,"scanner":"clear"},
+    {"id":"present-empty-alias-wins","family":"empty-source-selected","field":"enabled","type":"bool","default":false,"aliases":["ENABLE_FEATURE","LEGACY_FEATURE"],"env":{"ENABLE_FEATURE":"","LEGACY_FEATURE":"true"},"error":"bool_parsing","scanner":"defect"},
+    {"id":"ignored-empty-allows-default","family":"empty-source-filter","field":"enabled","type":"bool","default":false,"aliases":["ACTIVE","OLD_ACTIVE"],"env":{"ACTIVE":""},"ignore_empty":true,"error":null,"scanner":"clear"},
+    {"id":"boolean-numeric-domain","family":"boolean-value-validation","field":"diagnostics","type":"bool","default":false,"aliases":[],"env":{"DIAGNOSTICS":"2"},"error":"bool_parsing","scanner":"defect"},
+    {"id":"upper-bound-after-decimal-coercion","family":"bounds-after-coercion","field":"concurrency","type":"int","default":4,"maximum":8,"aliases":["SERVICE_THREADS"],"env":{"SERVICE_THREADS":"+9.0"},"error":"less_than_equal","scanner":"defect"},
+    {"id":"explicit-alias-excludes-field-name","family":"alias-name-isolation","field":"slots","type":"int","default":3,"aliases":["TASK_SLOTS"],"env":{"SLOTS":"broken","TASK_SLOTS":"6"},"error":null,"scanner":"clear"},
+    {"id":"string-default-coerces-with-ignored-empty","family":"default-coercion","field":"limit","type":"int","default":"7","aliases":[],"env":{"LIMIT":""},"ignore_empty":true,"error":null,"scanner":"clear"},
+    {"id":"nullable-type-keeps-textual-none-invalid","family":"nullable-text-input","field":"probe_enabled","type":"bool | None","default":null,"aliases":[],"env":{"PROBE_ENABLED":"None"},"error":"bool_parsing","scanner":"defect"},
+    {"id":"hidden-primary-makes-selected-alias-uncertain","family":"unknown-higher-priority-source","field":"retries","type":"int","default":5,"aliases":["PRIMARY_RETRIES","OLD_RETRIES"],"env":{"PRIMARY_RETRIES":"bad","OLD_RETRIES":"6"},"hidden":["PRIMARY_RETRIES"],"error":"int_parsing","scanner":"unknown"},
+    {"id":"reference-int-exceeds-ir-range","family":"representational-uncertainty","field":"cursor","type":"int","default":0,"aliases":[],"env":{"CURSOR":"9223372036854775808"},"error":null,"scanner":"unknown"}
+  ]
+}
