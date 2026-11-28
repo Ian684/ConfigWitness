@@ -4,7 +4,7 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 
 ## Latest verified results
 
-- Ian684 approved MIT for the project. The Windows CLI archive and the freshly installed VSIX both contain the approved license text. The CLI archive contains 83 verified Rust notice files covering 126 dependencies and the Studio bundle notice. The Windows CLI passed five extracted quickstarts and 19 document links.
+- Ian684 approved MIT for the project. The [four native archives](https://github.com/Ian684/ConfigWitness/actions/runs/46167652625) and the freshly installed VSIX contain the approved text. Each CLI archive contains 83 verified Rust notice files covering 126 dependencies and the Studio bundle notice, and passed five quickstarts, 19 document links and an authenticated Studio run. The Linux archive also passed with only loopback enabled. The [license receipt](benchmarks/raw/package-license-verification-4220d94-20261129.json) matches the artifacts staged in `dist/mit-ian684-20261129-hosted`.
 
 - CW-P2-20 records host dependencies on effective bare Compose environment entries and resolved port declarations. Four graph tests failed before the change. The Windows offline release build, [286 pinned reference tests](benchmarks/raw/e01-oracle-matrix-cf179ab-windows-20261129.json) and the full Rust and schema gate passed afterward.
 
