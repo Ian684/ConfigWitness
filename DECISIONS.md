@@ -129,3 +129,7 @@ Apply partial host inputs to profile and env-file selection. When a profile is u
 ## ADR-027 · 2026-11-28 · Keep global Dockerfile ARG defaults scoped
 
 Evaluate single-name global arguments in declaration order and keep them separate from stage environments. A stage declaration without a default can consume a global value, while an explicit build argument and an existing stage argument keep their precedence. Both pinned builders verify in-stage consumption and ENV inheritance. BuildKit also verifies direct child-stage ARG inheritance, which differs from the classic builder. The scanner uses BuildKit's documented semantics for that case.
+
+## ADR-028 · 2026-11-28 · Match exact Windows Pydantic aliases to canonical keys
+
+CPython exposes uppercase Windows process keys. The pinned Pydantic Settings release looks up exact aliases against that snapshot when case sensitivity is enabled. Ignore unreachable lowercase and mixed-case ASCII aliases in that setting. Match reachable aliases to the original metadata spelling for provenance. Treat colliding metadata spellings as ambiguous.

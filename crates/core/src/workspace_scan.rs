@@ -970,11 +970,10 @@ impl Analysis<'_> {
             )?;
             count += 1;
         }
-        let folded = if document
-            .settings
-            .iter()
-            .any(|class| class.case_sensitive == Some(false))
-        {
+        let windows = self.scenario.platform == Platform::Windows;
+        let folded = if document.settings.iter().any(|class| {
+            class.case_sensitive == Some(false) || (windows && class.case_sensitive == Some(true))
+        }) {
             self.folded_process_names(path)
         } else {
             BTreeMap::new()
@@ -989,6 +988,8 @@ impl Analysis<'_> {
                 self.issue(path, WorkspaceIssueKind::UnsupportedSource);
             }
             let owner = format!("{path}#{}", class.class_name);
+            let windows_exact = windows && class.case_sensitive == Some(true);
+            let folded_lookup = windows_exact || class.case_sensitive == Some(false);
             for field in class.fields {
                 check_cancel(self.stop)?;
                 let settings = key(ScopeKind::AppSettings, &owner, &field.name);
@@ -996,10 +997,16 @@ impl Analysis<'_> {
                 let process_keys: Vec<_> = field
                     .environment_names
                     .iter()
+                    // Pinned Pydantic looks up exact aliases in CPython's uppercase Windows snapshot.
+                    .filter(|name| {
+                        !windows_exact
+                            || !name.is_ascii()
+                            || !name.bytes().any(|byte| byte.is_ascii_lowercase())
+                    })
                     .enumerate()
                     .map(|(index, name)| {
                         let mut input = key(ScopeKind::Process, path.as_str(), name);
-                        if class.case_sensitive == Some(false) {
+                        if folded_lookup {
                             match folded.get(&name.to_ascii_lowercase()) {
                                 Some(Some(spelling)) => input.name.clone_from(spelling),
                                 Some(None) => {
@@ -1058,8 +1065,8 @@ impl Analysis<'_> {
                         .iter()
                         .any(|key| self.declared_process_sources.contains_key(key));
                 let supported_case = match class.case_sensitive {
-                    Some(false) => field.environment_names.iter().all(|name| name.is_ascii()),
-                    Some(true) => self.scenario.platform != Platform::Windows,
+                    Some(true) if !windows => true,
+                    Some(_) => field.environment_names.iter().all(|name| name.is_ascii()),
                     None => false,
                 };
                 let environment = if explicit_environment

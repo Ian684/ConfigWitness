@@ -22,9 +22,9 @@ def binary():
     return Path(os.environ.get("CW_TEST_BIN", target / "debug" / executable)).resolve(strict=True)
 
 
-def write_declared_settings_scenario(folder):
+def write_declared_settings_scenario(folder, *, platform="linux"):
     scenario = json.loads((WORKSPACE / "scenario-testing.json").read_bytes())
-    scenario.update(id="pydantic-env-oracle", compose_files=[], env_files=[], environment_ref="environment.json",
+    scenario.update(id="pydantic-env-oracle", platform=platform, compose_files=[], env_files=[], environment_ref="environment.json",
                     image_metadata_ref=None, versions={"pydantic-settings": "2.10.1"})
     scenario_path = folder / "scenario.json"
     scenario_path.write_text(json.dumps(scenario), encoding="utf-8")
@@ -173,6 +173,61 @@ def test_pydantic_declared_string_environment_precedence(binary, tmp_path, prima
         assert field["value"]["state"] == "unknown"
         assert not any(edge["to"] == field["key"] and edge["guard"] == "true_in_model"
                        for edge in ambiguous["dependencies"])
+
+
+@pytest.mark.parametrize("aliases,declared,ignore_empty,expected,selected", [
+    (("FEATURE_MODE",), {"feAture_mode": "enabled"}, False, "enabled", "feAture_mode"),
+    (("feature_mode",), {"FEATURE_MODE": "enabled"}, False, "default", None),
+    (("Feature_Mode", "LEGACY_MODE"), {"Feature_Mode": "ignored", "legacy_mode": "old"}, False, "old", "legacy_mode"),
+    (("FEATURE_MODE", "LEGACY_MODE"), {"feature_mode": None, "legacy_mode": "old"}, False, "old", "legacy_mode"),
+    (("FEATURE_MODE", "LEGACY_MODE"), {"feature_mode": "", "legacy_mode": "old"}, True, "old", "legacy_mode"),
+], ids=["uppercase-key", "lowercase-alias", "mixed-alias", "missing-primary", "ignored-empty"])
+def test_pydantic_windows_exact_aliases_use_canonical_environment_keys(
+    binary, tmp_path, aliases, declared, ignore_empty, expected, selected
+):
+    assert version("pydantic-settings") == "2.10.1"
+    source = tmp_path / "settings.py"
+    alias_expr = repr(aliases[0]) if len(aliases) == 1 else f"AliasChoices{aliases!r}"
+    source.write_text(
+        "from pydantic import AliasChoices, Field\n"
+        "from pydantic_settings import BaseSettings, SettingsConfigDict\n"
+        "class Settings(BaseSettings):\n"
+        f"    model_config = SettingsConfigDict(case_sensitive=True, env_ignore_empty={ignore_empty})\n"
+        f"    mode: str = Field('default', validation_alias={alias_expr})\n",
+        encoding="utf-8",
+    )
+    # On Windows use the native wrapper. Other CI runners provide the same uppercase snapshot.
+    runtime = {name if os.name == "nt" else name.upper(): value
+               for name, value in declared.items() if value is not None}
+    with patch.dict(os.environ, runtime, clear=True):
+        assert runpy.run_path(str(source))["Settings"]().mode == expected
+
+    scenario = write_declared_settings_scenario(tmp_path, platform="windows")
+    metadata = tmp_path / "environment.json"
+
+    def scan(values):
+        metadata.write_text(json.dumps({"schema_version": "configwitness-environment/1", "bindings": [
+            {"key": {"scope": "process", "owner": "settings.py", "name": name},
+             "value": {"state": "missing"} if value is None else
+             {"state": "known", "value": {"type": "string", "value": value}}}
+            for name, value in values.items()
+        ]}), encoding="utf-8")
+        report = json.loads(subprocess.check_output([
+            binary, "scan", tmp_path, "--scenario", scenario, "--format", "json", "--fail-on", "never",
+        ], cwd=ROOT, timeout=10))
+        field = next(item for item in report["values"] if item["key"]["scope"] == "app_settings")
+        return field, [edge for edge in report["dependencies"] if edge["to"] == field["key"]]
+
+    field, edges = scan(declared)
+    assert field["value"] == {"state": "known", "value": {"type": "string", "value": expected}}
+    assert [edge["from"]["name"] for edge in edges if edge["guard"] == "true_in_model"] == ([] if selected is None else [selected])
+    if selected is not None:
+        winner = next(candidate["definition"] for candidate in field["candidates"] if candidate["status"] == "selected")
+        assert winner["source"]["path"] == "environment.json"
+    if aliases == ("FEATURE_MODE",):
+        collision, dependencies = scan({**declared, "FEATURE_MODE": "different"})
+        assert collision["value"]["state"] == "unknown"
+        assert not any(edge["guard"] == "true_in_model" for edge in dependencies)
 
 
 @pytest.mark.parametrize("declaration,raw,error,supported", [
