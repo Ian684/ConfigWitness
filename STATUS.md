@@ -37,4 +37,6 @@ Declared rules now include the selected or contending configuration sources in J
 
 Nine new CW006 and CW007 controls cover active and inactive features, known and undisclosed inputs, and container ports versus host mappings. Together the pinned Compose and Pydantic suites passed 52 tests. Native Linux passed 70 Rust tests and the Studio API passed both tests with Docker replay.
 
-Next local task: sharpen CW008 and CW010 acceptance, then extend cycle coverage and independent holdout cases. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.
+Six CW008 and CW010 controls passed. Declared drift includes both source locations, excludes a policy-authorized override and preserves uncertainty for masked input. Coverage distinguishes absent observations from observed zero and retains skip evidence.
+
+Next local task: extend cycle coverage and independent holdout cases. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.
