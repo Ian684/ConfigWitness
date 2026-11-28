@@ -88,6 +88,17 @@ def check(query, expected, costs, baseline, weights, violations):
         assert sum(weights[name] for name in expected_delta) == witness["cost"]
 
 
+def compare_selection(names, initial, weights, first, query):
+    changed = [name for name, before, after in zip(names, initial, first) if before != after]
+    witness = query["witnesses"][0] if query["witnesses"] else None
+    return {
+        "first_assignment": {name: encode(value) for name, value in zip(names, first)},
+        "first_changed_keys": len(changed), "first_cost": sum(weights[name] for name in changed),
+        "selected_changed_keys": len(witness["delta"]) if witness else None,
+        "selected_cost": witness["cost"] if witness else None,
+    }
+
+
 def run(binary, directory):
     rows = []
     rules_path = directory / "rules.json"
@@ -122,11 +133,14 @@ def run(binary, directory):
                 matched = True
             except (AssertionError, KeyError):
                 matched = False
-            rows.append({
+            row = {
                 "case": index, "family": family, "strategy": strategy, "max_results": maximum,
                 "baseline": {name: encode(value) for name, value in baseline.items()},
                 "expected": expected, "expected_costs": costs[:maximum], "matched": matched, "query": query,
-            })
+            }
+            if strategy == "sliced" and maximum == 1 and violations:
+                row["selection"] = compare_selection(names, initial, weights, violations[0], query)
+            rows.append(row)
     return rows
 
 
@@ -134,6 +148,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--comparison-out", type=Path, help="Save one witness-selection comparison per satisfiable case")
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
     with tempfile.TemporaryDirectory(prefix="cw-predicate-oracle-") as directory:
@@ -153,6 +168,28 @@ def main():
     with args.out.open("x", encoding="utf-8") as output:
         json.dump(data, output, indent=2)
         output.write("\n")
+    if args.comparison_out:
+        cases = [{"case": row["case"], "family": row["family"], "oracle_verified": row["matched"],
+                  **row["selection"], "selected_witness": next(iter(row["query"]["witnesses"]), None)}
+                 for row in rows if "selection" in row]
+        verified = [case for case in cases if case["oracle_verified"]]
+        summary = {
+            "cases": len(cases), "verified": len(verified),
+            "lower_cost_count": sum(case["selected_cost"] < case["first_cost"] for case in verified),
+            "fewer_changed_keys_count": sum(case["selected_changed_keys"] < case["first_changed_keys"] for case in verified),
+            "more_changed_keys_count": sum(case["selected_changed_keys"] > case["first_changed_keys"] for case in verified),
+        }
+        comparison = {
+            "schema_version": "configwitness-witness-selection/1",
+            **{name: data[name] for name in ("timestamp_utc", "platform", "python", "source_commit", "binary_sha256")},
+            "baseline": "First violating assignment in declared Cartesian-product order under the independent oracle",
+            "runtime_replay": "not_run",
+            "summary": summary, "cases": cases,
+        }
+        with args.comparison_out.open("x", encoding="utf-8") as output:
+            json.dump(comparison, output, indent=2)
+            output.write("\n")
+        print(json.dumps(summary))
     print(json.dumps({key: value for key, value in data.items() if key != "raw"}, indent=2))
     return int(matched != len(rows))
 

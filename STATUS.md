@@ -67,4 +67,6 @@ The Windows VS Code 1.148.0 Development Host ran all four analysis commands with
 
 CW-P10-09 ran `benchmarks/scripts/semantic_diff.py` with the verified native development archives on Windows and Ubuntu-D. Both commands exited 0. All 60 observations matched hand-labeled effective changes, both revision IDs, file paths and available downstream paths. The changed-file baseline matched four of six labels. Changing an unselected fallback produced no downstream path. Both receipts are listed in `benchmarks/README.md`.
 
-Next local task: extend E05 witness and E06 repair comparisons. V1 release also requires a native macOS dry-run and publication approval.
+CW-P10-10 reran `benchmarks/scripts/solver_predicate_oracle.py` on Windows with `--comparison-out`. Exit 0. All 48 queries matched an independent enumerator. Cost-aware search lowered cost and changed fewer keys in five of the eight satisfiable cases compared with the first independently validated violating assignment in the declared domain order. Runtime replay is outside this comparison.
+
+Next local task: compare E06 repair with a predeclared naive edit baseline. V1 release also requires a native macOS dry-run and publication approval.
