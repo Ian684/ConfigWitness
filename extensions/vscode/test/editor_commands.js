@@ -16,7 +16,7 @@ async function waitFor(read, description) {
   throw new Error("UI smoke: timed out waiting for " + description);
 }
 
-async function runEditorCommands(workspace, sampleUri) {
+async function runEditorCommands(workspace, sampleUri, expected = null) {
   const portFile = path.join(process.env.CW_VSCODE_SMOKE_PROFILE, "DevToolsActivePort");
   const port = (await fs.readFile(portFile, "utf8")).split(/\r?\n/)[0];
   assert.match(port, /^\d+$/);
@@ -80,6 +80,21 @@ async function runEditorCommands(workspace, sampleUri) {
     const diffDocument = vscode.window.activeTextEditor.document;
     const diffReport = JSON.parse(diffDocument.getText());
     assert.match(diffReport.schema_version, /diff/);
+    if (expected) {
+      assert.deepEqual(diffReport, expected.diff, "The editor and CLI report the same Git findings");
+      const before = await fs.readFile(sampleUri.fsPath);
+      const repair = vscode.commands.executeCommand("configwitness.repair");
+      await answer("Select rules", path.join(workspace, "rules.json"));
+      await answer("Select repair domain", path.join(workspace, "domain.json"));
+      await answer("Finding or rule identifier", "cache-or-fallback");
+      await answer("Allowed file relative to the workspace");
+      await repair;
+      const preview = vscode.window.activeTextEditor.document;
+      assert.equal(preview.languageId, "diff");
+      assert.equal(preview.getText().replaceAll("\r\n", "\n"), expected.patch);
+      assert.deepEqual(await fs.readFile(sampleUri.fsPath), before);
+      return;
+    }
     const portChange = diffReport.keys.find(({key}) =>
       key.scope === "host_interpolation" && key.owner === "workspace" && key.name === "HOST_PORT");
     assert.equal(portChange.effective, "changed");

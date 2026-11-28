@@ -14,6 +14,49 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE_EXTENSION = ROOT / "extensions" / "vscode"
 
 
+def launch_editor(code, binary, extension, workspace, temporary, rules, test_name, messages, expected=None):
+    profile = temporary / "profile"
+    settings = profile / "User" / "settings.json"
+    settings.parent.mkdir(parents=True)
+    settings.write_text(json.dumps({
+        "configwitness.binaryPath": str(binary),
+        "configwitness.rulesPath": rules,
+        "chat.disableAIFeatures": True,
+        "chat.agentHost.enabled": False,
+        "files.simpleDialog.enable": True,
+        "update.mode": "none",
+    }), encoding="utf-8")
+    env = dict(os.environ, CW_VSCODE_SMOKE_WORKSPACE=str(workspace), CW_VSCODE_SMOKE_PROFILE=str(profile))
+    if expected is not None:
+        report = temporary / "expected.json"
+        report.write_text(json.dumps(expected), encoding="utf-8")
+        env["CW_VSCODE_REGRESSION"] = str(report)
+    # A terminal already running inside VS Code can otherwise forward to its own server.
+    env.pop("VSCODE_IPC_HOOK_CLI", None)
+    result = subprocess.run([
+        str(code), "--verbose", "--remote-debugging-port=0", "--remote-debugging-address=127.0.0.1",
+        "--disable-extensions", "--disable-workspace-trust",
+        "--skip-welcome", "--disable-telemetry", f"--user-data-dir={profile}",
+        f"--extensions-dir={temporary / 'extensions'}", f"--extensionDevelopmentPath={extension}",
+        f"--extensionTestsPath={SOURCE_EXTENSION / 'test' / test_name}", str(workspace),
+    ], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90,
+        encoding="utf-8", errors="replace", check=False)
+    if result.returncode or any(message not in result.stdout for message in messages):
+        lines = result.stdout.splitlines()
+        error = next((index for index, line in enumerate(lines)
+                      if "AssertionError" in line or "UI smoke:" in line), None)
+        context = lines[error:error + 12] if error is not None else lines[-40:]
+        raise SystemExit(f"VS Code extension host exited {result.returncode}\n" + "\n".join(context))
+    print("\n".join(messages))
+
+
+def verify_guarded_regression(code, binary, extension, workspace, diff, patch):
+    with tempfile.TemporaryDirectory(prefix="configwitness-vscode-regression-") as directory:
+        launch_editor(code, binary, extension, workspace, Path(directory), "rules.json", "regression.js",
+                      ("ConfigWitness guarded regression matched the CLI in VS Code.",),
+                      {"diff": diff, "patch": patch})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--code", type=Path, required=True, help="VS Code executable")
@@ -47,37 +90,9 @@ def main():
         subprocess.run([*git, "commit", "--quiet", "-m", "base"], env=git_env, check=True)
         sample.write_bytes(original)
         subprocess.run([*git, "commit", "--quiet", "-am", "head"], env=git_env, check=True)
-        profile = temporary / "profile"
-        settings = profile / "User" / "settings.json"
-        settings.parent.mkdir(parents=True)
-        settings.write_text(json.dumps({
-            "configwitness.binaryPath": str(binary),
-            "configwitness.rulesPath": "ide.rules.json",
-            "chat.disableAIFeatures": True,
-            "chat.agentHost.enabled": False,
-            "files.simpleDialog.enable": True,
-            "update.mode": "none",
-        }), encoding="utf-8")
-        env = dict(os.environ, CW_VSCODE_SMOKE_WORKSPACE=str(workspace), CW_VSCODE_SMOKE_PROFILE=str(profile))
-        # A terminal already running inside VS Code can otherwise forward to its own server.
-        env.pop("VSCODE_IPC_HOOK_CLI", None)
-        result = subprocess.run([
-            str(code), "--verbose", "--remote-debugging-port=0", "--remote-debugging-address=127.0.0.1",
-            "--disable-extensions", "--disable-workspace-trust",
-            "--skip-welcome", "--disable-telemetry", f"--user-data-dir={profile}",
-            f"--extensions-dir={temporary / 'extensions'}", f"--extensionDevelopmentPath={extension}",
-            f"--extensionTestsPath={SOURCE_EXTENSION / 'test' / 'smoke.js'}", str(workspace),
-        ], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90,
-            encoding="utf-8", errors="replace", check=False)
-        messages = ("ConfigWitness save refresh passed.", "ConfigWitness editor commands passed.",
-                    "ConfigWitness extension smoke passed.")
-        if result.returncode or any(message not in result.stdout for message in messages):
-            lines = result.stdout.splitlines()
-            error = next((index for index, line in enumerate(lines)
-                          if "AssertionError" in line or "UI smoke:" in line), None)
-            context = lines[error:error + 12] if error is not None else lines[-40:]
-            raise SystemExit(f"VS Code extension host exited {result.returncode}\n" + "\n".join(context))
-        print("\n".join(messages))
+        launch_editor(code, binary, extension, workspace, temporary, "ide.rules.json", "smoke.js",
+                      ("ConfigWitness save refresh passed.", "ConfigWitness editor commands passed.",
+                       "ConfigWitness extension smoke passed."))
 
 
 if __name__ == "__main__":

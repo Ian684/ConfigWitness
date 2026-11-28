@@ -1,0 +1,32 @@
+{
+  "schema_version": "configwitness-compose-native-hosted/1",
+  "run_id": 46151985718,
+  "source_commit": "711b8bc3ac3e25e172c10a222e8c613295796e1c",
+  "reference_release": "https://github.com/docker/compose/releases/tag/v2.40.3",
+  "platforms": [
+    {
+      "runner": "macos-latest",
+      "job_id": 141000401168,
+      "artifact_id": 15265658162,
+      "artifact_sha256": "sha256:0493e9cd58c908a3043063912fd42e6a5e61f4a0cb12d8b9f35100c1c6be72a3",
+      "reference_binary_sha256": "8cd7eb5f95bacb536cc407111662e2c205d67d9abfea5dcb8400be8418db60d1",
+      "reference_version": "2.40.3",
+      "tests": 56,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "runner": "macos-15-intel",
+      "job_id": 141000400921,
+      "artifact_id": 15265809600,
+      "artifact_sha256": "sha256:db65e87be961c73b41831b46699874579293b3ff841f6617102fcc6a8367a216",
+      "reference_binary_sha256": "53528ecff0182546d92d7cc3f50dc78f9b387c3da68b4a3fd0cf2c48dab77133",
+      "reference_version": "2.40.3",
+      "tests": 56,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

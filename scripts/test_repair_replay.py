@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 from test_studio import serve
+from test_vscode import SOURCE_EXTENSION, verify_guarded_regression
 
 
 def verify_interfaces(binary, root, scan, diff, patch, canary):
@@ -65,16 +66,21 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--binary", required=True, type=Path)
     parser.add_argument("--wsl-distro")
+    parser.add_argument("--code", type=Path, help="Also verify this regression in a native VS Code executable")
+    parser.add_argument("--extension", type=Path, help="Use an installed extension folder with --code")
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
-    result = run(args.binary.resolve(strict=True), args.wsl_distro)
+    if args.extension and not args.code:
+        parser.error("--extension requires --code")
+    editor = (args.code.resolve(strict=True), (args.extension or SOURCE_EXTENSION).resolve(strict=True)) if args.code else None
+    result = run(args.binary.resolve(strict=True), args.wsl_distro, editor=editor)
     with args.out.open("x",encoding="utf-8") as output:
         json.dump(result,output,indent=2)
         output.write("\n")
     print(json.dumps(result,indent=2))
 
 
-def run(binary, wsl_distro, capture=None):
+def run(binary, wsl_distro, capture=None, editor=None):
     with tempfile.TemporaryDirectory(prefix="configwitness-e2e-") as directory:
         root = Path(directory)
         git_env = dict(os.environ, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
@@ -199,6 +205,10 @@ def run(binary, wsl_distro, capture=None):
         broken = cli("scan",".","--rules","rules.json","--format","json","--fail-on","never")
         assert any(item["fingerprint"] == finding["fingerprint"] for item in broken["findings"])
         interfaces = verify_interfaces(binary, root, broken, diff, candidate["patch"], canary.encode("ascii"))
+        if editor:
+            code, extension = editor
+            verify_guarded_regression(code, binary, extension, root, diff, candidate["patch"])
+            interfaces["vscode"] = ["problems", "scoped_hover", "definition", "git_diff", "repair_preview"]
         assert sample.read_bytes()==b"CACHE_ENABLED=0\nFALLBACK_ENABLED=0\n"
         if capture:
             capture(("configwitness", *repair_args), candidate["patch"])
