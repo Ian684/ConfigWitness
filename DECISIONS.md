@@ -81,3 +81,5 @@ The report experiment projects synthetic model inputs or report evidence. Prunin
 ## ADR-017 · 2026-11-28 · Verify IDE providers in the native editor
 
 The extension host opens the Compose fixture with its real editor language association and invokes the public hover and definition commands. The runner uses a disposable user profile and workspace copy so save-triggered tests can edit values without changing repository fixtures or editor settings.
+
+The same harness drives command prompts through the isolated workbench renderer and uses VS Code's simple file dialog. Git history and domain files are synthetic. Assertions use parsed editor output and compare source bytes before and after preview. The harness requires no test hooks in the shipped extension.

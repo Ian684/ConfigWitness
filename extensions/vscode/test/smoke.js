@@ -2,6 +2,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const vscode = require("vscode");
+const {runEditorCommands} = require("./editor_commands");
 
 async function hoverText(uri, position) {
   const results = await vscode.commands.executeCommand("vscode.executeHoverProvider", uri, position);
@@ -60,6 +61,8 @@ exports.run = async function run() {
     assert.match(hover, /host_interpolation:workspace[^\n]*8180/, "Saving a source refreshes the hover");
     assert.doesNotMatch(hover, /host_interpolation:workspace[^\n]*8080/);
     console.log("ConfigWitness save refresh passed.");
+    await runEditorCommands(folder.uri.fsPath, sampleUri);
+    console.log("ConfigWitness editor commands passed.");
   }
   console.log("ConfigWitness extension smoke passed.");
 };

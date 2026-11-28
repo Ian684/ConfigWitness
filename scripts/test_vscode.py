@@ -26,6 +26,18 @@ def main():
         temporary = Path(directory)
         workspace = temporary / "configwitness-smoke-workspace"
         shutil.copytree(ROOT / "fixtures" / "workspace", workspace)
+        git = ["git", "-C", str(workspace), "-c", "user.name=ConfigWitness fixture",
+               "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+               "-c", "core.autocrlf=false", "-c", "core.hooksPath=" + str(temporary / "disabled-hooks")]
+        git_env = dict(os.environ, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+        subprocess.run([*git, "init", "--quiet", "--template="], env=git_env, check=True)
+        sample = workspace / ".env.example"
+        original = sample.read_bytes()
+        sample.write_bytes(original.replace(b"HOST_PORT=8080", b"HOST_PORT=8081"))
+        subprocess.run([*git, "add", "."], env=git_env, check=True)
+        subprocess.run([*git, "commit", "--quiet", "-m", "base"], env=git_env, check=True)
+        sample.write_bytes(original)
+        subprocess.run([*git, "commit", "--quiet", "-am", "head"], env=git_env, check=True)
         profile = temporary / "profile"
         settings = profile / "User" / "settings.json"
         settings.parent.mkdir(parents=True)
@@ -33,22 +45,26 @@ def main():
             "configwitness.binaryPath": str(binary),
             "chat.disableAIFeatures": True,
             "chat.agentHost.enabled": False,
+            "files.simpleDialog.enable": True,
             "update.mode": "none",
         }), encoding="utf-8")
-        env = dict(os.environ, CW_VSCODE_SMOKE_WORKSPACE=str(workspace))
+        env = dict(os.environ, CW_VSCODE_SMOKE_WORKSPACE=str(workspace), CW_VSCODE_SMOKE_PROFILE=str(profile))
         # A terminal already running inside VS Code can otherwise forward to its own server.
         env.pop("VSCODE_IPC_HOOK_CLI", None)
         result = subprocess.run([
-            str(code), "--verbose", "--disable-extensions", "--disable-workspace-trust",
+            str(code), "--verbose", "--remote-debugging-port=0", "--remote-debugging-address=127.0.0.1",
+            "--disable-extensions", "--disable-workspace-trust",
             "--skip-welcome", "--disable-telemetry", f"--user-data-dir={profile}",
             f"--extensions-dir={temporary / 'extensions'}", f"--extensionDevelopmentPath={extension}",
             f"--extensionTestsPath={extension / 'test' / 'smoke.js'}", str(workspace),
         ], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90,
             encoding="utf-8", errors="replace", check=False)
-        messages = ("ConfigWitness save refresh passed.", "ConfigWitness extension smoke passed.")
+        messages = ("ConfigWitness save refresh passed.", "ConfigWitness editor commands passed.",
+                    "ConfigWitness extension smoke passed.")
         if result.returncode or any(message not in result.stdout for message in messages):
             lines = result.stdout.splitlines()
-            error = next((index for index, line in enumerate(lines) if "AssertionError" in line), None)
+            error = next((index for index, line in enumerate(lines)
+                          if "AssertionError" in line or "UI smoke:" in line), None)
             context = lines[error:error + 12] if error is not None else lines[-40:]
             raise SystemExit(f"VS Code extension host exited {result.returncode}\n" + "\n".join(context))
         print("\n".join(messages))

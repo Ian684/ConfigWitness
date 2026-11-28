@@ -11,7 +11,7 @@ This ledger records the local ConfigWitness 0.1.0 development build on 2026-11-2
 | Sample repair and replay | VERIFIED | A real Git comparison found a new CW006. The preview patch passed Git's check. An isolated Docker fixture reproduced the failure and accepted the verified repair. |
 | CLI packaging | VERIFIED | Fresh Windows x64 ZIP and Linux x64 tarball. Five extracts per platform verified doctor, demo, the first source-backed scan finding and witness search. Linux ran in a loopback-only namespace. |
 | Studio | PARTIAL | The automated Edge smoke exercises ten workflows, verifies reflow at 390 px and 320 px, checks localized workspace labels and activates navigation by keyboard. API fixtures verify opt-in apply and replay and isolate launch observations from drafts. Rust tests verify cooperative worker cancellation. CLI scenario interchange, manual access review and broader browser QA remain open. |
-| VS Code and MCP | PARTIAL | Local VSIX showed a real CLI finding. The Windows VS Code 1.148.0 Development Host passed Problems, Compose hover, Go to Definition and save refresh with `scripts/test_vscode.py`. MCP stdio handshake, allowlist and selected tools passed. Interactive IDE dialogs and hosted Actions remain unverified. |
+| VS Code and MCP | PARTIAL | Local VSIX showed a real CLI finding. The Windows VS Code 1.148.0 Development Host passed Problems, Compose hover, Go to Definition, save refresh, Git diff, dialog cancellation, witness and read-only repair preview. MCP stdio handshake, allowlist and selected tools passed. Native OS dialogs, an updated VSIX and hosted Actions remain unverified. |
 | Full experimental evaluation | PARTIAL | Focused CW001 comparison, finite-domain oracle, 1k and 10k scan timings, and synthetic repair replay. See the experiment ledger. |
 | macOS and publication | BLOCKED | A native macOS runner and publication/license approval are unavailable in this development session. |
 
@@ -22,6 +22,8 @@ The tested workflow connects source evidence, effective Git changes, verified co
 The README presents a real terminal trace. Local packages, checksums, an English quickstart and a Traditional Chinese guide are available. There is no measured public adoption. Availability and coverage are summarized in the support and task ledgers.
 
 To rerun the browser smoke, build the debug CLI with `cargo build --locked -p configwitness` and set `CW_TEST_BROWSER` to the full Chromium, Chrome or Edge executable path. Run `node scripts/test_studio_browser.mjs` using Node.js 22 or later. The script creates a temporary Git repository and browser profile. Use `CW_TEST_BIN` to select an existing CLI binary.
+
+To rerun the VS Code smoke, run `python scripts/test_vscode.py --code <editor executable> --binary <ConfigWitness CLI>`. Put Git on PATH. The runner opens a separate editor window with a temporary profile and fixture repository, then drives the editor's inputs and file picker through a loopback debugging connection.
 
 - [Experiment ledger](../benchmarks/README.md)
 - [Related tools and research](research/RELATED_WORK.md)
