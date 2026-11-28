@@ -11,11 +11,16 @@ from pathlib import Path
 import platform
 import statistics
 import subprocess
+import sys
 import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
 TIME_LIMIT_SECONDS = 30
+MEMORY_METHOD = {
+    "win32": "Windows peak working set sampled every 5 ms",
+    "linux": "Linux /proc VmHWM sampled every 5 ms",
+}.get(sys.platform, "unavailable")
 
 
 def windows_memory(handle):
@@ -50,6 +55,20 @@ def memory_total():
     return None
 
 
+def sampled_peak_memory(process):
+    if os.name == "nt":
+        return windows_memory(process._handle)
+    if sys.platform == "linux":
+        try:
+            status = Path(f"/proc/{process.pid}/status").read_bytes()
+        except OSError:
+            return None
+        for line in status.splitlines():
+            if line.startswith(b"VmHWM:"):
+                return int(line.split()[1]) * 1024
+    return None
+
+
 def execute(executable, args, directory):
     with tempfile.TemporaryFile() as stdout:
         started = time.perf_counter()
@@ -60,7 +79,7 @@ def execute(executable, args, directory):
         peak = None
         timeout = False
         while process.poll() is None:
-            current = windows_memory(process._handle) if os.name == "nt" else None
+            current = sampled_peak_memory(process)
             if current:
                 peak = max(peak or 0, current)
             if time.perf_counter() - started > TIME_LIMIT_SECONDS:
@@ -153,7 +172,7 @@ def main():
         "tool_version": subprocess.check_output([binary,"--version"],text=True).strip(),
         "scenario": "deterministic synthetic report scan with no external sources",
         "generator_seed": 0, "repetitions": args.repetitions, "timeout_seconds": TIME_LIMIT_SECONDS,
-        "memory_method": "5 ms Windows peak working set samples; null when not available",
+        "memory_method": MEMORY_METHOD,
         "reproduce": "python benchmarks/scripts/run.py --binary <release binary> --out <new JSON>",
         "scan_deterministic": scan_deterministic, "solver_same_assignment": equivalent,
         "summary": summary, "raw": rows,

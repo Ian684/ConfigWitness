@@ -10,7 +10,7 @@ import platform
 import subprocess
 import tempfile
 
-from run import ROOT, TIME_LIMIT_SECONDS, execute, measure, memory_total
+from run import MEMORY_METHOD, ROOT, TIME_LIMIT_SECONDS, execute, measure, memory_total
 
 
 SIZES = (100, 1_000, 10_000)
@@ -106,11 +106,18 @@ def summarize(fixtures, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, required=True)
+    parser.add_argument("--binary-source-commit", help="Source revision of a separately packaged binary")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--repetitions", type=int, choices=range(5, 31), default=5)
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    binary_revision = revision
+    if args.binary_source_commit:
+        binary_revision = subprocess.check_output(
+            ["git", "rev-parse", "--verify", "--end-of-options", f"{args.binary_source_commit}^{{commit}}"],
+            cwd=ROOT, text=True,
+        ).strip()
     version = subprocess.check_output([binary, "--version"], text=True).strip()
     with tempfile.TemporaryDirectory(prefix="cw-density-") as scratch:
         fixtures, rows = collect(binary, args.repetitions, Path(scratch))
@@ -121,10 +128,12 @@ def main():
         "platform": {"os": platform.system(), "release": platform.release(), "architecture": platform.machine(),
                      "processor": platform.processor(), "logical_cpus": os.cpu_count(),
                      "physical_memory_bytes": memory_total()},
-        "source_commit": revision, "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
-        "tool_version": version, "scenarios": fixtures, "repetitions": args.repetitions,
+        "source_commit": revision, "binary_source_commit": binary_revision,
+        "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+        "tool_version": version, "python": platform.python_version(),
+        "scenarios": fixtures, "repetitions": args.repetitions,
         "timeout_seconds": TIME_LIMIT_SECONDS, "scan_command": "configwitness scan . --format json --fail-on never",
-        "memory_method": "Windows peak working set sampled every 5 ms; null when unavailable",
+        "memory_method": MEMORY_METHOD,
         "summary": summaries, "raw": rows,
     }
     with args.out.open("x", encoding="utf-8") as output:

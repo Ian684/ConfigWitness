@@ -9,7 +9,7 @@ from pathlib import Path
 import platform
 import subprocess
 
-from run import ROOT, TIME_LIMIT_SECONDS, execute, measure, memory_total
+from run import MEMORY_METHOD, ROOT, TIME_LIMIT_SECONDS, execute, measure, memory_total
 
 
 def summarize(rows, repetitions):
@@ -54,7 +54,7 @@ def main():
         "source_commit": revision, "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
         "repetitions": args.repetitions, "timeout_seconds": TIME_LIMIT_SECONDS,
         "comparison": "Paired core resolver runs in alternating order. Setup and equality checks are outside timing.",
-        "memory_method": "Whole example process peak working set sampled every 5 ms on Windows",
+        "memory_method": MEMORY_METHOD,
         "process": process, "summary": summaries, "raw": rows,
     }
     with args.out.open("x", encoding="utf-8") as output:
