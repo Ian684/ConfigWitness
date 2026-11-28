@@ -53,6 +53,7 @@ dialog::backdrop{background:#050914aa}
 .columns{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:1rem}
 .filters{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin:0 0 .85rem}
 .filters input{min-width:10rem;flex:1}
+#benchmark-selection{display:block;max-width:100%;text-overflow:ellipsis}
 .draft-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem;margin:0 0 .85rem}
 .draft-field{display:grid;gap:.25rem;min-width:0;color:var(--muted)}
 .draft-field textarea{width:100%;resize:vertical}
