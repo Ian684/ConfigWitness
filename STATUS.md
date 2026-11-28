@@ -148,3 +148,7 @@ The Windows junction commit `c306943` passed [Checks](https://github.com/Ian684/
 The Python adapter resolves all 67 non-ASCII decimal blocks in the pinned CPython 3.12.10 Unicode database. The model preserves the original read span and enforces the reference default 4,300-digit limit and the IR's signed 64-bit range. Three focused comparisons reproduced the old behavior before the correction. The Windows Rust and schema gate, offline release build, and 240 selected Python, Compose, Docker and Studio tests passed.
 
 Pinned Pydantic accepts integer strings with an all-zero fractional suffix. Six control cases reproduced Unknown results before the scanner modeled these strings. The model strips the suffix before bounded integer parsing, retains metadata evidence, and preserves inclusive-bound findings at both ends. All 23 typed Pydantic cases and 252 selected Python tests passed with the Windows Rust and schema gate and offline release build.
+
+At `6b47ce4`, [Checks](https://github.com/Ian684/ConfigWitness/actions/runs/46144157771) and [Release dry run](https://github.com/Ian684/ConfigWitness/actions/runs/46144158965) both passed on Windows, Ubuntu and macOS.
+
+The [E09 Windows mutation run](benchmarks/raw/parser-mutation-windows-20261128.json) at `23d149e` completed 700,000 generated inputs across seven parser/format entries in 15.8 seconds. The test checked source span boundaries for produced results. 186,824 inputs produced primary spans. The command exited 0 within its 180-second deadline, and the ordinary workspace gate also passed.
