@@ -1,0 +1,22 @@
+{
+  "schema_version": "configwitness-native-picker-check/1",
+  "platform": "Windows x64",
+  "editor": "VS Code 1.148.0 Extension Development Host",
+  "cli_source_commit": "72f036d5403e6c406573220dc8b101b9e5172471",
+  "cli_sha256": "9158c433d69a98d2d67bf2cf24485e16c862031e68ce115572280d02b945deb8",
+  "rules_sha256": "3043190f5dc98e4d2fe1487be0a7210595be51bba6700e67f4224a93a628e9af",
+  "domain_sha256": "c5dcfbd32d90c26363124c949ff8acf1f6577c1e6e638c764ca413868dc1b6ad",
+  "editor_json_sha256": "95629c6e66fdb318f96c7091acd6a3a35d5507dc87fe4530cb736a95e2599ab1",
+  "native_dialogs_observed": [
+    "rules",
+    "finite_domain",
+    "save_as"
+  ],
+  "native_rule_dialog_cancelled_without_result": true,
+  "editor_result_matches_cli": true,
+  "fixture_unchanged": true,
+  "status": "sat",
+  "complete": true,
+  "optimal": true,
+  "cost": 2
+}

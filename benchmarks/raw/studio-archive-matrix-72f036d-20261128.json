@@ -1,0 +1,51 @@
+{
+  "schema_version": "configwitness-studio-archive-matrix/1",
+  "source_commit": "72f036d5403e6c406573220dc8b101b9e5172471",
+  "workflow_run": 46159961797,
+  "targets": {
+    "Windows-X64": {
+      "archive": "configwitness-0.1.0-dev-windows-x64.zip",
+      "archive_sha256": "2b3dfb4916d73640b123afeed3a7711905560b53f8713332b3ce2f5f34e3ac6f",
+      "binary_sha256": "ef1e8d4b67bfb3a96a676caef97fcf9469aedbb28a3159ebd8ca295851c790e9",
+      "bundle_sha256": "99242cd74adda0d26e12d6d75af09476d8ecf63afd52c035675730dac8648f5f",
+      "quickstarts": 5,
+      "document_links": 17,
+      "studio_findings": 5,
+      "session_required": true,
+      "synthetic_value_omitted": true
+    },
+    "Linux-X64": {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "archive_sha256": "2d6e720df37a94df19469dcd6f32cdc334a13bbaf2eb66da4833bdd2826b96b6",
+      "binary_sha256": "862ef7b063b11f326c01fb253bc9e9f85da5c0a894f2fc02dca6ba3e5362cc04",
+      "bundle_sha256": "99242cd74adda0d26e12d6d75af09476d8ecf63afd52c035675730dac8648f5f",
+      "quickstarts": 5,
+      "document_links": 17,
+      "studio_findings": 5,
+      "session_required": true,
+      "synthetic_value_omitted": true
+    },
+    "macOS-ARM64": {
+      "archive": "configwitness-0.1.0-dev-macos-arm64.tar.gz",
+      "archive_sha256": "bd435a3012d52c4ef7c6b10b57df5b4e1eedc0bf4849b44c32a59b76466540b0",
+      "binary_sha256": "83d92ebd3ee7ae5a86a70fa2ac85a646784e0bbb82a57572c47d124165cdbd0a",
+      "bundle_sha256": "99242cd74adda0d26e12d6d75af09476d8ecf63afd52c035675730dac8648f5f",
+      "quickstarts": 5,
+      "document_links": 17,
+      "studio_findings": 5,
+      "session_required": true,
+      "synthetic_value_omitted": true
+    },
+    "macOS-X64": {
+      "archive": "configwitness-0.1.0-dev-macos-x64.tar.gz",
+      "archive_sha256": "70cdb0caea7d0af86092e1474438a7d4871e6c4a2e1ac5dd33636c867583cfd5",
+      "binary_sha256": "0065b2b0155a80da8beec2e31a347a13693c8621b00953dfe1915bcf1f4eef5e",
+      "bundle_sha256": "99242cd74adda0d26e12d6d75af09476d8ecf63afd52c035675730dac8648f5f",
+      "quickstarts": 5,
+      "document_links": 17,
+      "studio_findings": 5,
+      "session_required": true,
+      "synthetic_value_omitted": true
+    }
+  }
+}
