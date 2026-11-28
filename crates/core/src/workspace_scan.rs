@@ -256,6 +256,7 @@ pub(crate) fn scan_inventory_until(
         findings: Vec::new(),
         rules_to_check: Vec::new(),
         processes: BTreeMap::new(),
+        declared_process_sources: BTreeMap::new(),
         inputs: BTreeMap::new(),
         files: BTreeMap::new(),
         issues: input.issues,
@@ -352,6 +353,7 @@ struct Analysis<'a> {
     findings: Vec<Finding>,
     rules_to_check: Vec<Rule>,
     processes: BTreeMap<RelativePath, (String, SourceSpan)>,
+    declared_process_sources: BTreeMap<KeyId, SourceSpan>,
     inputs: BTreeMap<KeyId, ConfigValue>,
     files: BTreeMap<RelativePath, WorkspaceFileSummary>,
     issues: Vec<WorkspaceIssue>,
@@ -432,6 +434,10 @@ impl Analysis<'_> {
             check_cancel(self.stop)?;
             if key.scope == ScopeKind::HostInterpolation {
                 host.insert(key.name.clone(), value.clone());
+            }
+            if key.scope == ScopeKind::Process {
+                self.declared_process_sources
+                    .insert(key.clone(), source.clone());
             }
             let rule = if image {
                 ("scenario/image-metadata", 0)
@@ -1028,7 +1034,26 @@ impl Analysis<'_> {
                         );
                     }
                 }
-                for input in process_keys {
+                let explicit_environment = process_keys
+                    .iter()
+                    .any(|key| self.declared_process_sources.contains_key(key));
+                let environment = if explicit_environment
+                    && class.coverage_gaps.is_empty()
+                    && field.kind == Some("string")
+                    && class.case_sensitive == Some(true)
+                    && self.scenario.platform != Platform::Windows
+                {
+                    self.pydantic_string_environment(
+                        &process_keys,
+                        class.env_ignore_empty == Some(true),
+                    )
+                } else {
+                    if explicit_environment {
+                        self.issue(path, WorkspaceIssueKind::UnsupportedSource);
+                    }
+                    None
+                };
+                for (index, input) in process_keys.into_iter().enumerate() {
                     self.process_value(path, &input)?;
                     self.edge(
                         input,
@@ -1036,6 +1061,28 @@ impl Analysis<'_> {
                         DependencyKind::Consumes,
                         field.source.clone(),
                         true,
+                    )?;
+                    if let Some((selected, value, source)) = &environment
+                        && let Some(edge) = self.dependencies.last_mut()
+                    {
+                        let certain = source.is_some()
+                            && !(class.env_ignore_empty == Some(true)
+                                && matches!(value, ConfigValue::Redacted {}));
+                        edge.guard = match index.cmp(selected) {
+                            std::cmp::Ordering::Equal if certain => LinkGuard::TrueInModel,
+                            std::cmp::Ordering::Greater if certain => LinkGuard::FalseInModel,
+                            _ => LinkGuard::Unknown,
+                        };
+                    }
+                }
+                if let Some((_, value, source)) = environment {
+                    self.add(
+                        settings.clone(),
+                        value,
+                        source.unwrap_or_else(|| field.source.clone()),
+                        ("pydantic/declared-environment", 2),
+                        "pydantic-settings/2.10.1",
+                        EvidenceKind::Derived,
                     )?;
                 }
                 self.add(
@@ -1050,6 +1097,27 @@ impl Analysis<'_> {
             }
         }
         Ok(count)
+    }
+
+    fn pydantic_string_environment(
+        &self,
+        names: &[KeyId],
+        ignore_empty: bool,
+    ) -> Option<(usize, ConfigValue, Option<SourceSpan>)> {
+        for (index, input) in names.iter().enumerate() {
+            let Some(source) = self.declared_process_sources.get(input) else {
+                return Some((index, unknown(), None));
+            };
+            match self.inputs.get(input) {
+                Some(ConfigValue::Missing {}) => {}
+                Some(ConfigValue::Known {
+                    value: Scalar::String(value),
+                }) if ignore_empty && value.is_empty() => {}
+                Some(value) => return Some((index, value.clone(), Some(source.clone()))),
+                None => return Some((index, unknown(), None)),
+            }
+        }
+        None
     }
 
     fn dockerfile(

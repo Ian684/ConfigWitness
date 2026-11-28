@@ -83,6 +83,74 @@ def test_cw002_default_matches_reference(binary, tmp_path, declaration, config, 
                    for issue in report["issues"]), report["issues"]
 
 
+@pytest.mark.parametrize("primary,secondary,ignore_empty", [
+    ("new", "old", False), (None, "old", False), (None, None, False),
+    ("", "old", False), ("", "old", True), ("", None, True),
+    pytest.param(..., "old", False, id="primary-undisclosed"),
+    pytest.param("only-synthetic-canary", "old", False, id="primary-redacted"),
+    pytest.param("only-synthetic-canary", "old", True, id="redacted-possibly-empty"),
+])
+def test_pydantic_declared_string_environment_precedence(binary, tmp_path, primary, secondary, ignore_empty):
+    assert version("pydantic-settings") == "2.10.1"
+    source = tmp_path / "settings.py"
+    source.write_text(
+        "from pydantic import AliasChoices, Field\n"
+        "from pydantic_settings import BaseSettings, SettingsConfigDict\n"
+        "class Settings(BaseSettings):\n"
+        f"    model_config = SettingsConfigDict(case_sensitive=True, env_ignore_empty={ignore_empty})\n"
+        '    flavor: str = Field("default", validation_alias=AliasChoices("NEW_FLAVOR", "OLD_FLAVOR"))\n',
+        encoding="utf-8",
+    )
+    declared = {"OLD_FLAVOR": secondary}
+    if primary is not ...:
+        declared["NEW_FLAVOR"] = primary
+    with patch.dict(os.environ, {name: value for name, value in declared.items() if value is not None}, clear=True):
+        settings = runpy.run_path(str(source))["Settings"]
+        expected = settings().flavor
+        if primary is ...:
+            os.environ["NEW_FLAVOR"] = "another-possible-input"
+            assert settings().flavor != expected
+
+    scenario = json.loads((WORKSPACE / "scenario-testing.json").read_bytes())
+    scenario.update(id="pydantic-env-oracle", compose_files=[], env_files=[], environment_ref="environment.json",
+                    image_metadata_ref=None, versions={"pydantic-settings": "2.10.1"})
+    scenario_path = tmp_path / "scenario.json"
+    scenario_path.write_text(json.dumps(scenario), encoding="utf-8")
+    (tmp_path / "environment.json").write_text(json.dumps({
+        "schema_version": "configwitness-environment/1", "bindings": [{
+            "key": {"scope": "process", "owner": "settings.py", "name": name},
+            "value": ({"state": "missing"} if value is None else
+                      {"state": "redacted"} if value == "only-synthetic-canary" else
+                      {"state": "known", "value": {"type": "string", "value": value}}),
+        } for name, value in declared.items()],
+    }), encoding="utf-8")
+    output = subprocess.check_output([
+        binary, "scan", tmp_path, "--scenario", scenario_path, "--format", "json", "--fail-on", "never",
+    ], cwd=ROOT, timeout=10)
+    result = json.loads(output)
+    field = next(item for item in result["values"] if item["key"]["scope"] == "app_settings"
+                 and item["key"]["name"] == "flavor")
+    dependencies = [edge for edge in result["dependencies"] if edge["to"] == field["key"]]
+    if primary is ...:
+        assert field["value"]["state"] == "unknown"
+        assert all(edge["guard"] == "unknown" for edge in dependencies)
+        return
+    if primary == "only-synthetic-canary":
+        assert field["value"]["state"] == "redacted"
+        assert b"only-synthetic-canary" not in output
+        if ignore_empty:
+            assert all(edge["guard"] == "unknown" for edge in dependencies)
+        return
+    assert field["value"] == {"state": "known", "value": {"type": "string", "value": expected}}
+    assert any(source["definition"]["precedence_rule"] == "pydantic/declared-default" for source in field["candidates"])
+    if expected != "default":
+        winner = next(source["definition"] for source in field["candidates"] if source["status"] == "selected")
+        assert winner["precedence_rule"] == "pydantic/declared-environment"
+        assert winner["source"]["path"] == "environment.json"
+        dependency = next(edge for edge in dependencies if edge["guard"] == "true_in_model")
+        assert dependency["from"]["name"] == ("NEW_FLAVOR" if expected == primary else "OLD_FLAVOR")
+
+
 def test_cw008_declared_drift_preserves_redacted_uncertainty(binary):
     report = json.loads(subprocess.check_output(
         [binary, "coverage", "--root", WORKSPACE, "--compare-scenario", WORKSPACE / "scenario-testing.json",

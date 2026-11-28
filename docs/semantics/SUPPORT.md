@@ -22,6 +22,8 @@ Required interpolations in service environment settings can affect project valid
 
 Pydantic settings source priority includes init, environment, dotenv, secrets and defaults. Custom source ordering, validators and dynamic Python remain Unknown where their effects cannot be established. [Pinned upstream source](https://github.com/pydantic/pydantic-settings/tree/v2.10.1)
 
+For a modeled case-sensitive POSIX scenario, explicit process metadata can override a supported Pydantic `str` default. Static aliases are evaluated in declaration order, and `env_ignore_empty` controls whether an empty string selects the alias. The selected environment definition points to the metadata span and the default remains a candidate. Omitted or redacted aliases preserve uncertainty. Initializer values, dotenv and secrets source priority, case-insensitive matching and coercion outside plain strings remain outside this override slice.
+
 For E01 keep explicit `expected`, `unknown`, `mismatch` and `oracle_unavailable` outcomes. Refuse mismatched oracle versions. Run a fixed synthetic fixture before consuming inputs, capture versions in every result, and keep the fixture oracle independent of CIR. Pin holdout families before evaluation: nested setting alias with delimiter, per-file merge and port scope, dynamic read with conditional fallback, and trust-boundary rejection. Variants of the same family stay in one split. Add adversarial cases independently of quality metrics.
 
 ## Implemented slices

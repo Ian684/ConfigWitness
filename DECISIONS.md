@@ -93,3 +93,7 @@ In Studio, each comparison draft independently overlays the launch scenario. The
 ## ADR-019 · 2026-11-28 · Preview source evidence from the current analysis
 
 Config Explorer builds its file tree from the scan's bounded file inventory. The preview groups the already-redacted definitions by original position and lists coverage issues for that file. No source browsing endpoint or additional disk access is required. The file filter uses the full relative path so equal filenames in different folders stay separate.
+
+## ADR-020 · 2026-11-28 · Resolve declared Pydantic string inputs in alias order
+
+The settings adapter uses explicit process metadata for case-sensitive string settings in modeled POSIX scenarios. It chooses the first eligible alias and retains the field default as a lower-priority candidate. The selected definition points to the original metadata span. An undisclosed alias or a redacted alias that may be empty keeps downstream selection uncertain. The adapter reports a coverage gap when an explicit binding reaches a field outside this modeled subset.

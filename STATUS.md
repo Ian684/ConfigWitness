@@ -87,4 +87,6 @@ The new frozen CW005–CW007 holdout ran 17 cases against pinned Ubuntu Compose.
 
 Refreshed Windows and Ubuntu-D archives are available in `dist/studio-source-refresh-20261128/` with the previously verified VSIX. Five fresh extractions per platform reached a source-backed diagnostic, with medians of 289 ms on Windows and 95 ms on Linux. Linux ran in a loopback-only namespace. The extracted Windows CLI passed the full Edge smoke. The newly built native Ubuntu-D release passed paired draft and CLI interchange checks, and the three archive hashes matched `SHA256SUMS`.
 
-Next local task: extend explicit Pydantic environment precedence within the supported scalar subset. V1 release also requires a native macOS dry-run and publication approval.
+For case-sensitive POSIX scenarios, Pydantic string settings now apply explicit process metadata in declared alias order and respect `env_ignore_empty`. The selected value points to its metadata span and the source default stays in the report. Omitted and redacted aliases retain uncertainty. Nine targeted checks passed against pinned Pydantic Settings, including four previously failing effective-value cases. The Windows phase gate and all 84 selected Python and Studio API tests exited 0.
+
+Next local task: extend Pydantic precedence to case-insensitive explicit bindings and gather the remaining release evidence. The native macOS run requires an authorized GitHub repository, and publication requires approval.
