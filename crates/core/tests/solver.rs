@@ -165,6 +165,20 @@ fn search_distinguishes_unsat_infeasible_unknown_and_budget_exhaustion() {
     );
     assert_eq!(limited.status, SearchStatus::Unknown);
     assert_eq!(limited.reason, Some(SearchReason::NodeLimit));
+    let visits = std::cell::Cell::new(0);
+    let cancelled = configwitness_core::find_counterexamples_until(
+        &rule,
+        &domain,
+        &baseline,
+        budget(),
+        &|| {
+            visits.set(visits.get() + 1);
+            visits.get() >= 2
+        },
+    );
+    assert_eq!(cancelled.reason, Some(SearchReason::Cancelled));
+    assert!(!cancelled.complete);
+    assert_eq!(cancelled.visited_nodes, 1);
     let timeout = find_counterexamples(
         &rule,
         &domain,

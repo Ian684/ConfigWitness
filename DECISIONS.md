@@ -39,3 +39,7 @@ The browser server binds IPv4 loopback, uses an operating-system-generated sessi
 ## ADR-008 · 2026-11-28 · Declare cross-layer assumptions in scenarios
 
 Host and image environment sources enter the analysis as selected metadata. A process-to-service binding is an explicit assumption with a source span. A scenario comparison names the expected key pairs and allowed differences. Coverage counts come from explicit case outcomes. Unsupported adapters, omitted observations and masked values retain uncertainty.
+
+## ADR-009 · 2026-11-28 · Wait for Studio jobs to stop before releasing capacity
+
+The job controller shares a cancellation signal and deadline with read-only workers. File collection, analysis, Git snapshot iteration, solver search and repair previews check the signal at bounded work boundaries. Studio discards a cancelled job's output and frees its slot when the worker returns. In-progress fixed-fixture Docker replay keeps its slot until its bounded cleanup completes.

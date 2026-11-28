@@ -62,6 +62,7 @@ fn message(error: RepairError) -> &'static str {
     match error {
         RepairError::Input => "Invalid repair input or a source that cannot be safely backed up.",
         RepairError::Analysis => "Cannot reanalyze the proposed edit.",
+        RepairError::Cancelled => "Repair analysis cancelled.",
         RepairError::Stale => "The preview no longer matches the workspace.",
         RepairError::Write => "Cannot lock, back up, or atomically replace the selected file.",
     }

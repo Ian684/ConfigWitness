@@ -49,6 +49,15 @@ pub enum WorkspaceError {
     RootUnavailable,
     UnsupportedScenario,
     AnalysisLimit,
+    Cancelled,
+}
+
+pub(crate) fn check_cancel(stop: &dyn Fn() -> bool) -> Result<(), WorkspaceError> {
+    if stop() {
+        Err(WorkspaceError::Cancelled)
+    } else {
+        Ok(())
+    }
 }
 
 #[derive(Clone)]
@@ -72,6 +81,7 @@ pub(crate) fn inventory(
     explicit_compose: &[RelativePath],
     explicit_env: &[RelativePath],
     limits: &ScanLimits,
+    stop: &dyn Fn() -> bool,
 ) -> Result<Inventory, WorkspaceError> {
     let dir = open_scan_root(root, subroot)?;
     let max_files = (limits.files.get() as usize).min(10000);
@@ -87,8 +97,9 @@ pub(crate) fn inventory(
         bytes_left: MAX_TOTAL_BYTES,
         explicit_compose: explicit_compose.iter().collect(),
         explicit_env: explicit_env.iter().collect(),
+        stop,
     };
-    walk.directory(&dir, Path::new(""), 0, &mut Vec::new());
+    walk.directory(&dir, Path::new(""), 0, &mut Vec::new())?;
     Ok(walk.result)
 }
 
@@ -133,6 +144,7 @@ struct Walk<'a> {
     bytes_left: usize,
     explicit_compose: BTreeSet<&'a RelativePath>,
     explicit_env: BTreeSet<&'a RelativePath>,
+    stop: &'a dyn Fn() -> bool,
 }
 
 impl Walk<'_> {
@@ -151,19 +163,21 @@ impl Walk<'_> {
         prefix: &Path,
         depth: u32,
         ignores: &mut Vec<(PathBuf, Gitignore)>,
-    ) {
+    ) -> Result<(), WorkspaceError> {
+        check_cancel(self.stop)?;
         let Ok(local_ignore) = load_ignore(dir, &mut self.bytes_left) else {
             self.issue(WorkspaceIssueKind::IgnoreRules, prefix);
-            return;
+            return Ok(());
         };
         let added = local_ignore.is_some();
         if let Some(local) = local_ignore {
             ignores.push((prefix.to_path_buf(), local));
         }
-        self.visit_entries(dir, prefix, depth, ignores);
+        let result = self.visit_entries(dir, prefix, depth, ignores);
         if added {
             ignores.pop();
         }
+        result
     }
 
     fn visit_entries(
@@ -172,24 +186,32 @@ impl Walk<'_> {
         prefix: &Path,
         depth: u32,
         ignores: &mut Vec<(PathBuf, Gitignore)>,
-    ) {
+    ) -> Result<(), WorkspaceError> {
         let Ok(entries) = dir.entries() else {
             self.issue(WorkspaceIssueKind::Read, prefix);
-            return;
+            return Ok(());
         };
-        let mut entries = entries.take(self.entries_left + 1).collect::<Vec<_>>();
-        if entries.len() > self.entries_left {
-            self.entries_left = 0;
-            self.issue(WorkspaceIssueKind::Limit, prefix);
-            return;
+        let mut collected = Vec::new();
+        for entry in entries {
+            check_cancel(self.stop)?;
+            if collected.len() == self.entries_left {
+                self.entries_left = 0;
+                self.issue(WorkspaceIssueKind::Limit, prefix);
+                return Ok(());
+            }
+            collected.push(entry);
         }
-        self.entries_left -= entries.len();
-        if entries.iter().any(Result::is_err) {
+        self.entries_left -= collected.len();
+        if collected.iter().any(Result::is_err) {
             self.issue(WorkspaceIssueKind::Read, prefix);
         }
-        let mut entries = entries.drain(..).filter_map(Result::ok).collect::<Vec<_>>();
+        let mut entries = collected
+            .into_iter()
+            .filter_map(Result::ok)
+            .collect::<Vec<_>>();
         entries.sort_by_cached_key(|entry| entry.file_name());
         for entry in entries {
+            check_cancel(self.stop)?;
             let name = entry.file_name();
             let path = prefix.join(&name);
             let Ok(kind) = entry.file_type() else {
@@ -221,7 +243,7 @@ impl Walk<'_> {
                     continue;
                 }
                 match dir.open_dir_nofollow(&name) {
-                    Ok(child) => self.directory(&child, &path, depth + 1, ignores),
+                    Ok(child) => self.directory(&child, &path, depth + 1, ignores)?,
                     Err(_) => self.issue(WorkspaceIssueKind::Read, &path),
                 }
             } else if let Some(file_kind) = file_kind(
@@ -231,7 +253,7 @@ impl Walk<'_> {
             ) {
                 if self.files_left == 0 || self.bytes_left == 0 {
                     self.issue(WorkspaceIssueKind::Limit, &path);
-                    return;
+                    return Ok(());
                 }
                 self.files_left -= 1;
                 let limit = self.result.max_file_bytes.min(self.bytes_left);
@@ -250,6 +272,7 @@ impl Walk<'_> {
                 }
             }
         }
+        Ok(())
     }
 }
 

@@ -1,10 +1,10 @@
 use crate::{
     CandidateStatus, ConfigValue, DiagnosticStatus, DomainBook, Finding, ImpactSlice, KeyId,
     RelativePath, Rule, Scalar, Scenario, ScopeKind, Severity, SliceDirection, Truth,
-    WorkspaceScan,
+    WorkspaceError, WorkspaceScan,
     dotenv::looks_sensitive,
-    workspace::{Inventory, inventory},
-    workspace_scan::{scan_inventory, validate_scenario},
+    workspace::{Inventory, check_cancel, inventory},
+    workspace_scan::{scan_inventory_until, validate_scenario},
 };
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -26,6 +26,7 @@ pub struct RepairRequest<'a> {
 pub enum RepairError {
     Input,
     Analysis,
+    Cancelled,
     Stale,
     Write,
 }
@@ -94,7 +95,17 @@ pub fn preview_repair(
     scenario: &Scenario,
     request: RepairRequest<'_>,
 ) -> Result<RepairReport, RepairError> {
-    build_repair(root, scenario, request).map(|(report, _)| report)
+    preview_repair_until(root, scenario, request, &|| false)
+}
+
+/// Search and reanalyze candidates until the caller requests cancellation.
+pub fn preview_repair_until(
+    root: &Path,
+    scenario: &Scenario,
+    request: RepairRequest<'_>,
+    stop: &dyn Fn() -> bool,
+) -> Result<RepairReport, RepairError> {
+    build_repair_until(root, scenario, request, stop).map(|(report, _)| report)
 }
 
 pub(crate) fn build_repair(
@@ -102,6 +113,16 @@ pub(crate) fn build_repair(
     scenario: &Scenario,
     request: RepairRequest<'_>,
 ) -> Result<(RepairReport, Option<Prepared>), RepairError> {
+    build_repair_until(root, scenario, request, &|| false)
+}
+
+fn build_repair_until(
+    root: &Path,
+    scenario: &Scenario,
+    request: RepairRequest<'_>,
+    stop: &dyn Fn() -> bool,
+) -> Result<(RepairReport, Option<Prepared>), RepairError> {
+    check_cancel(stop).map_err(analysis_error)?;
     validate_scenario(scenario).map_err(|_| RepairError::Input)?;
     request.domain.validate().map_err(|_| RepairError::Input)?;
     if scenario.revision.is_some()
@@ -129,9 +150,10 @@ pub(crate) fn build_repair(
         &scenario.compose_files,
         &scenario.env_files,
         &scenario.limits,
+        stop,
     )
-    .map_err(|_| RepairError::Analysis)?;
-    let before = analyze(working.clone(), scenario, request.rules)?;
+    .map_err(analysis_error)?;
+    let before = analyze(working.clone(), scenario, request.rules, stop)?;
     let rule_id = before
         .findings
         .iter()
@@ -178,6 +200,7 @@ pub(crate) fn build_repair(
     let mut prepared_edits = Vec::new();
     let started = Instant::now();
     for edit in edits {
+        check_cancel(stop).map_err(analysis_error)?;
         if report.candidates.len() == request.max_candidates {
             break;
         }
@@ -190,7 +213,7 @@ pub(crate) fn build_repair(
         let mut next = working.clone();
         let target = next.files.get_mut(path).ok_or(RepairError::Analysis)?;
         target.text.replace_range(edit.range.clone(), &new_line);
-        let after = analyze(next, scenario, request.rules)?;
+        let after = analyze(next, scenario, request.rules, stop)?;
         let values = resolved(&after);
         if rule.satisfied(&values) != Truth::True || rule.applies(&values) != Truth::True {
             continue;
@@ -301,10 +324,19 @@ fn analyze(
     input: Inventory,
     scenario: &Scenario,
     rules: &[Rule],
+    stop: &dyn Fn() -> bool,
 ) -> Result<WorkspaceScan, RepairError> {
-    let mut report = scan_inventory(input, scenario).map_err(|_| RepairError::Analysis)?;
+    let mut report = scan_inventory_until(input, scenario, stop).map_err(analysis_error)?;
     report.add_rules(rules).map_err(|_| RepairError::Analysis)?;
+    check_cancel(stop).map_err(analysis_error)?;
     Ok(report)
+}
+
+fn analysis_error(error: WorkspaceError) -> RepairError {
+    match error {
+        WorkspaceError::Cancelled => RepairError::Cancelled,
+        _ => RepairError::Analysis,
+    }
 }
 
 fn resolved(report: &WorkspaceScan) -> BTreeMap<KeyId, ConfigValue> {

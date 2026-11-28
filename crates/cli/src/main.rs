@@ -242,6 +242,7 @@ fn inspect(root: &Path, scenario: Option<&Path>) -> Result<WorkspaceScan, &'stat
         configwitness_core::WorkspaceError::AnalysisLimit => {
             "The analysis exceeded a resource limit."
         }
+        configwitness_core::WorkspaceError::Cancelled => "Analysis cancelled.",
     })
 }
 
@@ -528,6 +529,7 @@ fn run(command: Command, output: &mut impl Write) -> CommandResult {
                         GitDiffError::Limit => "Git input exceeded a resource limit.",
                         GitDiffError::Scenario => "Unsupported Git comparison scenario.",
                         GitDiffError::Analysis => "Cannot analyze the Git snapshots.",
+                        GitDiffError::Cancelled => "Git comparison cancelled.",
                     }
                 })?;
             match format {

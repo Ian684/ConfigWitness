@@ -1,9 +1,9 @@
-use crate::git_snapshot::Git;
-use crate::workspace_scan::{scan_inventory, validate_scenario};
+use crate::git_snapshot::{Git, check_git_cancel};
+use crate::workspace_scan::{scan_inventory_until, validate_scenario};
 use crate::{
     ConfigValue, DependencyEdge, Finding, GitDiffError, ImpactSlice, KeyId, RelativePath,
     Resolution, ResolutionCandidate, Rule, RuleCode, Scenario, SliceDirection, SourceSpan,
-    SyntaxChange, WorkspaceIssue, WorkspaceScan,
+    SyntaxChange, WorkspaceError, WorkspaceIssue, WorkspaceScan,
 };
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -95,26 +95,52 @@ pub fn diff_git_with_rules(
     scenario: &Scenario,
     rules: &[Rule],
 ) -> Result<SemanticDiff, GitDiffError> {
+    diff_git_with_rules_until(path, base, head, scenario, rules, &|| false)
+}
+
+/// Compare committed snapshots with cancellation checkpoints between Git reads and analysis.
+pub fn diff_git_with_rules_until(
+    path: &Path,
+    base: &str,
+    head: &str,
+    scenario: &Scenario,
+    rules: &[Rule],
+    stop: &dyn Fn() -> bool,
+) -> Result<SemanticDiff, GitDiffError> {
+    check_git_cancel(stop)?;
     validate_scenario(scenario).map_err(|_| GitDiffError::Scenario)?;
     if scenario.revision.is_some() {
         return Err(GitDiffError::Scenario);
     }
     let git = Git::open(path)?;
+    check_git_cancel(stop)?;
     let base_revision = git.revision(base)?;
+    check_git_cancel(stop)?;
     let head_revision = git.revision(head)?;
+    check_git_cancel(stop)?;
     let (syntax, unsupported_syntax_paths) = git.syntax(&base_revision, &head_revision)?;
     let mut selected = scenario.clone();
     selected.revision = Some(base_revision.clone());
-    let mut base = scan_inventory(git.inventory(&base_revision, &selected)?, &selected)
-        .map_err(|_| GitDiffError::Analysis)?;
+    let mut base = scan_inventory_until(
+        git.inventory(&base_revision, &selected, stop)?,
+        &selected,
+        stop,
+    )
+    .map_err(analysis_error)?;
     selected.revision = Some(head_revision.clone());
-    let mut head = scan_inventory(git.inventory(&head_revision, &selected)?, &selected)
-        .map_err(|_| GitDiffError::Analysis)?;
+    let mut head = scan_inventory_until(
+        git.inventory(&head_revision, &selected, stop)?,
+        &selected,
+        stop,
+    )
+    .map_err(analysis_error)?;
     if !rules.is_empty() {
         base.add_rules(rules).map_err(|_| GitDiffError::Analysis)?;
         head.add_rules(rules).map_err(|_| GitDiffError::Analysis)?;
     }
+    check_git_cancel(stop)?;
     let changes = semantic_changes(&base, &head, scenario, &syntax)?;
+    check_git_cancel(stop)?;
     let findings = finding_changes(&base, &head);
     let constraints = constraint_changes(&base.checked_rules, &head.checked_rules)?;
     Ok(SemanticDiff {
@@ -133,6 +159,13 @@ pub fn diff_git_with_rules(
         head_issues: head.issues,
         impact_truncated: changes.impact_truncated,
     })
+}
+
+fn analysis_error(error: WorkspaceError) -> GitDiffError {
+    match error {
+        WorkspaceError::Cancelled => GitDiffError::Cancelled,
+        _ => GitDiffError::Analysis,
+    }
 }
 
 #[derive(Eq, Ord, PartialEq, PartialOrd)]

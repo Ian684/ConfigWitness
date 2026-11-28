@@ -79,7 +79,8 @@
                   "invalid_input",
                   "node_limit",
                   "timeout",
-                  "verification_failed"
+                  "verification_failed",
+                  "cancelled"
                 ]
               },
               {

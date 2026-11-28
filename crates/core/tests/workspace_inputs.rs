@@ -1,8 +1,36 @@
 use configwitness_core::{
     ConfigValue, DiagnosticStatus, RelativePath, RuleCode, Scalar, Scenario, ScopeKind,
-    scan_workspace,
+    scan_workspace, scan_workspace_until,
 };
-use std::path::Path;
+use std::{cell::Cell, path::Path};
+
+#[test]
+fn workspace_cancellation_takes_priority_over_opening_the_root() {
+    let result = scan_workspace_until(
+        Path::new("no-such-workspace"),
+        &Scenario::working_tree(),
+        &|| true,
+    );
+    assert!(matches!(
+        result,
+        Err(configwitness_core::WorkspaceError::Cancelled)
+    ));
+}
+
+#[test]
+fn workspace_scan_unwinds_after_a_cancellation_checkpoint() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/workspace");
+    let calls = Cell::new(0);
+    let result = scan_workspace_until(&root, &Scenario::working_tree(), &|| {
+        calls.set(calls.get() + 1);
+        calls.get() >= 4
+    });
+    assert!(matches!(
+        result,
+        Err(configwitness_core::WorkspaceError::Cancelled)
+    ));
+    assert_eq!(calls.get(), 4);
+}
 
 #[test]
 fn explicit_environment_and_image_metadata_resolve_scoped_sources() {

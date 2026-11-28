@@ -49,7 +49,7 @@ pub use python::{
 };
 pub use repair::{
     RepairCandidate, RepairCost, RepairError, RepairReport, RepairRequest, RepairStatus,
-    preview_repair,
+    preview_repair, preview_repair_until,
 };
 pub use repair_apply::{AppliedRepair, apply_repair};
 pub use report::{AnalysisReport, Coverage, ValueCoverage, coverage};
@@ -68,12 +68,12 @@ pub use scenario_checks::{
 };
 pub use semantic_diff::{
     ConstraintChange, EffectiveChange, FindingChange, FindingTransition, KeyChange, SemanticDiff,
-    diff_git, diff_git_with_rules,
+    diff_git, diff_git_with_rules, diff_git_with_rules_until,
 };
 pub use solver::{
     Assignment, DomainBook, DomainError, DomainVersion, FiniteVariable, SearchBudget, SearchReason,
     SearchReport, SearchStatus, SearchStrategy, Witness, find_counterexamples,
-    find_counterexamples_with_strategy, verify_witness,
+    find_counterexamples_until, find_counterexamples_with_strategy, verify_witness,
 };
 pub use structural::{
     StructuralDocument, StructuralError, StructuralFormat, StructuralKind, StructuralNode,
@@ -82,4 +82,6 @@ pub use structural::{
 pub use workspace::{
     WorkspaceError, WorkspaceFileKind, WorkspaceIssue, WorkspaceIssueKind, read_control_file,
 };
-pub use workspace_scan::{WorkspaceFileSummary, WorkspaceScan, scan_demo, scan_workspace};
+pub use workspace_scan::{
+    WorkspaceFileSummary, WorkspaceScan, scan_demo, scan_workspace, scan_workspace_until,
+};

@@ -1,5 +1,5 @@
 use crate::dockerfile::parse_dockerfile_env_selected;
-use crate::workspace::{Inventory, WorkspaceFile, inventory};
+use crate::workspace::{Inventory, WorkspaceFile, check_cancel, inventory};
 use crate::{
     ConfigValue, Definition, DependencyEdge, DependencyGraph, DependencyKind, EvidenceKind,
     Finding, KeyId, LinkGuard, Platform, PrecedenceRules, PythonCast, PythonReadKind, RelativePath,
@@ -103,6 +103,16 @@ impl Scenario {
 
 /// Read and analyze a selected working tree without executing project code.
 pub fn scan_workspace(root: &Path, scenario: &Scenario) -> Result<WorkspaceScan, WorkspaceError> {
+    scan_workspace_until(root, scenario, &|| false)
+}
+
+/// Scan with cancellation checkpoints between filesystem and analysis operations.
+pub fn scan_workspace_until(
+    root: &Path,
+    scenario: &Scenario,
+    stop: &dyn Fn() -> bool,
+) -> Result<WorkspaceScan, WorkspaceError> {
+    check_cancel(stop)?;
     if scenario.revision.is_some() {
         return Err(WorkspaceError::UnsupportedScenario);
     }
@@ -113,8 +123,9 @@ pub fn scan_workspace(root: &Path, scenario: &Scenario) -> Result<WorkspaceScan,
         &scenario.compose_files,
         &scenario.env_files,
         &scenario.limits,
+        stop,
     )?;
-    scan_inventory(input, scenario)
+    scan_inventory_until(input, scenario, stop)
 }
 
 /// Analyze the embedded synthetic project with the same workspace adapters.
@@ -179,9 +190,18 @@ pub(crate) fn validate_scenario(scenario: &Scenario) -> Result<(), WorkspaceErro
 }
 
 pub(crate) fn scan_inventory(
-    mut input: Inventory,
+    input: Inventory,
     scenario: &Scenario,
 ) -> Result<WorkspaceScan, WorkspaceError> {
+    scan_inventory_until(input, scenario, &|| false)
+}
+
+pub(crate) fn scan_inventory_until(
+    mut input: Inventory,
+    scenario: &Scenario,
+    stop: &dyn Fn() -> bool,
+) -> Result<WorkspaceScan, WorkspaceError> {
+    check_cancel(stop)?;
     if scenario.entrypoint_mode.is_some()
         || scenario.versions.keys().any(|name| {
             !matches!(
@@ -197,6 +217,7 @@ pub(crate) fn scan_inventory(
     }
     let mut analysis = Analysis {
         scenario,
+        stop,
         definitions: Vec::new(),
         rules: PrecedenceRules::new(),
         dependencies: Vec::new(),
@@ -222,13 +243,17 @@ pub(crate) fn scan_inventory(
         _ => Some(BTreeMap::new()),
     };
     if let Some(path) = &scenario.image_metadata_ref {
+        check_cancel(stop)?;
         analysis.metadata(&input.files, path, true, input.max_file_bytes)?;
     }
     if let Some(host) = &host {
+        check_cancel(stop)?;
         analysis.compose(&input.files, host)?;
     }
+    check_cancel(stop)?;
     analysis.collect_runtime_inputs()?;
     for (path, file) in &input.files {
+        check_cancel(stop)?;
         let observed_items = match file.kind {
             WorkspaceFileKind::Python => analysis.python(path, &file.text, input.max_file_bytes)?,
             WorkspaceFileKind::Dockerfile => {
@@ -261,6 +286,7 @@ pub(crate) fn scan_inventory(
             },
         );
     }
+    check_cancel(stop)?;
     let values = resolve_definitions(&analysis.definitions, &analysis.rules, &BTreeSet::new())
         .map_err(|_| WorkspaceError::AnalysisLimit)?;
     let mut output = WorkspaceScan {
@@ -275,13 +301,17 @@ pub(crate) fn scan_inventory(
         example_environment: example_environment.filter(|_| host.is_some()),
         checked_rules: Vec::new(),
     };
+    check_cancel(stop)?;
     output.findings = crate::workspace_findings::findings(&output)?;
+    check_cancel(stop)?;
     output.add_rules(&analysis.rules_to_check)?;
+    check_cancel(stop)?;
     Ok(output)
 }
 
 struct Analysis<'a> {
     scenario: &'a Scenario,
+    stop: &'a dyn Fn() -> bool,
     definitions: Vec<Definition>,
     rules: PrecedenceRules,
     dependencies: Vec<DependencyEdge>,
@@ -364,6 +394,7 @@ impl Analysis<'_> {
         let mut host = BTreeMap::new();
         self.processes.extend(values.processes);
         for (key, value, source) in values.bindings {
+            check_cancel(self.stop)?;
             if key.scope == ScopeKind::HostInterpolation {
                 host.insert(key.name.clone(), value.clone());
             }
@@ -479,6 +510,7 @@ impl Analysis<'_> {
                     },
                 );
                 for (index, binding) in parsed.bindings.into_iter().enumerate() {
+                    check_cancel(self.stop)?;
                     if matches!(binding.value, ConfigValue::Missing {}) {
                         continue;
                     }
@@ -569,6 +601,7 @@ impl Analysis<'_> {
             }
         }
         for (name, service) in document.services {
+            check_cancel(self.stop)?;
             if !service.enabled_by_profiles(&profiles) {
                 continue;
             }
@@ -603,6 +636,7 @@ impl Analysis<'_> {
                 &BTreeSet::new(),
             );
             for (name_key, binding) in service_bindings {
+                check_cancel(self.stop)?;
                 let service_key = key(ScopeKind::Service, &name, &name_key);
                 for source in binding.shadowed {
                     self.add(
@@ -654,6 +688,7 @@ impl Analysis<'_> {
                 }
             }
             for port in service.ports {
+                check_cancel(self.stop)?;
                 let target = key(
                     ScopeKind::Service,
                     &name,
@@ -749,6 +784,7 @@ impl Analysis<'_> {
             self.issue(path, WorkspaceIssueKind::UnsupportedSource);
         }
         for read in document.reads {
+            check_cancel(self.stop)?;
             let Some(name) = read.key else {
                 self.issue(path, WorkspaceIssueKind::UnsupportedSource);
                 continue;
@@ -837,6 +873,7 @@ impl Analysis<'_> {
             count += 1;
         }
         for class in document.settings {
+            check_cancel(self.stop)?;
             if !self.supports("pydantic-settings", "2.10.1") {
                 self.issue(path, WorkspaceIssueKind::Scenario);
                 break;
@@ -846,6 +883,7 @@ impl Analysis<'_> {
             }
             let owner = format!("{path}#{}", class.class_name);
             for field in class.fields {
+                check_cancel(self.stop)?;
                 let settings = key(ScopeKind::AppSettings, &owner, &field.name);
                 let process_keys: Vec<_> = field
                     .environment_names
@@ -957,6 +995,7 @@ impl Analysis<'_> {
             self.issue(path, WorkspaceIssueKind::UnsupportedSource);
         }
         for (name, binding) in environment.environment {
+            check_cancel(self.stop)?;
             self.add(
                 key(ScopeKind::ContainerRuntime, path.as_str(), &name),
                 binding.value,

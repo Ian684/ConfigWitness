@@ -11,4 +11,6 @@ The P4 additions read explicit host/process and image environment metadata, anal
 
 Development archives are in `dist/` beside `SHA256SUMS`. Both extracted executables ran doctor, demo and witness search. The packaged Windows executable's benchmark records approximately 17.9 ms for 1k settings and 95.9 ms for 10k. Each case has five repetitions.
 
-Next local task: extend Studio cancellation through collection and analysis. V1 release also requires a native macOS dry-run, broader independent rule fixtures and the remaining UI and research gates. Publication approval remains open.
+Studio now uses cooperative cancellation for workspace scans, scenario comparisons, Git comparisons, finite-domain search and repair preview. On Windows, the current gate passed 68 Rust tests, strict Clippy and schema validation. Both loopback Studio tests passed with the pinned Docker replay enabled after the engine became available.
+
+Next local task: automate Studio browser acceptance and cover the remaining scenario editing flows. V1 release also requires a native macOS dry-run, broader independent rule fixtures and the remaining research gates. Publication approval remains open.

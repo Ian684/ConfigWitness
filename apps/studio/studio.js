@@ -67,11 +67,11 @@ function inspect(title, content) {
   side.hidden = false;
   side.replaceChildren(element("h2",{},title),content,button(tr("Close","關閉"), () => {side.hidden=true;}, {class:"secondary"}));
 }
-function status(message, bad = false) {
+function status(message, bad = false, canCancel = true) {
   const line = byId("status");
   line.dataset.error = String(bad);
   line.textContent = message;
-  if (S.job) line.append(" ", button(tr("Cancel","取消"), () => cancel().catch((error) => status(error.message,true))));
+  if (S.job && canCancel) line.append(" ", button(tr("Cancel","取消"), () => cancel().catch((error) => status(error.message,true))));
 }
 async function api(path, method = "GET", body) {
   const headers = {"Authorization":"Bearer " + session};
@@ -101,9 +101,15 @@ async function runJob(path, body, success) {
         render();
         return;
       }
-      if (job.status !== "running") {
+      if (job.status === "cancelling") {
+        status(tr("Cancelling analysis","正在取消分析"), false, false);
+      } else if (job.status === "cancelled") {
         S.job = null;
-        status(job.error || job.status, job.status !== "cancelled");
+        status(tr("Analysis cancelled","已取消分析"));
+        return;
+      } else if (job.status !== "running") {
+        S.job = null;
+        status(job.error || tr("Analysis timed out","分析逾時"), true);
         return;
       }
       await new Promise((resolve) => window.setTimeout(resolve, 220));

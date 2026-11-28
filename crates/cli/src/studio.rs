@@ -2,8 +2,9 @@ use crate::{CommandResult, load_rules, load_scenario, read_input, studio_http};
 use clap::Args;
 use configwitness_core::{
     AnalysisReport, CoverageEvidence, DomainBook, DriftPolicy, RelativePath, RepairRequest, Rule,
-    RuleBook, Scenario, SearchBudget, WorkspaceScan, apply_repair, coverage, diff_git_with_rules,
-    find_counterexamples, preview_repair, sarif_report, scan_demo, scan_workspace,
+    RuleBook, Scenario, SearchBudget, WorkspaceScan, apply_repair, coverage,
+    diff_git_with_rules_until, find_counterexamples_until, preview_repair_until, sarif_report,
+    scan_demo, scan_workspace_until,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -15,7 +16,7 @@ use std::{
     path::PathBuf,
     sync::{
         Arc, Mutex,
-        atomic::{AtomicUsize, Ordering},
+        atomic::{AtomicBool, AtomicUsize, Ordering},
     },
     thread,
     time::{Duration, Instant},
@@ -77,11 +78,13 @@ struct Store {
 struct Job {
     started: Instant,
     deadline: Duration,
+    cancel: Arc<AtomicBool>,
     status: JobStatus,
 }
 
 enum JobStatus {
     Running,
+    Cancelling,
     Cancelled,
     TimedOut,
     Failed,
@@ -334,87 +337,99 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
             Ok(record) => (200, record),
             Err(_) => unavailable(),
         },
-        ("POST", "analyses") => submit::<ScanInput>(studio, &request.body, |studio, input| {
-            if let Some(profiles) = input.profiles {
-                if !matches!(input.workspace, Target::Local)
-                    || profiles.len() > 24
-                    || profiles.iter().any(|profile| {
-                        profile.is_empty()
-                            || profile.len() > 64
-                            || !profile.bytes().all(|byte| {
-                                byte.is_ascii_alphanumeric()
-                                    || matches!(byte, b'-' | b'_' | b'.' | b'*')
-                            })
-                    })
-                {
-                    return Err(());
+        ("POST", "analyses") => {
+            submit::<ScanInput>(studio, &request.body, |studio, input, stop| {
+                if let Some(profiles) = input.profiles {
+                    if !matches!(input.workspace, Target::Local)
+                        || profiles.len() > 24
+                        || profiles.iter().any(|profile| {
+                            profile.is_empty()
+                                || profile.len() > 64
+                                || !profile.bytes().all(|byte| {
+                                    byte.is_ascii_alphanumeric()
+                                        || matches!(byte, b'-' | b'_' | b'.' | b'*')
+                                })
+                        })
+                    {
+                        return Err(());
+                    }
+                    let mut scenario = studio.scenario.clone();
+                    scenario.profiles = profiles;
+                    studio
+                        .analyze_local(&scenario, stop)
+                        .map(Completed::Analysis)
+                } else {
+                    studio
+                        .analysis(input.workspace, stop)
+                        .map(Completed::Analysis)
                 }
-                let mut scenario = studio.scenario.clone();
-                scenario.profiles = profiles;
-                studio.analyze_local(&scenario).map(Completed::Analysis)
-            } else {
-                studio.analysis(input.workspace).map(Completed::Analysis)
-            }
-        }),
+            })
+        }
         ("POST", "scenario-comparison") => {
-            submit::<CompareInput>(studio, &request.body, |studio, _| {
+            submit::<CompareInput>(studio, &request.body, |studio, _, stop| {
                 let (scenario, policy) = studio.comparison.as_ref().ok_or(())?;
-                let before = studio.analyze_local(&studio.scenario)?;
-                let after = studio.analyze_local(scenario)?;
+                let before = studio.analyze_local(&studio.scenario, stop)?;
+                let after = studio.analyze_local(scenario, stop)?;
                 let compared = policy.evaluate(&before, &after).map_err(|_| ())?;
                 serde_json::to_value(compared)
                     .map(Completed::Json)
                     .map_err(|_| ())
             })
         }
-        ("POST", "diff") => submit::<DiffInput>(studio, &request.body, |studio, input| {
+        ("POST", "diff") => submit::<DiffInput>(studio, &request.body, |studio, input, stop| {
             let root = studio.root.as_ref().ok_or(())?;
-            let diff = diff_git_with_rules(
+            let diff = diff_git_with_rules_until(
                 root,
                 &input.base,
                 &input.head,
                 &studio.scenario,
                 &studio.rules,
+                stop,
             )
             .map_err(|_| ())?;
             serde_json::to_value(diff)
                 .map(Completed::Json)
                 .map_err(|_| ())
         }),
-        ("POST", "witnesses") => submit::<WitnessInput>(studio, &request.body, |studio, input| {
-            studio.witness(input).map(Completed::Json)
-        }),
-        ("POST", "repairs") => submit::<RepairInput>(studio, &request.body, |studio, input| {
-            let root = studio.root.as_ref().ok_or(())?;
-            let domain = studio.domain.as_ref().ok_or(())?;
-            let allowed = input
-                .allowed
-                .into_iter()
-                .map(RelativePath::new)
-                .collect::<Result<Vec<_>, _>>()
+        ("POST", "witnesses") => {
+            submit::<WitnessInput>(studio, &request.body, |studio, input, stop| {
+                studio.witness(input, stop).map(Completed::Json)
+            })
+        }
+        ("POST", "repairs") => {
+            submit::<RepairInput>(studio, &request.body, |studio, input, stop| {
+                let root = studio.root.as_ref().ok_or(())?;
+                let domain = studio.domain.as_ref().ok_or(())?;
+                let allowed = input
+                    .allowed
+                    .into_iter()
+                    .map(RelativePath::new)
+                    .collect::<Result<Vec<_>, _>>()
+                    .map_err(|_| ())?;
+                let plan = preview_repair_until(
+                    root,
+                    &studio.scenario,
+                    RepairRequest {
+                        rules: &studio.rules,
+                        rule_id: &input.rule_id,
+                        domain,
+                        allowed: &allowed,
+                        max_candidates: 3,
+                    },
+                    stop,
+                )
                 .map_err(|_| ())?;
-            let plan = preview_repair(
-                root,
-                &studio.scenario,
-                RepairRequest {
-                    rules: &studio.rules,
-                    rule_id: &input.rule_id,
-                    domain,
-                    allowed: &allowed,
-                    max_candidates: 3,
-                },
-            )
-            .map_err(|_| ())?;
-            serde_json::to_value(plan)
-                .map(Completed::Json)
-                .map_err(|_| ())
-        }),
+                serde_json::to_value(plan)
+                    .map(Completed::Json)
+                    .map_err(|_| ())
+            })
+        }
         ("POST", "repairs/apply") => apply_candidate(studio, &request.body),
         ("POST", "replay") if studio.allow_demo_replay => submit_limit::<ReplayInput>(
             studio,
             &request.body,
             Duration::from_secs(140),
-            |studio, input| {
+            |studio, input, _| {
                 if !input.confirmed {
                     return Err(());
                 }
@@ -475,22 +490,27 @@ fn apply_candidate(studio: &Studio, body: &[u8]) -> (u16, Value) {
 }
 
 impl Studio {
-    fn analysis(&self, target: Target) -> Result<WorkspaceScan, ()> {
+    fn analysis(&self, target: Target, stop: &dyn Fn() -> bool) -> Result<WorkspaceScan, ()> {
         match target {
             Target::Demo => scan_demo().map_err(|_| ()),
-            Target::Local => self.analyze_local(&self.scenario),
+            Target::Local => self.analyze_local(&self.scenario, stop),
         }
     }
 
-    fn analyze_local(&self, scenario: &Scenario) -> Result<WorkspaceScan, ()> {
-        let mut scan = scan_workspace(self.root.as_ref().ok_or(())?, scenario).map_err(|_| ())?;
+    fn analyze_local(
+        &self,
+        scenario: &Scenario,
+        stop: &dyn Fn() -> bool,
+    ) -> Result<WorkspaceScan, ()> {
+        let mut scan =
+            scan_workspace_until(self.root.as_ref().ok_or(())?, scenario, stop).map_err(|_| ())?;
         if !self.rules.is_empty() {
             scan.add_rules(&self.rules).map_err(|_| ())?;
         }
         Ok(scan)
     }
 
-    fn witness(&self, input: WitnessInput) -> Result<Value, ()> {
+    fn witness(&self, input: WitnessInput, stop: &dyn Fn() -> bool) -> Result<Value, ()> {
         let max_results = input.max_results.unwrap_or(1);
         let timeout = input.timeout.unwrap_or(3);
         if !(1..=10).contains(&max_results) || !(1..=15).contains(&timeout) {
@@ -517,7 +537,7 @@ impl Studio {
                     .filter(|rule| input.rule_id.as_ref().is_none_or(|id| &rule.id == id))
                     .ok_or(())?;
                 (
-                    find_counterexamples(rule, &domain, &BTreeMap::new(), budget),
+                    find_counterexamples_until(rule, &domain, &BTreeMap::new(), budget, stop),
                     "synthetic-cache".to_owned(),
                     None,
                     true,
@@ -530,14 +550,14 @@ impl Studio {
                     .iter()
                     .find(|rule| input.rule_id.as_ref().is_none_or(|id| &rule.id == id))
                     .ok_or(())?;
-                let report = self.analysis(Target::Local)?;
+                let report = self.analysis(Target::Local, stop)?;
                 let values = report
                     .values
                     .into_iter()
                     .map(|value| (value.key, value.value))
                     .collect();
                 (
-                    find_counterexamples(rule, domain, &values, budget),
+                    find_counterexamples_until(rule, domain, &values, budget, stop),
                     report.scenario_id,
                     Some(report.analysis_id),
                     false,
@@ -554,7 +574,7 @@ impl Studio {
 fn submit<T: for<'de> Deserialize<'de> + Send + 'static>(
     studio: &Arc<Studio>,
     body: &[u8],
-    work: impl FnOnce(&Studio, T) -> Result<Completed, ()> + Send + 'static,
+    work: impl FnOnce(&Studio, T, &dyn Fn() -> bool) -> Result<Completed, ()> + Send + 'static,
 ) -> (u16, Value) {
     submit_limit(studio, body, JOB_DEADLINE, work)
 }
@@ -563,7 +583,7 @@ fn submit_limit<T: for<'de> Deserialize<'de> + Send + 'static>(
     studio: &Arc<Studio>,
     body: &[u8],
     deadline: Duration,
-    work: impl FnOnce(&Studio, T) -> Result<Completed, ()> + Send + 'static,
+    work: impl FnOnce(&Studio, T, &dyn Fn() -> bool) -> Result<Completed, ()> + Send + 'static,
 ) -> (u16, Value) {
     let Ok(input) = serde_json::from_slice(body) else {
         return (400, json!({"error":"Invalid arguments"}));
@@ -575,11 +595,9 @@ fn submit_limit<T: for<'de> Deserialize<'de> + Send + 'static>(
         return (409, json!({"error":"Two analyses are already running"}));
     }
     if store.jobs.len() >= 12 {
-        let Some(oldest) = store
-            .jobs
-            .iter()
-            .find_map(|(id, job)| (!matches!(job.status, JobStatus::Running)).then_some(*id))
-        else {
+        let Some(oldest) = store.jobs.iter().find_map(|(id, job)| {
+            (!matches!(job.status, JobStatus::Running | JobStatus::Cancelling)).then_some(*id)
+        }) else {
             return unavailable();
         };
         store.jobs.remove(&oldest);
@@ -587,18 +605,29 @@ fn submit_limit<T: for<'de> Deserialize<'de> + Send + 'static>(
     store.sequence += 1;
     let id = store.sequence;
     store.running += 1;
+    let started = Instant::now();
+    let cancel = Arc::new(AtomicBool::new(false));
     store.jobs.insert(
         id,
         Job {
-            started: Instant::now(),
+            started,
             deadline,
+            cancel: Arc::clone(&cancel),
             status: JobStatus::Running,
         },
     );
     drop(store);
     let worker = Arc::clone(studio);
     if thread::Builder::new()
-        .spawn(move || finish(&worker, id, work(&worker, input)))
+        .spawn(move || {
+            let stop = || cancel.load(Ordering::Relaxed) || started.elapsed() >= deadline;
+            let outcome = if stop() {
+                Err(())
+            } else {
+                work(&worker, input, &stop)
+            };
+            finish(&worker, id, outcome);
+        })
         .is_err()
     {
         finish(studio, id, Err(()));
@@ -615,10 +644,9 @@ fn finish(studio: &Studio, id: u64, outcome: Result<Completed, ()>) {
     let Some(job) = store.jobs.get(&id) else {
         return;
     };
-    if !matches!(job.status, JobStatus::Running) {
-        return;
-    }
-    let status = if job.started.elapsed() > job.deadline {
+    let status = if matches!(job.status, JobStatus::Cancelling) {
+        JobStatus::Cancelled
+    } else if job.started.elapsed() >= job.deadline {
         JobStatus::TimedOut
     } else {
         match outcome {
@@ -639,21 +667,27 @@ fn finish(studio: &Studio, id: u64, outcome: Result<Completed, ()>) {
 }
 
 fn job_status(studio: &Studio, verb: &str, id: u64) -> (u16, Value) {
+    if !matches!(verb, "GET" | "DELETE") {
+        return missing();
+    }
     let Ok(mut store) = studio.store.lock() else {
         return unavailable();
     };
     let Some(job) = store.jobs.get_mut(&id) else {
         return missing();
     };
-    if verb == "DELETE" && matches!(job.status, JobStatus::Running) {
-        job.status = JobStatus::Cancelled;
-    } else if !matches!(verb, "GET" | "DELETE") {
-        return missing();
-    } else if matches!(job.status, JobStatus::Running) && job.started.elapsed() > job.deadline {
-        job.status = JobStatus::TimedOut;
+    if matches!(job.status, JobStatus::Running) {
+        if job.started.elapsed() >= job.deadline {
+            return (200, json!({"status":"timeout"}));
+        }
+        if verb == "DELETE" {
+            job.cancel.store(true, Ordering::Relaxed);
+            job.status = JobStatus::Cancelling;
+        }
     }
     let result = match &job.status {
         JobStatus::Running => json!({"status":"running"}),
+        JobStatus::Cancelling => json!({"status":"cancelling"}),
         JobStatus::Complete(result) => json!({"status":"complete","result":result.as_ref()}),
         JobStatus::Cancelled => json!({"status":"cancelled"}),
         JobStatus::TimedOut => json!({"status":"timeout"}),
@@ -717,4 +751,66 @@ fn unavailable() -> (u16, Value) {
 }
 fn missing() -> (u16, Value) {
     (404, json!({"error":"Unknown resource"}))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::mpsc;
+
+    #[test]
+    fn cancellation_reaches_the_worker_before_releasing_its_slot() {
+        let studio = Arc::new(Studio {
+            host: String::new(),
+            origin: String::new(),
+            token: String::new(),
+            root: None,
+            scenario: Scenario::working_tree(),
+            rules: Vec::new(),
+            domain: None,
+            observations: None,
+            comparison: None,
+            allow_repair_apply: false,
+            allow_demo_replay: false,
+            wsl_distro: None,
+            store: Mutex::default(),
+            connections: AtomicUsize::new(0),
+        });
+        let limit = Duration::from_secs(5);
+        let (ready, started) = mpsc::channel();
+        let (observed, acknowledged) = mpsc::channel();
+        let (release, released) = mpsc::channel();
+        let (code, response) = submit::<CompareInput>(&studio, b"{}", move |_, _, stop| {
+            ready.send(()).map_err(|_| ())?;
+            let start = Instant::now();
+            while !stop() {
+                if start.elapsed() >= limit {
+                    return Err(());
+                }
+                thread::sleep(Duration::from_millis(1));
+            }
+            observed.send(()).map_err(|_| ())?;
+            released.recv_timeout(limit).map_err(|_| ())?;
+            Ok(Completed::Json(json!({"discard":true})))
+        });
+        assert_eq!(code, 202);
+        let id = response["job_id"].as_u64().unwrap();
+        started.recv_timeout(limit).unwrap();
+        assert_eq!(job_status(&studio, "DELETE", id).1["status"], "cancelling");
+        acknowledged.recv_timeout(limit).unwrap();
+        assert_eq!(job_status(&studio, "GET", id).1["status"], "cancelling");
+        assert_eq!(studio.store.lock().unwrap().running, 1);
+        release.send(()).unwrap();
+        let start = Instant::now();
+        loop {
+            let (_, response) = job_status(&studio, "GET", id);
+            if response["status"] == "cancelled" {
+                assert!(response.get("result").is_none());
+                assert_eq!(studio.store.lock().unwrap().running, 0);
+                break;
+            }
+            assert!(start.elapsed() < limit, "worker did not finish");
+            thread::sleep(Duration::from_millis(1));
+        }
+    }
 }

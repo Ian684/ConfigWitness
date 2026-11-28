@@ -256,6 +256,23 @@ fn git_diff_distinguishes_comment_only_changes_from_effective_values() {
         item["path"] == "binary.json" && item["binary"] == true && item["base_mode"] == "000000"
     }));
     assert_eq!(git(&["status", "--porcelain"]), dirty_state);
+    let checkpoints = std::cell::Cell::new(0);
+    let cancelled = configwitness_core::diff_git_with_rules_until(
+        &fixture.0,
+        "HEAD~1",
+        "HEAD",
+        &configwitness_core::Scenario::working_tree(),
+        &[],
+        &|| {
+            checkpoints.set(checkpoints.get() + 1);
+            checkpoints.get() >= 7
+        },
+    );
+    assert!(matches!(
+        cancelled,
+        Err(configwitness_core::GitDiffError::Cancelled)
+    ));
+    assert_eq!(git(&["status", "--porcelain"]), dirty_state);
     assert_eq!(
         std::fs::read_to_string(fixture_env).unwrap(),
         "HOST_PORT=1234\n"

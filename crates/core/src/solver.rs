@@ -82,6 +82,7 @@ pub enum SearchReason {
     InvalidInput,
     NodeLimit,
     Timeout,
+    Cancelled,
     VerificationFailed,
 }
 
@@ -191,6 +192,28 @@ pub fn find_counterexamples_with_strategy(
     budget: SearchBudget,
     strategy: SearchStrategy,
 ) -> SearchReport {
+    search_counterexamples(rule, domain, baseline, budget, strategy, &|| false)
+}
+
+/// Search the full domain and check for cancellation before visiting each node.
+pub fn find_counterexamples_until(
+    rule: &Rule,
+    domain: &DomainBook,
+    baseline: &BTreeMap<KeyId, ConfigValue>,
+    budget: SearchBudget,
+    stop: &dyn Fn() -> bool,
+) -> SearchReport {
+    search_counterexamples(rule, domain, baseline, budget, SearchStrategy::Full, stop)
+}
+
+fn search_counterexamples(
+    rule: &Rule,
+    domain: &DomainBook,
+    baseline: &BTreeMap<KeyId, ConfigValue>,
+    budget: SearchBudget,
+    strategy: SearchStrategy,
+    stop: &dyn Fn() -> bool,
+) -> SearchReport {
     let failed = |reason| SearchReport {
         rule_id: rule.id.clone(),
         status: SearchStatus::Unknown,
@@ -278,6 +301,7 @@ pub fn find_counterexamples_with_strategy(
         extension,
         model,
         budget,
+        stop,
         started: Instant::now(),
         nodes: 0,
         feasible: false,
@@ -328,6 +352,7 @@ struct Search<'a> {
     extension: Vec<Assignment>,
     model: BTreeMap<KeyId, ConfigValue>,
     budget: SearchBudget,
+    stop: &'a dyn Fn() -> bool,
     started: Instant,
     nodes: usize,
     feasible: bool,
@@ -339,6 +364,10 @@ struct Search<'a> {
 
 impl Search<'_> {
     fn visit(&mut self, level: usize, cost: u64) {
+        if (self.stop)() {
+            self.interrupted = Some(SearchReason::Cancelled);
+            return;
+        }
         if self.nodes >= self.budget.max_nodes {
             self.interrupted = Some(SearchReason::NodeLimit);
             return;

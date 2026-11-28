@@ -21,6 +21,15 @@ pub enum GitDiffError {
     Limit,
     Scenario,
     Analysis,
+    Cancelled,
+}
+
+pub(crate) fn check_git_cancel(stop: &dyn Fn() -> bool) -> Result<(), GitDiffError> {
+    if stop() {
+        Err(GitDiffError::Cancelled)
+    } else {
+        Ok(())
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -222,7 +231,9 @@ impl<'a> Git<'a> {
         &self,
         oid: &str,
         scenario: &Scenario,
+        stop: &dyn Fn() -> bool,
     ) -> Result<Inventory, GitDiffError> {
+        check_git_cancel(stop)?;
         let tree = self.read(
             &["ls-tree", "-r", "-t", "-l", "-z", "--full-tree", oid],
             16 * 1024 * 1024,
@@ -235,6 +246,7 @@ impl<'a> Git<'a> {
         let mut entries = BTreeMap::new();
         let mut found_root = scenario.root.is_none();
         for field in nul_fields(&tree)? {
+            check_git_cancel(stop)?;
             let (metadata, raw_path) = field.split_at(
                 field
                     .iter()
@@ -274,7 +286,7 @@ impl<'a> Git<'a> {
         {
             return Err(GitDiffError::Scenario);
         }
-        Snapshot::new(self, entries, inventory, scenario)?.read()
+        Snapshot::new(self, entries, inventory, scenario)?.read(stop)
     }
 }
 
@@ -496,11 +508,12 @@ impl<'a> Snapshot<'a> {
         )
     }
 
-    fn read(mut self) -> Result<Inventory, GitDiffError> {
+    fn read(mut self, stop: &dyn Fn() -> bool) -> Result<Inventory, GitDiffError> {
         let paths = self.entries.keys().cloned().collect::<Vec<_>>();
         let selected = self.scenario.compose_files.iter().collect::<BTreeSet<_>>();
         let selected_env = self.scenario.env_files.iter().collect::<BTreeSet<_>>();
         for path in paths {
+            check_git_cancel(stop)?;
             let (dirs, name) = path
                 .as_str()
                 .rsplit_once('/')
