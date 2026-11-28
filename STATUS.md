@@ -35,4 +35,6 @@ CW009 now recognizes required inputs evaluated before Compose overrides and prof
 
 Declared rules now include the selected or contending configuration sources in JSON and SARIF. Four CW005 comparisons verified a matching port, a host-only mapping change, an internal mismatch, and undisclosed input. Moving a definition updated the evidence and preserved the finding identity. The Compose and Pydantic suites passed 43 tests together, and the Windows gate and Edge smoke passed.
 
-Next local task: expand CW006 and CW007 controls, cyclic dependency coverage, and the independent holdout. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.
+Nine new CW006 and CW007 controls cover active and inactive features, known and undisclosed inputs, and container ports versus host mappings. Together the pinned Compose and Pydantic suites passed 52 tests. Native Linux passed 70 Rust tests and the Studio API passed both tests with Docker replay.
+
+Next local task: sharpen CW008 and CW010 acceptance, then extend cycle coverage and independent holdout cases. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.

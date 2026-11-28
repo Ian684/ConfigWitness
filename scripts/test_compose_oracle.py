@@ -343,6 +343,76 @@ def test_cw005_declared_service_contract_has_scoped_evidence(compose, tmp_path, 
         assert {span["path"] for span in moved["sources"]} == {"metadata.json", "compose-1.json"}
 
 
+@pytest.mark.parametrize(
+    "flag,backend,expected",
+    [("on", {"BACKEND": "cache"}, None),
+     ("on", {"BACKEND": None}, "proven_in_model"),
+     ("off", {"BACKEND": None}, None),
+     (None, {"BACKEND": None}, "inconclusive"),
+     ("on", {}, "inconclusive")],
+    ids=["satisfied", "reachable-missing", "inactive", "unknown-guard", "undisclosed-backend"],
+)
+def test_cw006_feature_requirement_follows_the_compose_guard(compose, tmp_path, flag, backend, expected):
+    environment = {**backend}
+    if flag is not None:
+        environment["FEATURE"] = flag
+    reference = compose([spec(environment)])
+    assert reference.returncode == 0, reference.stderr
+    rendered = json.loads(reference.stdout)["services"]["api"].get("environment", {})
+    assert rendered.get("FEATURE") == flag
+    assert rendered.get("BACKEND") == backend.get("BACKEND")
+
+    feature = {"scope": "service", "owner": "api", "name": "FEATURE"}
+    dependency = {"scope": "service", "owner": "api", "name": "BACKEND"}
+    rule = {"id": "enabled-feature-needs-backend", "code": "CW006", "severity": "error", "when": {
+        "op": "compare", "operation": "equal", "left": {"kind": "key", "key": feature},
+        "right": {"kind": "literal", "value": {"type": "string", "value": "on"}},
+    }, "requires": {"op": "exists", "key": dependency}}
+    report = scan_compose_fixture(tmp_path, rules=[rule])
+    findings = [finding for finding in report["findings"] if finding["rule"] == "CW006"]
+    assert [finding["status"] for finding in findings] == ([expected] if expected else [])
+    if expected:
+        assert all(key in findings[0]["keys"] for key in (feature, dependency))
+        assert any(span["path"] == "compose-0.json" for span in findings[0]["sources"])
+
+
+@pytest.mark.parametrize(
+    "published,destination,expected",
+    [("9080", "8080", None), ("9180", "8080", None), ("9080", "9080", "proven_in_model"),
+     (None, "8080", "inconclusive")],
+    ids=["same-network-port", "host-port-moves", "client-uses-host-port", "undisclosed-target"],
+)
+def test_cw007_declared_connection_contract_uses_internal_port(compose, tmp_path, published, destination, expected):
+    model = spec({}, **({"ports": [f"{published}:8080"]} if published is not None else {}))
+    model["services"]["client"] = {"image": "synthetic:test", "environment": {"DESTINATION_PORT": destination}}
+    reference = compose([model])
+    assert reference.returncode == 0, reference.stderr
+    services = json.loads(reference.stdout)["services"]
+    client_port = services["client"]["environment"]["DESTINATION_PORT"]
+    targets = services["api"].get("ports", [])
+    if targets:
+        assert targets[0]["published"] == published
+        assert (int(client_port) != targets[0]["target"]) == (expected == "proven_in_model")
+    else:
+        assert expected == "inconclusive"
+
+    target = {"scope": "service", "owner": "api", "name": "port/tcp/8080"}
+    client = {"scope": "service", "owner": "client", "name": "DESTINATION_PORT"}
+    rule = {"id": "client-connects-to-container-port", "code": "CW007", "severity": "error", "requires": {
+        "op": "and", "terms": [
+            {"op": "exists", "key": target},
+            {"op": "one_of", "value": {"kind": "key", "key": client},
+             "allowed": [{"type": "string", "value": "8080"}]},
+        ],
+    }}
+    report = scan_compose_fixture(tmp_path, rules=[rule])
+    findings = [finding for finding in report["findings"] if finding["rule"] == "CW007"]
+    assert [finding["status"] for finding in findings] == ([expected] if expected else [])
+    if expected:
+        assert all(key in findings[0]["keys"] for key in (target, client))
+        assert len(findings[0]["sources"]) == (2 if targets else 1)
+
+
 def test_port_scope_and_separate_host_environment(compose):
     result = compose([spec({"PORT": "8080"}, ports=["9090:8080"])], {"HOST_ONLY": "synthetic"})
     assert result.returncode == 0, result.stderr
