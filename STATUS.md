@@ -43,4 +43,6 @@ CW004 cycle diagnostics preserve a proven inner cycle when unresolved guards can
 
 E02 now has a frozen 16-case CW004 holdout across published ports, environment file selection, and profile selection. The pinned Compose run agreed with 15 frozen labels. Among 12 supported agreed cases, the scanner had seven true positives, no false positives, and two inconclusive clean cases. The evaluator exited 2 because the remaining nested profile case disagreed with the frozen label. Both receipts preserve the disagreement and the second corrects span scoring against the actual file bytes. The product rules and fixture labels did not change between runs.
 
-Next local task: measure configuration dependency density and repeatable results at 1k and 10k keys. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.
+E08 full-scan density measurement passed all 30 exact-result checks across 100, 1k and 10k keys. The Windows release build met the configured time and memory goals. At 10k keys, one and six references per binding had median times of 89.9 ms and 156.0 ms. Both the failed generator run and verified receipt are retained.
+
+Next local task: compare incremental core resolution with full recomputation by dependency density and edit reach. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.

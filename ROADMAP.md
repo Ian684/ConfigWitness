@@ -14,5 +14,5 @@ The phase gates and acceptance thresholds are defined in AGENTS.md §§10–13.
 | P7 ✓ | Windows and Ubuntu-D offline install, CLI quickstart and redacted reports |
 | P8 partial | Loopback Studio, ten-view browser smoke, cooperative cancellation, policy-based draft comparison and editable finite domains verified. Layout, accessibility QA and CLI scenario interchange remain open. |
 | P9 partial | VSIX, MCP and SDK smoke verified; hosted Actions and complete integration acceptance open |
-| P10 partial | Raw Windows timings and solver projection comparison; holdout and macOS open |
+| P10 partial | Raw solver, holdout and full-scan density results recorded. Incremental timing, complete evaluation and macOS remain open. |
 | P11 partial | Verified Windows, Linux and VSIX development archives; macOS and full release acceptance open |
