@@ -43,3 +43,7 @@ Host and image environment sources enter the analysis as selected metadata. A pr
 ## ADR-009 · 2026-11-28 · Wait for Studio jobs to stop before releasing capacity
 
 The job controller shares a cancellation signal and deadline with read-only workers. File collection, analysis, Git snapshot iteration, solver search and repair previews check the signal at bounded work boundaries. Studio discards a cancelled job's output and frees its slot when the worker returns. In-progress fixed-fixture Docker replay keeps its slot until its bounded cleanup completes.
+
+## ADR-010 · 2026-11-28 · Keep draft analyses independent of launch observations
+
+Studio copies the editable source selectors from the launch scenario. Preview runs inside the launch workspace with its scan limits and secret policy. It creates a separate analysis and holds the draft in the browser session. Only a scan of the launch scenario can receive the attached runtime observations. Drafts and profile overrides may share the same scenario ID while using different inputs.

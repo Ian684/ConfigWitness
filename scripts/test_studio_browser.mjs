@@ -131,11 +131,15 @@ try {
       if (node && node.getClientRects().length) { node.click(); return true; }
     }, selector, label), "button " + label
   );
-  const field = (selector, value, event = "change") => evaluate((selector, value, event) => {
-    const input = document.querySelector(selector);
-    input.value = value;
-    input.dispatchEvent(new Event(event, {bubbles:true}));
-  }, selector, value, event);
+  const field = (selector, value, event = "change") => waitFor(
+    () => evaluate((selector, value, event) => {
+      const input = document.querySelector(selector);
+      if (!input) return false;
+      input.value = value;
+      input.dispatchEvent(new Event(event, {bubbles:true}));
+      return true;
+    }, selector, value, event), "field " + selector
+  );
   const page = async (name) => {
     await click("#navigation button", name);
     await contains("h1", name);
@@ -177,6 +181,12 @@ try {
   await contains("#main", "Executed combinations");
   await click("#main button", "Compare configured scenarios");
   await contains("#main", "CW008");
+  await click("#main button", "Copy launch scenario");
+  await field('input[aria-label="Scenario ID"]', "review-draft", "input");
+  await click("#main button", "Analyze draft");
+  await contains("#main", "Draft result");
+  await contains("#main", "review-draft");
+  assert(!(await evaluate(() => document.querySelector(".hero").textContent.includes("review-draft"))));
   await page("Benchmark & Replay");
   await contains("#main", "No replay receipt in this session.");
   const evidence = JSON.parse(await readFile(join(root, "benchmarks", "raw", "repair-replay-windows-wsl-20261128.json"), "utf8"));

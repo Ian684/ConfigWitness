@@ -6,7 +6,7 @@ use configwitness_core::{
     diff_git_with_rules_until, find_counterexamples_until, preview_repair_until, sarif_report,
     scan_demo, scan_workspace_until,
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{
     collections::BTreeMap,
@@ -72,7 +72,17 @@ struct Store {
     sequence: u64,
     running: usize,
     jobs: BTreeMap<u64, Job>,
-    analyses: BTreeMap<u64, Arc<WorkspaceScan>>,
+    analyses: BTreeMap<u64, Arc<StoredAnalysis>>,
+}
+
+struct StoredAnalysis {
+    scan: WorkspaceScan,
+    source: AnalysisSource,
+}
+
+enum AnalysisSource {
+    LaunchScenario,
+    SeparateScenario,
 }
 
 struct Job {
@@ -92,8 +102,14 @@ enum JobStatus {
 }
 
 enum Completed {
-    Analysis(WorkspaceScan),
+    Analysis(Arc<StoredAnalysis>),
     Json(Value),
+}
+
+impl Completed {
+    fn analysis(scan: WorkspaceScan, source: AnalysisSource) -> Self {
+        Self::Analysis(Arc::new(StoredAnalysis { scan, source }))
+    }
 }
 
 #[derive(Deserialize)]
@@ -108,6 +124,53 @@ enum Target {
 struct ScanInput {
     workspace: Target,
     profiles: Option<Vec<String>>,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct ScenarioDraft {
+    id: String,
+    profiles: Vec<String>,
+    compose_files: Vec<RelativePath>,
+    env_files: Vec<RelativePath>,
+    environment_ref: Option<RelativePath>,
+    image_metadata_ref: Option<RelativePath>,
+}
+
+impl ScenarioDraft {
+    fn from_base(base: &Scenario) -> Self {
+        Self {
+            id: base.id.clone(),
+            profiles: base.profiles.clone(),
+            compose_files: base.compose_files.clone(),
+            env_files: base.env_files.clone(),
+            environment_ref: base.environment_ref.clone(),
+            image_metadata_ref: base.image_metadata_ref.clone(),
+        }
+    }
+
+    fn into_scenario(self, base: &Scenario) -> Scenario {
+        Scenario {
+            id: self.id,
+            profiles: self.profiles,
+            compose_files: self.compose_files,
+            env_files: self.env_files,
+            environment_ref: self.environment_ref,
+            image_metadata_ref: self.image_metadata_ref,
+            ..base.clone()
+        }
+    }
+}
+
+fn valid_profiles(profiles: &[String]) -> bool {
+    profiles.len() <= 24
+        && profiles.iter().all(|profile| {
+            !profile.is_empty()
+                && profile.len() <= 64
+                && profile.bytes().all(|byte| {
+                    byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'*')
+                })
+        })
 }
 
 #[derive(Deserialize)]
@@ -337,31 +400,39 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
             Ok(record) => (200, record),
             Err(_) => unavailable(),
         },
+        ("GET", "scenario-drafts/template") if studio.root.is_some() => {
+            (200, json!(ScenarioDraft::from_base(&studio.scenario)))
+        }
+        ("POST", "scenario-drafts") if studio.root.is_some() => {
+            submit::<ScenarioDraft>(studio, &request.body, |studio, draft, stop| {
+                if !valid_profiles(&draft.profiles) {
+                    return Err(());
+                }
+                let scenario = draft.into_scenario(&studio.scenario);
+                studio
+                    .analyze_local(&scenario, stop)
+                    .map(|scan| Completed::analysis(scan, AnalysisSource::SeparateScenario))
+            })
+        }
         ("POST", "analyses") => {
             submit::<ScanInput>(studio, &request.body, |studio, input, stop| {
                 if let Some(profiles) = input.profiles {
-                    if !matches!(input.workspace, Target::Local)
-                        || profiles.len() > 24
-                        || profiles.iter().any(|profile| {
-                            profile.is_empty()
-                                || profile.len() > 64
-                                || !profile.bytes().all(|byte| {
-                                    byte.is_ascii_alphanumeric()
-                                        || matches!(byte, b'-' | b'_' | b'.' | b'*')
-                                })
-                        })
-                    {
+                    if !matches!(input.workspace, Target::Local) || !valid_profiles(&profiles) {
                         return Err(());
                     }
                     let mut scenario = studio.scenario.clone();
                     scenario.profiles = profiles;
                     studio
                         .analyze_local(&scenario, stop)
-                        .map(Completed::Analysis)
+                        .map(|scan| Completed::analysis(scan, AnalysisSource::SeparateScenario))
                 } else {
+                    let source = match input.workspace {
+                        Target::Demo => AnalysisSource::SeparateScenario,
+                        Target::Local => AnalysisSource::LaunchScenario,
+                    };
                     studio
                         .analysis(input.workspace, stop)
-                        .map(Completed::Analysis)
+                        .map(|scan| Completed::analysis(scan, source))
                 }
             })
         }
@@ -650,11 +721,11 @@ fn finish(studio: &Studio, id: u64, outcome: Result<Completed, ()>) {
         JobStatus::TimedOut
     } else {
         match outcome {
-            Ok(Completed::Analysis(scan)) => {
+            Ok(Completed::Analysis(analysis)) => {
                 if store.analyses.len() == 6 {
                     store.analyses.pop_first();
                 }
-                store.analyses.insert(id, Arc::new(scan));
+                store.analyses.insert(id, analysis);
                 JobStatus::Complete(Arc::new(json!({"analysis_id":id})))
             }
             Ok(Completed::Json(value)) => JobStatus::Complete(Arc::new(value)),
@@ -709,12 +780,13 @@ fn get_analysis(studio: &Studio, path: &str) -> (u16, Value) {
     let Ok(store) = studio.store.lock() else {
         return unavailable();
     };
-    let Some(scan) = store.analyses.get(&id).cloned() else {
+    let Some(analysis) = store.analyses.get(&id).cloned() else {
         return missing();
     };
     drop(store);
+    let scan = &analysis.scan;
     let content = match view {
-        "" => serde_json::to_value(scan.as_ref()),
+        "" => serde_json::to_value(scan),
         "explain" => Ok(json!({"analysis_id":scan.analysis_id,"values":scan.values})),
         "graph" => {
             let Ok(graph) = scan.dependency_graph() else {
@@ -725,19 +797,20 @@ fn get_analysis(studio: &Studio, path: &str) -> (u16, Value) {
             )
         }
         "findings" => Ok(json!({"analysis_id":scan.analysis_id,"findings":scan.findings})),
-        "coverage" => serde_json::to_value(coverage(&scan)).and_then(|mut result| {
-            if let Some(check) = studio
-                .observations
-                .as_ref()
-                .and_then(|evidence| evidence.evaluate(&scan).ok())
+        "coverage" => serde_json::to_value(coverage(scan)).and_then(|mut result| {
+            if matches!(analysis.source, AnalysisSource::LaunchScenario)
+                && let Some(check) = studio
+                    .observations
+                    .as_ref()
+                    .and_then(|evidence| evidence.evaluate(scan).ok())
             {
                 result["observed_test_coverage"] = json!(check.executed_combinations);
                 result["observations"] = serde_json::to_value(check)?;
             }
             Ok(result)
         }),
-        "reports" => serde_json::to_value(AnalysisReport::new(&scan)),
-        "reports/html" => Ok(json!({"content":AnalysisReport::new(&scan).html()})),
+        "reports" => serde_json::to_value(AnalysisReport::new(scan)),
+        "reports/html" => Ok(json!({"content":AnalysisReport::new(scan).html()})),
         "reports/sarif" => Ok(json!({"content":serde_json::to_string_pretty(&sarif_report(
             scan.findings.iter().map(|finding| (finding, None)), &scan.issues,
         )).unwrap_or_default()})),

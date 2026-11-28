@@ -96,6 +96,26 @@ def test_studio_session_guard_and_real_analysis():
         assert job("witnesses",{"workspace":"demo","rule_id":None})["queries"][0]["status"]=="sat"
         assert job("repairs",{"rule_id":"published-port","allowed":[".env.example"]})["status"]=="verified"
         assert job("scenario-comparison",{})["findings"][0]["rule"]=="CW008"
+        status, data = call("/api/v1/scenario-drafts/template")
+        assert status == 200
+        draft = json.loads(data)
+        same_id = job("scenario-drafts", {**draft, "profiles": ["optional"]})["analysis_id"]
+        draft_coverage = json.loads(call(f"/api/v1/analyses/{same_id}/coverage")[1])
+        assert draft_coverage["observed_test_coverage"] is None
+        overridden = job("analyses", {"workspace": "local", "profiles": ["optional"]})["analysis_id"]
+        overridden_coverage = json.loads(call(f"/api/v1/analyses/{overridden}/coverage")[1])
+        assert overridden_coverage["observed_test_coverage"] is None
+        draft.update(id="testing", compose_files=["with-declared-env.yaml"],
+                     env_files=["declared.env"], environment_ref="scenario-environment.json",
+                     image_metadata_ref="scenario-image.json")
+        draft_id = job("scenario-drafts", draft)["analysis_id"]
+        drafted = json.loads(call(f"/api/v1/analyses/{draft_id}")[1])
+        assert drafted["scenario_id"] == "testing"
+        assert any(item["key"]["scope"] == "process" and item["key"]["name"] == "PORT"
+                   and item["value"]["value"]["value"] == "9090" for item in drafted["values"])
+        assert call("/api/v1/scenario-drafts", "POST", {**draft, "root": "../"})[0] == 400
+        assert call("/api/v1/scenario-drafts", "POST", {**draft, "env_files": ["../outside.env"]})[0] == 400
+        assert json.loads(call(root_endpoint)[1]) == evaluated
         assert call("/api/v1/repairs/apply","POST",{})[0]==403
         assert json.loads(call("/api/v1/benchmarks")[1])["summary"]["scan_1000"]["count"] == 5
 

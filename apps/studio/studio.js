@@ -7,7 +7,8 @@ const side = byId("inspector");
 const S = {language: localStorage.getItem("cw-language") || "en", view: "overview", target: "demo",
   job: null, scan: null, analysis: null, graph: null, capabilities: {}, query: "", scope: "",
   diff: null, witness: null, repair: null, coverage: null, comparison: null, receipt: null, benchmark: null, finding: "",
-  graphFilter: "", graphDirection: "forward", resultStatus: "", type: ""};
+  graphFilter: "", graphDirection: "forward", resultStatus: "", type: "",
+  scenarioDraft: null, draftResult: null};
 const tr = (english, chinese) => S.language === "zh" ? chinese : english;
 const pages = [
   ["overview","Overview","總覽"], ["config","Config Explorer","設定探索"],
@@ -414,6 +415,7 @@ function coverage() {
     root.append(card(tr("Compose profile selection","Compose profile 選擇"),
       element("div",{class:"filters"},profiles,button(tr("Analyze with these profiles","以這些 profiles 分析"),
         ()=>analyze(profiles.value.split(",").map((value)=>value.trim()).filter(Boolean))))));
+    root.append(scenarioDraft());
   }
   if (S.capabilities.scenario_comparison) {
     root.append(card(tr("Scenario drift","情境差異"),
@@ -422,6 +424,63 @@ function coverage() {
       S.comparison ? findingTable(S.comparison.findings.map(findingRow)) : null));
   }
 }
+
+function scenarioDraft() {
+  const title = tr("Scenario draft","情境草稿");
+  if (!S.scenarioDraft) {
+    return card(title, button(tr("Copy launch scenario","複製啟動情境"), async () => {
+      try {
+        S.scenarioDraft = await api("scenario-drafts/template");
+        render();
+      } catch (error) { status(error.message, true); }
+    }));
+  }
+  const draft = S.scenarioDraft;
+  const fields = [
+    ["id", tr("Scenario ID","情境識別碼")],
+    ["profiles", tr("Compose profiles","Compose profiles")],
+    ["compose_files", tr("Compose files","Compose 檔案")],
+    ["env_files", tr("Compose environment files","Compose 環境變數檔案")],
+    ["environment_ref", tr("Host and process metadata path","主機與程序中繼資料路徑")],
+    ["image_metadata_ref", tr("Image metadata path","映像中繼資料路徑")]
+  ].map(([name, caption]) => {
+    const multiline = Array.isArray(draft[name]);
+    const field = multiline
+      ? element("textarea", {"aria-label":caption, rows:2})
+      : input(caption, draft[name] ?? "");
+    if (multiline) field.value = draft[name].join("\n");
+    field.addEventListener("input", () => {
+      draft[name] = multiline
+        ? field.value.split("\n").map((value) => value.trim()).filter(Boolean)
+        : field.value.trim() || (name === "id" ? "" : null);
+    });
+    return element("label", {class:"draft-field"}, caption, field);
+  });
+  const fieldsHelp = tr(
+    "Enter one profile or file per line. File paths are relative to the selected workspace. If metadata declares host settings, use the scenario ID recorded in that file.",
+    "每行填寫一個 profile 或檔案。檔案路徑相對於選定的工作區。若中繼資料宣告主機設定，請使用該檔案中的情境識別碼。");
+  const result = S.draftResult;
+  return card(title, muted(fieldsHelp), element("div",{class:"draft-fields"},fields),
+    element("div",{class:"filters"},
+      button(tr("Analyze draft","分析草稿"), () => runJob("scenario-drafts",draft,async ({analysis_id:id}) => {
+        const report = await api("analyses/" + id);
+        if (S.scenarioDraft === draft) S.draftResult = report;
+      }), {class:"primary"}),
+      button(tr("Discard draft","捨棄草稿"), () => {
+        S.scenarioDraft = null;
+        S.draftResult = null;
+        render();
+      })),
+    result && element("section",{},
+      element("h3",{},tr("Draft result","草稿結果")),
+      details([[tr("Scenario","情境"),result.scenario_id],
+        [tr("Scanned files","已掃描檔案"),String(result.files.length)],
+        [tr("Findings","診斷"),String(result.findings.length)]]),
+      result.issues.length ? table(
+        [tr("Coverage gap","涵蓋缺口"),tr("Path","路徑")],
+        result.issues.slice(0, 40).map((issue) => [issue.kind, issue.path || "—"])) : null));
+}
+
 function replay() {
   const file=input(tr("Import a replay receipt","匯入重播紀錄"),"","file");
   file.accept=".json,application/json";

@@ -15,4 +15,6 @@ Studio now uses cooperative cancellation for workspace scans, scenario compariso
 
 The automated Edge smoke passed across all ten Studio views. It exercised an invalid Git revision, a real Git diff, evidence navigation, a read-only repair preview, replay receipt import, and SARIF download. The downloaded SARIF matched the CLI on the same fixture.
 
-Next local task: implement Studio scenario authoring. V1 release also requires a native macOS dry-run, broader independent rule fixtures and the remaining research gates. Publication approval remains open.
+Studio scenario drafts can now copy the launch scenario and preview edits to profiles, Compose paths and environment or image metadata. The updated native gate passed 68 Rust tests on Windows and 69 on Ubuntu-D with Rust 1.100.0. Edge and the loopback tests passed. The tests also verify that equal scenario IDs do not carry launch runtime observations into a draft or profile override.
+
+Next local task: add reusable scenario files and comparison for draft scenarios. V1 release also requires a native macOS dry-run, broader independent rule fixtures and the remaining research gates. Publication approval remains open.
