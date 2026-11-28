@@ -1,0 +1,106 @@
+use configwitness_core::{
+    ConfigValue, DiagnosticStatus, RelativePath, RuleCode, Scalar, Scenario, ScopeKind,
+    scan_workspace,
+};
+use std::path::Path;
+
+#[test]
+fn explicit_environment_and_image_metadata_resolve_scoped_sources() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/workspace");
+    let mut scenario = Scenario::working_tree();
+    scenario.id = "testing".to_owned();
+    scenario.compose_files = vec![RelativePath::new("with-declared-env.yaml").unwrap()];
+    scenario.env_files = vec![RelativePath::new("declared.env").unwrap()];
+    scenario.environment_ref = Some(RelativePath::new("scenario-environment.json").unwrap());
+    scenario.image_metadata_ref = Some(RelativePath::new("scenario-image.json").unwrap());
+    let report = scan_workspace(&root, &scenario).unwrap();
+    assert!(report.example_environment.is_none());
+    let value = |scope, name| {
+        report
+            .values
+            .iter()
+            .find(|value| value.key.scope == scope && value.key.name == name)
+            .unwrap()
+    };
+    let known = |text: &str| ConfigValue::Known {
+        value: Scalar::String(text.to_owned()),
+    };
+    assert_eq!(value(ScopeKind::Service, "PORT").value, known("9090"));
+    assert_eq!(value(ScopeKind::Process, "PORT").value, known("9090"));
+    assert_eq!(value(ScopeKind::AppSettings, "PORT").value, known("9090"));
+    assert!(
+        report
+            .dependencies
+            .iter()
+            .any(|edge| edge.from.scope == ScopeKind::ContainerRuntime
+                && edge.to.scope == ScopeKind::Process
+                && edge.source.path.as_str() == "scenario-environment.json")
+    );
+    let port = value(ScopeKind::ContainerRuntime, "PORT");
+    assert_eq!(port.value, known("9090"));
+    assert!(
+        port.candidates
+            .iter()
+            .any(|candidate| candidate.definition.source.path.as_str() == "scenario-image.json")
+    );
+    assert_eq!(
+        value(ScopeKind::ContainerRuntime, "IMAGE_DEFAULT").value,
+        known("on")
+    );
+    assert_eq!(
+        value(ScopeKind::ContainerRuntime, "OPTIONAL_DIAGNOSTIC").value,
+        known("trace")
+    );
+    assert_eq!(
+        value(ScopeKind::ContainerRuntime, "EXTERNAL").value,
+        ConfigValue::Redacted {}
+    );
+    assert!(
+        report
+            .findings
+            .iter()
+            .any(|f| f.rule == RuleCode::CW001 && f.status == DiagnosticStatus::ProvenInModel)
+    );
+    let json = serde_json::to_string(&report).unwrap();
+    for canary in [
+        "workspace-env-metadata-canary",
+        "workspace-example-canary",
+        "unselected-workspace-canary",
+    ] {
+        assert!(!json.contains(canary));
+    }
+}
+
+#[test]
+fn unavailable_environment_and_unknown_adapter_never_claim_example_values() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/workspace");
+    let mut scenario = Scenario::working_tree();
+    scenario.environment_ref = Some(RelativePath::new("not-provided.json").unwrap());
+    let report = scan_workspace(&root, &scenario).unwrap();
+    assert!(report.example_environment.is_none());
+    assert!(report.issues.iter().any(|issue| {
+        issue
+            .path
+            .as_ref()
+            .is_some_and(|path| path.as_str() == "not-provided.json")
+    }));
+    assert!(
+        !report
+            .values
+            .iter()
+            .any(|value| value.key.scope == ScopeKind::Service)
+    );
+    scenario.environment_ref = None;
+    scenario
+        .versions
+        .insert("compose".to_owned(), "99.0.0".to_owned());
+    let report = scan_workspace(&root, &scenario).unwrap();
+    assert!(report.example_environment.is_none());
+    assert!(
+        !report
+            .values
+            .iter()
+            .any(|value| value.key.scope == ScopeKind::Service)
+    );
+    assert!(!report.issues.is_empty());
+}

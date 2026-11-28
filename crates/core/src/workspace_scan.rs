@@ -1,0 +1,1080 @@
+use crate::dockerfile::parse_dockerfile_env_selected;
+use crate::workspace::{Inventory, WorkspaceFile, inventory};
+use crate::{
+    ConfigValue, Definition, DependencyEdge, DependencyGraph, DependencyKind, EvidenceKind,
+    Finding, KeyId, LinkGuard, Platform, PrecedenceRules, PythonCast, PythonReadKind, RelativePath,
+    Resolution, Rule, RuleCode, RuleExpr, RuleValue, Scalar, ScalarType, ScanLimits, Scenario,
+    ScenarioVersion, ScopeKind, SecretPolicy, Severity, SourceSpan, StructuralFormat,
+    UnknownReason, WorkspaceError, WorkspaceFileKind, WorkspaceIssue, WorkspaceIssueKind,
+    evaluate_rules, parse_compose_dotenv, parse_compose_files, parse_python_env, parse_structure,
+    resolve_definitions,
+};
+use serde::Serialize;
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
+use std::num::NonZeroU32;
+use std::path::Path;
+
+#[derive(Serialize)]
+pub struct WorkspaceScan {
+    pub schema_version: &'static str,
+    pub scenario_id: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub analysis_id: String,
+    pub files: Vec<WorkspaceFileSummary>,
+    pub values: Vec<Resolution>,
+    pub dependencies: Vec<DependencyEdge>,
+    pub findings: Vec<Finding>,
+    pub issues: Vec<WorkspaceIssue>,
+    pub example_environment: Option<RelativePath>,
+    #[serde(skip)]
+    pub(crate) checked_rules: Vec<Rule>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct WorkspaceFileSummary {
+    pub path: RelativePath,
+    pub kind: WorkspaceFileKind,
+    pub observed_items: usize,
+}
+
+impl WorkspaceScan {
+    pub fn dependency_graph(&self) -> Result<DependencyGraph, crate::GraphError> {
+        DependencyGraph::new(
+            self.values.iter().map(|value| value.key.clone()),
+            self.dependencies.iter().cloned(),
+            65536,
+        )
+    }
+
+    pub fn add_rules(&mut self, rules: &[Rule]) -> Result<(), WorkspaceError> {
+        let values = self
+            .values
+            .iter()
+            .map(|value| (value.key.clone(), value.value.clone()))
+            .collect();
+        self.findings.extend(evaluate_rules(rules, &values));
+        self.checked_rules.extend_from_slice(rules);
+        self.finish()
+    }
+
+    fn finish(&mut self) -> Result<(), WorkspaceError> {
+        self.findings
+            .sort_by(|left, right| left.fingerprint.cmp(&right.fingerprint));
+        self.findings
+            .dedup_by(|left, right| left.fingerprint == right.fingerprint);
+        self.analysis_id.clear();
+        let bytes = serde_json::to_vec(self).map_err(|_| WorkspaceError::AnalysisLimit)?;
+        self.analysis_id = format!("{:x}", Sha256::digest(bytes));
+        Ok(())
+    }
+}
+
+impl Scenario {
+    pub fn working_tree() -> Self {
+        Self {
+            schema_version: ScenarioVersion::V1,
+            id: "workspace".to_owned(),
+            root: None,
+            revision: None,
+            platform: match std::env::consts::OS {
+                "windows" => Platform::Windows,
+                "macos" => Platform::Macos,
+                _ => Platform::Linux,
+            },
+            cwd: None,
+            compose_files: Vec::new(),
+            env_files: Vec::new(),
+            profiles: Vec::new(),
+            environment_ref: None,
+            image_metadata_ref: None,
+            entrypoint_mode: None,
+            versions: BTreeMap::new(),
+            assumptions: Vec::new(),
+            limits: ScanLimits {
+                files: NonZeroU32::new(4096).unwrap(),
+                bytes_per_file: NonZeroU32::new(1024 * 1024).unwrap(),
+                depth: NonZeroU32::new(32).unwrap(),
+            },
+            secret_policy: SecretPolicy::Symbolic,
+        }
+    }
+}
+
+/// Read and analyze a selected working tree without executing project code.
+pub fn scan_workspace(root: &Path, scenario: &Scenario) -> Result<WorkspaceScan, WorkspaceError> {
+    if scenario.revision.is_some() {
+        return Err(WorkspaceError::UnsupportedScenario);
+    }
+    validate_scenario(scenario)?;
+    let input = inventory(
+        root,
+        scenario.root.as_ref(),
+        &scenario.compose_files,
+        &scenario.env_files,
+        &scenario.limits,
+    )?;
+    scan_inventory(input, scenario)
+}
+
+/// Analyze the embedded synthetic project with the same workspace adapters.
+pub fn scan_demo() -> Result<WorkspaceScan, WorkspaceError> {
+    let mut scenario = Scenario::working_tree();
+    scenario.id = "synthetic-demo".to_owned();
+    let mut files = BTreeMap::new();
+    for (name, kind, text) in [
+        (
+            ".env.example",
+            WorkspaceFileKind::EnvExample,
+            include_str!("../../../fixtures/workspace/.env.example"),
+        ),
+        (
+            "compose.yaml",
+            WorkspaceFileKind::Compose,
+            include_str!("../../../fixtures/workspace/compose.yaml"),
+        ),
+        (
+            "settings example.py",
+            WorkspaceFileKind::Python,
+            include_str!("../../../fixtures/workspace/settings example.py"),
+        ),
+        (
+            "app.py",
+            WorkspaceFileKind::Python,
+            include_str!("../../../fixtures/workspace/app.py"),
+        ),
+    ] {
+        let path = RelativePath::new(name).map_err(|_| WorkspaceError::UnsupportedScenario)?;
+        files.insert(
+            path,
+            WorkspaceFile {
+                kind,
+                text: text.to_owned(),
+            },
+        );
+    }
+    scan_inventory(
+        Inventory {
+            files,
+            issues: Vec::new(),
+            max_file_bytes: 1024 * 1024,
+        },
+        &scenario,
+    )
+}
+
+pub(crate) fn validate_scenario(scenario: &Scenario) -> Result<(), WorkspaceError> {
+    if scenario.id.is_empty()
+        || scenario.id.len() > 96
+        || !scenario
+            .id
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b'-'))
+        || scenario.compose_files.len() > 32
+        || scenario.env_files.len() > 32
+    {
+        return Err(WorkspaceError::UnsupportedScenario);
+    }
+    Ok(())
+}
+
+pub(crate) fn scan_inventory(
+    mut input: Inventory,
+    scenario: &Scenario,
+) -> Result<WorkspaceScan, WorkspaceError> {
+    if scenario.entrypoint_mode.is_some()
+        || scenario.versions.keys().any(|name| {
+            !matches!(
+                name.as_str(),
+                "compose" | "python" | "pydantic-settings" | "dockerfile"
+            )
+        })
+    {
+        input.issues.push(WorkspaceIssue {
+            kind: WorkspaceIssueKind::Scenario,
+            path: None,
+        });
+    }
+    let mut analysis = Analysis {
+        scenario,
+        definitions: Vec::new(),
+        rules: PrecedenceRules::new(),
+        dependencies: Vec::new(),
+        rules_to_check: Vec::new(),
+        processes: BTreeMap::new(),
+        inputs: BTreeMap::new(),
+        files: BTreeMap::new(),
+        issues: input.issues,
+    };
+    let example = cwd_file(scenario, ".env.example")?;
+    let example_environment = (scenario.environment_ref.is_none()
+        && input.files.contains_key(&example))
+    .then_some(example);
+    let host = match (&scenario.environment_ref, &example_environment) {
+        (Some(path), _) => analysis.metadata(&input.files, path, false, input.max_file_bytes)?,
+        (_, Some(path)) if analysis.supports("compose", "2.40.3") => {
+            Some(analysis.example(path, &input.files[path].text, input.max_file_bytes)?)
+        }
+        (_, Some(path)) => {
+            analysis.issue(path, WorkspaceIssueKind::Scenario);
+            None
+        }
+        _ => Some(BTreeMap::new()),
+    };
+    if let Some(path) = &scenario.image_metadata_ref {
+        analysis.metadata(&input.files, path, true, input.max_file_bytes)?;
+    }
+    if let Some(host) = &host {
+        analysis.compose(&input.files, host)?;
+    }
+    analysis.collect_runtime_inputs()?;
+    for (path, file) in &input.files {
+        let observed_items = match file.kind {
+            WorkspaceFileKind::Python => analysis.python(path, &file.text, input.max_file_bytes)?,
+            WorkspaceFileKind::Dockerfile => {
+                analysis.dockerfile(path, &file.text, input.max_file_bytes)?
+            }
+            WorkspaceFileKind::Json | WorkspaceFileKind::Yaml | WorkspaceFileKind::Toml => {
+                let format = match file.kind {
+                    WorkspaceFileKind::Json => StructuralFormat::Json,
+                    WorkspaceFileKind::Yaml => StructuralFormat::Yaml,
+                    _ => StructuralFormat::Toml,
+                };
+                match parse_structure(format, &file.text, path, input.max_file_bytes) {
+                    Ok(tree) => tree.nodes.len(),
+                    Err(_) => {
+                        analysis.issue(path, WorkspaceIssueKind::Parse);
+                        0
+                    }
+                }
+            }
+            WorkspaceFileKind::EnvExample
+            | WorkspaceFileKind::EnvFile
+            | WorkspaceFileKind::Compose => continue,
+        };
+        analysis.files.insert(
+            path.clone(),
+            WorkspaceFileSummary {
+                path: path.clone(),
+                kind: file.kind,
+                observed_items,
+            },
+        );
+    }
+    let values = resolve_definitions(&analysis.definitions, &analysis.rules, &BTreeSet::new())
+        .map_err(|_| WorkspaceError::AnalysisLimit)?;
+    let mut output = WorkspaceScan {
+        schema_version: "configwitness-scan/1",
+        scenario_id: scenario.id.clone(),
+        analysis_id: String::new(),
+        files: analysis.files.into_values().collect(),
+        values,
+        dependencies: analysis.dependencies,
+        findings: Vec::new(),
+        issues: analysis.issues,
+        example_environment: example_environment.filter(|_| host.is_some()),
+        checked_rules: Vec::new(),
+    };
+    output.findings = crate::workspace_findings::findings(&output)?;
+    output.add_rules(&analysis.rules_to_check)?;
+    Ok(output)
+}
+
+struct Analysis<'a> {
+    scenario: &'a Scenario,
+    definitions: Vec<Definition>,
+    rules: PrecedenceRules,
+    dependencies: Vec<DependencyEdge>,
+    rules_to_check: Vec<Rule>,
+    processes: BTreeMap<RelativePath, (String, SourceSpan)>,
+    inputs: BTreeMap<KeyId, ConfigValue>,
+    files: BTreeMap<RelativePath, WorkspaceFileSummary>,
+    issues: Vec<WorkspaceIssue>,
+}
+
+impl Analysis<'_> {
+    fn supports(&self, name: &str, supported: &str) -> bool {
+        self.scenario
+            .versions
+            .get(name)
+            .is_none_or(|version| version == supported)
+    }
+
+    fn issue(&mut self, path: &RelativePath, kind: WorkspaceIssueKind) {
+        if self.issues.len() < 4096 {
+            self.issues.push(WorkspaceIssue {
+                kind,
+                path: Some(path.clone()),
+            });
+        }
+    }
+
+    fn add(
+        &mut self,
+        key: KeyId,
+        value: ConfigValue,
+        mut source: SourceSpan,
+        (rule, priority): (&str, u16),
+        adapter_version: &str,
+        evidence: EvidenceKind,
+    ) -> Result<(), WorkspaceError> {
+        if self.definitions.len() >= 32768 {
+            return Err(WorkspaceError::AnalysisLimit);
+        }
+        self.rules
+            .entry(key.scope)
+            .or_default()
+            .insert(rule.to_owned(), priority);
+        source.revision.clone_from(&self.scenario.revision);
+        self.definitions.push(Definition {
+            key,
+            value,
+            source,
+            precedence_rule: rule.to_owned(),
+            adapter_version: adapter_version.to_owned(),
+            evidence,
+        });
+        Ok(())
+    }
+
+    fn host_key(&self, name: &str) -> KeyId {
+        key(ScopeKind::HostInterpolation, &self.scenario.id, name)
+    }
+
+    fn metadata(
+        &mut self,
+        files: &BTreeMap<RelativePath, WorkspaceFile>,
+        path: &RelativePath,
+        image: bool,
+        limit: usize,
+    ) -> Result<Option<BTreeMap<String, ConfigValue>>, WorkspaceError> {
+        let Some(file) = files
+            .get(path)
+            .filter(|file| file.kind == WorkspaceFileKind::Json)
+        else {
+            self.issue(path, WorkspaceIssueKind::Scenario);
+            return Ok(None);
+        };
+        let values =
+            crate::environment::parse_metadata(&file.text, path, &self.scenario.id, image, limit);
+        let Ok(values) = values else {
+            self.issue(path, WorkspaceIssueKind::Scenario);
+            return Ok(None);
+        };
+        let mut host = BTreeMap::new();
+        self.processes.extend(values.processes);
+        for (key, value, source) in values.bindings {
+            if key.scope == ScopeKind::HostInterpolation {
+                host.insert(key.name.clone(), value.clone());
+            }
+            let rule = if image {
+                ("scenario/image-metadata", 0)
+            } else {
+                ("scenario/environment", 1)
+            };
+            self.add(
+                key,
+                value,
+                source,
+                rule,
+                "scenario-environment/1",
+                EvidenceKind::Assumed,
+            )?;
+        }
+        Ok(Some(host))
+    }
+
+    fn collect_runtime_inputs(&mut self) -> Result<(), WorkspaceError> {
+        let selected: Vec<_> = self
+            .definitions
+            .iter()
+            .filter(|definition| {
+                definition.key.scope == ScopeKind::Process
+                    || (!self.processes.is_empty()
+                        && definition.key.scope == ScopeKind::ContainerRuntime)
+            })
+            .cloned()
+            .collect();
+        self.inputs = resolve_definitions(&selected, &self.rules, &BTreeSet::new())
+            .map_err(|_| WorkspaceError::AnalysisLimit)?
+            .into_iter()
+            .map(|value| (value.key, value.value))
+            .collect();
+        Ok(())
+    }
+
+    fn process_value(
+        &mut self,
+        path: &RelativePath,
+        input: &KeyId,
+    ) -> Result<ConfigValue, WorkspaceError> {
+        if let Some(value) = self.inputs.get(input) {
+            return Ok(value.clone());
+        }
+        let Some((owner, source)) = self.processes.get(path).cloned() else {
+            return Ok(unknown());
+        };
+        let runtime = key(ScopeKind::ContainerRuntime, &owner, &input.name);
+        let known = self.inputs.contains_key(&runtime);
+        let value = self.inputs.get(&runtime).cloned().unwrap_or_else(unknown);
+        self.edge(
+            runtime,
+            input.clone(),
+            DependencyKind::FlowsTo,
+            source.clone(),
+            known,
+        )?;
+        if let Some(edge) = self.dependencies.last_mut() {
+            edge.evidence = EvidenceKind::Assumed;
+        }
+        self.add(
+            input.clone(),
+            value.clone(),
+            source,
+            ("scenario/container-process", 0),
+            "scenario-environment/1",
+            EvidenceKind::Assumed,
+        )?;
+        self.inputs.insert(input.clone(), value.clone());
+        Ok(value)
+    }
+
+    fn check(
+        &mut self,
+        (code, id): (RuleCode, &str),
+        mut source: SourceSpan,
+        when: Option<RuleExpr>,
+        requires: RuleExpr,
+    ) {
+        source.revision.clone_from(&self.scenario.revision);
+        self.rules_to_check.push(Rule {
+            id: id.to_owned(),
+            code,
+            severity: Severity::Warning,
+            when,
+            requires,
+            source: Some(source),
+        });
+    }
+
+    fn example(
+        &mut self,
+        path: &RelativePath,
+        text: &str,
+        limit: usize,
+    ) -> Result<BTreeMap<String, ConfigValue>, WorkspaceError> {
+        let mut host = BTreeMap::new();
+        let empty = BTreeMap::new();
+        match parse_compose_dotenv(text, path, &empty, &BTreeSet::new(), limit) {
+            Ok(parsed) => {
+                if !parsed.issues.is_empty() {
+                    self.issue(path, WorkspaceIssueKind::Parse);
+                }
+                self.files.insert(
+                    path.clone(),
+                    WorkspaceFileSummary {
+                        path: path.clone(),
+                        kind: WorkspaceFileKind::EnvExample,
+                        observed_items: parsed.bindings.len(),
+                    },
+                );
+                for (index, binding) in parsed.bindings.into_iter().enumerate() {
+                    if matches!(binding.value, ConfigValue::Missing {}) {
+                        continue;
+                    }
+                    let priority =
+                        u16::try_from(index).map_err(|_| WorkspaceError::AnalysisLimit)?;
+                    self.add(
+                        self.host_key(&binding.key),
+                        binding.value.clone(),
+                        binding.source,
+                        (&format!("example-dotenv/{index}"), priority),
+                        "compose-dotenv/1",
+                        EvidenceKind::Assumed,
+                    )?;
+                    host.insert(binding.key, binding.value);
+                }
+            }
+            Err(_) => self.issue(path, WorkspaceIssueKind::Parse),
+        }
+        Ok(host)
+    }
+
+    fn compose(
+        &mut self,
+        files: &BTreeMap<RelativePath, crate::workspace::WorkspaceFile>,
+        host: &BTreeMap<String, ConfigValue>,
+    ) -> Result<(), WorkspaceError> {
+        let chosen = if self.scenario.compose_files.is_empty() {
+            self.choose_compose(files)?
+        } else {
+            self.scenario.compose_files.clone()
+        };
+        if chosen.is_empty() {
+            return Ok(());
+        }
+        if !self.supports("compose", "2.40.3") {
+            self.issue(&chosen[0], WorkspaceIssueKind::Scenario);
+            return Ok(());
+        }
+        let mut layers = Vec::new();
+        for path in &chosen {
+            if let Some(file) = files.get(path) {
+                layers.push((path, file.text.as_str()));
+                self.files.insert(
+                    path.clone(),
+                    WorkspaceFileSummary {
+                        path: path.clone(),
+                        kind: WorkspaceFileKind::Compose,
+                        observed_items: 0,
+                    },
+                );
+            } else {
+                self.issue(path, WorkspaceIssueKind::Read);
+            }
+        }
+        if layers.len() != chosen.len() {
+            return Ok(());
+        }
+        let Ok(document) = parse_compose_files(&layers, host, 1024 * 1024) else {
+            self.issue(&chosen[0], WorkspaceIssueKind::Parse);
+            return Ok(());
+        };
+        let profiles = self.scenario.profiles.iter().cloned().collect();
+        let compose_base = chosen[0]
+            .as_str()
+            .rsplit_once('/')
+            .and_then(|(parent, _)| RelativePath::new(parent).ok());
+        let supplied_env: BTreeMap<_, _> = self
+            .scenario
+            .env_files
+            .iter()
+            .filter_map(|path| {
+                files
+                    .get(path)
+                    .map(|file| (path.clone(), Some(file.text.as_str())))
+            })
+            .collect();
+        for path in &self.scenario.env_files {
+            if supplied_env.contains_key(path) {
+                self.files
+                    .entry(path.clone())
+                    .or_insert(WorkspaceFileSummary {
+                        path: path.clone(),
+                        kind: files[path].kind,
+                        observed_items: 0,
+                    });
+            } else {
+                self.issue(path, WorkspaceIssueKind::Read);
+            }
+        }
+        for (name, service) in document.services {
+            if !service.enabled_by_profiles(&profiles) {
+                continue;
+            }
+            if !service.coverage_gaps.is_empty() {
+                self.issue(&chosen[0], WorkspaceIssueKind::UnsupportedSource);
+            }
+            let service_bindings = match service.resolve_environment(
+                compose_base.as_ref(),
+                &supplied_env,
+                host,
+                &BTreeSet::new(),
+                1024 * 1024,
+            ) {
+                Ok(bindings) => bindings,
+                Err(crate::ComposeYamlError::EnvFileUnavailable(path)) => {
+                    self.issue(&path, WorkspaceIssueKind::UnsupportedSource);
+                    service.environment
+                }
+                Err(crate::ComposeYamlError::EnvFileInvalid(source)) => {
+                    self.issue(&source.path, WorkspaceIssueKind::Parse);
+                    service.environment
+                }
+                Err(_) => {
+                    self.issue(&chosen[0], WorkspaceIssueKind::UnsupportedSource);
+                    service.environment
+                }
+            };
+            let runtime = crate::resolve_container_environment(
+                None,
+                &service_bindings,
+                &BTreeMap::new(),
+                &BTreeSet::new(),
+            );
+            for (name_key, binding) in service_bindings {
+                let service_key = key(ScopeKind::Service, &name, &name_key);
+                for source in binding.shadowed {
+                    self.add(
+                        service_key.clone(),
+                        unknown(),
+                        source,
+                        ("compose/overridden", 0),
+                        "compose/2.40.3",
+                        EvidenceKind::Observed,
+                    )?;
+                }
+                for reference in &binding.host_references {
+                    self.edge(
+                        self.host_key(reference),
+                        service_key.clone(),
+                        DependencyKind::References,
+                        binding.source.clone(),
+                        true,
+                    )?;
+                }
+                if let Some(file) = self.files.get_mut(&binding.source.path) {
+                    file.observed_items += 1;
+                }
+                self.add(
+                    service_key.clone(),
+                    binding.value,
+                    binding.source,
+                    ("compose/environment", 1),
+                    "compose/2.40.3",
+                    EvidenceKind::Derived,
+                )?;
+                if let Some(container) = runtime.bindings.get(&name_key) {
+                    let runtime_key = key(ScopeKind::ContainerRuntime, &name, &name_key);
+                    self.edge(
+                        service_key,
+                        runtime_key.clone(),
+                        DependencyKind::FlowsTo,
+                        container.source.clone(),
+                        true,
+                    )?;
+                    self.add(
+                        runtime_key,
+                        container.value.clone(),
+                        container.source.clone(),
+                        ("compose/container-environment", 1),
+                        "compose/2.40.3",
+                        EvidenceKind::Derived,
+                    )?;
+                }
+            }
+            for port in service.ports {
+                let target = key(
+                    ScopeKind::Service,
+                    &name,
+                    &format!("port/{}/{}", port.protocol, port.target),
+                );
+                self.add(
+                    target.clone(),
+                    integer(port.target),
+                    port.source.clone(),
+                    ("compose/target-port", 1),
+                    "compose/2.40.3",
+                    EvidenceKind::Observed,
+                )?;
+                if let Some(published) = port.published {
+                    let address = port
+                        .host_ip
+                        .map_or_else(|| "*".to_owned(), |ip| ip.to_string());
+                    let range = port
+                        .published_end
+                        .map_or_else(|| published.to_string(), |end| format!("{published}-{end}"));
+                    let published_key = key(
+                        ScopeKind::HostInterpolation,
+                        &name,
+                        &format!("published/{address}/{}/{range}", port.protocol),
+                    );
+                    let value = if port.published_end.is_some() {
+                        ConfigValue::Known {
+                            value: Scalar::String(range),
+                        }
+                    } else {
+                        integer(published)
+                    };
+                    self.add(
+                        published_key.clone(),
+                        value,
+                        port.source.clone(),
+                        ("compose/published-port", 1),
+                        "compose/2.40.3",
+                        EvidenceKind::Observed,
+                    )?;
+                    self.edge(
+                        target,
+                        published_key,
+                        DependencyKind::FlowsTo,
+                        port.source,
+                        true,
+                    )?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn choose_compose(
+        &self,
+        files: &BTreeMap<RelativePath, crate::workspace::WorkspaceFile>,
+    ) -> Result<Vec<RelativePath>, WorkspaceError> {
+        for (base, overlay) in [
+            ("compose.yaml", "compose.override.yaml"),
+            ("compose.yml", "compose.override.yml"),
+            ("docker-compose.yml", "docker-compose.override.yml"),
+            ("docker-compose.yaml", "docker-compose.override.yaml"),
+        ] {
+            let base = cwd_file(self.scenario, base)?;
+            if files.contains_key(&base) {
+                let overlay = cwd_file(self.scenario, overlay)?;
+                let mut chosen = vec![base];
+                if files.contains_key(&overlay) {
+                    chosen.push(overlay);
+                }
+                return Ok(chosen);
+            }
+        }
+        Ok(Vec::new())
+    }
+
+    fn python(
+        &mut self,
+        path: &RelativePath,
+        text: &str,
+        limit: usize,
+    ) -> Result<usize, WorkspaceError> {
+        if !self.supports("python", "3.12.10") {
+            self.issue(path, WorkspaceIssueKind::Scenario);
+            return Ok(0);
+        }
+        let Ok(document) = parse_python_env(text, path, limit) else {
+            self.issue(path, WorkspaceIssueKind::Parse);
+            return Ok(0);
+        };
+        let mut count = 0;
+        if !document.coverage_gaps.is_empty() {
+            self.issue(path, WorkspaceIssueKind::UnsupportedSource);
+        }
+        for read in document.reads {
+            let Some(name) = read.key else {
+                self.issue(path, WorkspaceIssueKind::UnsupportedSource);
+                continue;
+            };
+            let owner = read.function.as_ref().map(|name| format!("{path}#{name}"));
+            let input = key(ScopeKind::Process, path.as_str(), &name);
+            let consumer = key(
+                if owner.is_some() {
+                    ScopeKind::Function
+                } else {
+                    ScopeKind::AppSettings
+                },
+                owner.as_deref().unwrap_or(path.as_str()),
+                &name,
+            );
+            let observed = self.process_value(path, &input)?;
+            let resolved = if owner.is_none() && read.guard.is_none() {
+                match observed {
+                    ConfigValue::Missing {} if read.kind != PythonReadKind::EnvironSubscript => {
+                        cast_python(read.default.clone(), read.cast)
+                    }
+                    observed => cast_python(observed, read.cast),
+                }
+            } else {
+                unknown()
+            };
+            self.edge(
+                input.clone(),
+                consumer.clone(),
+                DependencyKind::Consumes,
+                read.source.clone(),
+                read.guard.is_none(),
+            )?;
+            if read.kind == PythonReadKind::EnvironSubscript {
+                let when = read.guard.as_ref().and_then(|guard| {
+                    guard.condition_cast.is_none().then(|| {
+                        let term = RuleExpr::Truthy {
+                            value: RuleValue::Key {
+                                key: key(ScopeKind::Process, path.as_str(), &guard.condition_key),
+                            },
+                        };
+                        if guard.truthy {
+                            term
+                        } else {
+                            RuleExpr::Not {
+                                term: Box::new(term),
+                            }
+                        }
+                    })
+                });
+                if read.function.is_none() && (read.guard.is_none() || when.is_some()) {
+                    self.check(
+                        (RuleCode::CW001, "python-environ-subscript"),
+                        read.source.clone(),
+                        when,
+                        RuleExpr::Exists { key: input },
+                    );
+                }
+            }
+            if let Some(guard) = read.guard {
+                let condition = key(ScopeKind::Process, path.as_str(), &guard.condition_key);
+                self.edge(
+                    condition,
+                    consumer.clone(),
+                    DependencyKind::Guards,
+                    guard.condition_source,
+                    false,
+                )?;
+            }
+            self.add(
+                consumer.clone(),
+                read.default,
+                read.source.clone(),
+                ("python/declared-default", 1),
+                "python/3.12.10",
+                EvidenceKind::Observed,
+            )?;
+            self.add(
+                consumer,
+                resolved,
+                read.source,
+                ("python/environment-read", 2),
+                "python/3.12.10",
+                EvidenceKind::Derived,
+            )?;
+            count += 1;
+        }
+        for class in document.settings {
+            if !self.supports("pydantic-settings", "2.10.1") {
+                self.issue(path, WorkspaceIssueKind::Scenario);
+                break;
+            }
+            if !class.coverage_gaps.is_empty() {
+                self.issue(path, WorkspaceIssueKind::UnsupportedSource);
+            }
+            let owner = format!("{path}#{}", class.class_name);
+            for field in class.fields {
+                let settings = key(ScopeKind::AppSettings, &owner, &field.name);
+                let process_keys: Vec<_> = field
+                    .environment_names
+                    .iter()
+                    .map(|name| key(ScopeKind::Process, path.as_str(), name))
+                    .collect();
+                if class.coverage_gaps.is_empty() {
+                    if matches!(field.default, ConfigValue::Missing {}) && !process_keys.is_empty()
+                    {
+                        self.check(
+                            (RuleCode::CW001, "pydantic-required-field"),
+                            field.source.clone(),
+                            None,
+                            RuleExpr::Or {
+                                terms: process_keys
+                                    .iter()
+                                    .cloned()
+                                    .chain(std::iter::once(key(
+                                        ScopeKind::AppSettings,
+                                        &format!("{owner}#constructor"),
+                                        &field.name,
+                                    )))
+                                    .map(|key| RuleExpr::Exists { key })
+                                    .collect(),
+                            },
+                        );
+                    }
+                    if let ConfigValue::Known {
+                        value: Scalar::Integer(_),
+                    } = &field.default
+                        && (field.integer_minimum.is_some() || field.integer_maximum.is_some())
+                    {
+                        self.check(
+                            (RuleCode::CW002, "pydantic-declared-default-range"),
+                            field.source.clone(),
+                            None,
+                            RuleExpr::Range {
+                                value: RuleValue::Key {
+                                    key: settings.clone(),
+                                },
+                                minimum: field.integer_minimum.unwrap_or(i64::MIN),
+                                maximum: field.integer_maximum.unwrap_or(i64::MAX),
+                            },
+                        );
+                    }
+                    if field.kind == Some("string")
+                        && matches!(
+                            field.default,
+                            ConfigValue::Known {
+                                value: Scalar::Integer(_) | Scalar::Boolean(_)
+                            }
+                        )
+                    {
+                        self.check(
+                            (RuleCode::CW002, "pydantic-declared-string-default"),
+                            field.source.clone(),
+                            None,
+                            RuleExpr::IsType {
+                                value: RuleValue::Key {
+                                    key: settings.clone(),
+                                },
+                                expected: ScalarType::String,
+                            },
+                        );
+                    }
+                }
+                for input in process_keys {
+                    self.process_value(path, &input)?;
+                    self.edge(
+                        input,
+                        settings.clone(),
+                        DependencyKind::Consumes,
+                        field.source.clone(),
+                        true,
+                    )?;
+                }
+                self.add(
+                    settings,
+                    field.default,
+                    field.source,
+                    ("pydantic/declared-default", 1),
+                    "pydantic-settings/2.10.1",
+                    EvidenceKind::Observed,
+                )?;
+                count += 1;
+            }
+        }
+        Ok(count)
+    }
+
+    fn dockerfile(
+        &mut self,
+        path: &RelativePath,
+        text: &str,
+        limit: usize,
+    ) -> Result<usize, WorkspaceError> {
+        if !self.supports("dockerfile", "1") {
+            self.issue(path, WorkspaceIssueKind::Scenario);
+            return Ok(0);
+        }
+        let Ok(environment) =
+            parse_dockerfile_env_selected(text, path, None, &BTreeMap::new(), limit)
+        else {
+            self.issue(path, WorkspaceIssueKind::UnsupportedSource);
+            return Ok(0);
+        };
+        let count = environment.environment.len();
+        if !environment.base_environment_complete {
+            self.issue(path, WorkspaceIssueKind::UnsupportedSource);
+        }
+        for (name, binding) in environment.environment {
+            self.add(
+                key(ScopeKind::ContainerRuntime, path.as_str(), &name),
+                binding.value,
+                binding.source,
+                ("dockerfile/image-env", 1),
+                "dockerfile/1",
+                EvidenceKind::Observed,
+            )?;
+        }
+        Ok(count)
+    }
+
+    fn edge(
+        &mut self,
+        from: KeyId,
+        to: KeyId,
+        kind: DependencyKind,
+        mut source: SourceSpan,
+        certain: bool,
+    ) -> Result<(), WorkspaceError> {
+        if self.dependencies.len() >= 32768 {
+            return Err(WorkspaceError::AnalysisLimit);
+        }
+        source.revision.clone_from(&self.scenario.revision);
+        self.dependencies.push(DependencyEdge {
+            from,
+            to,
+            kind,
+            source,
+            evidence: EvidenceKind::Derived,
+            guard: if certain {
+                LinkGuard::Always
+            } else {
+                LinkGuard::Unknown
+            },
+        });
+        Ok(())
+    }
+}
+
+fn cwd_file(scenario: &Scenario, name: &str) -> Result<RelativePath, WorkspaceError> {
+    let path = scenario
+        .cwd
+        .as_ref()
+        .map_or_else(|| name.to_owned(), |cwd| format!("{cwd}/{name}"));
+    RelativePath::new(path).map_err(|_| WorkspaceError::UnsupportedScenario)
+}
+
+fn key(scope: ScopeKind, owner: &str, name: &str) -> KeyId {
+    KeyId {
+        scope,
+        owner: owner.to_owned(),
+        name: name.to_owned(),
+    }
+}
+
+fn unknown() -> ConfigValue {
+    ConfigValue::Unknown {
+        reason: UnknownReason::Unavailable,
+    }
+}
+
+fn cast_python(value: ConfigValue, cast: Option<PythonCast>) -> ConfigValue {
+    match (cast, value) {
+        (None, value) => value,
+        (Some(PythonCast::Bool), ConfigValue::Known { value }) => ConfigValue::Known {
+            value: Scalar::Boolean(match value {
+                Scalar::String(value) => !value.is_empty(),
+                Scalar::Integer(value) => value != 0,
+                Scalar::Boolean(value) => value,
+            }),
+        },
+        (Some(PythonCast::Bool), ConfigValue::Null {}) => ConfigValue::Known {
+            value: Scalar::Boolean(false),
+        },
+        (
+            Some(PythonCast::Int),
+            ConfigValue::Known {
+                value: Scalar::Integer(value),
+            },
+        ) => ConfigValue::Known {
+            value: Scalar::Integer(value),
+        },
+        (
+            Some(PythonCast::Int),
+            ConfigValue::Known {
+                value: Scalar::Boolean(value),
+            },
+        ) => ConfigValue::Known {
+            value: Scalar::Integer(i64::from(value)),
+        },
+        (
+            Some(PythonCast::Int),
+            ConfigValue::Known {
+                value: Scalar::String(value),
+            },
+        ) => value
+            .trim_matches(|character: char| character.is_ascii_whitespace())
+            .parse::<i64>()
+            .map_or_else(
+                |_| unknown(),
+                |value| ConfigValue::Known {
+                    value: Scalar::Integer(value),
+                },
+            ),
+        (
+            _,
+            value @ (ConfigValue::Missing {}
+            | ConfigValue::Unknown { .. }
+            | ConfigValue::Redacted {}
+            | ConfigValue::Conflict { .. }),
+        ) => value,
+        _ => unknown(),
+    }
+}
+
+fn integer(port: u16) -> ConfigValue {
+    ConfigValue::Known {
+        value: Scalar::Integer(i64::from(port)),
+    }
+}

@@ -1,0 +1,207 @@
+"""Independent static config checks. Run with the pinned Compose binary."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+
+import pytest
+
+PINS = json.loads(
+    (Path(__file__).resolve().parent.parent / "docs/semantics/oracle-versions.json")
+    .read_text(encoding="utf-8")
+)
+
+
+@pytest.fixture
+def compose(tmp_path):
+    standalone = os.environ.get("CW_COMPOSE")
+    distro = os.environ.get("CW_COMPOSE_WSL_DISTRO")
+    docker = shutil.which("docker")
+    expected = PINS["compose"]
+    if standalone:
+        prefix = [str(Path(standalone).resolve(strict=True))]
+    elif distro:
+        wsl = shutil.which("wsl")
+        if not wsl:
+            pytest.fail("CW_COMPOSE_WSL_DISTRO requires wsl.exe.")
+        prefix = [wsl, "-d", distro, "--cd", str(tmp_path), "--exec"]
+        expected = PINS["compose_ubuntu_package"]
+    elif docker:
+        prefix = [docker, "compose"]
+    else:
+        pytest.fail(f"Compose {expected} is required. Set CW_COMPOSE to a trusted binary.")
+    env = {key: os.environ[key] for key in ("PATH", "SYSTEMROOT", "WINDIR") if key in os.environ}
+    env["DOCKER_CONFIG"] = str(tmp_path / "docker-config")
+    env["COMPOSE_DISABLE_ENV_FILE"] = "1"
+
+    def run(args, variables=None):
+        variables = variables or {}
+        if distro and not standalone:
+            command = [
+                *prefix, "/usr/bin/env", "-i", "PATH=/usr/bin:/bin",
+                "DOCKER_CONFIG=./docker-config", "COMPOSE_DISABLE_ENV_FILE=1",
+                *(f"{key}={value}" for key, value in variables.items()),
+                "/usr/bin/docker", "compose", *args,
+            ]
+            process_env = env
+        else:
+            command = [*prefix, *args]
+            process_env = {**env, **variables}
+        return subprocess.run(
+            command, env=process_env, cwd=tmp_path, capture_output=True,
+            encoding="utf-8", errors="replace", check=False, timeout=30,
+        )
+
+    version = run(["version", "--short"])
+    assert version.returncode == 0, version.stderr
+    assert version.stdout.strip().removeprefix("v") == expected
+
+    def config(files, variables=None, env_files=None):
+        argv = ["-p", "cw-oracle"]
+        for index, data in enumerate(files):
+            path = tmp_path / f"compose-{index}.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            argv.extend(["-f", path.name])
+        for name, content in (env_files or {}).items():
+            path = tmp_path / name
+            assert path.parent == tmp_path and path.suffix == ".env"
+            path.write_text(content, encoding="utf-8")
+        return run([*argv, "config", "--format", "json"], variables)
+
+    return config
+
+
+def spec(environment, **other):
+    return {"services": {"api": {"image": "synthetic:test", "environment": environment, **other}}}
+
+
+def test_empty_vs_unset_and_literal_dollar(compose):
+    result = compose([spec({
+        "EMPTY_WITH_COLON": "${INPUT:-fallback}",
+        "EMPTY_WITHOUT_COLON": "${INPUT-fallback}",
+        "LITERAL": "$$${INPUT}",
+    })], {"INPUT": ""})
+    assert result.returncode == 0, result.stderr
+    rendered = json.loads(result.stdout)["services"]["api"]["environment"]
+    assert rendered["LITERAL"] == "$$"
+    # v2.40.3 runConfig calls escapeDollarSign after marshaling the model.
+    values = json.loads(result.stdout.replace("$$", "$"))["services"]["api"]["environment"]
+    assert values == {
+        "EMPTY_WITH_COLON": "fallback",
+        "EMPTY_WITHOUT_COLON": "",
+        "LITERAL": "$",
+    }
+
+
+def test_required_empty_vs_unset(compose):
+    optional_empty = compose([spec({"VALUE": "${INPUT?fixture-required}"})], {"INPUT": ""})
+    assert optional_empty.returncode == 0, optional_empty.stderr
+    assert json.loads(optional_empty.stdout)["services"]["api"]["environment"]["VALUE"] == ""
+    required_nonempty = compose([spec({"VALUE": "${INPUT:?fixture-required}"})], {"INPUT": ""})
+    assert required_nonempty.returncode != 0
+    assert "fixture-required" in required_nonempty.stderr
+
+
+def test_port_scope_and_separate_host_environment(compose):
+    result = compose([spec({"PORT": "8080"}, ports=["9090:8080"])], {"HOST_ONLY": "synthetic"})
+    assert result.returncode == 0, result.stderr
+    api = json.loads(result.stdout)["services"]["api"]
+    assert api["environment"] == {"PORT": "8080"}
+    assert api["ports"][0]["published"] == "9090"
+    assert api["ports"][0]["target"] == 8080
+
+
+def test_each_file_is_interpolated_before_merge(compose):
+    result = compose([
+        spec({"PORT": "${UNSET:?base-must-be-valid}"}),
+        spec({"PORT": "8080"}),
+    ])
+    assert result.returncode != 0
+    assert "base-must-be-valid" in result.stderr
+
+
+def test_service_env_files_are_ordered_below_explicit_environment(compose):
+    result = compose(
+        [spec({"PORT": "8080"}, env_file=["one.env", "two.env"])],
+        {"HOST_ONLY": "outside"},
+        {
+            "one.env": "PORT=9000\nORDER=first\nKEPT=left\n",
+            "two.env": "PORT=9001\nORDER=second\nVALUE='${HOST_ONLY}'\n",
+        },
+    )
+    assert result.returncode == 0, result.stderr
+    values = json.loads(result.stdout.replace("$$", "$"))["services"]["api"]["environment"]
+    assert values == {"PORT": "8080", "ORDER": "second", "KEPT": "left", "VALUE": "${HOST_ONLY}"}
+
+
+def test_service_profiles_filter_the_default_project(compose):
+    model = {"services": {
+        "api": {"image": "synthetic:test"},
+        "debug": {"image": "synthetic:test", "profiles": ["debug"]},
+        "admin": {"image": "synthetic:test", "profiles": ["admin"]},
+    }}
+    for active, expected in [("", {"api"}), ("debug", {"api", "debug"}), ("*", {"api", "debug", "admin"})]:
+        result = compose([model], {"COMPOSE_PROFILES": active})
+        assert result.returncode == 0, result.stderr
+        assert set(json.loads(result.stdout)["services"]) == expected
+
+
+def test_compose_dotenv_reference_fixture(compose):
+    path = Path(__file__).resolve().parent.parent / "fixtures" / "semantics" / "compose-dotenv.env"
+    result = compose(
+        [spec({}, env_file=[path.name])],
+        {"LOCAL": "host", "INHERITED": "external"},
+        {path.name: path.read_text(encoding="utf-8")},
+    )
+    assert result.returncode == 0, result.stderr
+    got = json.loads(result.stdout.replace("$$", "$"))["services"]["api"]["environment"]
+    assert got == {
+        "LOCAL": "local", "REFERENCE": "host", "LITERAL": "${LOCAL}", "COLON": "value",
+        "EMPTY": "", "FALLBACK": "default", "ESCAPED": "$LOCAL", "INHERITED": "external",
+        "DUPLICATE": "second",
+    }
+
+
+def test_raw_env_file_preserves_quotes_dollars_whitespace_and_comments(compose):
+    result = compose(
+        [spec({}, env_file=[{"path": "raw.env", "format": "raw"}])],
+        {"INHERITED": "host"},
+        {"raw.env": '\ufeff  # raw fixture\n  VALUE=  "${HOST}" # literal  \nINHERITED\nEMPTY=\nABSENT'},
+    )
+    assert result.returncode == 0, result.stderr
+    got = json.loads(result.stdout.replace("$$", "$"))["services"]["api"]["environment"]
+    assert got == {"VALUE": '  "${HOST}" # literal  ', "INHERITED": "host", "EMPTY": ""}
+
+
+def test_long_port_records_use_four_part_merge_identity(compose):
+    base = spec({}, ports=[
+        {"target": 8080, "published": "9090", "name": "former"},
+        {"target": 5353, "published": "8053-8055", "protocol": "udp", "host_ip": "127.0.0.1"},
+    ])
+    layer = spec({}, ports=[
+        {"target": 8080, "published": "9090", "name": "current", "app_protocol": "http"},
+        {"target": 8080, "published": "9090", "protocol": "udp"},
+        {"target": 8080, "published": "9090", "host_ip": "127.0.0.1"},
+    ])
+    rendered = compose([base, layer])
+    assert rendered.returncode == 0, rendered.stderr
+    ports = json.loads(rendered.stdout)["services"]["api"]["ports"]
+    assert len(ports) == 4
+    assert ports[0]["name"] == "current"
+    assert ports[0]["app_protocol"] == "http"
+    assert ports[1]["published"] == "8053-8055"
+    assert ports[2]["protocol"] == "udp"
+    assert ports[3]["host_ip"] == "127.0.0.1"
+
+
+def test_later_env_file_metadata_replaces_a_duplicate_without_moving_it(compose):
+    base = spec({}, env_file=["a.env", "b.env"])
+    layer = spec({}, env_file=[{"path": "a.env", "format": "raw"}])
+    rendered = compose([base, layer], env_files={
+        "a.env": "VALUE=first\nLITERAL='${VALUE}'\n",
+        "b.env": "VALUE=second\n",
+    })
+    assert rendered.returncode == 0, rendered.stderr
+    api = json.loads(rendered.stdout.replace("$$", "$"))["services"]["api"]
+    assert api["environment"] == {"VALUE": "second", "LITERAL": "'${VALUE}'"}

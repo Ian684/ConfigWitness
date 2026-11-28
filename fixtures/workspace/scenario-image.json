@@ -1,0 +1,8 @@
+
+{
+  "schema_version":"configwitness-environment/1",
+  "bindings":[
+    {"key":{"scope":"container_runtime","owner":"api","name":"PORT"},"value":{"state":"known","value":{"type":"string","value":"5555"}}},
+    {"key":{"scope":"container_runtime","owner":"api","name":"IMAGE_DEFAULT"},"value":{"state":"known","value":{"type":"string","value":"on"}}}
+  ]
+}

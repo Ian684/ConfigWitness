@@ -1,0 +1,2824 @@
+{
+  "schema_version": "configwitness-benchmark/1",
+  "timestamp_utc": "2026-11-28T04:04:15+00:00",
+  "platform": {
+    "os": "Windows",
+    "release": "11",
+    "arch": "AMD64",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "logical_cpus": 16,
+    "physical_memory_bytes": 34359738368
+  },
+  "binary_sha256": "58afea0b5c38e74ed38fbdb23e59ab59dfac606183e68a74af0bad2cee2d6371",
+  "tool_version": "configwitness 0.1.0",
+  "scenario": "deterministic synthetic report scan with no external sources",
+  "generator_seed": 0,
+  "repetitions": 5,
+  "timeout_seconds": 30,
+  "memory_method": "5 ms Windows peak working set samples; null when not available",
+  "reproduce": "python benchmarks/scripts/run.py --binary <release binary> --out <new JSON>",
+  "scan_deterministic": true,
+  "solver_same_assignment": true,
+  "summary": {
+    "scan_1000": {
+      "count": 5,
+      "failed": 0,
+      "median_s": 0.017912,
+      "p95_nearest_rank_s": 0.02626,
+      "peak_rss_bytes": 9646080
+    },
+    "scan_10000": {
+      "count": 5,
+      "failed": 0,
+      "median_s": 0.095931,
+      "p95_nearest_rank_s": 0.100733,
+      "peak_rss_bytes": 43671552
+    },
+    "solver_full": {
+      "count": 5,
+      "failed": 0,
+      "median_s": 0.007385,
+      "p95_nearest_rank_s": 0.014791,
+      "peak_rss_bytes": 5214208
+    },
+    "solver_sliced": {
+      "count": 5,
+      "failed": 0,
+      "median_s": 0.006761,
+      "p95_nearest_rank_s": 0.009211,
+      "peak_rss_bytes": 2084864
+    }
+  },
+  "raw": [
+    {
+      "elapsed_s": 0.02626,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 9490432,
+      "case": "scan",
+      "keys": 1000,
+      "repeat": 0,
+      "analysis_id": "62a057e0e49eb2bf49d54fa13affe4912ffae7121ff2184eb76a411343124113",
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.017912,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 9637888,
+      "case": "scan",
+      "keys": 1000,
+      "repeat": 1,
+      "analysis_id": "62a057e0e49eb2bf49d54fa13affe4912ffae7121ff2184eb76a411343124113",
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.017618,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 9646080,
+      "case": "scan",
+      "keys": 1000,
+      "repeat": 2,
+      "analysis_id": "62a057e0e49eb2bf49d54fa13affe4912ffae7121ff2184eb76a411343124113",
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.017598,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 9523200,
+      "case": "scan",
+      "keys": 1000,
+      "repeat": 3,
+      "analysis_id": "62a057e0e49eb2bf49d54fa13affe4912ffae7121ff2184eb76a411343124113",
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.018136,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 9502720,
+      "case": "scan",
+      "keys": 1000,
+      "repeat": 4,
+      "analysis_id": "62a057e0e49eb2bf49d54fa13affe4912ffae7121ff2184eb76a411343124113",
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.100733,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 43671552,
+      "case": "scan",
+      "keys": 10000,
+      "repeat": 0,
+      "analysis_id": "3f48a3c492bb704cb55113cb58633f18559f2236ca84e73dc7b355dd951f7277",
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.095931,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 43651072,
+      "case": "scan",
+      "keys": 10000,
+      "repeat": 1,
+      "analysis_id": "3f48a3c492bb704cb55113cb58633f18559f2236ca84e73dc7b355dd951f7277",
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.100019,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 43581440,
+      "case": "scan",
+      "keys": 10000,
+      "repeat": 2,
+      "analysis_id": "3f48a3c492bb704cb55113cb58633f18559f2236ca84e73dc7b355dd951f7277",
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.094882,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 43638784,
+      "case": "scan",
+      "keys": 10000,
+      "repeat": 3,
+      "analysis_id": "3f48a3c492bb704cb55113cb58633f18559f2236ca84e73dc7b355dd951f7277",
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.095127,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 43610112,
+      "case": "scan",
+      "keys": 10000,
+      "repeat": 4,
+      "analysis_id": "3f48a3c492bb704cb55113cb58633f18559f2236ca84e73dc7b355dd951f7277",
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.014791,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 5214208,
+      "case": "solver",
+      "strategy": "full",
+      "repeat": 0,
+      "nodes": 71,
+      "cost": 2,
+      "assignment": [
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "CACHE_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "FALLBACK_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_00"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_01"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_02"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_03"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_04"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_05"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_06"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_07"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_08"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_09"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_10"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_11"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_12"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_13"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_14"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_15"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        }
+      ],
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.007385,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 2072576,
+      "case": "solver",
+      "strategy": "full",
+      "repeat": 1,
+      "nodes": 71,
+      "cost": 2,
+      "assignment": [
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "CACHE_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "FALLBACK_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_00"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_01"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_02"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_03"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_04"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_05"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_06"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_07"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_08"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_09"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_10"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_11"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_12"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_13"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_14"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_15"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        }
+      ],
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.008664,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 2093056,
+      "case": "solver",
+      "strategy": "full",
+      "repeat": 2,
+      "nodes": 71,
+      "cost": 2,
+      "assignment": [
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "CACHE_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "FALLBACK_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_00"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_01"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_02"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_03"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_04"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_05"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_06"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_07"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_08"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_09"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_10"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_11"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_12"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_13"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_14"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_15"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        }
+      ],
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.006999,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 2093056,
+      "case": "solver",
+      "strategy": "full",
+      "repeat": 3,
+      "nodes": 71,
+      "cost": 2,
+      "assignment": [
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "CACHE_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "FALLBACK_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_00"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_01"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_02"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_03"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_04"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_05"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_06"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_07"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_08"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_09"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_10"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_11"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_12"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_13"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_14"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_15"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        }
+      ],
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.007049,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 2084864,
+      "case": "solver",
+      "strategy": "full",
+      "repeat": 4,
+      "nodes": 71,
+      "cost": 2,
+      "assignment": [
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "CACHE_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "FALLBACK_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_00"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_01"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_02"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_03"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_04"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_05"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_06"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_07"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_08"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_09"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_10"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_11"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_12"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_13"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_14"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_15"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        }
+      ],
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.009211,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 2084864,
+      "case": "solver",
+      "strategy": "sliced",
+      "repeat": 0,
+      "nodes": 7,
+      "cost": 2,
+      "assignment": [
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "CACHE_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "FALLBACK_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_00"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_01"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_02"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_03"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_04"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_05"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_06"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_07"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_08"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_09"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_10"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_11"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_12"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_13"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_14"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_15"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        }
+      ],
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.006592,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 2072576,
+      "case": "solver",
+      "strategy": "sliced",
+      "repeat": 1,
+      "nodes": 7,
+      "cost": 2,
+      "assignment": [
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "CACHE_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "FALLBACK_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_00"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_01"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_02"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_03"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_04"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_05"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_06"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_07"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_08"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_09"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_10"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_11"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_12"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_13"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_14"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_15"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        }
+      ],
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.006566,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 2072576,
+      "case": "solver",
+      "strategy": "sliced",
+      "repeat": 2,
+      "nodes": 7,
+      "cost": 2,
+      "assignment": [
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "CACHE_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "FALLBACK_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_00"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_01"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_02"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_03"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_04"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_05"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_06"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_07"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_08"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_09"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_10"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_11"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_12"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_13"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_14"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_15"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        }
+      ],
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.007074,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 2072576,
+      "case": "solver",
+      "strategy": "sliced",
+      "repeat": 3,
+      "nodes": 7,
+      "cost": 2,
+      "assignment": [
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "CACHE_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "FALLBACK_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_00"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_01"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_02"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_03"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_04"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_05"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_06"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_07"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_08"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_09"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_10"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_11"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_12"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_13"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_14"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_15"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        }
+      ],
+      "ok": true
+    },
+    {
+      "elapsed_s": 0.006761,
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_bytes": 2076672,
+      "case": "solver",
+      "strategy": "sliced",
+      "repeat": 4,
+      "nodes": 7,
+      "cost": 2,
+      "assignment": [
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "CACHE_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "FALLBACK_ENABLED"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_00"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_01"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_02"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_03"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_04"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_05"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_06"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_07"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_08"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_09"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_10"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_11"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_12"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_13"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_14"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        },
+        {
+          "key": {
+            "scope": "service",
+            "owner": "api",
+            "name": "UNRELATED_15"
+          },
+          "value": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          }
+        }
+      ],
+      "ok": true
+    }
+  ]
+}

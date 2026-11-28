@@ -1,0 +1,330 @@
+[
+  {
+    "id": "plain",
+    "input": "A=alpha",
+    "expected": {
+      "A": "alpha"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "empty",
+    "input": "A=",
+    "expected": {
+      "A": ""
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "bare",
+    "input": "A",
+    "expected": {
+      "A": null
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "empty-single",
+    "input": "A=''",
+    "expected": {
+      "A": ""
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "empty-double",
+    "input": "A=\"\"",
+    "expected": {
+      "A": ""
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "space-delimiter",
+    "input": "  A \t= \t alpha β \t ",
+    "expected": {
+      "A": "alpha β"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "export",
+    "input": "export A=alpha",
+    "expected": {
+      "A": "alpha"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "empty-file",
+    "input": "",
+    "expected": {},
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "comment-lines",
+    "input": "# note\r\n\t# comment\r\nA=value\r\n",
+    "expected": {
+      "A": "value"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "literal-hash",
+    "input": "A=alpha#beta",
+    "expected": {
+      "A": "alpha#beta"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "inline-comment",
+    "input": "A=alpha # note",
+    "expected": {
+      "A": "alpha"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "quoted-hash",
+    "input": "A='alpha # beta' # note",
+    "expected": {
+      "A": "alpha # beta"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "unicode-key",
+    "input": "ÉTAT=啟用",
+    "expected": {
+      "ÉTAT": "啟用"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "quoted-key",
+    "input": "'SPACE KEY'=v",
+    "expected": {
+      "SPACE KEY": "v"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "duplicate",
+    "input": "A=old\nA=new",
+    "expected": {
+      "A": "new"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "multiple-assignments",
+    "input": "A=1\nB=2",
+    "expected": {
+      "A": "1",
+      "B": "2"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "multiline-single",
+    "input": "A='one\ntwo'\nB=after",
+    "expected": {
+      "A": "one\ntwo",
+      "B": "after"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "multiline-double",
+    "input": "A=\"one\ntwo\"\nB=after",
+    "expected": {
+      "A": "one\ntwo",
+      "B": "after"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "double-escaped-control",
+    "input": "A=\"one\\n\\t\\rtwo\"",
+    "expected": {
+      "A": "one\n\t\rtwo"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "single-literal-backslash",
+    "input": "A='one\\ntwo'",
+    "expected": {
+      "A": "one\\ntwo"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "single-escaped-quote",
+    "input": "A='can\\'t'",
+    "expected": {
+      "A": "can't"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "double-escaped-delimiters",
+    "input": "A=\"a\\\"b\\\\c\"",
+    "expected": {
+      "A": "a\"b\\c"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "bare-dollar",
+    "input": "A=left$B",
+    "expected": {
+      "A": "left$B"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "interpolated-before",
+    "input": "A=early\nB=x${A}y",
+    "expected": {
+      "A": "early",
+      "B": "xearlyy"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "interpolated-after",
+    "input": "B=x${A}y\nA=late",
+    "expected": {
+      "A": "late",
+      "B": "xy"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "unset-default",
+    "input": "B=${UNSET:-fallback}",
+    "expected": {
+      "B": "fallback"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "empty-default",
+    "input": "A=\nB=${A:-fallback}",
+    "expected": {
+      "A": "",
+      "B": ""
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "bare-default",
+    "input": "A\nB=${A:-fallback}",
+    "expected": {
+      "A": null,
+      "B": ""
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "quoted-interpolation",
+    "input": "A=left\nB='${A}'",
+    "expected": {
+      "A": "left",
+      "B": "left"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "expansion-observes-prior-duplicate",
+    "input": "A=early\nB=${A}\nA=late",
+    "expected": {
+      "A": "late",
+      "B": "early"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "unknown-double-escape",
+    "input": "A=\"a\\qb\"",
+    "expected": {
+      "A": "a\\qb"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  },
+  {
+    "id": "adjacent-references",
+    "input": "X=z\nA=${X}${X}",
+    "expected": {
+      "X": "z",
+      "A": "zz"
+    },
+    "source": "synthetic",
+    "reference": "python-dotenv/1.1.1",
+    "split": "development"
+  }
+]

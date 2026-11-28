@@ -1,0 +1,42 @@
+name: Release dry run
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - run: rustup toolchain install 1.100.0 --profile minimal
+      - run: cargo +1.100.0 fetch --locked
+      - run: cargo +1.100.0 test --workspace --locked --offline
+      - run: cargo +1.100.0 build --release --locked --offline -p configwitness
+      - name: Package and smoke
+        shell: python
+        run: |
+          import os
+          import pathlib
+          import platform
+          import subprocess
+          import sys
+          op = {'Darwin':'macos','Linux':'linux','Windows':'windows'}[platform.system()]
+          arch = {'x86_64':'x64','amd64':'x64','arm64':'arm64','aarch64':'arm64'}[platform.machine().lower()]
+          binary = pathlib.Path('target/release') / ('configwitness.exe' if os.name == 'nt' else 'configwitness')
+          subprocess.check_call([sys.executable, 'scripts/package_dev.py', '--binary', str(binary),
+                                 '--platform', op+'-'+arch, '--out', 'dist'])
+          archive = next(pathlib.Path('dist').glob('configwitness-*'))
+          subprocess.check_call([sys.executable, 'scripts/verify_archive.py', '--archive', str(archive)])
+      - uses: actions/upload-artifact@v4
+        with:
+          name: configwitness-${{ runner.os }}-${{ runner.arch }}
+          path: dist/configwitness-*
+          if-no-files-found: error

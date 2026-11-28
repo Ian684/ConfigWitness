@@ -1,0 +1,2 @@
+fixtures/demo/.env.example text eol=lf
+/AGENTS.md -text

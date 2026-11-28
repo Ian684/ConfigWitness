@@ -1,0 +1,16 @@
+
+{
+  "schema_version": "configwitness-rules/1",
+  "rules": [
+    {"id":"published-port","code":"CW005","severity":"warning","requires":{
+      "op":"compare","operation":"equal",
+      "left":{"kind":"key","key":{"scope":"service","owner":"api","name":"PORT"}},
+      "right":{"kind":"literal","value":{"type":"string","value":"9080"}}
+    }},
+    {"id":"protect-worker-port","code":"CW007","severity":"error","requires":{
+      "op":"compare","operation":"equal",
+      "left":{"kind":"key","key":{"scope":"service","owner":"worker","name":"PORT"}},
+      "right":{"kind":"literal","value":{"type":"string","value":"7777"}}
+    }}
+  ]
+}

@@ -1,0 +1,132 @@
+
+"""Exercise the real loopback server with owned fixture workspaces."""
+from contextlib import contextmanager
+import http.client
+import json
+import os
+from pathlib import Path
+import queue
+import subprocess
+import threading
+import time
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parent.parent
+FIXTURE = ROOT / "fixtures" / "workspace"
+
+
+def binary_path():
+    target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
+    default_binary = target / "debug" / ("configwitness.exe" if os.name == "nt" else "configwitness")
+    return Path(os.environ.get("CW_TEST_BIN", default_binary))
+
+
+@contextmanager
+def serve(binary, fixture, *arguments):
+    process = subprocess.Popen(
+        [binary, "studio", "--root", fixture, *arguments], cwd=ROOT,
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="ascii",
+    )
+    try:
+        ready = queue.Queue()
+        threading.Thread(target=lambda: ready.put(process.stdout.readline()), daemon=True).start()
+        url = urlsplit(ready.get(timeout=10))
+        token = url.fragment.removeprefix("session=")
+        assert url.hostname == "127.0.0.1"
+        assert len(token) == 64
+
+        def call(path, method="GET", body=None, authorized=True, **headers):
+            connection = http.client.HTTPConnection(url.hostname, url.port, timeout=4)
+            if authorized:
+                headers["Authorization"] = "Bearer " + token
+            if body is not None:
+                headers["Content-Type"] = "application/json"
+            try:
+                connection.request(method, path, json.dumps(body) if body is not None else None, headers)
+                response = connection.getresponse()
+                return response.status, response.read()
+            finally:
+                connection.close()
+
+        def job(route, payload):
+            code, body = call("/api/v1/" + route, "POST", payload)
+            assert code == 202
+            job_id = json.loads(body)["job_id"]
+            for _ in range(600):
+                code, body = call(f"/api/v1/jobs/{job_id}")
+                assert code == 200
+                item = json.loads(body)
+                if item["status"] != "running":
+                    assert item["status"] == "complete", item
+                    return item["result"]
+                time.sleep(.05)
+            raise AssertionError("The job did not finish")
+
+        yield call, job
+    finally:
+        process.terminate()
+        process.wait(timeout=10)
+
+
+def test_studio_session_guard_and_real_analysis():
+    binary = binary_path()
+    inputs = ["--rules", FIXTURE/"repair.rules.json", "--domain", FIXTURE/"repair.domain.json",
+              "--observations", FIXTURE/"coverage-observations.json", "--compare-scenario", FIXTURE/"scenario-testing.json",
+              "--drift-policy", FIXTURE/"drift-policy.json"]
+    with serve(binary,FIXTURE,*inputs) as (call,job):
+        assert call("/api/v1/health", authorized=False)[0] == 401
+        assert call("/api/v1/health", Origin="https://example.invalid")[0] == 403
+        assert call("/api/v1/health", Host="example.invalid")[0] == 403
+        assert call("/", authorized=False)[0] == 200
+        assert call("/studio.js", authorized=False)[0] == 200
+        local = job("analyses", {"workspace":"local"})["analysis_id"]
+        demo = job("analyses", {"workspace":"demo"})["analysis_id"]
+        root_endpoint = f"/api/v1/analyses/{local}"
+        for suffix in ["", "/explain", "/graph", "/findings", "/coverage", "/reports", "/reports/html", "/reports/sarif"]:
+            code, body = call(root_endpoint + suffix)
+            assert code == 200, suffix
+            assert b"workspace-example-canary" not in body
+        _, body = call(root_endpoint)
+        evaluated = json.loads(subprocess.check_output(
+            [binary,"scan",FIXTURE,"--rules",FIXTURE/"repair.rules.json","--format","json"],cwd=ROOT,
+        ))
+        assert json.loads(body) == evaluated
+        assert json.loads(call(root_endpoint+"/coverage")[1])["observed_test_coverage"] == 1
+        assert json.loads(call(f"/api/v1/analyses/{demo}")[1])["scenario_id"]=="synthetic-demo"
+        assert job("witnesses",{"workspace":"demo","rule_id":None})["queries"][0]["status"]=="sat"
+        assert job("repairs",{"rule_id":"published-port","allowed":[".env.example"]})["status"]=="verified"
+        assert job("scenario-comparison",{})["findings"][0]["rule"]=="CW008"
+        assert call("/api/v1/repairs/apply","POST",{})[0]==403
+        assert json.loads(call("/api/v1/benchmarks")[1])["summary"]["scan_1000"]["count"] == 5
+
+
+def test_studio_confirmed_apply_and_stale_conflict(tmp_path):
+    content = (FIXTURE/"compose.yaml").read_text(encoding="utf-8")
+    content += "  optional:\n    profiles: [debug]\n    environment:\n      DETAIL: trace\n"
+    (tmp_path/"compose.yaml").write_text(content,encoding="utf-8")
+    sample=tmp_path/".env.example"
+    sample.write_bytes(b"HOST_PORT=8080\n")
+    inputs=["--rules",FIXTURE/"repair.rules.json","--domain",FIXTURE/"repair.domain.json","--allow-repair-apply"]
+    distro=os.environ.get("CW_STUDIO_REPLAY_DISTRO")
+    if distro:
+        inputs.extend(["--allow-demo-replay","--wsl-distro",distro])
+    with serve(binary_path(),tmp_path,*inputs) as (call,job):
+        profile_id=job("analyses",{"workspace":"local","profiles":["debug"]})["analysis_id"]
+        selected=json.loads(call(f"/api/v1/analyses/{profile_id}")[1])
+        assert any(item["key"]["name"]=="DETAIL" for item in selected["values"])
+        request={"rule_id":"published-port","allowed":[".env.example"]}
+        plan=job("repairs",request)
+        assert plan["status"]=="verified"
+        candidate=plan["candidates"][0]["id"]
+        payload={**request,"candidate":candidate,"confirmed":False}
+        assert call("/api/v1/repairs/apply","POST",payload)[0]==403
+        assert sample.read_bytes()==b"HOST_PORT=8080\n"
+        payload["confirmed"]=True
+        code, body=call("/api/v1/repairs/apply","POST",payload)
+        assert code==200,body
+        assert (tmp_path/json.loads(body)["backup"]).read_bytes()==b"HOST_PORT=8080\n"
+        assert sample.read_bytes()==b"HOST_PORT=9080\n"
+        assert call("/api/v1/repairs/apply","POST",payload)[0]==409
+        if distro:
+            replay=job("replay",{"confirmed":True})
+            assert replay["status"]=="replay_confirmed",replay

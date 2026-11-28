@@ -1,0 +1,26 @@
+
+{
+  "schema_version": "configwitness-domain/1",
+  "variables": [
+    {
+      "key": {"scope": "service", "owner": "api", "name": "CACHE_ENABLED"},
+      "weight": 2,
+      "values": [
+        {"state": "known", "value": {"type": "boolean", "value": true}},
+        {"state": "known", "value": {"type": "boolean", "value": false}}
+      ]
+    },
+    {
+      "key": {"scope": "service", "owner": "api", "name": "FALLBACK_ENABLED"},
+      "weight": 3,
+      "values": [
+        {"state": "known", "value": {"type": "boolean", "value": false}},
+        {"state": "known", "value": {"type": "boolean", "value": true}}
+      ]
+    }
+  ],
+  "baseline": [
+    {"key": {"scope": "service", "owner": "api", "name": "CACHE_ENABLED"}, "value": {"state": "known", "value": {"type": "boolean", "value": true}}},
+    {"key": {"scope": "service", "owner": "api", "name": "FALLBACK_ENABLED"}, "value": {"state": "known", "value": {"type": "boolean", "value": false}}}
+  ]
+}

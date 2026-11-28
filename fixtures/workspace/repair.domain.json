@@ -1,0 +1,8 @@
+
+{
+  "schema_version":"configwitness-domain/1",
+  "variables":[
+    {"key":{"scope":"host_interpolation","owner":"workspace","name":"HOST_PORT"},"weight":2,
+     "values":[{"state":"known","value":{"type":"string","value":"9080"}}]}
+  ]
+}

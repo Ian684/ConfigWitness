@@ -1,0 +1,41 @@
+# Decisions
+
+## ADR-001 · 2026-11-28 · Keep the contract with the project
+
+Use the working name and directory ConfigWitness. Copy the supplied contract byte for byte into the project root. A separate existing project in the parent workspace has its own contract. This establishes the source of truth and avoids duplicating or restarting any established application.
+
+Four goals: innovation and depth are governed by the supplied acceptance criteria, token efficiency benefits from resumable local records, and the working name remains subject to release clearance.
+
+## ADR-002 · 2026-11-28 · Keep the initial dependency direction simple
+
+Use a core crate and a CLI crate with a locked dependency graph. Keep parsers as modules with typed outputs and source spans until separate packages have a concrete caller. Runtime parsing is independent of the Python and Compose reference tools. This keeps offline installation small while preserving semantic checks against independently maintained tools.
+
+The scope, owner and name tuple defines key identity. Reject non-portable source paths and unsupported versions. Secret inputs are represented by a fieldless redaction state and unsupported interpolation or exhausted limits retain explicit state. Runtime paths, file contents and reference tools remain separate.
+
+Four goals: innovation shares a single model across adapters; depth comes from stable identities and provenance; token efficiency benefits from simple crate boundaries; easier offline builds reduce installation friction. Reassess crate boundaries when a real integration requires a separate distribution.
+
+## ADR-003 · 2026-11-28 · Pin the installed Compose reference build
+
+Switch the Compose target from the initial 2.39.4 planning pin to 2.40.3 before collecting differential results. The Windows host cannot resolve GitHub and the existing Ubuntu-D host cannot connect to GitHub over TCP. Ubuntu-D already supplies package build `2.40.3+ds1-0ubuntu1~24.04.1`. The harness asserts the exact build string for its WSL mode and the exact upstream version for native mode. Keep evidence for those builds separate. No package or service installation is needed to render the synthetic Compose fixtures.
+
+Four goals: depth gains runnable independent checks, token efficiency benefits from reusing a local tool, offline product design stays intact, and innovation is unaffected. Re-run the full fixture suite whenever the pin changes.
+
+## ADR-004 · 2026-11-28 · Keep source evidence while recomputing affected keys
+
+The core resolves acyclic expression graphs in dependency order. The incremental resolver recomputes the union of old and new dependent closures. Cycles and exhausted budgets fall back to a bounded full pass with explicit unknown states. The workspace adapter emits fully scoped keys and source evidence. The CLI builds its report from a bounded full scan. Working-tree reads use a directory capability with no-follow operations. The analysis ID hashes the serialized redacted report.
+
+## ADR-005 · 2026-11-28 · Compare immutable commit objects
+
+Git comparison resolves revisions to commit IDs, reads Git tree and blob objects, and applies the same static adapters to both inventories. Git is resolved from an absolute host PATH entry outside the repository, with cleared environment variables and local-only protocol settings. Syntax evidence and semantic changes are distinct output fields. Source line movement does not change semantic comparisons. Changes near a masked candidate can make its effective value comparison inconclusive.
+
+## ADR-006 · 2026-11-28 · Verify finite witnesses separately
+
+The bounded Rust search evaluates partial assignments with three-valued logic and uses positive weights to prune the worst retained costs. An independent evaluator checks assumptions, guard, invariant and domain membership on every emitted assignment. A single-result projection fixes variables absent from the invariant, its guard and all assumptions at their lowest-cost domain value, then validates the extended witness. Multiple results use full search to retain alternative assignments.
+
+## ADR-007 · 2026-11-28 · Require explicit local runtime boundaries
+
+The browser server binds IPv4 loopback, uses an operating-system-generated session token, and checks Host and Origin before any API response. Its outputs reuse the core analysis. Browser writes and the fixed synthetic replay require separate launch flags and explicit action confirmation. Apply rechecks the chosen candidate and retains an exclusive backup of a plain sample dotenv file.
+
+## ADR-008 · 2026-11-28 · Declare cross-layer assumptions in scenarios
+
+Host and image environment sources enter the analysis as selected metadata. A process-to-service binding is an explicit assumption with a source span. A scenario comparison names the expected key pairs and allowed differences. Coverage counts come from explicit case outcomes. Unsupported adapters, omitted observations and masked values retain uncertainty.

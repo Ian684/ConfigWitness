@@ -1,0 +1,28 @@
+
+{
+  "schema_version": "configwitness-rules/1",
+  "rules": [
+    {
+      "id": "published-port-contract",
+      "code": "CW005",
+      "severity": "warning",
+      "requires": {
+        "op": "compare",
+        "operation": "equal",
+        "left": {"kind": "key", "key": {"scope": "service", "owner": "api", "name": "PORT"}},
+        "right": {"kind": "key", "key": {"scope": "service", "owner": "worker", "name": "PORT"}}
+      }
+    },
+    {
+      "id": "cache-auth-contract",
+      "code": "CW006",
+      "severity": "warning",
+      "requires": {
+        "op": "compare",
+        "operation": "equal",
+        "left": {"kind": "key", "key": {"scope": "service", "owner": "api", "name": "EXTERNAL"}},
+        "right": {"kind": "literal", "value": {"type": "string", "value": "private-literal-canary"}}
+      }
+    }
+  ]
+}

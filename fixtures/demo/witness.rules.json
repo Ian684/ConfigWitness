@@ -1,0 +1,18 @@
+
+{
+  "schema_version": "configwitness-rules/1",
+  "rules": [
+    {
+      "id": "cache-or-fallback",
+      "code": "CW006",
+      "severity": "error",
+      "requires": {
+        "op": "or",
+        "terms": [
+          {"op": "truthy", "value": {"kind": "key", "key": {"scope": "service", "owner": "api", "name": "CACHE_ENABLED"}}},
+          {"op": "truthy", "value": {"kind": "key", "key": {"scope": "service", "owner": "api", "name": "FALLBACK_ENABLED"}}}
+        ]
+      }
+    }
+  ]
+}

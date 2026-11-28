@@ -1,0 +1,5 @@
+{"version": 2, "width": 88, "height": 16, "title": "ConfigWitness local demo", "duration": 21.0}
+[0.0, "o", "\u001b[2J\u001b[H$ configwitness explain PORT --root fixtures/workspace --scope service:api\r\nservice:api PORT = Known { value: String(\"8080\") }\r\n  Selected compose.yaml:5:13 (compose/environment, compose/2.40.3)\r\n  References host-interpolation:workspace HOST_PORT at compose.yaml:5:13\r\n"]
+[4.8, "o", "\u001b[2J\u001b[H$ configwitness counterexamples\r\ncache-or-fallback  sat  cost=2\r\nCACHE_ENABLED=false\r\n"]
+[9.6, "o", "\u001b[2J\u001b[H$ configwitness repair --root fixtures/workspace --rules fixtures/workspace/repair.rules.json --domain fixtures/workspace/repair.domain.json --finding published-port --allow .env.example\r\n--- a/.env.example\r\n+++ b/.env.example\r\n@@ -1,1 +1,1 @@\r\n-HOST_PORT=8080\r\n+HOST_PORT=9080\r\n"]
+[15.3, "o", "\u001b[2J\u001b[H$ read recorded synthetic cache replay\r\nDocker Engine 29.1.3\r\nwitness  replay_confirmed\r\nrepair   replay_confirmed\r\noracle   cache-or-fallback-unavailable\r\n"]

@@ -1,0 +1,14 @@
+
+# Status
+
+Project root: E:/Codex/ConfigWitness. The project contract is the byte-for-byte copy of the supplied ConfigWitness specification.
+
+Last verified acceptance slice: CW-P6-01 synthetic repair and runtime replay. A throwaway Git repository produced a new CW006, the verified witness and patch both had cost 2, Git validated the patch, the preview preserved the workspace, and apply preserved an identical backup. Docker Engine 29.1.3 independently reproduced the failure and accepted the repaired case. See `benchmarks/raw/repair-replay-windows-wsl-20261128.json`.
+
+The Windows gate `python scripts/check.py` exited 0 with 65 tests, strict Clippy, and schema validation. Ubuntu-D x86-64 passed 66 Rust tests and native offline build and install smoke, including a disconnected archive run. VS Code 1.148.0 loaded the VSIX and displayed a real CW002 diagnostic. Studio API smoke and browser observations covered demo, sources, graph, semantic diff, witness, coverage, repair preview and report navigation. API tests verified opt-in apply, stale refusal and fixed-fixture Docker replay.
+
+The P4 additions read explicit host/process and image environment metadata, analyze allowed Compose env files, and trace declared container-to-Python links. Explicit policies exercise CW008 and CW010. The Windows timing baseline has five repetitions per case. The independent solver oracle matched 96 queries. Focused CW001 detection metrics cover eight supported and three unknown-input or unknown-adapter fixtures.
+
+Development archives are in `dist/` beside `SHA256SUMS`. Both extracted executables ran doctor, demo and witness search. The packaged Windows executable's benchmark records approximately 17.9 ms for 1k settings and 95.9 ms for 10k. Each case has five repetitions.
+
+Next local task: extend Studio cancellation through collection and analysis. V1 release also requires a native macOS dry-run, broader independent rule fixtures and the remaining UI and research gates. Publication approval remains open.

@@ -1,0 +1,7 @@
+
+services:
+  api:
+    env_file: declared.env
+    environment:
+      PORT: "${HOST_PORT}"
+      EXTERNAL: "${AUTH_TOKEN}"

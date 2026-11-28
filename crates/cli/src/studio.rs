@@ -1,0 +1,720 @@
+use crate::{CommandResult, load_rules, load_scenario, read_input, studio_http};
+use clap::Args;
+use configwitness_core::{
+    AnalysisReport, CoverageEvidence, DomainBook, DriftPolicy, RelativePath, RepairRequest, Rule,
+    RuleBook, Scenario, SearchBudget, WorkspaceScan, apply_repair, coverage, diff_git_with_rules,
+    find_counterexamples, preview_repair, sarif_report, scan_demo, scan_workspace,
+};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use std::{
+    collections::BTreeMap,
+    fmt::Write as _,
+    io::Write,
+    net::{Ipv4Addr, TcpListener, TcpStream},
+    path::PathBuf,
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicUsize, Ordering},
+    },
+    thread,
+    time::{Duration, Instant},
+};
+
+const JOB_DEADLINE: Duration = Duration::from_secs(25);
+
+#[derive(Args)]
+pub(crate) struct StudioArgs {
+    #[arg(long, default_value_t = 0)]
+    port: u16,
+    #[arg(long)]
+    root: Option<PathBuf>,
+    #[arg(long, requires = "root")]
+    scenario: Option<PathBuf>,
+    #[arg(long, requires = "root")]
+    rules: Option<PathBuf>,
+    #[arg(long, requires = "rules")]
+    domain: Option<PathBuf>,
+    #[arg(long, requires = "root")]
+    observations: Option<PathBuf>,
+    #[arg(long, requires_all = ["root", "drift_policy"])]
+    compare_scenario: Option<PathBuf>,
+    #[arg(long, requires = "compare_scenario")]
+    drift_policy: Option<PathBuf>,
+    #[arg(long, requires = "domain")]
+    allow_repair_apply: bool,
+    #[arg(long)]
+    allow_demo_replay: bool,
+    #[arg(long, requires = "allow_demo_replay")]
+    wsl_distro: Option<String>,
+}
+
+struct Studio {
+    host: String,
+    origin: String,
+    token: String,
+    root: Option<PathBuf>,
+    scenario: Scenario,
+    rules: Vec<Rule>,
+    domain: Option<DomainBook>,
+    observations: Option<CoverageEvidence>,
+    comparison: Option<(Scenario, DriftPolicy)>,
+    allow_repair_apply: bool,
+    allow_demo_replay: bool,
+    wsl_distro: Option<String>,
+    store: Mutex<Store>,
+    connections: AtomicUsize,
+}
+
+#[derive(Default)]
+struct Store {
+    sequence: u64,
+    running: usize,
+    jobs: BTreeMap<u64, Job>,
+    analyses: BTreeMap<u64, Arc<WorkspaceScan>>,
+}
+
+struct Job {
+    started: Instant,
+    deadline: Duration,
+    status: JobStatus,
+}
+
+enum JobStatus {
+    Running,
+    Cancelled,
+    TimedOut,
+    Failed,
+    Complete(Arc<Value>),
+}
+
+enum Completed {
+    Analysis(WorkspaceScan),
+    Json(Value),
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Target {
+    Demo,
+    Local,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ScanInput {
+    workspace: Target,
+    profiles: Option<Vec<String>>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CompareInput {}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DiffInput {
+    base: String,
+    head: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct WitnessInput {
+    workspace: Target,
+    rule_id: Option<String>,
+    max_results: Option<usize>,
+    timeout: Option<u64>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RepairInput {
+    rule_id: String,
+    allowed: Vec<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ApplyInput {
+    rule_id: String,
+    allowed: Vec<String>,
+    candidate: String,
+    confirmed: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ReplayInput {
+    confirmed: bool,
+}
+
+pub(crate) fn run(args: StudioArgs, output: &mut impl Write) -> CommandResult {
+    let scenario = load_scenario(args.scenario.as_deref())?;
+    let rules = load_rules(args.rules.as_deref())?;
+    let observations = args
+        .observations
+        .as_ref()
+        .map(|file| CoverageEvidence::parse_json(&read_input(file)?))
+        .transpose()?;
+    let comparison = args
+        .compare_scenario
+        .as_deref()
+        .zip(args.drift_policy.as_ref())
+        .map(|(scenario, policy)| {
+            Ok::<_, &'static str>((
+                load_scenario(Some(scenario))?,
+                DriftPolicy::parse_json(&read_input(policy)?)?,
+            ))
+        })
+        .transpose()?;
+    let domain = args
+        .domain
+        .as_ref()
+        .map(|path| {
+            DomainBook::parse_json(&read_input(path)?).map_err(|_| "Invalid finite domain.")
+        })
+        .transpose()?;
+    let root = args
+        .root
+        .map(|path| path.canonicalize())
+        .transpose()
+        .map_err(|_| "Cannot open the selected workspace.")?;
+    if root.as_ref().is_some_and(|root| !root.is_dir()) {
+        return Err("The selected workspace must be a directory.");
+    }
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, args.port))
+        .map_err(|_| "Cannot bind Studio to loopback.")?;
+    let host = listener
+        .local_addr()
+        .map_err(|_| "Cannot identify the loopback address.")?
+        .to_string();
+    let origin = format!("http://{host}");
+    let mut bytes = [0; 32];
+    getrandom::fill(&mut bytes).map_err(|_| "Cannot create a Studio session.")?;
+    let mut token = String::with_capacity(64);
+    for byte in bytes {
+        let _ = write!(token, "{byte:02x}");
+    }
+    let studio = Arc::new(Studio {
+        host,
+        origin,
+        token,
+        root,
+        scenario,
+        rules,
+        domain,
+        observations,
+        comparison,
+        allow_repair_apply: args.allow_repair_apply,
+        allow_demo_replay: args.allow_demo_replay,
+        wsl_distro: args.wsl_distro,
+        store: Mutex::new(Store::default()),
+        connections: AtomicUsize::new(0),
+    });
+    writeln!(output, "{}/#session={}", studio.origin, studio.token)
+        .map_err(|_| "Cannot print the Studio address.")?;
+    output
+        .flush()
+        .map_err(|_| "Cannot flush the Studio address.")?;
+    for socket in listener.incoming() {
+        let Ok(mut socket) = socket else { continue };
+        if studio.connections.fetch_add(1, Ordering::AcqRel) >= 8 {
+            studio.connections.fetch_sub(1, Ordering::Release);
+            let _ = studio_http::reply(&mut socket, 503, "text/plain", b"Studio is busy.");
+            continue;
+        }
+        let worker = Arc::clone(&studio);
+        if thread::Builder::new()
+            .spawn(move || {
+                serve(&worker, &mut socket);
+                worker.connections.fetch_sub(1, Ordering::Release);
+            })
+            .is_err()
+        {
+            studio.connections.fetch_sub(1, Ordering::Release);
+        }
+    }
+    Ok(0)
+}
+
+fn serve(studio: &Arc<Studio>, socket: &mut TcpStream) {
+    let Ok(request) = studio_http::read(socket) else {
+        let _ = studio_http::reply(socket, 400, "text/plain", b"Invalid request.");
+        return;
+    };
+    if request.header("host") != Some(&studio.host)
+        || request
+            .header("origin")
+            .is_some_and(|origin| origin != studio.origin)
+        || request.header("sec-fetch-site") == Some("cross-site")
+    {
+        let _ = studio_http::reply(socket, 403, "text/plain", b"Origin refused.");
+        return;
+    }
+    if request.method == "GET" {
+        let content = match request.route.as_str() {
+            "/" => Some((
+                "text/html; charset=utf-8",
+                include_bytes!("../../../apps/studio/index.html").as_slice(),
+            )),
+            "/studio.css" => Some((
+                "text/css; charset=utf-8",
+                include_bytes!("../../../apps/studio/studio.css").as_slice(),
+            )),
+            "/studio.js" => Some((
+                "application/javascript; charset=utf-8",
+                include_bytes!("../../../apps/studio/studio.js").as_slice(),
+            )),
+            _ => None,
+        };
+        if let Some((kind, content)) = content {
+            let _ = studio_http::reply(socket, 200, kind, content);
+            return;
+        }
+    }
+    if !authorized(request.header("authorization"), &studio.token) {
+        respond(socket, 401, &json!({"error":"Session required"}));
+        return;
+    }
+    if request.method == "POST" && request.header("content-type") != Some("application/json") {
+        respond(socket, 400, &json!({"error":"JSON body required"}));
+        return;
+    }
+    let (status, result) = route(studio, &request);
+    respond(socket, status, &result);
+}
+
+fn authorized(header: Option<&str>, token: &str) -> bool {
+    let Some(provided) = header.and_then(|header| header.strip_prefix("Bearer ")) else {
+        return false;
+    };
+    provided.len() == token.len()
+        && provided
+            .bytes()
+            .zip(token.bytes())
+            .fold(0, |difference, (left, right)| difference | (left ^ right))
+            == 0
+}
+
+fn respond(socket: &mut TcpStream, status: u16, result: &Value) {
+    if let Ok(bytes) = serde_json::to_vec(result) {
+        if bytes.len() <= 8 * 1024 * 1024 {
+            let _ = studio_http::reply(socket, status, "application/json", &bytes);
+        } else {
+            let _ = studio_http::reply(
+                socket,
+                413,
+                "application/json",
+                br#"{"error":"Output exceeds limit"}"#,
+            );
+        }
+    }
+}
+
+fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
+    let Some(path) = request.route.strip_prefix("/api/v1/") else {
+        return missing();
+    };
+    match (request.method.as_str(), path) {
+        ("GET", "health") => (200, json!({"ok":true,"version":env!("CARGO_PKG_VERSION")})),
+        ("GET", "capabilities") => (
+            200,
+            json!({
+                "demo":true,"workspace":studio.root.is_some(),"diff":studio.root.is_some(),
+                "witnesses":studio.domain.is_some(),"repairs":studio.domain.is_some(),
+                "scenario_comparison":studio.comparison.is_some(),
+                "repair_apply":studio.allow_repair_apply,
+                "demo_replay":studio.allow_demo_replay,
+            }),
+        ),
+        ("GET", "benchmarks") => match serde_json::from_str(include_str!(
+            "../../../benchmarks/raw/windows-x64-20261128.json"
+        )) {
+            Ok(record) => (200, record),
+            Err(_) => unavailable(),
+        },
+        ("POST", "analyses") => submit::<ScanInput>(studio, &request.body, |studio, input| {
+            if let Some(profiles) = input.profiles {
+                if !matches!(input.workspace, Target::Local)
+                    || profiles.len() > 24
+                    || profiles.iter().any(|profile| {
+                        profile.is_empty()
+                            || profile.len() > 64
+                            || !profile.bytes().all(|byte| {
+                                byte.is_ascii_alphanumeric()
+                                    || matches!(byte, b'-' | b'_' | b'.' | b'*')
+                            })
+                    })
+                {
+                    return Err(());
+                }
+                let mut scenario = studio.scenario.clone();
+                scenario.profiles = profiles;
+                studio.analyze_local(&scenario).map(Completed::Analysis)
+            } else {
+                studio.analysis(input.workspace).map(Completed::Analysis)
+            }
+        }),
+        ("POST", "scenario-comparison") => {
+            submit::<CompareInput>(studio, &request.body, |studio, _| {
+                let (scenario, policy) = studio.comparison.as_ref().ok_or(())?;
+                let before = studio.analyze_local(&studio.scenario)?;
+                let after = studio.analyze_local(scenario)?;
+                let compared = policy.evaluate(&before, &after).map_err(|_| ())?;
+                serde_json::to_value(compared)
+                    .map(Completed::Json)
+                    .map_err(|_| ())
+            })
+        }
+        ("POST", "diff") => submit::<DiffInput>(studio, &request.body, |studio, input| {
+            let root = studio.root.as_ref().ok_or(())?;
+            let diff = diff_git_with_rules(
+                root,
+                &input.base,
+                &input.head,
+                &studio.scenario,
+                &studio.rules,
+            )
+            .map_err(|_| ())?;
+            serde_json::to_value(diff)
+                .map(Completed::Json)
+                .map_err(|_| ())
+        }),
+        ("POST", "witnesses") => submit::<WitnessInput>(studio, &request.body, |studio, input| {
+            studio.witness(input).map(Completed::Json)
+        }),
+        ("POST", "repairs") => submit::<RepairInput>(studio, &request.body, |studio, input| {
+            let root = studio.root.as_ref().ok_or(())?;
+            let domain = studio.domain.as_ref().ok_or(())?;
+            let allowed = input
+                .allowed
+                .into_iter()
+                .map(RelativePath::new)
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|_| ())?;
+            let plan = preview_repair(
+                root,
+                &studio.scenario,
+                RepairRequest {
+                    rules: &studio.rules,
+                    rule_id: &input.rule_id,
+                    domain,
+                    allowed: &allowed,
+                    max_candidates: 3,
+                },
+            )
+            .map_err(|_| ())?;
+            serde_json::to_value(plan)
+                .map(Completed::Json)
+                .map_err(|_| ())
+        }),
+        ("POST", "repairs/apply") => apply_candidate(studio, &request.body),
+        ("POST", "replay") if studio.allow_demo_replay => submit_limit::<ReplayInput>(
+            studio,
+            &request.body,
+            Duration::from_secs(140),
+            |studio, input| {
+                if !input.confirmed {
+                    return Err(());
+                }
+                crate::replay::demo_receipt(studio.wsl_distro.as_deref())
+                    .map(Completed::Json)
+                    .map_err(|_| ())
+            },
+        ),
+        (verb, path) if path.starts_with("jobs/") => {
+            let id = path
+                .strip_prefix("jobs/")
+                .and_then(|id| id.parse::<u64>().ok());
+            id.map_or_else(missing, |id| job_status(studio, verb, id))
+        }
+        ("GET", path) if path.starts_with("analyses/") => get_analysis(studio, path),
+        _ => missing(),
+    }
+}
+
+fn apply_candidate(studio: &Studio, body: &[u8]) -> (u16, Value) {
+    if !studio.allow_repair_apply {
+        return (403, json!({"error":"Studio writes are disabled"}));
+    }
+    let Ok(input) = serde_json::from_slice::<ApplyInput>(body) else {
+        return (400, json!({"error":"Invalid repair selection"}));
+    };
+    if !input.confirmed {
+        return (403, json!({"error":"Explicit confirmation is required"}));
+    }
+    let (Some(root), Some(domain)) = (&studio.root, &studio.domain) else {
+        return unavailable();
+    };
+    let Ok(allowed) = input
+        .allowed
+        .into_iter()
+        .map(RelativePath::new)
+        .collect::<Result<Vec<_>, _>>()
+    else {
+        return (400, json!({"error":"Invalid allowed path"}));
+    };
+    let request = RepairRequest {
+        rules: &studio.rules,
+        rule_id: &input.rule_id,
+        domain,
+        allowed: &allowed,
+        max_candidates: 3,
+    };
+    match apply_repair(root, &studio.scenario, request, &input.candidate) {
+        Ok(receipt) => (200, json!(receipt)),
+        Err(configwitness_core::RepairError::Stale) => {
+            (409, json!({"error":"The repair preview is stale"}))
+        }
+        Err(_) => (
+            400,
+            json!({"error":"The selected repair could not be safely applied"}),
+        ),
+    }
+}
+
+impl Studio {
+    fn analysis(&self, target: Target) -> Result<WorkspaceScan, ()> {
+        match target {
+            Target::Demo => scan_demo().map_err(|_| ()),
+            Target::Local => self.analyze_local(&self.scenario),
+        }
+    }
+
+    fn analyze_local(&self, scenario: &Scenario) -> Result<WorkspaceScan, ()> {
+        let mut scan = scan_workspace(self.root.as_ref().ok_or(())?, scenario).map_err(|_| ())?;
+        if !self.rules.is_empty() {
+            scan.add_rules(&self.rules).map_err(|_| ())?;
+        }
+        Ok(scan)
+    }
+
+    fn witness(&self, input: WitnessInput) -> Result<Value, ()> {
+        let max_results = input.max_results.unwrap_or(1);
+        let timeout = input.timeout.unwrap_or(3);
+        if !(1..=10).contains(&max_results) || !(1..=15).contains(&timeout) {
+            return Err(());
+        }
+        let budget = SearchBudget {
+            max_results,
+            max_nodes: 100_000,
+            timeout: Duration::from_secs(timeout),
+        };
+        let (result, scenario_id, analysis_id, synthetic) = match input.workspace {
+            Target::Demo => {
+                let domain = DomainBook::parse_json(include_bytes!(
+                    "../../../fixtures/demo/witness.domain.json"
+                ))
+                .map_err(|_| ())?;
+                let book = RuleBook::parse_json(include_bytes!(
+                    "../../../fixtures/demo/witness.rules.json"
+                ))
+                .map_err(|_| ())?;
+                let rule = book
+                    .rules
+                    .first()
+                    .filter(|rule| input.rule_id.as_ref().is_none_or(|id| &rule.id == id))
+                    .ok_or(())?;
+                (
+                    find_counterexamples(rule, &domain, &BTreeMap::new(), budget),
+                    "synthetic-cache".to_owned(),
+                    None,
+                    true,
+                )
+            }
+            Target::Local => {
+                let domain = self.domain.as_ref().ok_or(())?;
+                let rule = self
+                    .rules
+                    .iter()
+                    .find(|rule| input.rule_id.as_ref().is_none_or(|id| &rule.id == id))
+                    .ok_or(())?;
+                let report = self.analysis(Target::Local)?;
+                let values = report
+                    .values
+                    .into_iter()
+                    .map(|value| (value.key, value.value))
+                    .collect();
+                (
+                    find_counterexamples(rule, domain, &values, budget),
+                    report.scenario_id,
+                    Some(report.analysis_id),
+                    false,
+                )
+            }
+        };
+        Ok(
+            json!({"schema_version":"configwitness-witness/1","scenario_id":scenario_id,
+            "analysis_id":analysis_id,"synthetic":synthetic,"queries":[result]}),
+        )
+    }
+}
+
+fn submit<T: for<'de> Deserialize<'de> + Send + 'static>(
+    studio: &Arc<Studio>,
+    body: &[u8],
+    work: impl FnOnce(&Studio, T) -> Result<Completed, ()> + Send + 'static,
+) -> (u16, Value) {
+    submit_limit(studio, body, JOB_DEADLINE, work)
+}
+
+fn submit_limit<T: for<'de> Deserialize<'de> + Send + 'static>(
+    studio: &Arc<Studio>,
+    body: &[u8],
+    deadline: Duration,
+    work: impl FnOnce(&Studio, T) -> Result<Completed, ()> + Send + 'static,
+) -> (u16, Value) {
+    let Ok(input) = serde_json::from_slice(body) else {
+        return (400, json!({"error":"Invalid arguments"}));
+    };
+    let Ok(mut store) = studio.store.lock() else {
+        return unavailable();
+    };
+    if store.running >= 2 {
+        return (409, json!({"error":"Two analyses are already running"}));
+    }
+    if store.jobs.len() >= 12 {
+        let Some(oldest) = store
+            .jobs
+            .iter()
+            .find_map(|(id, job)| (!matches!(job.status, JobStatus::Running)).then_some(*id))
+        else {
+            return unavailable();
+        };
+        store.jobs.remove(&oldest);
+    }
+    store.sequence += 1;
+    let id = store.sequence;
+    store.running += 1;
+    store.jobs.insert(
+        id,
+        Job {
+            started: Instant::now(),
+            deadline,
+            status: JobStatus::Running,
+        },
+    );
+    drop(store);
+    let worker = Arc::clone(studio);
+    if thread::Builder::new()
+        .spawn(move || finish(&worker, id, work(&worker, input)))
+        .is_err()
+    {
+        finish(studio, id, Err(()));
+        return unavailable();
+    }
+    (202, json!({"job_id":id}))
+}
+
+fn finish(studio: &Studio, id: u64, outcome: Result<Completed, ()>) {
+    let Ok(mut store) = studio.store.lock() else {
+        return;
+    };
+    store.running = store.running.saturating_sub(1);
+    let Some(job) = store.jobs.get(&id) else {
+        return;
+    };
+    if !matches!(job.status, JobStatus::Running) {
+        return;
+    }
+    let status = if job.started.elapsed() > job.deadline {
+        JobStatus::TimedOut
+    } else {
+        match outcome {
+            Ok(Completed::Analysis(scan)) => {
+                if store.analyses.len() == 6 {
+                    store.analyses.pop_first();
+                }
+                store.analyses.insert(id, Arc::new(scan));
+                JobStatus::Complete(Arc::new(json!({"analysis_id":id})))
+            }
+            Ok(Completed::Json(value)) => JobStatus::Complete(Arc::new(value)),
+            Err(()) => JobStatus::Failed,
+        }
+    };
+    if let Some(job) = store.jobs.get_mut(&id) {
+        job.status = status;
+    }
+}
+
+fn job_status(studio: &Studio, verb: &str, id: u64) -> (u16, Value) {
+    let Ok(mut store) = studio.store.lock() else {
+        return unavailable();
+    };
+    let Some(job) = store.jobs.get_mut(&id) else {
+        return missing();
+    };
+    if verb == "DELETE" && matches!(job.status, JobStatus::Running) {
+        job.status = JobStatus::Cancelled;
+    } else if !matches!(verb, "GET" | "DELETE") {
+        return missing();
+    } else if matches!(job.status, JobStatus::Running) && job.started.elapsed() > job.deadline {
+        job.status = JobStatus::TimedOut;
+    }
+    let result = match &job.status {
+        JobStatus::Running => json!({"status":"running"}),
+        JobStatus::Complete(result) => json!({"status":"complete","result":result.as_ref()}),
+        JobStatus::Cancelled => json!({"status":"cancelled"}),
+        JobStatus::TimedOut => json!({"status":"timeout"}),
+        JobStatus::Failed => {
+            json!({"status":"failed","error":"The selected input could not be analyzed"})
+        }
+    };
+    (200, result)
+}
+
+fn get_analysis(studio: &Studio, path: &str) -> (u16, Value) {
+    let Some(path) = path.strip_prefix("analyses/") else {
+        return missing();
+    };
+    let (id, view) = path.split_once('/').unwrap_or((path, ""));
+    let Ok(id) = id.parse::<u64>() else {
+        return missing();
+    };
+    let Ok(store) = studio.store.lock() else {
+        return unavailable();
+    };
+    let Some(scan) = store.analyses.get(&id).cloned() else {
+        return missing();
+    };
+    drop(store);
+    let content = match view {
+        "" => serde_json::to_value(scan.as_ref()),
+        "explain" => Ok(json!({"analysis_id":scan.analysis_id,"values":scan.values})),
+        "graph" => {
+            let Ok(graph) = scan.dependency_graph() else {
+                return unavailable();
+            };
+            Ok(
+                json!({"analysis_id":scan.analysis_id,"edges":scan.dependencies,"cycles":graph.cycles()}),
+            )
+        }
+        "findings" => Ok(json!({"analysis_id":scan.analysis_id,"findings":scan.findings})),
+        "coverage" => serde_json::to_value(coverage(&scan)).and_then(|mut result| {
+            if let Some(check) = studio
+                .observations
+                .as_ref()
+                .and_then(|evidence| evidence.evaluate(&scan).ok())
+            {
+                result["observed_test_coverage"] = json!(check.executed_combinations);
+                result["observations"] = serde_json::to_value(check)?;
+            }
+            Ok(result)
+        }),
+        "reports" => serde_json::to_value(AnalysisReport::new(&scan)),
+        "reports/html" => Ok(json!({"content":AnalysisReport::new(&scan).html()})),
+        "reports/sarif" => Ok(json!({"content":serde_json::to_string_pretty(&sarif_report(
+            scan.findings.iter().map(|finding| (finding, None)), &scan.issues,
+        )).unwrap_or_default()})),
+        _ => return missing(),
+    };
+    content.map_or_else(|_| unavailable(), |content| (200, content))
+}
+
+fn unavailable() -> (u16, Value) {
+    (503, json!({"error":"Studio is unavailable"}))
+}
+fn missing() -> (u16, Value) {
+    (404, json!({"error":"Unknown resource"}))
+}

@@ -1,0 +1,23 @@
+
+name: Bug report
+description: Report an incorrect result or broken workflow
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version and platform from configwitness doctor
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps and expected result
+      description: Use a synthetic fixture and leave out credentials, private paths, and secrets.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual redacted output
+    validations:
+      required: true

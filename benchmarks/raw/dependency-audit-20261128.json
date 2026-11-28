@@ -1,0 +1,8 @@
+{
+  "schema_version": "configwitness-dependency-audit/1",
+  "timestamp_utc": "2026-11-28T03:47:14+00:00",
+  "database": "OSV",
+  "lockfile_sha256": "9edc1c6cc0b2a2ec9ec0679d860bbb74148040985291a883ebf27a7da5acc9be",
+  "queried_registry_packages": 114,
+  "matched_packages": []
+}

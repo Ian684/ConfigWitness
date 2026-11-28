@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ConfigWitness findings array, version 1",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "fingerprint",
+      "rule",
+      "rule_id",
+      "status",
+      "severity",
+      "message",
+      "sources",
+      "keys"
+    ],
+    "properties": {
+      "fingerprint": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "rule": {
+        "enum": [
+          "CW001",
+          "CW002",
+          "CW003",
+          "CW004",
+          "CW005",
+          "CW006",
+          "CW007",
+          "CW008",
+          "CW009",
+          "CW010"
+        ]
+      },
+      "rule_id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.-]+$",
+        "maxLength": 96
+      },
+      "status": {
+        "enum": [
+          "proven_in_model",
+          "candidate",
+          "runtime_confirmed",
+          "inconclusive"
+        ]
+      },
+      "severity": {
+        "enum": [
+          "note",
+          "warning",
+          "error"
+        ]
+      },
+      "message": {
+        "type": "string"
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/sourceSpan"
+        }
+      },
+      "keys": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/key"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "enum": [
+            "project",
+            "host_interpolation",
+            "service",
+            "container_runtime",
+            "process",
+            "app_settings",
+            "function"
+          ]
+        },
+        "owner": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "owner",
+        "name"
+      ]
+    },
+    "sourceSpan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "start_byte": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709552000
+        },
+        "end_byte": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709552000
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "revision": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "start_byte",
+        "end_byte",
+        "line",
+        "column"
+      ]
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^(?!.*(?:^|/)[^/]*[. ](?:/|$))(?!.*(?:^|/)(?:[Cc][Oo][Nn](?:[Ii][Nn]\\$|[Oo][Uu][Tt]\\$)?|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9¹²³]|[Ll][Pp][Tt][1-9¹²³]) *(?:[./]|$))[^/\\\\:*?\"<>|\\u0000-\\u001f\\u007f-\\u009f]+(?:/[^/\\\\:*?\"<>|\\u0000-\\u001f\\u007f-\\u009f]+)*(?![\\s\\S])"
+    }
+  }
+}

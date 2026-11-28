@@ -1,0 +1,26 @@
+{
+  "schema_version": "configwitness-scenario/1",
+  "id": "demo",
+  "root": null,
+  "revision": null,
+  "platform": "linux",
+  "cwd": null,
+  "compose_files": [],
+  "env_files": [
+    ".env.example"
+  ],
+  "profiles": [],
+  "environment_ref": null,
+  "image_metadata_ref": null,
+  "entrypoint_mode": null,
+  "versions": {},
+  "assumptions": [
+    "Synthetic CIR fixture; adapters are pending."
+  ],
+  "limits": {
+    "files": 50,
+    "bytes_per_file": 131072,
+    "depth": 12
+  },
+  "secret_policy": "symbolic"
+}

@@ -1,0 +1,488 @@
+
+"use strict";
+
+const byId = (id) => document.getElementById(id);
+const root = byId("main");
+const side = byId("inspector");
+const S = {language: localStorage.getItem("cw-language") || "en", view: "overview", target: "demo",
+  job: null, scan: null, analysis: null, graph: null, capabilities: {}, query: "", scope: "",
+  diff: null, witness: null, repair: null, coverage: null, comparison: null, receipt: null, benchmark: null, finding: "",
+  graphFilter: "", graphDirection: "forward", resultStatus: "", type: ""};
+const tr = (english, chinese) => S.language === "zh" ? chinese : english;
+const pages = [
+  ["overview","Overview","總覽"], ["config","Config Explorer","設定探索"],
+  ["graph","Dependency Graph","依賴圖"], ["diff","Semantic Diff","語意差異"],
+  ["findings","Findings Inspector","診斷"], ["witness","Counterexample Lab","反例搜尋"],
+  ["repair","Repair Lab","修復預覽"], ["coverage","Scenario & Coverage","情境與涵蓋範圍"],
+  ["replay","Benchmark & Replay","基準與重播"], ["reports","Reports & Settings","報告與設定"]
+];
+const fragment = new URLSearchParams(location.hash.slice(1));
+const provided = fragment.get("session");
+if (provided) {
+  sessionStorage.setItem("cw-session", provided);
+  history.replaceState(null, "", "/");
+}
+const session = sessionStorage.getItem("cw-session");
+document.documentElement.dataset.theme = localStorage.getItem("cw-theme") || "dark";
+const label = (key) => key ? key.scope + ":" + key.owner + " " + key.name : "—";
+const identity = (key) => JSON.stringify([key.scope,key.owner,key.name]);
+const valueText = (value) => value?.state === "known" ? JSON.stringify(value.value.value) : value?.state || "—";
+const input = (labelText, value = "", type = "text") => {
+  const field = element("input", {type, placeholder: labelText, "aria-label": labelText});
+  field.value = value;
+  return field;
+};
+function element(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+  for (const child of children.flat()) if (child !== null && child !== undefined) node.append(child);
+  return node;
+}
+function button(title, handler, extra = {}) {
+  const node = element("button", {type: "button", ...extra}, title);
+  node.addEventListener("click", handler);
+  return node;
+}
+function select(name, current, values, changed) {
+  const node = element("select", {"aria-label":name});
+  for (const [value,text] of values) node.append(element("option",{value},text));
+  node.value = current;
+  node.addEventListener("change", () => changed(node.value));
+  return node;
+}
+function badge(status) { return element("span",{class:"state " + status},status.replaceAll("_"," ")); }
+function card(title, ...content) { return element("section",{class:"card"},element("h2",{},title),content); }
+function muted(message) { return element("p",{class:"muted"},message); }
+function empty(message) { return element("p",{class:"empty"},message); }
+function table(columns, rows) {
+  return element("div",{class:"scroll"},element("table",{},
+    element("thead",{},element("tr",{},columns.map((column) => element("th",{scope:"col"},column)))),
+    element("tbody",{},rows.map((row) => element("tr",{},row.map((cell) => element("td",{},cell)))))));
+}
+function details(entries) {
+  return element("dl",{},entries.flatMap(([term,value]) => [element("dt",{},term),element("dd",{},value)]));
+}
+function source(item) { return item ? item.path + ":" + item.line : "—"; }
+function inspect(title, content) {
+  side.hidden = false;
+  side.replaceChildren(element("h2",{},title),content,button(tr("Close","關閉"), () => {side.hidden=true;}, {class:"secondary"}));
+}
+function status(message, bad = false) {
+  const line = byId("status");
+  line.dataset.error = String(bad);
+  line.textContent = message;
+  if (S.job) line.append(" ", button(tr("Cancel","取消"), () => cancel().catch((error) => status(error.message,true))));
+}
+async function api(path, method = "GET", body) {
+  const headers = {"Authorization":"Bearer " + session};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const response = await fetch("/api/v1/" + path, {method, headers, body:body === undefined ? undefined : JSON.stringify(body)});
+  let data;
+  try { data = await response.json(); } catch { throw new Error(tr("Studio request failed","Studio 請求失敗")); }
+  if (!response.ok) throw new Error(data.error || tr("Studio request failed","Studio 請求失敗"));
+  return data;
+}
+async function cancel() {
+  if (S.job) await api("jobs/" + S.job, "DELETE");
+}
+async function runJob(path, body, success) {
+  if (S.job || S.requesting) return;
+  S.requesting = true;
+  try {
+    const {job_id:id} = await api(path,"POST",body);
+    S.job = id;
+    status(tr("Analysis is running","正在分析"));
+    for (;;) {
+      const job = await api("jobs/" + id);
+      if (job.status === "complete") {
+        S.job = null;
+        await success(job.result);
+        status(tr("Analysis complete","分析完成"));
+        render();
+        return;
+      }
+      if (job.status !== "running") {
+        S.job = null;
+        status(job.error || job.status, job.status !== "cancelled");
+        return;
+      }
+      await new Promise((resolve) => window.setTimeout(resolve, 220));
+    }
+  } catch (error) {
+    S.job = null;
+    status(error.message, true);
+  } finally {
+    S.requesting = false;
+  }
+}
+async function analyze(profiles) {
+  if (S.job || S.requesting) return;
+  const target = byId("workspace").value;
+  if (target!==S.target) {
+    S.witness=null;
+    S.repair=null;
+  }
+  S.target = target;
+  S.scan = null;
+  S.analysis = null;
+  S.graph = null;
+  S.coverage = null;
+  side.hidden = true;
+  render();
+  const arguments_ = {workspace:S.target};
+  if (Array.isArray(profiles)) arguments_.profiles=profiles;
+  await runJob("analyses",arguments_, async ({analysis_id:id}) => {
+    S.analysis = id;
+    [S.scan,S.graph,S.coverage] = await Promise.all([
+      api("analyses/"+id),api("analyses/"+id+"/graph"),api("analyses/"+id+"/coverage"),
+    ]);
+  });
+}
+function go(view) {
+  S.view = view;
+  side.hidden = true;
+  render();
+  root.focus();
+}
+function render() {
+  document.documentElement.lang = S.language === "zh" ? "zh-Hant" : "en";
+  byId("workspace-label").textContent = tr("Workspace","工作區");
+  byId("analyze").textContent = tr("Analyze","分析");
+  byId("global-search").placeholder = tr("Search keys, services, files","搜尋鍵、服務、檔案");
+  byId("workspace").options[0].textContent = tr("Demo project","範例專案");
+  if (byId("workspace").options.length > 1) byId("workspace").options[1].textContent = tr("Local workspace","本機工作區");
+  byId("navigation").replaceChildren(...pages.map(([id,en,zh]) =>
+    button(tr(en,zh), () => go(id), {"aria-current":S.view===id ? "page":"false"})));
+  const page = pages.find(([name]) => name === S.view);
+  const id = S.scan?.scenario_id;
+  root.replaceChildren(element("div",{class:"hero"},element("div",{},element("h1",{},tr(page[1],page[2])),
+    id ? muted(tr("Scenario","情境") + " · " + id) : null),
+    S.target === "demo" ? element("span",{class:"badge demo"},"DEMO") : null));
+  const views = {overview,config,graph,diff,findings,witness,repair,coverage,replay,reports};
+  views[S.view]();
+}
+function overview() {
+  if (!S.scan) return root.append(empty(tr("Select a workspace to analyze.","請選擇要分析的工作區。")));
+  const counts = S.coverage.values;
+  const items = [
+    [tr("Scanned files","已掃描檔案"),S.scan.files.length,"config"],
+    [tr("Known settings","已知設定"),counts.known,"config"],
+    [tr("Coverage gaps","涵蓋缺口"),S.scan.issues.length,"coverage"],
+    [tr("Findings","診斷"),S.scan.findings.length,"findings"]
+  ];
+  root.append(element("div",{class:"grid"},items.map(([caption,count,target]) => {
+    const tile = button("", () => go(target), {class:"metric"});
+    tile.append(element("span",{},caption), element("strong",{},String(count)));
+    return tile;
+  })));
+  const rows = S.scan.findings.slice(0,8).map((finding) => findingRow(finding));
+  const pipeline = S.graph.edges.slice(0,5).map((edge) => [button(label(edge.from), () => showEdge(edge)),label(edge.to),edge.kind]);
+  root.append(element("div",{class:"columns"},
+    card(tr("Recent findings","這次分析的診斷"), rows.length ? findingTable(rows) : empty(tr("No findings in this scan.","本次掃描沒有診斷。"))),
+    card(tr("Configuration links","設定依賴"),pipeline.length ? table(["From","To","Kind"],pipeline) : empty(tr("No supported edges.","沒有可建立的依賴邊。")),
+      button(tr("Open graph","開啟依賴圖"), () => go("graph")))));
+}
+function config() {
+  if (!S.scan) return root.append(empty(tr("Analyze a workspace first.","請先分析工作區。")));
+  const scopes = [...new Set(S.scan.values.map(({key}) => key.scope))].sort();
+  const scope = select(tr("Scope","範圍"),S.scope,[["",tr("All scopes","所有範圍")],...scopes.map((name)=>[name,name])],(name)=>{ S.scope=name;render(); });
+  const valueStates = [...new Set(S.scan.values.map(({value})=>value.state))].sort();
+  const filter = select(tr("Value state","設定狀態"),S.type,[["",tr("All value states","所有設定狀態")],...valueStates.map((name)=>[name,name])],(name)=>{S.type=name;render();});
+  const files = select(tr("Filter by file","依檔案篩選"),"",[["",tr("Select a file","選擇檔案")],...S.scan.files.map(({path})=>[path,path])],(path)=>{S.query=path;byId("global-search").value=path;render();});
+  const query = S.query.toLowerCase().trim();
+  const filtered = S.scan.values.filter(({key,value,candidates}) =>
+    (!S.scope || key.scope===S.scope) && (!S.type || value.state===S.type) &&
+    (!query || [label(key),...candidates.map(({definition})=>definition.source.path)].join(" ").toLowerCase().includes(query)));
+  const rows = filtered.slice(0,300).map((record) => [
+    button(record.key.name, () => showValue(record)), record.key.scope + ":" + record.key.owner,
+    badge(record.value.state), valueText(record.value), source(record.candidates[0]?.definition.source)
+  ]);
+  root.append(element("div",{class:"filters"},scope,filter,files),card(tr("Scoped settings","設定清單"),
+    rows.length ? table(["Key","Scope","State","Value","Source"],rows) : empty(tr("No matching settings.","找不到符合條件的設定。")),
+    filtered.length>rows.length ? muted(tr("Showing the first 300 settings.","顯示前 300 筆設定。")) : null));
+}
+function showValue(record) {
+  inspect(label(record.key),element("div",{},
+    details([["Value",valueText(record.value)],["State",badge(record.value.state)]]),
+    element("h3",{},tr("Candidate sources","候選來源")),
+    ...record.candidates.map(({definition,status}) => element("p",{},
+      element("code",{},source(definition.source)), element("br"),status+" · "+definition.precedence_rule,
+      element("br"),element("code",{},valueText(definition.value))))));
+}
+function showEdge(edge) {
+  inspect(tr("Dependency evidence","依賴證據"),details([
+    ["From",label(edge.from)],["To",label(edge.to)],["Kind",edge.kind],["Guard",edge.guard],
+    ["Evidence",edge.evidence],["Source",source(edge.source)]
+  ]));
+}
+function graph() {
+  if (!S.graph) return root.append(empty(tr("Analyze a workspace first.","請先分析工作區。")));
+  const search = input(tr("Filter graph by key","依設定鍵篩選圖形"), S.graphFilter);
+  const direction = select(tr("Slice direction","追蹤方向"),S.graphDirection,
+    [["forward",tr("Downstream","下游")],["backward",tr("Upstream","上游")]],(value)=>{S.graphDirection=value;render();});
+  const update = ()=>{S.graphFilter=search.value;render();};
+  search.addEventListener("change",update);
+  const all = S.graph.edges;
+  const enabled = all.filter((edge)=>edge.guard!=="false_in_model");
+  let filtered = all;
+  if (S.graphFilter.trim()) {
+    const text = S.graphFilter.toLowerCase();
+    const matching = new Set(enabled.flatMap((edge)=>[edge.from,edge.to]).filter((key)=>label(key).toLowerCase().includes(text)).map(identity));
+    const steps = [...matching];
+    const directionKeys = (edge)=>S.graphDirection==="forward"?[identity(edge.from),identity(edge.to)]:[identity(edge.to),identity(edge.from)];
+    const index = new Map();
+    for (const edge of enabled) {
+      const [from,to] = directionKeys(edge);
+      if (!index.has(from)) index.set(from,[]);
+      index.get(from).push(to);
+    }
+    for (let i=0;i<steps.length && i<1000;i++) for (const next of index.get(steps[i])||[]) {
+      if (!matching.has(next)) { matching.add(next); steps.push(next); }
+    }
+    filtered = enabled.filter((edge)=>directionKeys(edge).every((key)=>matching.has(key)));
+  }
+  const visible = filtered.slice(0,90);
+  const canvas = element("canvas",{tabindex:"0","aria-label":tr("Configuration dependency graph","設定依賴圖")});
+  const controls = element("div",{class:"filters"},search,button(tr("Filter","套用篩選"),update),direction);
+  root.append(controls,card(tr("Dependencies","依賴關係"),
+    visible.length ? canvas : empty(tr("No matching connections.","找不到符合條件的依賴。")),
+    muted(tr("Solid lines indicate observed or derived links. Dashed lines have a guard or uncertain evidence.","實線代表觀察或推導的關係，虛線代表受條件限制或證據未確定。")),
+    filtered.length>visible.length ? muted(tr("Showing the first 90 connections.","顯示前 90 條依賴。")) : null));
+  if (visible.length) {
+    const model = drawGraph(canvas,visible);
+    controls.append(button("+",()=>model.zoom(1.2),{"aria-label":"Zoom in"}),button("−",()=>model.zoom(1/1.2),{"aria-label":"Zoom out"}));
+    root.append(card(tr("Edge evidence","依賴證據"),table(["From","To","Guard"],visible.map((edge)=>[
+      button(label(edge.from),()=>showEdge(edge)),label(edge.to),edge.guard
+    ]))));
+  }
+}
+function drawGraph(canvas, edges) {
+  const context = canvas.getContext("2d");
+  const keys = new Map();
+  for (const edge of edges) for (const key of [edge.from,edge.to]) keys.set(identity(key),key);
+  const scopes = [...new Set([...keys.values()].map((key)=>key.scope))].sort();
+  let scale=1,dx=0,dy=0,positions=new Map(),down=null;
+  function draw() {
+    const ratio=window.devicePixelRatio||1, w=canvas.clientWidth, h=canvas.clientHeight;
+    canvas.width=w*ratio;canvas.height=h*ratio;
+    context.setTransform(ratio,0,0,ratio,0,0);
+    context.translate(dx,dy);
+    context.scale(scale,scale);
+    positions=new Map();
+    const tones=getComputedStyle(document.documentElement);
+    scopes.forEach((scope,col)=>{
+      const list=[...keys].filter(([,key])=>key.scope===scope);
+      list.forEach(([id,key],row)=>positions.set(id,{x:(col+0.5)*w/scopes.length,y:28+(row+0.5)*Math.max(21,(h-55)/list.length),key}));
+    });
+    context.lineWidth=1.3;
+    for (const edge of edges) {
+      const a=positions.get(identity(edge.from)), b=positions.get(identity(edge.to));
+      const d=Math.hypot(b.x-a.x,b.y-a.y);
+      if (d<1) continue;
+      const ux=(b.x-a.x)/d,uy=(b.y-a.y)/d;
+      context.strokeStyle=tones.getPropertyValue("--blue").trim();
+      context.globalAlpha=edge.guard==="always" ? .66 : .45;
+      context.setLineDash(edge.guard==="always" ? [] : [5,5]);
+      const x=b.x-8*ux,y=b.y-8*uy;
+      context.beginPath();context.moveTo(a.x+6*ux,a.y+6*uy);context.lineTo(x,y);
+      context.lineTo(x-6*ux+4*uy,y-6*uy-4*ux);
+      context.moveTo(x,y);context.lineTo(x-6*ux-4*uy,y-6*uy+4*ux);context.stroke();
+    }
+    context.setLineDash([]);context.globalAlpha=1;
+    context.font="12px Segoe UI, sans-serif";context.textAlign="center";
+    for (const {x,y,key} of positions.values()) {
+      context.fillStyle=tones.getPropertyValue("--blue").trim();
+      context.beginPath();context.arc(x,y,4,0,Math.PI*2);context.fill();
+      context.fillStyle=tones.getPropertyValue("--ink").trim();
+      context.fillText(key.name.slice(0,30),x,y+17);
+    }
+    scopes.forEach((scope,col)=>{context.fillStyle=tones.getPropertyValue("--muted").trim();context.fillText(scope,(col+.5)*w/scopes.length,20);});
+  }
+  const zoom=(factor)=>{scale=Math.min(3,Math.max(.45,scale*factor));draw();};
+  canvas.addEventListener("pointerdown",(event)=>{down={x:event.clientX,y:event.clientY,moved:false};canvas.setPointerCapture(event.pointerId);});
+  canvas.addEventListener("pointermove",(event)=>{if(down){dx+=event.clientX-down.x;dy+=event.clientY-down.y;down={x:event.clientX,y:event.clientY,moved:true};draw();}});
+  canvas.addEventListener("pointerup",(event)=>{if(down&&!down.moved){
+    const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left-dx)/scale,y=(event.clientY-rect.top-dy)/scale;
+    for(const point of positions.values()) if(Math.hypot(x-point.x,y-point.y)<13){
+      const edge=edges.find((edge)=>identity(edge.from)===identity(point.key)||identity(edge.to)===identity(point.key));
+      if(edge)showEdge(edge);break;
+    }
+  }down=null;});
+  canvas.addEventListener("pointercancel",()=>{down=null;});
+  canvas.addEventListener("keydown",(event)=>{if(event.key==="+"||event.key==="=")zoom(1.2);if(event.key==="-")zoom(1/1.2);});
+  draw();
+  return {zoom};
+}
+function diff() {
+  if (!S.capabilities.diff) return root.append(empty(tr("Start Studio with a Git workspace to compare revisions.","啟動 Studio 時指定 Git 工作區，即可比較提交。")));
+  const left=input(tr("Base revision","基準提交"),"HEAD~1"), right=input(tr("Head revision","目標提交"),"HEAD");
+  root.append(element("div",{class:"filters"},left,right,button(tr("Compare","比較"),()=>runJob("diff",{base:left.value,head:right.value},(result)=>{S.diff=result;}),{class:"primary"})));
+  if (!S.diff) return;
+  const report=S.diff;
+  root.append(card(tr("Effective changes","有效設定差異"),report.keys.length?
+    table(["Key","Change","Before","After"],report.keys.slice(0,300).map((change)=>[
+      button(label(change.key),()=>inspect(label(change.key),element("div",{},details([
+        ["Effective",change.effective],["Definitions",String(change.definitions_changed)],["Provenance",String(change.provenance_changed)],
+        ["Links",String(change.links_changed)]]),element("h3",{},"Downstream"),
+        ...(change.head_impact?.nodes||[]).map((node)=>button(label(node.key),()=>showEdge(node.via)))))),
+      badge(change.effective),valueText(change.base_value),valueText(change.head_value)
+    ])):empty(tr("No effective or evidence changes in this subset.","這個分析範圍內沒有有效設定或證據變動。"))),
+    card(tr("File changes","檔案變動"),table(["Status","Previous path","Path"],report.syntax.slice(0,300).map((item)=>[item.status,item.previous_path||"—",item.path]))));
+}
+function findingRow(finding) {
+  return [button(finding.rule+" · "+finding.rule_id,()=>showFinding(finding)),badge(finding.status),finding.severity,source(finding.sources[0])];
+}
+function findingTable(rows) { return table(["Rule","Status","Severity","Source"],rows); }
+function showFinding(finding) {
+  S.finding=finding.rule_id;
+  inspect(finding.rule,element("div",{},element("p",{},finding.message),
+    details([["Status",badge(finding.status)],["Severity",finding.severity],["Rule",finding.rule_id]]),
+    element("h3",{},"Evidence"),...finding.sources.map((item)=>element("p",{},element("code",{},source(item)))),
+    ...finding.keys.map((key)=>button(label(key),()=>{S.query=key.name;byId("global-search").value=key.name;go("config");}))));
+}
+function findings() {
+  if (!S.scan) return root.append(empty(tr("Analyze a workspace first.","請先分析工作區。")));
+  const values=[...new Set(S.scan.findings.map((finding)=>finding.status))];
+  const choices=[["",tr("All statuses","所有狀態")],...values.map((state)=>[state,state])];
+  const control=select(tr("Finding status","診斷狀態"),S.resultStatus,choices,(value)=>{S.resultStatus=value;render();});
+  const rows=S.scan.findings.filter((finding)=>!S.resultStatus||finding.status===S.resultStatus).map(findingRow);
+  root.append(element("div",{class:"filters"},control),card(tr("Findings","診斷結果"),rows.length?findingTable(rows):empty(tr("No matching findings.","沒有符合條件的診斷。"))));
+}
+function witness() {
+  const rule=input(tr("Rule identifier (optional)","規則識別碼（選填）"),S.finding);
+  const max=input(tr("Maximum results","最多反例數"),"1","number");
+  max.min=1;max.max=10;
+  const timeout=input(tr("Time limit (seconds)","時間上限（秒）"),"3","number");
+  timeout.min=1;timeout.max=15;
+  const allowed=S.target==="demo"||S.capabilities.witnesses;
+  if (!allowed) return root.append(empty(tr("Start Studio with a rule book and finite domain.","啟動 Studio 時請指定規則檔與有限域。")));
+  root.append(element("div",{class:"filters"},rule,element("label",{class:"control"},tr("Results","筆數"),max),
+    element("label",{class:"control"},tr("Seconds","秒數"),timeout),button(tr("Search finite domain","搜尋有限域"),
+    ()=>runJob("witnesses",{workspace:S.target,rule_id:rule.value||null,max_results:Number(max.value),timeout:Number(timeout.value)},
+      (result)=>{S.witness=result;}),{class:"primary"})));
+  if (!S.witness)return;
+  const result=S.witness.queries[0];
+  root.append(card(tr("Search result","搜尋結果"),details([["Status",badge(result.status)],["Nodes",String(result.visited_nodes)],
+    ["Optimal",String(result.optimal)],["Reason",result.reason||"—"]]),
+    button(tr("Export witness","匯出反例"),()=>download("witness.json",JSON.stringify(S.witness,null,2),"application/json"))));
+  for (const row of result.witnesses) root.append(card(tr("Verified assignment","已驗證的設定組合"),
+    table(["Key","Value"],row.assignment.map((assignment)=>[label(assignment.key),valueText(assignment.value)])),
+    element("h3",{},tr("Changes from baseline","相對於基準的變更")),
+    element("pre",{},JSON.stringify(row.delta,null,2))));
+}
+function repair() {
+  if (!S.capabilities.repairs || S.target!=="local") return root.append(empty(tr("Select a local workspace configured with rules and a repair domain.","請選擇已指定規則檔與修復有限域的本機工作區。")));
+  const rule=input(tr("Finding or rule identifier","診斷或規則識別碼"),S.finding);
+  const path=input(tr("Allowed file","允許修改的檔案"),".env.example");
+  root.append(element("div",{class:"filters"},rule,path,button(tr("Preview","預覽"),()=>runJob("repairs",
+    {rule_id:rule.value,allowed:[path.value]},(result)=>{S.repair=result;}),{class:"primary"})));
+  if (!S.repair)return;
+  root.append(card(tr("Verification","驗證結果"),details([["Status",badge(S.repair.status)],["Considered",String(S.repair.considered)],
+    ["Rejected by protection",String(S.repair.rejected_protected)]])));
+  for (const candidate of S.repair.candidates) root.append(card(candidate.path,
+    details([["Weight",String(candidate.cost.weight)],["After analysis",candidate.after_analysis_id]]),element("pre",{},candidate.patch),
+    S.capabilities.repair_apply ? button(tr("Apply verified candidate","套用已驗證候選"),async()=>{
+      if (!window.confirm(tr("Apply this exact patch and create a backup?","套用這份修復並建立備份？"))) return;
+      try{
+        const result=await api("repairs/apply","POST",{rule_id:S.repair.rule_id,allowed:[candidate.path],
+          candidate:candidate.id,confirmed:true});
+        S.repair=null;
+        await analyze();
+        status(tr("Repair applied. Backup","已套用修復。備份檔")+" "+result.backup);
+      }catch(error){status(error.message,true);}
+    }) : null));
+}
+function coverage() {
+  if (!S.coverage) return root.append(empty(tr("Analyze a workspace first.","請先分析工作區。")));
+  root.append(card(tr("Observed setting states","已觀察的設定狀態"),table(["State","Count"],Object.entries(S.coverage.values).map(([key,n])=>[badge(key),String(n)]))),
+    card(tr("Coverage gaps","涵蓋缺口"),S.coverage.issues.length?table(["Kind","Path"],S.coverage.issues.map((issue)=>[issue.kind,issue.path||"—"])):muted(tr("No gaps reported in this subset.","這個分析範圍內沒有回報缺口。")),
+      S.coverage.observed_test_coverage === null
+        ? muted(tr("Observed test coverage is unknown.","目前沒有測試涵蓋率的觀察資料。"))
+        : details([[tr("Executed combinations","已執行組合"),String(S.coverage.observed_test_coverage)],
+          [tr("Expected combinations","預期組合"),String(S.coverage.observations.expected_combinations)]])));
+  if (S.coverage.observations?.findings.length) {
+    root.append(card(tr("Coverage findings","涵蓋範圍診斷"),findingTable(S.coverage.observations.findings.map(findingRow))));
+  }
+  if (S.target==="local") {
+    const profiles=input(tr("Comma-separated Compose profiles","Compose profiles（以逗號分隔）"));
+    root.append(card(tr("Compose profile selection","Compose profile 選擇"),
+      element("div",{class:"filters"},profiles,button(tr("Analyze with these profiles","以這些 profiles 分析"),
+        ()=>analyze(profiles.value.split(",").map((value)=>value.trim()).filter(Boolean))))));
+  }
+  if (S.capabilities.scenario_comparison) {
+    root.append(card(tr("Scenario drift","情境差異"),
+      button(tr("Compare configured scenarios","比較指定的情境"),()=>runJob("scenario-comparison",{},(result)=>{S.comparison=result;})),
+      S.comparison ? details([[tr("Base","基準"),S.comparison.base_scenario],[tr("Head","目標"),S.comparison.head_scenario]]) : null,
+      S.comparison ? findingTable(S.comparison.findings.map(findingRow)) : null));
+  }
+}
+function replay() {
+  const file=input(tr("Import a replay receipt","匯入重播紀錄"),"","file");
+  file.accept=".json,application/json";
+  file.addEventListener("change",async()=>{
+    const selected=file.files[0];
+    if(!selected||selected.size>32768)return status(tr("Select a small JSON receipt.","請選擇小型 JSON 紀錄。"),true);
+    try{
+      const receipt=JSON.parse(await selected.text());
+      if(receipt.schema_version!=="configwitness-replay/1")throw new Error();
+      S.receipt={status:receipt.status,reason:receipt.reason,runtime:receipt.runtime,oracle:receipt.oracle};
+      render();
+    } catch {status(tr("Invalid replay receipt","重播紀錄格式錯誤"),true);}
+  });
+  root.append(card(tr("Replay receipt","重播紀錄"),muted(tr("Import a JSON receipt generated by the replay command.","匯入 replay 指令產生的 JSON 紀錄。")),file,
+    S.capabilities.demo_replay ? button(tr("Run isolated demo replay","執行隔離範例重播"),()=>{
+      if (window.confirm(tr("Run the fixed synthetic probe in local Docker?","在本機 Docker 執行固定的合成測試？"))) {
+        runJob("replay",{confirmed:true},(result)=>{S.receipt=result;});
+      }
+    }) : null,
+    S.receipt?element("pre",{},JSON.stringify(S.receipt,null,2)):empty(tr("No replay receipt in this session.","此工作階段尚無重播紀錄。"))),
+    card(tr("Benchmarks","基準測試"),
+      button(tr("Load recorded benchmark","載入基準測試結果"),async()=>{
+        try{S.benchmark=await api("benchmarks");render();}catch(error){status(error.message,true);}
+      }),
+      S.benchmark ? details([[tr("Platform","平台"),S.benchmark.platform.os+" "+S.benchmark.platform.arch],
+        [tr("Measured","量測時間"),S.benchmark.timestamp_utc],[tr("Binary SHA-256","執行檔 SHA-256"),S.benchmark.binary_sha256]]) : null,
+      S.benchmark ? table(["Case","Runs","Median (s)","P95 (s)"],Object.entries(S.benchmark.summary).map(([name,row])=>
+        [name,String(row.count),String(row.median_s),String(row.p95_nearest_rank_s)])) : null));
+}
+function download(name, data, type) {
+  const url=URL.createObjectURL(new Blob([data],{type}));
+  const link=element("a",{href:url,download:name});
+  document.body.append(link);link.click();link.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function reports() {
+  const exportReport=async(format)=>{
+    try{
+      const endpoint="analyses/"+S.analysis+"/reports";
+      const result=await api(format==="json"?endpoint:endpoint+"/"+format);
+      download("configwitness."+format,format==="json"?JSON.stringify(result,null,2):result.content,
+        format==="json"?"application/json":"text/"+(format==="sarif"?"plain":"html"));
+    }catch(error){status(error.message,true);}
+  };
+  const language=select(tr("Language","語言"),S.language,[["en","English"],["zh","繁體中文"]],(value)=>{
+    S.language=value;localStorage.setItem("cw-language",value);render();
+  });
+  const theme=select(tr("Theme","主題"),document.documentElement.dataset.theme,
+    [["dark",tr("Dark","深色")],["light",tr("Light","淺色")]],(value)=>{
+      document.documentElement.dataset.theme=value;localStorage.setItem("cw-theme",value);render();
+    });
+  root.append(card(tr("Export","匯出"),S.analysis?element("div",{class:"filters"},
+    ...["json","html","sarif"].map((format)=>button(format.toUpperCase(),()=>exportReport(format)))):
+    empty(tr("Analyze a workspace first.","請先分析工作區。"))),
+    card(tr("Display","顯示設定"),element("div",{class:"filters"},language,theme)),
+    card(tr("Privacy","隱私"),muted(tr("The selected project is analyzed locally. The browser receives redacted analysis data.",
+      "分析在本機執行。瀏覽器取得的是已遮蔽的分析資料。"))));
+}
+byId("analyze").addEventListener("click",()=>analyze());
+byId("global-search").addEventListener("input",(event)=>{ S.query=event.target.value; if(S.view!=="config") S.view="config"; render(); });
+async function start() {
+  render();
+  if (!session) return status(tr("Open the session URL printed by the CLI to connect.","請開啟 CLI 顯示的工作階段網址。"),true);
+  try{
+    S.capabilities=await api("capabilities");
+    if(S.capabilities.workspace) byId("workspace").append(element("option",{value:"local"},"Local workspace"));
+    await analyze();
+  }catch(error){status(error.message,true);}
+}
+start();

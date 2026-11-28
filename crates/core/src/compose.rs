@@ -1,0 +1,162 @@
+use crate::dotenv::looks_sensitive;
+use crate::{ConfigValue, Scalar, UnknownReason};
+use std::collections::BTreeMap;
+
+#[derive(Debug, Eq, PartialEq)]
+pub enum ComposeInterpolationError {
+    Syntax,
+    Required(String),
+    Limit,
+}
+
+type Interpolation = Result<ConfigValue, ComposeInterpolationError>;
+
+/// Evaluate a Compose scalar against an explicitly complete host interpolation map.
+/// Omitted names are unset. Consumers with incomplete information can supply Unknown.
+pub fn interpolate_compose(
+    text: &str,
+    host: &BTreeMap<String, ConfigValue>,
+    max_output_bytes: usize,
+) -> Interpolation {
+    interpolate_with_lookup(text, &|name| host.get(name), max_output_bytes)
+}
+
+pub(crate) fn interpolate_with_lookup<'v>(
+    text: &str,
+    lookup: &impl Fn(&str) -> Option<&'v ConfigValue>,
+    max_output_bytes: usize,
+) -> Interpolation {
+    const HARD_LIMIT: usize = 1024 * 1024;
+    if text.len() > HARD_LIMIT {
+        return Err(ComposeInterpolationError::Limit);
+    }
+    expand(text, lookup, max_output_bytes.min(HARD_LIMIT), 0)
+}
+
+fn expand<'v>(
+    mut text: &str,
+    lookup: &impl Fn(&str) -> Option<&'v ConfigValue>,
+    max: usize,
+    depth: usize,
+) -> Interpolation {
+    if depth >= 16 {
+        return Err(ComposeInterpolationError::Limit);
+    }
+    let mut output = String::new();
+    while let Some((plain, after_dollar)) = text.split_once('$') {
+        append(&mut output, plain, max)?;
+        if let Some(tail) = after_dollar.strip_prefix('$') {
+            append(&mut output, "$", max)?;
+            text = tail;
+            continue;
+        }
+        let (replacement, tail) = if let Some(inside) = after_dollar.strip_prefix('{') {
+            let (expression, tail) = close_brace(inside)?;
+            (
+                evaluate(expression, lookup, max - output.len(), depth)?,
+                tail,
+            )
+        } else if let Some((name, tail)) = variable(after_dollar) {
+            (evaluate(name, lookup, max - output.len(), depth)?, tail)
+        } else {
+            append(&mut output, "$", max)?;
+            text = after_dollar;
+            continue;
+        };
+        match replacement {
+            ConfigValue::Known {
+                value: Scalar::String(value),
+            } => append(&mut output, &value, max)?,
+            other => return Ok(other),
+        }
+        text = tail;
+    }
+    append(&mut output, text, max)?;
+    Ok(string(output))
+}
+
+fn evaluate<'v>(
+    expression: &str,
+    lookup: &impl Fn(&str) -> Option<&'v ConfigValue>,
+    max: usize,
+    depth: usize,
+) -> Interpolation {
+    let (name, operator) = variable(expression).ok_or(ComposeInterpolationError::Syntax)?;
+    let (require_nonempty, operator) = operator
+        .strip_prefix(':')
+        .map_or((false, operator), |rest| (true, rest));
+    let operation = operator.as_bytes().first().copied();
+    if operation.is_some_and(|byte| !matches!(byte, b'-' | b'+' | b'?'))
+        || require_nonempty && operation.is_none()
+    {
+        return Err(ComposeInterpolationError::Syntax);
+    }
+    let current = match lookup(name) {
+        None | Some(ConfigValue::Missing {} | ConfigValue::Null {}) => None,
+        Some(_) if looks_sensitive(name) => return Ok(ConfigValue::Redacted {}),
+        Some(ConfigValue::Known {
+            value: Scalar::String(value),
+        }) => Some(value.as_str()),
+        Some(ConfigValue::Known { .. }) => {
+            return Ok(ConfigValue::Unknown {
+                reason: UnknownReason::Unsupported,
+            });
+        }
+        Some(other) => return Ok(other.clone()),
+    };
+    let set = current.is_some_and(|value| !require_nonempty || !value.is_empty());
+    match operation {
+        Some(b'-') if !set => expand(&operator[1..], lookup, max, depth + 1),
+        Some(b'+') if set => expand(&operator[1..], lookup, max, depth + 1),
+        Some(b'+') => Ok(string(String::new())),
+        Some(b'?') if !set => Err(ComposeInterpolationError::Required(name.to_owned())),
+        _ => {
+            let value = current.unwrap_or("");
+            if value.len() > max {
+                return Err(ComposeInterpolationError::Limit);
+            }
+            Ok(string(value.to_owned()))
+        }
+    }
+}
+
+fn variable(input: &str) -> Option<(&str, &str)> {
+    let mut bytes = input.bytes();
+    let first = bytes.next()?;
+    if !first.is_ascii_alphabetic() && first != b'_' {
+        return None;
+    }
+    let len = 1 + bytes
+        .take_while(|byte| byte.is_ascii_alphanumeric() || *byte == b'_')
+        .count();
+    Some(input.split_at(len))
+}
+
+fn close_brace(input: &str) -> Result<(&str, &str), ComposeInterpolationError> {
+    let mut bytes = input.bytes().enumerate().peekable();
+    let mut depth = 0;
+    while let Some((index, byte)) = bytes.next() {
+        match byte {
+            b'$' if bytes.next_if(|(_, next)| *next == b'$').is_some() => {}
+            b'$' if bytes.next_if(|(_, next)| *next == b'{').is_some() => depth += 1,
+            b'}' if depth == 0 => return Ok((&input[..index], &input[index + 1..])),
+            b'}' => depth -= 1,
+            _ => {}
+        }
+    }
+    Err(ComposeInterpolationError::Syntax)
+}
+
+fn string(value: String) -> ConfigValue {
+    ConfigValue::Known {
+        value: Scalar::String(value),
+    }
+}
+
+fn append(output: &mut String, value: &str, max: usize) -> Result<(), ComposeInterpolationError> {
+    if value.len() > max - output.len() {
+        return Err(ComposeInterpolationError::Limit);
+    }
+    output.push_str(value);
+    Ok(())
+}

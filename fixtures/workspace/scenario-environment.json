@@ -1,0 +1,10 @@
+
+{
+  "schema_version":"configwitness-environment/1",
+  "processes":[{"path":"app.py","service":"api"}],
+  "bindings":[
+    {"key":{"scope":"host_interpolation","owner":"testing","name":"HOST_PORT"},"value":{"state":"known","value":{"type":"string","value":"9090"}}},
+    {"key":{"scope":"host_interpolation","owner":"testing","name":"AUTH_TOKEN"},"value":{"state":"known","value":{"type":"string","value":"workspace-env-metadata-canary"}}},
+    {"key":{"scope":"process","owner":"app.py","name":"SERVICE_ENDPOINT"},"value":{"state":"missing"}}
+  ]
+}

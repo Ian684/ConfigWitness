@@ -1,0 +1,52 @@
+{
+  "schema_version": "configwitness-cir/1",
+  "scenario_id": "demo",
+  "definitions": [
+    {
+      "key": {
+        "scope": "host_interpolation",
+        "owner": "demo",
+        "name": "API_PORT"
+      },
+      "value": {
+        "state": "known",
+        "value": {
+          "type": "string",
+          "value": "8080"
+        }
+      },
+      "source": {
+        "path": ".env.example",
+        "start_byte": 0,
+        "end_byte": 13,
+        "line": 1,
+        "column": 1,
+        "revision": null
+      },
+      "precedence_rule": "fixture.dotenv",
+      "adapter_version": "fixture/1",
+      "evidence": "observed"
+    },
+    {
+      "key": {
+        "scope": "host_interpolation",
+        "owner": "demo",
+        "name": "API_TOKEN"
+      },
+      "value": {
+        "state": "redacted"
+      },
+      "source": {
+        "path": ".env.example",
+        "start_byte": 14,
+        "end_byte": 47,
+        "line": 2,
+        "column": 1,
+        "revision": null
+      },
+      "precedence_rule": "fixture.dotenv",
+      "adapter_version": "fixture/1",
+      "evidence": "observed"
+    }
+  ]
+}

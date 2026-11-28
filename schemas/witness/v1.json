@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ConfigWitness witness report, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_id",
+    "analysis_id",
+    "synthetic",
+    "queries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "configwitness-witness/1"
+    },
+    "scenario_id": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "analysis_id": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "queries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_id",
+          "status",
+          "reason",
+          "complete",
+          "feasible",
+          "visited_nodes",
+          "optimal",
+          "strategy",
+          "sliced_variables",
+          "witnesses"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+$",
+            "maxLength": 96
+          },
+          "status": {
+            "enum": [
+              "sat",
+              "unsat",
+              "unknown"
+            ]
+          },
+          "reason": {
+            "oneOf": [
+              {
+                "enum": [
+                  "infeasible_assumptions",
+                  "unmodelled_value",
+                  "baseline_unavailable",
+                  "sensitive_input",
+                  "invalid_input",
+                  "node_limit",
+                  "timeout",
+                  "verification_failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "feasible": {
+            "type": "boolean"
+          },
+          "visited_nodes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "optimal": {
+            "type": "boolean"
+          },
+          "strategy": {
+            "enum": [
+              "full",
+              "sliced"
+            ]
+          },
+          "sliced_variables": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "witnesses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "rule_id",
+                "cost",
+                "assignment",
+                "delta"
+              ],
+              "properties": {
+                "rule_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.-]+$",
+                  "maxLength": 96
+                },
+                "cost": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "assignment": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/assignment"
+                  },
+                  "maxItems": 64,
+                  "minItems": 0
+                },
+                "delta": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/assignment"
+                  },
+                  "maxItems": 64,
+                  "minItems": 0
+                }
+              }
+            },
+            "maxItems": 20,
+            "minItems": 0
+          }
+        }
+      },
+      "maxItems": 128,
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "enum": [
+            "project",
+            "host_interpolation",
+            "service",
+            "container_runtime",
+            "process",
+            "app_settings",
+            "function"
+          ]
+        },
+        "owner": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "owner",
+        "name"
+      ]
+    },
+    "scalar": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "integer"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": -9223372036854776000,
+              "maximum": 9223372036854776000
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "boolean"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ]
+        }
+      ]
+    },
+    "finite": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "value"
+          ],
+          "properties": {
+            "state": {
+              "const": "known"
+            },
+            "value": {
+              "$ref": "#/$defs/scalar"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "const": "missing"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "const": "null"
+            }
+          }
+        }
+      ]
+    },
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "value"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "value": {
+          "$ref": "#/$defs/finite"
+        }
+      }
+    }
+  }
+}

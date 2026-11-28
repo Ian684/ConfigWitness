@@ -1,0 +1,46 @@
+
+# ConfigWitness 快速入門
+
+ConfigWitness 在本機分析設定來源、覆蓋順序和下游依賴。執行靜態分析、語意比較、反例搜尋和 Studio 時，無須設定 AI API 金鑰。
+
+## 從原始碼開始
+
+使用 Rust 1.100.0 並備妥 Cargo 依賴，在專案根目錄執行以下指令。
+
+```console
+cargo build --locked --offline --release -p configwitness
+cargo run --locked --offline -p configwitness -- demo
+cargo run --locked --offline -p configwitness -- scan fixtures/workspace
+```
+
+`demo` 使用內建合成資料。工作區範例則包含 Compose、dotenv 和 Python 設定，能看到服務範圍與主機插值來源的差別。
+
+```console
+configwitness explain PORT --root fixtures/workspace --scope service:api --format json
+configwitness graph --workspace fixtures/workspace --root HOST_PORT --format dot
+configwitness counterexamples
+```
+
+第一個指令會列出 `service:api` 的 `PORT`、定義來源，以及上游的 `HOST_PORT`。反例搜尋會附上有限域內可重現的完整設定和相對於基準的變更。
+
+## 比較提交與預覽修復
+
+在已有提交的 Git 工作區，用 `configwitness diff HEAD~1 HEAD` 比較兩個版本。分析直接讀取 Git 物件，保留工作樹和暫存區。含遮蔽值的變更可能標為無法判定。
+
+```console
+configwitness repair --root fixtures/workspace --rules fixtures/workspace/repair.rules.json --domain fixtures/workspace/repair.domain.json --finding published-port --allow .env.example
+```
+
+修復預覽會重新分析候選變更，檢查 API 服務的連接埠變更以及 worker 的保護規則。這份範例檔含有遮蔽測試資料，因此適合預覽。套用功能僅接受可安全備份的單檔範例設定，並要求明確指定預覽候選。
+
+## 檢視及匯出
+
+```console
+configwitness studio --root fixtures/workspace
+configwitness report --root fixtures/workspace --format html --out report.html
+configwitness scan fixtures/workspace --format sarif
+```
+
+Studio 只監聽本機位址。請開啟 CLI 顯示的工作階段網址。範例重播需要明確允許執行，並使用已驗證的隔離環境。請查看支援範圍和目前驗收進度。
+
+[支援範圍](semantics/SUPPORT.md) · [驗收進度](../STATUS.md)

@@ -1,0 +1,9 @@
+
+{
+  "schema_version":"configwitness-scenario/1","id":"testing","root":null,"revision":null,
+  "platform":"linux","cwd":null,"compose_files":["with-declared-env.yaml"],
+  "env_files":["declared.env"],"profiles":[],
+  "environment_ref":"scenario-environment.json","image_metadata_ref":"scenario-image.json",
+  "entrypoint_mode":null,"versions":{},"assumptions":[],
+  "limits":{"files":100,"bytes_per_file":262144,"depth":8},"secret_policy":"symbolic"
+}

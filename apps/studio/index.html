@@ -1,0 +1,34 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ConfigWitness Studio</title>
+  <link rel="stylesheet" href="/studio.css">
+  <script src="/studio.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to analysis</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="ConfigWitness Studio"><span class="mark" aria-hidden="true">◇</span><span>ConfigWitness<small>Studio</small></span></a>
+      <nav id="navigation" aria-label="Studio"></nav>
+    </aside>
+    <div class="workspace">
+      <header class="toolbar">
+        <label class="control"><span id="workspace-label">Workspace</span>
+          <select id="workspace"><option value="demo">Demo project</option></select>
+        </label>
+        <label class="search"><span aria-hidden="true">⌕</span><input type="search" id="global-search" aria-label="Search configuration" placeholder="Search keys, services, files"></label>
+        <button id="analyze" class="primary">Analyze</button>
+      </header>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <section class="view">
+        <main id="main" tabindex="-1"></main>
+        <aside id="inspector" aria-label="Evidence inspector" hidden></aside>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

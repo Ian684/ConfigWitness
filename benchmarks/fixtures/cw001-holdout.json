@@ -1,0 +1,14 @@
+
+[
+  {"id":"direct-present","family":"required-read","program":"direct","env":{"SERVICE_ENDPOINT":"localhost"},"declare":["SERVICE_ENDPOINT"],"supported":true},
+  {"id":"direct-absent","family":"required-read","program":"direct","env":{},"declare":["SERVICE_ENDPOINT"],"supported":true},
+  {"id":"empty-but-present","family":"required-read","program":"direct","env":{"SERVICE_ENDPOINT":""},"declare":["SERVICE_ENDPOINT"],"supported":true},
+  {"id":"declared-default","family":"optional-read","program":"default","env":{},"declare":["SERVICE_ENDPOINT"],"supported":true},
+  {"id":"guard-disabled","family":"guard","program":"guard","env":{"FEATURE":""},"declare":["FEATURE","SERVICE_ENDPOINT"],"supported":true},
+  {"id":"guard-string-false","family":"guard","program":"guard","env":{"FEATURE":"false"},"declare":["FEATURE","SERVICE_ENDPOINT"],"supported":true},
+  {"id":"service-linked","family":"scope","program":"direct","env":{"SERVICE_ENDPOINT":"localhost"},"declare":[],"service":"api","supported":true},
+  {"id":"other-service","family":"scope","program":"direct","env":{},"declare":["SERVICE_ENDPOINT"],"service":"worker","supported":true},
+  {"id":"undeclared-input","family":"unknown-input","program":"direct","env":{},"declare":[],"supported":false},
+  {"id":"unknown-guard","family":"unknown-input","program":"guard","env":{"FEATURE":"false"},"declare":["SERVICE_ENDPOINT"],"supported":false},
+  {"id":"unsupported-version","family":"unknown-adapter","program":"direct","env":{},"declare":["SERVICE_ENDPOINT"],"version":"99.0","supported":false}
+]

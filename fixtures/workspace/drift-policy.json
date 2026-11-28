@@ -1,0 +1,11 @@
+
+{
+  "schema_version":"configwitness-drift-policy/1",
+  "base_scenario":"workspace","head_scenario":"testing",
+  "pairs":[
+    {"id":"service-port","base":{"scope":"service","owner":"api","name":"PORT"},"head":{"scope":"service","owner":"api","name":"PORT"}},
+    {"id":"intentional-difference","base":{"scope":"service","owner":"api","name":"PORT"},"head":{"scope":"service","owner":"api","name":"PORT"},
+     "allowed":[{"base":{"type":"string","value":"8080"},"head":{"type":"string","value":"9090"}}]},
+    {"id":"hidden-external","base":{"scope":"service","owner":"api","name":"EXTERNAL"},"head":{"scope":"service","owner":"api","name":"EXTERNAL"}}
+  ]
+}

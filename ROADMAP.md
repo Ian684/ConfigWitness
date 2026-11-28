@@ -1,0 +1,18 @@
+# Roadmap
+
+The phase gates and acceptance thresholds are defined in AGENTS.md §§10–13.
+
+| Phases | Deliverable |
+|---|---|
+| P0 ✓ | Local environment inventory, pinned reference plan, safety model and initial prior art |
+| P1 ✓ | Typed configuration IR and offline CLI foundation verified locally on Windows |
+| P2 ✓ | Documented static subset, structural spans, pinned reference checks and isolated Docker fixture |
+| P3 ✓ | Precedence, provenance, impact, incremental core and CLI verified for the supported subset |
+| P4 partial | Git comparison, typed diagnostics and SARIF verified. Rule-family and coverage acceptance remain open |
+| P5 partial | Finite-domain search, verification and CLI fixtures passed. Broader oracle and benchmark remain open |
+| P6 ✓ | Supported sample patch, stale check, backup and independent replay before/after repair |
+| P7 ✓ | Windows and Ubuntu-D offline install, CLI quickstart and redacted reports |
+| P8 partial | Loopback Studio and core browser workflows; complete usability and job acceptance open |
+| P9 partial | VSIX, MCP and SDK smoke verified; hosted Actions and complete integration acceptance open |
+| P10 partial | Raw Windows timings and solver projection comparison; holdout and macOS open |
+| P11 partial | Verified Windows, Linux and VSIX development archives; macOS and full release acceptance open |

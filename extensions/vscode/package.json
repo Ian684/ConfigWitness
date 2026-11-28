@@ -1,0 +1,60 @@
+{
+  "name": "configwitness",
+  "displayName": "ConfigWitness",
+  "publisher": "configwitness-dev",
+  "description": "Read local configuration evidence, Git changes, and repair previews.",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "main": "./extension.js",
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Configuration analysis runs only in trusted workspaces."
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "The CLI reads local filesystem workspaces."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "configwitness.scan",
+        "title": "Scan Workspace",
+        "category": "ConfigWitness"
+      },
+      {
+        "command": "configwitness.diff",
+        "title": "Compare Git Revisions",
+        "category": "ConfigWitness"
+      },
+      {
+        "command": "configwitness.witness",
+        "title": "Search Counterexamples",
+        "category": "ConfigWitness"
+      },
+      {
+        "command": "configwitness.repair",
+        "title": "Preview Repair",
+        "category": "ConfigWitness"
+      }
+    ],
+    "configuration": {
+      "title": "ConfigWitness",
+      "properties": {
+        "configwitness.binaryPath": {
+          "type": "string",
+          "scope": "application",
+          "default": "",
+          "description": "Absolute path to the installed ConfigWitness CLI. Leave empty to search the process PATH."
+        }
+      }
+    }
+  }
+}
