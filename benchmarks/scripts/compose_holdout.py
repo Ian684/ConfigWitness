@@ -29,13 +29,19 @@ def write_case(directory, case):
     host = case["host"]
     service = {"image": "synthetic:test"}
     services = {"api": service}
+    environment_path = directory / "blue.env"
+    source_path = directory / "compose.json"
     if case["family"] == "published-port-selection":
         service["ports"] = [case["expression"] + ":8080"]
         if "service_value" in case:
             service["environment"] = {"PUBLISH_PORT": case["service_value"]}
     elif case["family"] == "environment-file-selection":
         service["env_file"] = [case["expression"]]
-        (directory / "blue.env").write_text("DETAIL=fixture\n", encoding="ascii")
+        environment_path.write_text("DETAIL=fixture\n", encoding="ascii")
+    elif case["family"] == "required-service-env-file-content":
+        service["env_file"] = [{"path": "blue.env", "format": "raw"}] if case.get("raw") else ["blue.env"]
+        environment_path.write_text(f"DETAIL={case['expression']}\n", encoding="ascii")
+        source_path = environment_path
     elif case["family"] == "profile-name-selection":
         services["auxiliary"] = {"image": "synthetic:test", "profiles": [case["expression"]]}
     else:
@@ -61,7 +67,7 @@ def write_case(directory, case):
     flat = set(re.findall(r'"([A-Z_][A-Z_0-9]*)"\s*:', compose))
     supplied = declared.intersection(host)
     return (
-        compose_path.read_bytes(), "clear" if names <= supplied else "defect",
+        source_path.name, source_path.read_bytes(), "clear" if names <= supplied else "defect",
         "clear" if names <= supplied | flat else "defect",
     )
 
@@ -92,7 +98,7 @@ def native_reference(compose, directory, args, host):
 
 
 def measure(binary, oracle_command, case, directory):
-    compose, key_only, regex = write_case(directory, case)
+    evidence_path, content, key_only, regex = write_case(directory, case)
     row = {
         "case": case["id"], "family": case["family"], "supported": case["supported"],
         "expected_defect": case["oracle_defect"], "oracle_defect": None,
@@ -140,15 +146,15 @@ def measure(binary, oracle_command, case, directory):
     findings = [finding for finding in report["findings"] if finding["rule"] == "CW004"]
     states = sorted({finding["status"] for finding in findings})
     row["finding_statuses"] = states
-    issues = [issue["kind"] for issue in report["issues"] if issue["path"] == "compose.json"]
+    issues = [issue["kind"] for issue in report["issues"] if issue["path"] in ("compose.json", evidence_path)]
     row["compose_issues"] = issues
     if "proven_in_model" in states:
         row["cir"] = "defect"
     elif "inconclusive" not in states and not issues:
         row["cir"] = "clear"
     row["has_expected_span"] = any(
-        span["path"] == "compose.json"
-        and case["expression"].encode("ascii") in compose[span["start_byte"]:span["end_byte"]]
+        span["path"] == evidence_path
+        and case["expression"].encode("ascii") in content[span["start_byte"]:span["end_byte"]]
         for finding in findings for span in finding["sources"]
     )
     if "scanner_outcome" in case and row["cir"] != case["scanner_outcome"]:
@@ -158,6 +164,8 @@ def measure(binary, oracle_command, case, directory):
         for finding in findings for key in finding["keys"]
     ):
         row["errors"].append("unexpected_scanner_required_input")
+    if evidence_path != "compose.json":
+        row["expected_evidence_path"] = evidence_path
     return row
 
 

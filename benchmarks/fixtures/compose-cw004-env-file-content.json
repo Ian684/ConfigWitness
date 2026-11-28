@@ -1,0 +1,95 @@
+{
+  "schema_version": "configwitness-compose-holdout/1",
+  "split": "preregistered-env-file-content-v1",
+  "rule": "CW004",
+  "source": "Repository-authored synthetic service environment file controls",
+  "license": "MIT",
+  "oracle": "Pinned Docker Compose static config command",
+  "compose_version": "2.40.3+ds1-0ubuntu1~24.04.1",
+  "thresholds": {
+    "precision": 0.9,
+    "recall": 0.8
+  },
+  "cases": [
+    {
+      "id": "file-content-rejects-absent-required-input",
+      "family": "required-service-env-file-content",
+      "expression": "${UPLINK_ZONE:?cw-reference-required}",
+      "host": {},
+      "undeclared": [],
+      "supported": true,
+      "oracle_defect": true,
+      "scanner_outcome": "defect",
+      "required_input": "UPLINK_ZONE"
+    },
+    {
+      "id": "file-content-rejects-empty-required-input",
+      "family": "required-service-env-file-content",
+      "expression": "${UPLINK_ZONE:?cw-reference-required}",
+      "host": {
+        "UPLINK_ZONE": ""
+      },
+      "undeclared": [],
+      "supported": true,
+      "oracle_defect": true,
+      "scanner_outcome": "defect",
+      "required_input": "UPLINK_ZONE"
+    },
+    {
+      "id": "file-content-expands-provided-required-input",
+      "family": "required-service-env-file-content",
+      "expression": "${UPLINK_ZONE:?cw-reference-required}",
+      "host": {
+        "UPLINK_ZONE": "synthetic"
+      },
+      "undeclared": [],
+      "supported": true,
+      "oracle_defect": false,
+      "scanner_outcome": "clear"
+    },
+    {
+      "id": "file-content-allows-empty-set-required-input",
+      "family": "required-service-env-file-content",
+      "expression": "${UPLINK_ZONE?cw-reference-required}",
+      "host": {
+        "UPLINK_ZONE": ""
+      },
+      "undeclared": [],
+      "supported": true,
+      "oracle_defect": false,
+      "scanner_outcome": "clear"
+    },
+    {
+      "id": "file-content-hard-requirement-rejects-absent-input",
+      "family": "required-service-env-file-content",
+      "expression": "${UPLINK_ZONE?cw-reference-required}",
+      "host": {},
+      "undeclared": [],
+      "supported": true,
+      "oracle_defect": true,
+      "scanner_outcome": "defect",
+      "required_input": "UPLINK_ZONE"
+    },
+    {
+      "id": "file-content-single-quoted-expression-is-literal",
+      "family": "required-service-env-file-content",
+      "expression": "'${UPLINK_ZONE:?cw-reference-required}'",
+      "host": {},
+      "undeclared": [],
+      "supported": true,
+      "oracle_defect": false,
+      "scanner_outcome": "clear"
+    },
+    {
+      "id": "raw-file-content-preserves-required-expression",
+      "family": "required-service-env-file-content",
+      "expression": "${UPLINK_ZONE:?cw-reference-required}",
+      "host": {},
+      "undeclared": [],
+      "supported": true,
+      "oracle_defect": false,
+      "scanner_outcome": "clear",
+      "raw": true
+    }
+  ]
+}
