@@ -2,7 +2,7 @@
 # Known issues
 
 - Release license and publication require human approval under §13.
-- Compose differential tests use the pinned Ubuntu-D package build and an isolated fixture on Docker Engine 29.1.3. Native Windows Compose and other operating systems have no oracle receipt. Network acquisition of a reference binary failed with Windows DNS exit 6 and Ubuntu-D connect-timeout exit 28.
+- Static Compose differential tests pass with upstream Compose 2.40.3 on Windows and the pinned Ubuntu-D package build. Runtime isolation and precedence are verified on Docker Engine 29.1.3 under Ubuntu-D. Other native Compose environments have no oracle receipt.
 - The Windows sandbox returned Win32 access denied for the Rust formatter and project-local build output incurred long waits. Native verification with `CARGO_TARGET_DIR` on the local temporary drive completed. Source and fixtures stay on E:.
 - The shared Windows/WSL Cargo source cache lost two Linux-only source paths during a concurrent build. A separate Ubuntu-D cache populated from the existing offline archives and index passed the native suite.
 - The related-work file records publisher documentation and an initial patent desk search. The optional literature-review registry lookup could not start after its WSL dependency fetch timed out against PyPI. Comprehensive prior-art and name checks remain release tasks.
