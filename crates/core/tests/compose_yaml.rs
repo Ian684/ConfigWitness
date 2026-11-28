@@ -60,6 +60,7 @@ fn compose_container_environment_models_image_defaults_and_run_overrides() {
                 shadowed: Vec::new(),
                 host_references: BTreeSet::new(),
                 host_guards: BTreeSet::new(),
+                validation_inputs: Vec::new(),
             },
         ),
         (
@@ -70,6 +71,7 @@ fn compose_container_environment_models_image_defaults_and_run_overrides() {
                 shadowed: Vec::new(),
                 host_references: BTreeSet::new(),
                 host_guards: BTreeSet::new(),
+                validation_inputs: Vec::new(),
             },
         ),
     ]);

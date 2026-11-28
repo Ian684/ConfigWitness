@@ -16,6 +16,8 @@ Compose host input and service runtime bindings are separate namespaces. The def
 
 When an interpolation operator supplies a default or alternative, its host input remains a guard dependency in the graph. CW004 reports missing direct substitutions and keeps undeclared direct inputs inconclusive. Nested references are recorded for the branch evaluated in the selected scenario. Failed required interpolation reports the first rejected scalar's location before the Compose project model is built.
 
+Required interpolations in service environment settings can affect project validation before merging or profile filtering. The dependency graph records this validation for overridden or inactive settings, so CW009 only flags sample settings with no observed consumer.
+
 Pydantic settings source priority includes init, environment, dotenv, secrets and defaults. Custom source ordering, validators and dynamic Python remain Unknown where their effects cannot be established. [Pinned upstream source](https://github.com/pydantic/pydantic-settings/tree/v2.10.1)
 
 For E01 keep explicit `expected`, `unknown`, `mismatch` and `oracle_unavailable` outcomes. Refuse mismatched oracle versions. Run a fixed synthetic fixture before consuming inputs, capture versions in every result, and keep the fixture oracle independent of CIR. Pin holdout families before evaluation: nested setting alias with delimiter, per-file merge and port scope, dynamic read with conditional fallback, and trust-boundary rejection. Variants of the same family stay in one split. Add adversarial cases independently of quality metrics.

@@ -31,4 +31,6 @@ Five CW003 cases matched the pinned Compose oracle for an explicit empty overrid
 
 Failed required Compose interpolation now produces a source-backed CW004. Explicit missing or invalid empty inputs are proven in the model. An undeclared input stays inconclusive. The fourth case verifies that the non-colon operator accepts an empty value. The Compose and Pydantic rule suites passed 37 tests together, and the Windows gate and ten-view Edge smoke passed.
 
-Next local task: validate CW009 candidates and declared cross-scope rules against independent inputs. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.
+CW009 now recognizes required inputs evaluated before Compose overrides and profile filtering. Both pinned Compose replay cases passed. The truly unused sample setting remains a candidate with its source span.
+
+Next local task: validate declared cross-scope rules and their source evidence. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.

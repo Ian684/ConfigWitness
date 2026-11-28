@@ -126,6 +126,7 @@ impl ComposeService {
                         shadowed: Vec::new(),
                         host_references: BTreeSet::new(),
                         host_guards: BTreeSet::new(),
+                        validation_inputs: Vec::new(),
                     },
                 );
             }
@@ -226,6 +227,9 @@ pub struct ComposeBinding {
     /// Host variables consulted only by fallback or alternative operators.
     #[serde(skip_serializing_if = "BTreeSet::is_empty")]
     pub host_guards: BTreeSet<String>,
+    /// Required inputs and their spans, including validation before an override.
+    #[serde(skip)]
+    pub validation_inputs: Vec<(String, SourceSpan)>,
 }
 
 #[derive(Debug, Serialize)]
@@ -269,6 +273,7 @@ pub fn resolve_container_environment(
                     shadowed: Vec::new(),
                     host_references: BTreeSet::new(),
                     host_guards: BTreeSet::new(),
+                    validation_inputs: Vec::new(),
                 },
             )
         }));
@@ -406,6 +411,9 @@ fn merge_binding(
         history.push(old.source);
         history.append(&mut next.shadowed);
         next.shadowed = history;
+        let mut validations = old.validation_inputs;
+        validations.append(&mut next.validation_inputs);
+        next.validation_inputs = validations;
     }
     bindings.insert(key, next);
 }
@@ -713,11 +721,17 @@ impl Lower<'_> {
                 .ok_or(ComposeYamlError::Limit)?;
         }
         let references = references.into_inner();
+        let source = self.source(span)?;
         let binding = ComposeBinding {
             value,
-            source: self.source(span)?,
+            source: source.clone(),
             shadowed: Vec::new(),
             host_references: references.keys().cloned().collect(),
+            validation_inputs: references
+                .iter()
+                .filter(|(_, role)| **role == ReferenceRole::Required)
+                .map(|(name, _)| (name.clone(), source.clone()))
+                .collect(),
             host_guards: references
                 .into_iter()
                 .filter_map(|(name, role)| (role == ReferenceRole::Condition).then_some(name))

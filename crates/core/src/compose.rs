@@ -15,6 +15,7 @@ type Interpolation = Result<ConfigValue, ComposeInterpolationError>;
 pub(crate) enum ReferenceRole {
     Condition,
     Value,
+    Required,
 }
 
 /// Evaluate a Compose scalar against an explicitly complete host interpolation map.
@@ -97,10 +98,10 @@ fn evaluate<'v>(
     {
         return Err(ComposeInterpolationError::Syntax);
     }
-    let role = if matches!(operation, Some(b'-' | b'+')) {
-        ReferenceRole::Condition
-    } else {
-        ReferenceRole::Value
+    let role = match operation {
+        Some(b'-' | b'+') => ReferenceRole::Condition,
+        Some(b'?') => ReferenceRole::Required,
+        _ => ReferenceRole::Value,
     };
     let current = match lookup(name, role) {
         None | Some(ConfigValue::Missing {} | ConfigValue::Null {}) => None,

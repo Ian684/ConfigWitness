@@ -629,7 +629,21 @@ impl Analysis<'_> {
         }
         for (name, service) in document.services {
             check_cancel(self.stop)?;
-            if !service.enabled_by_profiles(&profiles) {
+            let enabled = service.enabled_by_profiles(&profiles);
+            for (setting, binding) in &service.environment {
+                for (reference, source) in &binding.validation_inputs {
+                    if !enabled || source != &binding.source {
+                        self.edge(
+                            self.host_key(reference),
+                            key(ScopeKind::Service, &name, setting),
+                            DependencyKind::Constraint,
+                            source.clone(),
+                            true,
+                        )?;
+                    }
+                }
+            }
+            if !enabled {
                 continue;
             }
             if !service.coverage_gaps.is_empty() {

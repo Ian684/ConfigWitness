@@ -257,6 +257,46 @@ def test_cw004_required_compose_input_retains_its_source(compose, tmp_path, suff
         assert marker not in json.dumps(report)
 
 
+@pytest.mark.parametrize("inactive_profile", [False, True], ids=["overridden", "inactive-profile"])
+def test_cw009_retains_a_premerge_required_input(compose, tmp_path, inactive_profile):
+    required = {"VALUE": "${CW_CHECK:?fixture-checked-before-merge}"}
+    if inactive_profile:
+        base = spec({"BASE": "synthetic"})
+        base["services"]["debug"] = {
+            "image": "synthetic:test", "profiles": ["debug"], "environment": required,
+        }
+    else:
+        base = spec(required)
+    layers = [base, spec({"VALUE": "override", "FALLBACK": "${CW_OPTION:-fallback}"})]
+    supplied = {"CW_CHECK": "accepted", "CW_OPTION": "provided", "CW_UNUSED": "spare"}
+    valid = compose(layers, supplied)
+    assert valid.returncode == 0, valid.stderr
+    services = json.loads(valid.stdout)["services"]
+    assert set(services) == {"api"}
+    expected = {"VALUE": "override", "FALLBACK": "provided"}
+    if inactive_profile:
+        expected["BASE"] = "synthetic"
+    assert services["api"]["environment"] == expected
+    missing = compose(layers, {key: value for key, value in supplied.items() if key != "CW_CHECK"})
+    assert missing.returncode != 0
+    assert "fixture-checked-before-merge" in missing.stderr
+    without_unused = compose(layers, {key: value for key, value in supplied.items() if key != "CW_UNUSED"})
+    assert without_unused.returncode == 0, without_unused.stderr
+    assert json.loads(without_unused.stdout)["services"] == json.loads(valid.stdout)["services"]
+
+    sample = tmp_path / ".env.example"
+    sample.write_text("".join(f"{key}={value}\n" for key, value in supplied.items()), encoding="utf-8")
+    report = scan_compose_fixture(tmp_path, files=2)
+    unused = [finding for finding in report["findings"] if finding["rule"] == "CW009"]
+    assert [(finding["keys"][0]["name"], finding["status"]) for finding in unused] == [
+        ("CW_UNUSED", "candidate"),
+    ]
+    assert unused[0]["sources"][0]["path"] == ".env.example"
+    assert any(edge["kind"] == "constraint" and edge["from"]["name"] == "CW_CHECK"
+               and edge["to"]["name"] == "VALUE" and edge["source"]["path"] == "compose-0.json"
+               for edge in report["dependencies"])
+
+
 def test_port_scope_and_separate_host_environment(compose):
     result = compose([spec({"PORT": "8080"}, ports=["9090:8080"])], {"HOST_ONLY": "synthetic"})
     assert result.returncode == 0, result.stderr
