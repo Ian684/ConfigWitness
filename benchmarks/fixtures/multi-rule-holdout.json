@@ -1,0 +1,27 @@
+{
+  "schema_version": "configwitness-multi-rule-holdout/1",
+  "source": "Project-authored synthetic configurations",
+  "license": "Release license pending; project-authored fixtures used locally",
+  "split": "frozen-holdout",
+  "compose_version": "2.40.3+ds1-0ubuntu1~24.04.1",
+  "thresholds": {"precision": 0.9, "recall": 0.8},
+  "cases": [
+    {"id":"namespace-exact", "family":"cache-namespace", "api":{"CACHE_NS":"cache-a"}, "worker":{"CACHE_NS":"cache-a"}, "supported":true, "oracle_defect":false},
+    {"id":"namespace-different", "family":"cache-namespace", "api":{"CACHE_NS":"cache-a"}, "worker":{"CACHE_NS":"cache-b"}, "supported":true, "oracle_defect":true},
+    {"id":"namespace-case-distinct", "family":"cache-namespace", "api":{"CACHE_NS":"Cache-A"}, "worker":{"CACHE_NS":"cache-a"}, "supported":true, "oracle_defect":true},
+    {"id":"namespace-empty-pair", "family":"cache-namespace", "api":{"CACHE_NS":""}, "worker":{"CACHE_NS":""}, "supported":true, "oracle_defect":false},
+    {"id":"namespace-one-empty", "family":"cache-namespace", "api":{"CACHE_NS":""}, "worker":{"CACHE_NS":"cache-a"}, "supported":true, "oracle_defect":true},
+    {"id":"namespace-hidden-host", "family":"cache-namespace", "api":{"CACHE_NS":"${UNDECLARED_NAMESPACE}"}, "worker":{"CACHE_NS":"cache-a"}, "supported":false, "oracle_defect":true},
+    {"id":"queue-dormant", "family":"queue-format", "api":{"QUEUE_MODE":"offline","PAYLOAD_FORMAT":"custom"}, "worker":{"QUEUE_BRIDGE":"off"}, "supported":true, "oracle_defect":false},
+    {"id":"queue-json", "family":"queue-format", "api":{"QUEUE_MODE":"live","PAYLOAD_FORMAT":"json"}, "worker":{"QUEUE_BRIDGE":"off"}, "supported":true, "oracle_defect":false},
+    {"id":"queue-msgpack", "family":"queue-format", "api":{"QUEUE_MODE":"live","PAYLOAD_FORMAT":"msgpack"}, "worker":{"QUEUE_BRIDGE":"off"}, "supported":true, "oracle_defect":false},
+    {"id":"queue-bridge", "family":"queue-format", "api":{"QUEUE_MODE":"live","PAYLOAD_FORMAT":"custom"}, "worker":{"QUEUE_BRIDGE":"compat"}, "supported":true, "oracle_defect":false},
+    {"id":"queue-unsupported-format", "family":"queue-format", "api":{"QUEUE_MODE":"live","PAYLOAD_FORMAT":"custom"}, "worker":{"QUEUE_BRIDGE":"off"}, "supported":true, "oracle_defect":true},
+    {"id":"queue-no-fallback", "family":"queue-format", "api":{"QUEUE_MODE":"live","PAYLOAD_FORMAT":""}, "worker":{"QUEUE_BRIDGE":""}, "supported":true, "oracle_defect":true},
+    {"id":"encoding-match", "family":"transport-encoding", "api":{"ENCODING":"json","FRAMING":"length"}, "worker":{"ENCODING":"json","FRAMING":"length"}, "supported":true, "oracle_defect":false},
+    {"id":"encoding-mismatch", "family":"transport-encoding", "api":{"ENCODING":"json","FRAMING":"length"}, "worker":{"ENCODING":"msgpack","FRAMING":"length"}, "supported":true, "oracle_defect":true},
+    {"id":"framing-mismatch", "family":"transport-encoding", "api":{"ENCODING":"json","FRAMING":"lines"}, "worker":{"ENCODING":"json","FRAMING":"length"}, "supported":true, "oracle_defect":true},
+    {"id":"framing-length-encoding-alternative", "family":"transport-encoding", "api":{"ENCODING":"msgpack","FRAMING":"length"}, "worker":{"ENCODING":"msgpack","FRAMING":"length"}, "supported":true, "oracle_defect":false},
+    {"id":"encoding-and-framing-mismatch", "family":"transport-encoding", "api":{"ENCODING":"json","FRAMING":"lines"}, "worker":{"ENCODING":"msgpack","FRAMING":"length"}, "supported":true, "oracle_defect":true}
+  ]
+}
