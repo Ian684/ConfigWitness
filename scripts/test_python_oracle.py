@@ -1,8 +1,14 @@
 """Trusted CPython observations for the static environment reader."""
+import json
 import os
+from pathlib import Path
+import subprocess
 import sys
 
 import pytest
+
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture(autouse=True)
@@ -32,3 +38,44 @@ def test_python_string_truthiness_and_integer_conversion(monkeypatch):
     monkeypatch.setenv("CW_ORACLE_PORT", "8x")
     with pytest.raises(ValueError):
         int(os.environ["CW_ORACLE_PORT"])
+
+
+@pytest.mark.parametrize("settings_value,within_subset", [
+    ("8080", True), ("+0012", True), ("  -12\t", True), ("\v-12\f", True),
+    ("\u300012\u00a0", True), ("+1_024", True), ("-9_223_372_036_854_775_808", True),
+    ("9_223_372_036_854_775_807", True), ("9223372036854775808", False),
+    ("\u0661\u0662", False), ("", True), ("1__2", True), ("1_", True),
+    ("+_1", True), ("1_ 2", True), ("\x1c12", True), ("0x10", True),
+])
+def test_declared_integer_cast_matches_cpython(settings_value, within_subset, tmp_path, monkeypatch):
+    monkeypatch.setenv("CW_ORACLE_PORT", settings_value)
+    try:
+        number = int(os.environ["CW_ORACLE_PORT"])
+    except ValueError:
+        number = None
+
+    scenario = json.loads((ROOT / "fixtures/workspace/scenario-testing.json").read_bytes())
+    scenario.update(id="python-oracle", compose_files=[], env_files=[], environment_ref="environment.json",
+                    image_metadata_ref=None, versions={"python": "3.12.10"})
+    scenario_path = tmp_path / "scenario.json"
+    scenario_path.write_text(json.dumps(scenario), encoding="utf-8")
+    (tmp_path / "environment.json").write_text(json.dumps({
+        "schema_version": "configwitness-environment/1", "bindings": [{
+            "key": {"scope": "process", "owner": "app.py", "name": "CW_ORACLE_PORT"},
+            "value": {"state": "known", "value": {"type": "string", "value": settings_value}},
+        }],
+    }), encoding="utf-8")
+    (tmp_path / "app.py").write_text('import os\nport = int(os.environ["CW_ORACLE_PORT"])\n', encoding="utf-8")
+    executable = "configwitness.exe" if os.name == "nt" else "configwitness"
+    target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
+    binary = Path(os.environ.get("CW_TEST_BIN", target / "debug" / executable))
+    result = json.loads(subprocess.check_output([
+        binary, "scan", tmp_path, "--scenario", scenario_path, "--format", "json", "--fail-on", "never",
+    ], timeout=10))
+    cast = next(item for item in result["values"] if item["key"]["scope"] == "app_settings"
+                and item["key"]["name"] == "CW_ORACLE_PORT")
+    assert cast["candidates"][0]["definition"]["source"]["line"] == 2
+    if within_subset and number is not None:
+        assert cast["value"] == {"state": "known", "value": {"type": "integer", "value": number}}
+    else:
+        assert cast["value"]["state"] == "unknown"

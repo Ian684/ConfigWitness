@@ -34,4 +34,6 @@ The Compose reader handles `environment`, short and long `ports`, project-wide p
 
 The Python AST reader identifies direct module and function-local imports, literal defaults, direct casts, basic truthiness guards, and unknown dynamic keys. An explicitly declared process mapping connects container environment to supported module reads. The Pydantic reader records typed fields, alias choices, prefix, case mode, empty-input policy, nested delimiters and integer bounds. Custom source ordering, function-global imports, custom validators, and unsupported casts retain uncertainty.
 
+For bare `int()` casts of known strings, the scanner accepts surrounding whitespace, a sign and ASCII decimal digits with an optional single underscore between digits. Values outside the signed 64-bit range, non-ASCII decimal digits and invalid integer strings remain Unknown. The conformance tests compare the scanner with CPython 3.12.10 and keep the original source line.
+
 Use [environment metadata](../../schemas/environment/v1.json) for explicit host, process and image inputs. The [workspace fixture](../../fixtures/workspace/scenario-testing.json) traces one value across host interpolation, service settings, container runtime, process environment and a Python read. No adapter assumes that equal names in different scopes identify the same setting.

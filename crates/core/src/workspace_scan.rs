@@ -1136,6 +1136,23 @@ fn unknown() -> ConfigValue {
     }
 }
 
+fn parse_python_integer(text: &str) -> Option<i64> {
+    let text = text.trim();
+    if !text.contains('_') {
+        return text.parse().ok();
+    }
+    if text.starts_with('_')
+        || text.ends_with('_')
+        || text
+            .as_bytes()
+            .windows(3)
+            .any(|part| part[1] == b'_' && !(part[0].is_ascii_digit() && part[2].is_ascii_digit()))
+    {
+        return None;
+    }
+    text.replace('_', "").parse().ok()
+}
+
 fn cast_python(value: ConfigValue, cast: Option<PythonCast>) -> ConfigValue {
     match (cast, value) {
         (None, value) => value,
@@ -1170,15 +1187,9 @@ fn cast_python(value: ConfigValue, cast: Option<PythonCast>) -> ConfigValue {
             ConfigValue::Known {
                 value: Scalar::String(value),
             },
-        ) => value
-            .trim_matches(|character: char| character.is_ascii_whitespace())
-            .parse::<i64>()
-            .map_or_else(
-                |_| unknown(),
-                |value| ConfigValue::Known {
-                    value: Scalar::Integer(value),
-                },
-            ),
+        ) => parse_python_integer(&value).map_or_else(unknown, |value| ConfigValue::Known {
+            value: Scalar::Integer(value),
+        }),
         (
             _,
             value @ (ConfigValue::Missing {}

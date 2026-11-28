@@ -79,4 +79,6 @@ The `scenario --draft <file> [--base <file>]` CLI command converts a Studio down
 
 Studio can import an independent base draft and compare it with the current draft under the configured drift policy. Edge and the loopback API verified both source spans on a newly reported difference. Switching back to the launch scenario removed that difference because the policy allowed the original pair.
 
-Next local task: expand Python integer-conversion conformance against pinned CPython. V1 release also requires a native macOS dry-run and publication approval.
+The CPython 3.12.10 suite added 17 integer-cast cases for separators, whitespace, signed bounds and invalid or unmodelled inputs. Five valid inputs initially returned Unknown. The updated scanner resolves all five at their original source line and preserves uncertainty beyond signed 64-bit values and ASCII digits. The Windows phase gate and all 75 selected Python and Studio API tests exited 0.
+
+Next local task: refresh and verify the native packages and extend the Studio file evidence workflow. V1 release also requires a native macOS dry-run and publication approval.
