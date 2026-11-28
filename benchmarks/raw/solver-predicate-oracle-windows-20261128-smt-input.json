@@ -1,0 +1,6153 @@
+{
+  "schema_version": "configwitness-predicate-oracle/1",
+  "timestamp_utc": "2026-11-28T11:44:30+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "source_commit": "972a1e100d1173a41bfdeefa5c7b65c293ca1a76",
+  "binary_sha256": "acc781e3ecc64bb968165a05e02d90f3b8bc59dda01ee591229a5761e8c2cf9e",
+  "cases": 48,
+  "matched": 48,
+  "statuses": {
+    "sat": 32,
+    "unsat": 8,
+    "unknown": 8
+  },
+  "raw": [
+    {
+      "case": 0,
+      "family": "presence",
+      "strategy": "full",
+      "max_results": 1,
+      "baseline": {
+        "ON": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        },
+        "MAIN": {
+          "state": "null"
+        },
+        "BACKUP": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "spare"
+          }
+        },
+        "REGION": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "west"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        6
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "presence",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 20,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "presence",
+            "cost": 6,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 0,
+      "family": "presence",
+      "strategy": "full",
+      "max_results": 3,
+      "baseline": {
+        "ON": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        },
+        "MAIN": {
+          "state": "null"
+        },
+        "BACKUP": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "spare"
+          }
+        },
+        "REGION": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "west"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        6,
+        7
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "presence",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 20,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "presence",
+            "cost": 6,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "rule_id": "presence",
+            "cost": 7,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 0,
+      "family": "presence",
+      "strategy": "sliced",
+      "max_results": 1,
+      "baseline": {
+        "ON": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        },
+        "MAIN": {
+          "state": "null"
+        },
+        "BACKUP": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "spare"
+          }
+        },
+        "REGION": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "west"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        6
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "presence",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 16,
+        "optimal": true,
+        "strategy": "sliced",
+        "sliced_variables": 1,
+        "witnesses": [
+          {
+            "rule_id": "presence",
+            "cost": 6,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "selection": {
+        "first_assignment": {
+          "ON": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          },
+          "MAIN": {
+            "state": "missing"
+          },
+          "BACKUP": {
+            "state": "missing"
+          },
+          "REGION": {
+            "state": "known",
+            "value": {
+              "type": "string",
+              "value": "east"
+            }
+          }
+        },
+        "first_changed_keys": 4,
+        "first_cost": 7,
+        "selected_changed_keys": 3,
+        "selected_cost": 6
+      }
+    },
+    {
+      "case": 0,
+      "family": "presence",
+      "strategy": "sliced",
+      "max_results": 3,
+      "baseline": {
+        "ON": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        },
+        "MAIN": {
+          "state": "null"
+        },
+        "BACKUP": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "spare"
+          }
+        },
+        "REGION": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "west"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        6,
+        7
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "presence",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 20,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "presence",
+            "cost": 6,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "rule_id": "presence",
+            "cost": 7,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 1,
+      "family": "presence",
+      "strategy": "full",
+      "max_results": 1,
+      "baseline": {
+        "ON": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "MAIN": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": ""
+          }
+        },
+        "BACKUP": {
+          "state": "missing"
+        },
+        "REGION": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "east"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        3
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "presence",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 16,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "presence",
+            "cost": 3,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 1,
+      "family": "presence",
+      "strategy": "full",
+      "max_results": 3,
+      "baseline": {
+        "ON": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "MAIN": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": ""
+          }
+        },
+        "BACKUP": {
+          "state": "missing"
+        },
+        "REGION": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "east"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        3,
+        4
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "presence",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 16,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "presence",
+            "cost": 3,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              }
+            ]
+          },
+          {
+            "rule_id": "presence",
+            "cost": 4,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 1,
+      "family": "presence",
+      "strategy": "sliced",
+      "max_results": 1,
+      "baseline": {
+        "ON": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "MAIN": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": ""
+          }
+        },
+        "BACKUP": {
+          "state": "missing"
+        },
+        "REGION": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "east"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        3
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "presence",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 12,
+        "optimal": true,
+        "strategy": "sliced",
+        "sliced_variables": 1,
+        "witnesses": [
+          {
+            "rule_id": "presence",
+            "cost": 3,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "selection": {
+        "first_assignment": {
+          "ON": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          },
+          "MAIN": {
+            "state": "missing"
+          },
+          "BACKUP": {
+            "state": "missing"
+          },
+          "REGION": {
+            "state": "known",
+            "value": {
+              "type": "string",
+              "value": "east"
+            }
+          }
+        },
+        "first_changed_keys": 1,
+        "first_cost": 3,
+        "selected_changed_keys": 1,
+        "selected_cost": 3
+      }
+    },
+    {
+      "case": 1,
+      "family": "presence",
+      "strategy": "sliced",
+      "max_results": 3,
+      "baseline": {
+        "ON": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "MAIN": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": ""
+          }
+        },
+        "BACKUP": {
+          "state": "missing"
+        },
+        "REGION": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "east"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        3,
+        4
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "presence",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 16,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "presence",
+            "cost": 3,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              }
+            ]
+          },
+          {
+            "rule_id": "presence",
+            "cost": 4,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 2,
+      "family": "presence",
+      "strategy": "full",
+      "max_results": 1,
+      "baseline": {
+        "ON": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "MAIN": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "primary"
+          }
+        },
+        "BACKUP": {
+          "state": "null"
+        },
+        "REGION": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "west"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        5
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "presence",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 20,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "presence",
+            "cost": 5,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 2,
+      "family": "presence",
+      "strategy": "full",
+      "max_results": 3,
+      "baseline": {
+        "ON": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "MAIN": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "primary"
+          }
+        },
+        "BACKUP": {
+          "state": "null"
+        },
+        "REGION": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "west"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        5,
+        6
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "presence",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 20,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "presence",
+            "cost": 5,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              }
+            ]
+          },
+          {
+            "rule_id": "presence",
+            "cost": 6,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 2,
+      "family": "presence",
+      "strategy": "sliced",
+      "max_results": 1,
+      "baseline": {
+        "ON": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "MAIN": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "primary"
+          }
+        },
+        "BACKUP": {
+          "state": "null"
+        },
+        "REGION": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "west"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        5
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "presence",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 16,
+        "optimal": true,
+        "strategy": "sliced",
+        "sliced_variables": 1,
+        "witnesses": [
+          {
+            "rule_id": "presence",
+            "cost": 5,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "selection": {
+        "first_assignment": {
+          "ON": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          },
+          "MAIN": {
+            "state": "missing"
+          },
+          "BACKUP": {
+            "state": "missing"
+          },
+          "REGION": {
+            "state": "known",
+            "value": {
+              "type": "string",
+              "value": "east"
+            }
+          }
+        },
+        "first_changed_keys": 3,
+        "first_cost": 6,
+        "selected_changed_keys": 2,
+        "selected_cost": 5
+      }
+    },
+    {
+      "case": 2,
+      "family": "presence",
+      "strategy": "sliced",
+      "max_results": 3,
+      "baseline": {
+        "ON": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "MAIN": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "primary"
+          }
+        },
+        "BACKUP": {
+          "state": "null"
+        },
+        "REGION": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "west"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        5,
+        6
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "presence",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 20,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "presence",
+            "cost": 5,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              }
+            ]
+          },
+          {
+            "rule_id": "presence",
+            "cost": 6,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 3,
+      "family": "presence",
+      "strategy": "full",
+      "max_results": 1,
+      "baseline": {
+        "ON": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "MAIN": {
+          "state": "missing"
+        },
+        "BACKUP": {
+          "state": "missing"
+        },
+        "REGION": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "east"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        0
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "presence",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 12,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "presence",
+            "cost": 0,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": []
+          }
+        ]
+      }
+    },
+    {
+      "case": 3,
+      "family": "presence",
+      "strategy": "full",
+      "max_results": 3,
+      "baseline": {
+        "ON": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "MAIN": {
+          "state": "missing"
+        },
+        "BACKUP": {
+          "state": "missing"
+        },
+        "REGION": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "east"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        0,
+        1
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "presence",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 12,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "presence",
+            "cost": 0,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": []
+          },
+          {
+            "rule_id": "presence",
+            "cost": 1,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 3,
+      "family": "presence",
+      "strategy": "sliced",
+      "max_results": 1,
+      "baseline": {
+        "ON": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "MAIN": {
+          "state": "missing"
+        },
+        "BACKUP": {
+          "state": "missing"
+        },
+        "REGION": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "east"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        0
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "presence",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 10,
+        "optimal": true,
+        "strategy": "sliced",
+        "sliced_variables": 1,
+        "witnesses": [
+          {
+            "rule_id": "presence",
+            "cost": 0,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": []
+          }
+        ]
+      },
+      "selection": {
+        "first_assignment": {
+          "ON": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": true
+            }
+          },
+          "MAIN": {
+            "state": "missing"
+          },
+          "BACKUP": {
+            "state": "missing"
+          },
+          "REGION": {
+            "state": "known",
+            "value": {
+              "type": "string",
+              "value": "east"
+            }
+          }
+        },
+        "first_changed_keys": 0,
+        "first_cost": 0,
+        "selected_changed_keys": 0,
+        "selected_cost": 0
+      }
+    },
+    {
+      "case": 3,
+      "family": "presence",
+      "strategy": "sliced",
+      "max_results": 3,
+      "baseline": {
+        "ON": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "MAIN": {
+          "state": "missing"
+        },
+        "BACKUP": {
+          "state": "missing"
+        },
+        "REGION": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "east"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        0,
+        1
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "presence",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 12,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "presence",
+            "cost": 0,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": []
+          },
+          {
+            "rule_id": "presence",
+            "cost": 1,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "BACKUP"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MAIN"
+                },
+                "value": {
+                  "state": "missing"
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ON"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "REGION"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 4,
+      "family": "string-enum",
+      "strategy": "full",
+      "max_results": 1,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "offline"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "relay"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        5
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 15,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "string-enum",
+            "cost": 5,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "AUDIT"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 4,
+      "family": "string-enum",
+      "strategy": "full",
+      "max_results": 3,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "offline"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "relay"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        5,
+        6
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 15,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "string-enum",
+            "cost": 5,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "AUDIT"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "rule_id": "string-enum",
+            "cost": 6,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "AUDIT"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "AUDIT"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 4,
+      "family": "string-enum",
+      "strategy": "sliced",
+      "max_results": 1,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "offline"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "relay"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        5
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 7,
+        "optimal": true,
+        "strategy": "sliced",
+        "sliced_variables": 1,
+        "witnesses": [
+          {
+            "rule_id": "string-enum",
+            "cost": 5,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "AUDIT"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "selection": {
+        "first_assignment": {
+          "MODE": {
+            "state": "known",
+            "value": {
+              "type": "string",
+              "value": "proxy"
+            }
+          },
+          "ROUTE": {
+            "state": "known",
+            "value": {
+              "type": "string",
+              "value": "invalid"
+            }
+          },
+          "AUDIT": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        "first_changed_keys": 3,
+        "first_cost": 6,
+        "selected_changed_keys": 2,
+        "selected_cost": 5
+      }
+    },
+    {
+      "case": 4,
+      "family": "string-enum",
+      "strategy": "sliced",
+      "max_results": 3,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "offline"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "relay"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        5,
+        6
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 15,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "string-enum",
+            "cost": 5,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "AUDIT"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "rule_id": "string-enum",
+            "cost": 6,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "AUDIT"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "AUDIT"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 5,
+      "family": "string-enum",
+      "strategy": "full",
+      "max_results": 1,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "proxy"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "invalid"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        0
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 9,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "string-enum",
+            "cost": 0,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "AUDIT"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ],
+            "delta": []
+          }
+        ]
+      }
+    },
+    {
+      "case": 5,
+      "family": "string-enum",
+      "strategy": "full",
+      "max_results": 3,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "proxy"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "invalid"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        0,
+        1
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 15,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "string-enum",
+            "cost": 0,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "AUDIT"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ],
+            "delta": []
+          },
+          {
+            "rule_id": "string-enum",
+            "cost": 1,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "AUDIT"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "AUDIT"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 5,
+      "family": "string-enum",
+      "strategy": "sliced",
+      "max_results": 1,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "proxy"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "invalid"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        0
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 7,
+        "optimal": true,
+        "strategy": "sliced",
+        "sliced_variables": 1,
+        "witnesses": [
+          {
+            "rule_id": "string-enum",
+            "cost": 0,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "AUDIT"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ],
+            "delta": []
+          }
+        ]
+      },
+      "selection": {
+        "first_assignment": {
+          "MODE": {
+            "state": "known",
+            "value": {
+              "type": "string",
+              "value": "proxy"
+            }
+          },
+          "ROUTE": {
+            "state": "known",
+            "value": {
+              "type": "string",
+              "value": "invalid"
+            }
+          },
+          "AUDIT": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          }
+        },
+        "first_changed_keys": 0,
+        "first_cost": 0,
+        "selected_changed_keys": 0,
+        "selected_cost": 0
+      }
+    },
+    {
+      "case": 5,
+      "family": "string-enum",
+      "strategy": "sliced",
+      "max_results": 3,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "proxy"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "invalid"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        0,
+        1
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 15,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "string-enum",
+            "cost": 0,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "AUDIT"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ],
+            "delta": []
+          },
+          {
+            "rule_id": "string-enum",
+            "cost": 1,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "AUDIT"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "MODE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "proxy"
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "ROUTE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "invalid"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "AUDIT"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 6,
+      "family": "string-enum",
+      "strategy": "full",
+      "max_results": 1,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "offline"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "relay"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      },
+      "expected": "unsat",
+      "expected_costs": [],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "unsat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 12,
+        "optimal": false,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": []
+      }
+    },
+    {
+      "case": 6,
+      "family": "string-enum",
+      "strategy": "full",
+      "max_results": 3,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "offline"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "relay"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      },
+      "expected": "unsat",
+      "expected_costs": [],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "unsat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 12,
+        "optimal": false,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": []
+      }
+    },
+    {
+      "case": 6,
+      "family": "string-enum",
+      "strategy": "sliced",
+      "max_results": 1,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "offline"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "relay"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      },
+      "expected": "unsat",
+      "expected_costs": [],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "unsat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 7,
+        "optimal": false,
+        "strategy": "sliced",
+        "sliced_variables": 1,
+        "witnesses": []
+      }
+    },
+    {
+      "case": 6,
+      "family": "string-enum",
+      "strategy": "sliced",
+      "max_results": 3,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "offline"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "relay"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      },
+      "expected": "unsat",
+      "expected_costs": [],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "unsat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 12,
+        "optimal": false,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": []
+      }
+    },
+    {
+      "case": 7,
+      "family": "string-enum",
+      "strategy": "full",
+      "max_results": 1,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "proxy"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "invalid"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        }
+      },
+      "expected": "unsat",
+      "expected_costs": [],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "unsat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 12,
+        "optimal": false,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": []
+      }
+    },
+    {
+      "case": 7,
+      "family": "string-enum",
+      "strategy": "full",
+      "max_results": 3,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "proxy"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "invalid"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        }
+      },
+      "expected": "unsat",
+      "expected_costs": [],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "unsat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 12,
+        "optimal": false,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": []
+      }
+    },
+    {
+      "case": 7,
+      "family": "string-enum",
+      "strategy": "sliced",
+      "max_results": 1,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "proxy"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "invalid"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        }
+      },
+      "expected": "unsat",
+      "expected_costs": [],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "unsat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 7,
+        "optimal": false,
+        "strategy": "sliced",
+        "sliced_variables": 1,
+        "witnesses": []
+      }
+    },
+    {
+      "case": 7,
+      "family": "string-enum",
+      "strategy": "sliced",
+      "max_results": 3,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "proxy"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "invalid"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        }
+      },
+      "expected": "unsat",
+      "expected_costs": [],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "unsat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 12,
+        "optimal": false,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": []
+      }
+    },
+    {
+      "case": 8,
+      "family": "string-enum",
+      "strategy": "full",
+      "max_results": 1,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "offline"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "relay"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      },
+      "expected": "unknown",
+      "expected_costs": [],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "complete": true,
+        "feasible": false,
+        "visited_nodes": 9,
+        "optimal": false,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": []
+      }
+    },
+    {
+      "case": 8,
+      "family": "string-enum",
+      "strategy": "full",
+      "max_results": 3,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "offline"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "relay"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      },
+      "expected": "unknown",
+      "expected_costs": [],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "complete": true,
+        "feasible": false,
+        "visited_nodes": 9,
+        "optimal": false,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": []
+      }
+    },
+    {
+      "case": 8,
+      "family": "string-enum",
+      "strategy": "sliced",
+      "max_results": 1,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "offline"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "relay"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      },
+      "expected": "unknown",
+      "expected_costs": [],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "complete": true,
+        "feasible": false,
+        "visited_nodes": 4,
+        "optimal": false,
+        "strategy": "sliced",
+        "sliced_variables": 1,
+        "witnesses": []
+      }
+    },
+    {
+      "case": 8,
+      "family": "string-enum",
+      "strategy": "sliced",
+      "max_results": 3,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "offline"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "relay"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        }
+      },
+      "expected": "unknown",
+      "expected_costs": [],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "complete": true,
+        "feasible": false,
+        "visited_nodes": 9,
+        "optimal": false,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": []
+      }
+    },
+    {
+      "case": 9,
+      "family": "string-enum",
+      "strategy": "full",
+      "max_results": 1,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "proxy"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "invalid"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        }
+      },
+      "expected": "unknown",
+      "expected_costs": [],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "complete": true,
+        "feasible": false,
+        "visited_nodes": 9,
+        "optimal": false,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": []
+      }
+    },
+    {
+      "case": 9,
+      "family": "string-enum",
+      "strategy": "full",
+      "max_results": 3,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "proxy"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "invalid"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        }
+      },
+      "expected": "unknown",
+      "expected_costs": [],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "complete": true,
+        "feasible": false,
+        "visited_nodes": 9,
+        "optimal": false,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": []
+      }
+    },
+    {
+      "case": 9,
+      "family": "string-enum",
+      "strategy": "sliced",
+      "max_results": 1,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "proxy"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "invalid"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        }
+      },
+      "expected": "unknown",
+      "expected_costs": [],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "complete": true,
+        "feasible": false,
+        "visited_nodes": 4,
+        "optimal": false,
+        "strategy": "sliced",
+        "sliced_variables": 1,
+        "witnesses": []
+      }
+    },
+    {
+      "case": 9,
+      "family": "string-enum",
+      "strategy": "sliced",
+      "max_results": 3,
+      "baseline": {
+        "MODE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "proxy"
+          }
+        },
+        "ROUTE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "invalid"
+          }
+        },
+        "AUDIT": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        }
+      },
+      "expected": "unknown",
+      "expected_costs": [],
+      "matched": true,
+      "query": {
+        "rule_id": "string-enum",
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "complete": true,
+        "feasible": false,
+        "visited_nodes": 9,
+        "optimal": false,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": []
+      }
+    },
+    {
+      "case": 10,
+      "family": "equal-cost",
+      "strategy": "full",
+      "max_results": 1,
+      "baseline": {
+        "A": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "B": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "SITE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "east"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        1
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "equal-cost",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 9,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "equal-cost",
+            "cost": 1,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 10,
+      "family": "equal-cost",
+      "strategy": "full",
+      "max_results": 3,
+      "baseline": {
+        "A": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "B": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "SITE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "east"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        1,
+        1,
+        2
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "equal-cost",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 15,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "equal-cost",
+            "cost": 1,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "rule_id": "equal-cost",
+            "cost": 1,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "rule_id": "equal-cost",
+            "cost": 2,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 10,
+      "family": "equal-cost",
+      "strategy": "sliced",
+      "max_results": 1,
+      "baseline": {
+        "A": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "B": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "SITE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "east"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        1
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "equal-cost",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 5,
+        "optimal": true,
+        "strategy": "sliced",
+        "sliced_variables": 1,
+        "witnesses": [
+          {
+            "rule_id": "equal-cost",
+            "cost": 1,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "selection": {
+        "first_assignment": {
+          "A": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "B": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "SITE": {
+            "state": "known",
+            "value": {
+              "type": "string",
+              "value": "east"
+            }
+          }
+        },
+        "first_changed_keys": 2,
+        "first_cost": 2,
+        "selected_changed_keys": 1,
+        "selected_cost": 1
+      }
+    },
+    {
+      "case": 10,
+      "family": "equal-cost",
+      "strategy": "sliced",
+      "max_results": 3,
+      "baseline": {
+        "A": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "B": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "SITE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "east"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        1,
+        1,
+        2
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "equal-cost",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 15,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "equal-cost",
+            "cost": 1,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "rule_id": "equal-cost",
+            "cost": 1,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "rule_id": "equal-cost",
+            "cost": 2,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 11,
+      "family": "equal-cost",
+      "strategy": "full",
+      "max_results": 1,
+      "baseline": {
+        "A": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "B": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        },
+        "SITE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "west"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        0
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "equal-cost",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 7,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "equal-cost",
+            "cost": 0,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": []
+          }
+        ]
+      }
+    },
+    {
+      "case": 11,
+      "family": "equal-cost",
+      "strategy": "full",
+      "max_results": 3,
+      "baseline": {
+        "A": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "B": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        },
+        "SITE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "west"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        0,
+        1,
+        2
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "equal-cost",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 11,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "equal-cost",
+            "cost": 0,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": []
+          },
+          {
+            "rule_id": "equal-cost",
+            "cost": 1,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "rule_id": "equal-cost",
+            "cost": 2,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": 11,
+      "family": "equal-cost",
+      "strategy": "sliced",
+      "max_results": 1,
+      "baseline": {
+        "A": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "B": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        },
+        "SITE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "west"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        0
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "equal-cost",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 5,
+        "optimal": true,
+        "strategy": "sliced",
+        "sliced_variables": 1,
+        "witnesses": [
+          {
+            "rule_id": "equal-cost",
+            "cost": 0,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": []
+          }
+        ]
+      },
+      "selection": {
+        "first_assignment": {
+          "A": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "B": {
+            "state": "known",
+            "value": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "SITE": {
+            "state": "known",
+            "value": {
+              "type": "string",
+              "value": "east"
+            }
+          }
+        },
+        "first_changed_keys": 2,
+        "first_cost": 3,
+        "selected_changed_keys": 0,
+        "selected_cost": 0
+      }
+    },
+    {
+      "case": 11,
+      "family": "equal-cost",
+      "strategy": "sliced",
+      "max_results": 3,
+      "baseline": {
+        "A": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "B": {
+          "state": "known",
+          "value": {
+            "type": "boolean",
+            "value": false
+          }
+        },
+        "SITE": {
+          "state": "known",
+          "value": {
+            "type": "string",
+            "value": "west"
+          }
+        }
+      },
+      "expected": "sat",
+      "expected_costs": [
+        0,
+        1,
+        2
+      ],
+      "matched": true,
+      "query": {
+        "rule_id": "equal-cost",
+        "status": "sat",
+        "reason": null,
+        "complete": true,
+        "feasible": true,
+        "visited_nodes": 11,
+        "optimal": true,
+        "strategy": "full",
+        "sliced_variables": 0,
+        "witnesses": [
+          {
+            "rule_id": "equal-cost",
+            "cost": 0,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": []
+          },
+          {
+            "rule_id": "equal-cost",
+            "cost": 1,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "west"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "rule_id": "equal-cost",
+            "cost": 2,
+            "assignment": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "A"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": true
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "B"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "boolean",
+                    "value": false
+                  }
+                }
+              },
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ],
+            "delta": [
+              {
+                "key": {
+                  "scope": "project",
+                  "owner": "oracle",
+                  "name": "SITE"
+                },
+                "value": {
+                  "state": "known",
+                  "value": {
+                    "type": "string",
+                    "value": "east"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
