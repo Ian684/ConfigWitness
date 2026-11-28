@@ -3,7 +3,7 @@
 
 This ledger records local and hosted verification of the ConfigWitness 0.1.0 development build. V1.0 acceptance remains open.
 
-The [V1.0 preparation receipt](../benchmarks/raw/v1-acceptance-prep-bc0315e-20261129.json) and [Traditional Chinese operator handoff](release-handoff-zh-TW.md) link the automated reruns and the prepared human test fixture.
+The [V1.0 preparation receipt](../benchmarks/raw/v1-acceptance-prep-bc0315e-20261129.json) and [Traditional Chinese operator handoff](release-handoff-zh-TW.md) link the automated reruns and the prepared human test fixture. The [CW004 adjudication](cw004-historical-adjudication.md) records all three differences keeping the two historical suites at exit 2.
 
 | Deliverable | Status | Evidence |
 |---|---|---|
