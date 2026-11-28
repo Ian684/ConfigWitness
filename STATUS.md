@@ -55,4 +55,6 @@ E07 controlled fixtures verified four ablations. Scope removal caused one false 
 
 Studio passed all ten views at 390 px and 320 px without page-width overflow. The fix constrains file inputs and preserves the workspace selector's accessible name in English and Traditional Chinese. The browser smoke also activates navigation by keyboard and checks that focus enters the main view. Both Studio API tests passed after the pinned Ubuntu-D Docker engine became available.
 
-Next local task: measure the offline quickstart from fresh native archives. V1 release also requires a native macOS dry-run and related research gates. Publication approval remains open.
+Fresh native Windows and Linux development archives were built in `dist/rechecked-20261128/` with SHA-256 checksums. Five automated archive quickstarts passed on each platform. Median time from extraction through a source-backed diagnostic was 283 ms on Windows and 94 ms on Linux. Linux was tested in a loopback-only namespace. Windows used a minimal environment with no enforced network isolation.
+
+Next local task: expand the IDE workflow acceptance with the latest native CLI. V1 release also requires a native macOS dry-run and related research gates. Publication approval remains open.

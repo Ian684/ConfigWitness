@@ -14,7 +14,7 @@ All fixtures are synthetic. The raw files retain the matched binary hashes and a
 | E07 | VERIFIED for controlled fixtures | The resolver and report experiment measures scope and source attribution. Five isolated solver binaries measure satisfied-subtree pruning and complete-witness verification. |
 | E08 | PARTIAL | The Windows release build scanned 100, 1k and 10k keys at two dependency densities. All 30 runs matched the independently generated scoped values and graph. At 10k keys, median wall time was 89.9 ms at one reference per binding and 156.0 ms at six. The denser case used at most 41.3 MiB sampled peak working set. Sixty paired core resolver runs also matched before and after the affected-closure optimization. |
 | E09 | PARTIAL | Seeded bounds tests, malformed input, source secrecy, local session controls and path isolation have executable checks. The lockfile has an OSV receipt. A longer fuzz campaign remains open. |
-| E10 | PARTIAL | Isolated Windows and Linux installs, disconnected Linux smoke, browser API parity, and a real VS Code fixture passed. Full macOS and observed usability measurements remain open. |
+| E10 | PARTIAL | Fresh native Windows and Linux archives passed five extractions each. Median time from extraction through a verified first diagnostic was 283 ms on Windows and 94 ms on isolated Linux. Browser parity and a real VS Code fixture also passed. Native macOS and observed human usability remain open. |
 
 Raw receipts include [packaged build timing](raw/windows-x64-packaged-20261128.json), [earlier scan and solver timing](raw/windows-x64-20261128.json), [CW001 quality](raw/cw001-holdout-windows-20261128.json), [independent finite-domain oracle](raw/solver-oracle-windows-expanded-20261128.json), [repair replay](raw/repair-replay-windows-wsl-20261128.json), and [lockfile advisory lookup](raw/dependency-audit-20261128.json).
 
@@ -30,6 +30,8 @@ The E07 report experiment repeats six hand-labeled scenarios five times per vari
 
 The E07 solver experiment builds each variant from a temporary archive of the same commit. The guarded UNSAT fixture used 29 nodes with satisfied-subtree pruning and 16,385 with that check removed. The witness fixture independently evaluates assignments after search. The full verifier returned `verification_failed` in all five runs with a projected key deliberately omitted. Removing the verifier allowed an incomplete SAT witness in all five corresponding runs. The unmodified witness case returned valid assignments with both builds. The clock samples include CLI startup and five measurements per case, with large outliers. They do not establish a verification-time difference. [Solver receipt](raw/solver-ablation-windows-20261128-verified.json) · [First build failure](raw/solver-ablation-windows-20261128.json) · [Second build failure](raw/solver-ablation-windows-20261128-sdk.json)
 
+The quickstart clock starts before archive extraction, includes the platform check and demo, and stops at the first verified source-backed scan finding. Witness search also completes after the timed milestone. Each run starts in a fresh directory with a minimal child environment. The Linux receipt verified that its namespace contained only loopback. The Windows receipt measures the local CLI without enforcing network isolation. These times are automated workflow measurements. [Windows receipt](raw/archive-quickstart-windows-20261128.json) · [Linux receipt](raw/archive-quickstart-linux-20261128.json)
+
 ```console
 python benchmarks/scripts/run.py --binary <release-executable> --out <new-receipt.json>
 python benchmarks/scripts/holdout.py --binary <release-executable> --out <new-receipt.json>
@@ -42,4 +44,5 @@ python benchmarks/scripts/solver_predicate_oracle.py --binary <release-executabl
 cargo build --release --locked --offline -p configwitness-core --example report_ablation
 python benchmarks/scripts/report_ablation.py --binary <example-executable> --out <new-receipt.json>
 python benchmarks/scripts/solver_ablation.py --out <new-receipt.json>
+python benchmarks/scripts/archive_quickstart.py --archive <development-archive> --out <new-receipt.json>
 ```
