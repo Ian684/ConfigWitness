@@ -88,6 +88,11 @@ try {
   await writeFile(sample, expected);
   git("add", ".");
   git("commit", "-qm", "head");
+  git("switch", "-qc", "passing-fixture");
+  await writeFile(sample, expected.replace("HOST_PORT=8080", "HOST_PORT=9080"));
+  git("add", ".");
+  git("commit", "-qm", "passing port");
+  git("switch", "-q", "-");
 
   const studio = spawn(binary, ["studio", "--root", project, "--rules", join(fixtures, "repair.rules.json"),
     "--domain", join(fixtures, "repair.domain.json"), "--observations", join(fixtures, "coverage-observations.json"),
@@ -271,6 +276,23 @@ try {
   await click("#main button", "Compare");
   await contains("#main", "8081");
   await contains("#main", "8080");
+  await click("#main button", "host_interpolation:workspace HOST_PORT");
+  await contains("#inspector", "Head downstream");
+  assert(await evaluate(() => [...document.querySelectorAll("#main tbody tr")]
+    .some((row) => row.cells[0]?.textContent === "CW005 · published-port" && row.cells[1]?.textContent === "Persistent")));
+  await field('input[aria-label="Base revision"]', "HEAD");
+  await field('input[aria-label="Head revision"]', "passing-fixture");
+  await click("#main button", "Compare");
+  await waitFor(() => evaluate(() => [...document.querySelectorAll("#main tbody tr")]
+    .some((row) => row.cells[0]?.textContent === "CW005 · published-port" && row.cells[1]?.textContent === "Fixed")), "fixed Git finding");
+  await click("#main button", "CW005 · published-port");
+  await contains("#inspector", "compose.yaml:");
+  assert.equal(await evaluate(() => document.querySelector('input[aria-label="Head revision"]').value), "passing-fixture");
+  await field('input[aria-label="Base revision"]', "passing-fixture");
+  await field('input[aria-label="Head revision"]', "HEAD");
+  await click("#main button", "Compare");
+  await waitFor(() => evaluate(() => [...document.querySelectorAll("#main tbody tr")]
+    .some((row) => row.cells[0]?.textContent === "CW005 · published-port" && row.cells[1]?.textContent === "New")), "new Git finding");
   await page("Findings Inspector");
   await accessible("combobox", "Finding status");
   await field('select[aria-label="Finding status"]', "proven_in_model");

@@ -6,6 +6,7 @@ import {clearOverviewMetrics, renderOverviewMetrics} from "./overview-metrics.ts
 import {clearFindingsPanel, renderFindingsPanel} from "./findings-panel.tsx";
 import {clearConfigExplorer, renderConfigExplorer} from "./config-explorer.tsx";
 import {clearDependencyGraph, renderDependencyGraph} from "./dependency-graph.tsx";
+import {clearSemanticDiff, renderSemanticDiff} from "./semantic-diff.tsx";
 import {parseExactJson, stringifyWireJson} from "./wire-json.ts";
 
 const byId = (id) => document.getElementById(id);
@@ -177,6 +178,7 @@ function render() {
   if (S.view !== "findings" || !S.scan) clearFindingsPanel();
   if (S.view !== "config" || !S.scan) clearConfigExplorer();
   if (S.view !== "graph" || !S.graph) clearDependencyGraph();
+  if (S.view !== "diff" || !S.capabilities.diff) clearSemanticDiff();
   document.documentElement.lang = S.language === "zh" ? "zh-Hant" : "en";
   byId("workspace-label").textContent = tr("Workspace","工作區");
   byId("analyze").textContent = tr("Analyze","分析");
@@ -276,19 +278,24 @@ function graph() {
 }
 function diff() {
   if (!S.capabilities.diff) return root.append(empty(tr("Start Studio with a Git workspace to compare revisions.","啟動 Studio 時指定 Git 工作區，即可比較提交。")));
-  const left=input(tr("Base revision","基準提交"),"HEAD~1"), right=input(tr("Head revision","目標提交"),"HEAD");
-  root.append(element("div",{class:"filters"},left,right,button(tr("Compare","比較"),()=>runJob("diff",{base:left.value,head:right.value},(result)=>{S.diff=result;}),{class:"primary"})));
-  if (!S.diff) return;
-  const report=S.diff;
-  root.append(card(tr("Effective changes","有效設定差異"),report.keys.length?
-    table(["Key","Change","Before","After"],report.keys.slice(0,300).map((change)=>[
-      button(label(change.key),()=>inspect(label(change.key),element("div",{},details([
-        ["Effective",change.effective],["Definitions",String(change.definitions_changed)],["Provenance",String(change.provenance_changed)],
-        ["Links",String(change.links_changed)]]),element("h3",{},"Downstream"),
-        ...(change.head_impact?.nodes||[]).map((node)=>button(label(node.key),()=>showEdge(node.via)))))),
-      badge(change.effective),valueText(change.base_value),valueText(change.head_value)
-    ])):empty(tr("No effective or evidence changes in this subset.","這個分析範圍內沒有有效設定或證據變動。"))),
-    card(tr("File changes","檔案變動"),table(["Status","Previous path","Path"],report.syntax.slice(0,300).map((item)=>[item.status,item.previous_path||"—",item.path]))));
+  root.append(renderSemanticDiff({
+    language: S.language, report: S.diff,
+    onCompare: (base, head) => runJob("diff", {base,head}, (result) => { S.diff = result; }),
+    onChange: showKeyChange,
+    onFinding: (finding) => showFinding(finding, false),
+  }));
+}
+function showKeyChange(change) {
+  const impact = [
+    [tr("Base downstream","基準提交的下游"), change.base_impact],
+    [tr("Head downstream","目標提交的下游"), change.head_impact],
+  ].flatMap(([title, slice]) => slice?.nodes.length ? [
+    element("h3",{},title), ...slice.nodes.map((node) => button(label(node.key), () => showEdge(node.via))),
+  ] : []);
+  inspect(label(change.key), element("div", {}, details([
+    [tr("Effective","有效值"), change.effective], [tr("Definitions","設定定義"), String(change.definitions_changed)],
+    [tr("Provenance","來源"), String(change.provenance_changed)], [tr("Links","依賴關係"), String(change.links_changed)],
+  ]), impact));
 }
 function findingRow(finding, onSelect = () => showFinding(finding)) {
   return [button(finding.rule+" · "+finding.rule_id,onSelect),badge(finding.status),finding.severity,source(finding.sources[0])];

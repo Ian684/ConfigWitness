@@ -21,7 +21,11 @@ The dependency notice draft under `dist/notice-review-verified-20261128` maps 12
 
 Config Explorer now uses React and TypeScript for scoped settings, state filters and the source file tree. Windows Edge verified selected-file evidence and redaction, filter focus, mobile reflow and exact rendering of the maximum signed 64-bit integer. The [native checks](https://github.com/Ian684/ConfigWitness/actions/runs/46158973051) at `aa62992` passed across all four targets. The source evidence inspector still uses its shared DOM renderer.
 
-The React Dependency Graph panel preserves the edge evidence table, directional slices and canvas pan and zoom. Windows Edge verified that the attached canvas draws graph pixels, responds to zoom and renders the expected empty and populated views for a directional query. The canvas redraws when its size changes and releases its listeners when the panel unmounts.
+The React Dependency Graph panel preserves the edge evidence table, directional slices and canvas pan and zoom. Windows Edge verified drawing, zoom and directional queries. The canvas redraws after resize and releases its listeners when the panel unmounts. The [native checks](https://github.com/Ian684/ConfigWitness/actions/runs/46159394287) at `427e40e` passed across all four targets.
+
+The React Semantic Diff panel shows revision IDs, fixed and new findings, and downstream evidence for both revisions. Windows Edge exercised an invalid revision and then persistent, fixed and new outcomes from three committed fixture snapshots. The Rust and schema gate and all four loopback API tests also passed.
+
+The release dry run now verifies the embedded Studio on every native archive. The archived Windows binary at `236255e` served ten CRLF line endings in its JavaScript, which failed the new byte-for-byte Git check. The generated bundle is now checked out with LF on every platform. The earlier Linux offline receipt already matched the Git bytes.
 
 ## Verified evidence history
 

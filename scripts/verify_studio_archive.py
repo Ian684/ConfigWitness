@@ -50,7 +50,11 @@ def verify(binary, workspace, bundle):
         assert re.fullmatch(r"[0-9a-f]{64}", token)
         status, index = call(port, "/")
         assert status == 200 and b'src="/studio.js"' in index
-        assert call(port, "/studio.js") == (200, bundle)
+        status, client_bundle = call(port, "/studio.js")
+        if status != 200 or client_bundle != bundle:
+            actual = hashlib.sha256(client_bundle).hexdigest()
+            expected = hashlib.sha256(bundle).hexdigest()
+            raise ValueError(f"Studio bundle differs from Git (HTTP {status}, received {actual}, expected {expected})")
         assert call(port, "/api/v1/health")[0] == 401
         assert call(port, "/api/v1/health", token)[0] == 200
         status, body = call(port, "/api/v1/analyses", token, {"workspace": "demo"})

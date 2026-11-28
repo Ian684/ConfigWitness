@@ -52,6 +52,9 @@ jobs:
           subprocess.check_call([sys.executable, 'benchmarks/scripts/archive_quickstart.py', '--verify-sdk',
                                  '--verify-docs',
                                  '--archive', str(archive), '--out', str(output / 'archive-quickstart.json')])
+          subprocess.check_call([sys.executable, 'scripts/verify_studio_archive.py', '--archive', str(archive),
+                                 '--source-commit', os.environ['GITHUB_SHA'],
+                                 '--out', str(output / 'archive-studio.json')])
           if hashlib.sha256(archive.read_bytes()).hexdigest() != digest:
               raise SystemExit('Archive checksum differs after verification')
           with (output / 'SHA256SUMS').open('x', encoding='ascii', newline='\n') as manifest:
@@ -68,4 +71,10 @@ jobs:
         with:
           name: quickstart-receipt-${{ runner.os }}-${{ runner.arch }}
           path: dist/archive-quickstart.json
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-archive-receipt-${{ runner.os }}-${{ runner.arch }}
+          path: dist/archive-studio.json
           if-no-files-found: ignore
