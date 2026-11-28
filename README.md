@@ -13,6 +13,14 @@ From the extracted development archive, run the included synthetic project witho
 
 On Windows PowerShell, use `.\configwitness.exe` in place of `./configwitness`.
 
+The archive includes the versioned schemas, Studio OpenAPI document, and a standard-library-only Python SDK. Run its example with the absolute path to the extracted executable.
+
+```console
+python3 sdk/python/example.py "$PWD/configwitness" fixtures/workspace
+```
+
+For PowerShell, pass `(Resolve-Path .\configwitness.exe)` as the executable argument.
+
 Build from source with Rust 1.100.0 and the locked dependencies available locally.
 
 ```console

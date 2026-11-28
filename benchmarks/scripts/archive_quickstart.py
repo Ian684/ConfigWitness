@@ -19,6 +19,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--require-isolated-network", action="store_true")
     parser.add_argument("--verify-bundled-fixture", action="store_true")
+    parser.add_argument("--verify-sdk", action="store_true")
     args = parser.parse_args()
     archive = args.archive.resolve(strict=True)
     interfaces = sorted({name for _, name in socket.if_nameindex()}) if sys.platform == "linux" else None
@@ -30,6 +31,8 @@ def main():
     command = [sys.executable, ROOT / "scripts" / "verify_archive.py", "--archive", archive]
     if args.verify_bundled_fixture:
         command.append("--verify-bundled-fixture")
+    if args.verify_sdk:
+        command.append("--verify-sdk")
     for repetition in range(5):
         try:
             checked = subprocess.run(command, cwd=ROOT, capture_output=True, timeout=60)
@@ -60,7 +63,7 @@ def main():
         "python": platform.python_version(),
         "network_interfaces": interfaces, "isolated_network_verified": isolated,
         "scope": "Archive extraction through first source-backed diagnostic in the "
-                 + ("bundled fixture" if args.verify_bundled_fixture else "generated fixture"),
+                 + ("bundled fixture" if args.verify_bundled_fixture or args.verify_sdk else "generated fixture"),
         "summary": summary, "goal_s": 60, "passed": passed, "raw": rows,
     }
     with args.out.open("x", encoding="utf-8") as output:

@@ -7,51 +7,56 @@ import os
 from pathlib import Path
 import platform
 import subprocess
+import sys
 import tarfile
 import tempfile
 import time
 import zipfile
 
-from package_dev import QUICKSTART_FIXTURE
+from package_dev import DEVELOPER_ASSETS, QUICKSTART_FIXTURE
 
 
-def read_members(archive, executable, bundled_fixture):
-    fixture_names = QUICKSTART_FIXTURE if bundled_fixture else ()
+def read_members(archive, executable, asset_names):
     if os.name == "nt":
         with zipfile.ZipFile(archive) as package:
             assert package.testzip() is None
             content = package.read(executable)
-            assert all(package.getinfo(name).file_size <= 65536 for name in fixture_names)
-            fixture_files = {name: package.read(name) for name in fixture_names}
+            assert all(package.getinfo(name).file_size <= 65536 for name in asset_names)
+            assets = {name: package.read(name) for name in asset_names}
     else:
         with tarfile.open(archive, "r:gz") as package:
             member = package.getmember(executable)
             assert member.isfile() and member.mode == 0o755
             content = package.extractfile(member).read()
-            fixture_files = {}
-            for name in fixture_names:
+            assets = {}
+            for name in asset_names:
                 member = package.getmember(name)
                 assert member.isfile() and member.size <= 65536
-                fixture_files[name] = package.extractfile(member).read()
-    return content, fixture_files
+                assets[name] = package.extractfile(member).read()
+    return content, assets
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--archive", required=True, type=Path)
     parser.add_argument("--verify-bundled-fixture", action="store_true")
+    parser.add_argument("--verify-sdk", action="store_true", help="Run the trusted archive's bundled SDK example")
     args = parser.parse_args()
     archive = args.archive.resolve(strict=True)
     windows = os.name == "nt"
     executable = "configwitness.exe" if windows else "configwitness"
     started = time.perf_counter()
-    content, fixture_files = read_members(archive, executable, args.verify_bundled_fixture)
+    bundled_fixture = args.verify_bundled_fixture or args.verify_sdk
+    asset_names = QUICKSTART_FIXTURE if bundled_fixture else ()
+    if args.verify_sdk:
+        asset_names += DEVELOPER_ASSETS
+    content, assets = read_members(archive, executable, asset_names)
     with tempfile.TemporaryDirectory(prefix="configwitness-archive-smoke-") as directory:
         binary = Path(directory) / executable
         binary.write_bytes(content)
         if not windows:
             binary.chmod(0o700)
-        for name, data in fixture_files.items():
+        for name, data in assets.items():
             target = Path(directory) / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
@@ -73,9 +78,9 @@ def main():
         assert doctor.endswith(f"({architecture}-{operating_system})")
         assert json.loads(demo)["schema_version"]=="configwitness-cir/1"
 
-        fixture = Path(directory) / ("fixtures/workspace" if fixture_files else "sample")
-        expected_source = "settings example.py" if fixture_files else "settings.py"
-        if not fixture_files:
+        fixture = Path(directory) / ("fixtures/workspace" if bundled_fixture else "sample")
+        expected_source = "settings example.py" if bundled_fixture else "settings.py"
+        if not bundled_fixture:
             fixture.mkdir()
             (fixture / expected_source).write_text(
                 "from pydantic import Field\n"
@@ -88,18 +93,30 @@ def main():
         assert any(finding["rule"] == "CW002" and finding["status"] == "proven_in_model"
                    and finding["sources"][0]["path"] == expected_source for finding in scan["findings"])
         first_diagnostic_seconds = time.perf_counter() - started
-        if fixture_files:
+        if bundled_fixture:
             explained = json.loads(command(
                 "explain", "explain", "PORT", "--root", fixture, "--scope", "service:api", "--format", "json",
             ))
             assert any(entry["key"]["name"] == "PORT" and entry["key"]["owner"] == "api"
                        and entry["value"]["state"] == "known" for entry in explained["matches"])
+        if args.verify_sdk:
+            sdk_started = time.perf_counter()
+            sdk = subprocess.check_output(
+                [sys.executable, "-E", "-s", Path(directory) / "sdk/python/example.py", binary, fixture],
+                cwd=directory, env=env, timeout=12, text=True,
+            )
+            assert sdk.strip() == "api known"
+            assert json.loads(assets["docs/api/openapi.json"])["openapi"] == "3.1.0"
+            for name, data in assets.items():
+                if name.startswith("schemas/"):
+                    assert json.loads(data)["$schema"] == "https://json-schema.org/draft/2020-12/schema"
+            steps["sdk"] = time.perf_counter() - sdk_started
         witness = command("witness", "counterexamples")
         assert json.loads(witness)["queries"][0]["status"]=="sat"
     print(json.dumps({"archive":archive.name,"sha256":hashlib.sha256(archive.read_bytes()).hexdigest(),
                       "binary_sha256":hashlib.sha256(content).hexdigest(),"doctor":doctor,"status":"verified",
                       "steps_seconds":steps, "first_diagnostic_seconds":first_diagnostic_seconds,
-                      "fixture": "bundled" if fixture_files else "generated"}))
+                      "fixture": "bundled" if bundled_fixture else "generated"}))
 
 
 if __name__=="__main__":

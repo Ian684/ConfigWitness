@@ -29,7 +29,7 @@ class Client:
     def _command(self, schema: str, *arguments: str) -> dict:
         env = {name: os.environ[name] for name in ("PATH", "SystemRoot", "WINDIR") if name in os.environ}
         result = subprocess.run(
-            [self.executable, *arguments], cwd=Path.home(), env=env,
+            [self.executable, *arguments], cwd=self.executable.parent, env=env,
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30, check=False,
         )
         if result.returncode != 0 or len(result.stdout) > 8 * 1024 * 1024:

@@ -14,12 +14,19 @@ QUICKSTART_FIXTURE = tuple(f"fixtures/workspace/{name}" for name in (
     "repair.rules.json", "repair.domain.json", "declared.env", "drift-policy.json",
     "scenario-environment.json", "scenario-image.json", "scenario-testing.json", "with-declared-env.yaml",
 ))
+DEVELOPER_ASSETS = (
+    "sdk/python/configwitness.py", "sdk/python/example.py", "docs/api/openapi.json",
+    *(f"schemas/{name}/v1.json" for name in (
+        "cir", "coverage-evidence", "domain", "drift-policy", "environment", "findings",
+        "rules", "scenario", "scenario-draft", "witness",
+    )),
+)
 
 
 def make_archive(binary: Path, destination: Path, platform: str):
     names = ["README.md", "docs/quickstart-zh-TW.md", "docs/semantics/SUPPORT.md", "docs/demo.gif",
              "docs/demo.cast", "STATUS.md", "SECURITY.md", "CHANGELOG.md"]
-    filenames = [(name, ROOT / name) for name in (*names, *QUICKSTART_FIXTURE)]
+    filenames = [(name, ROOT / name) for name in (*names, *QUICKSTART_FIXTURE, *DEVELOPER_ASSETS)]
     files = [("configwitness.exe" if platform == "windows-x64" else "configwitness", binary), *filenames]
     if platform == "windows-x64":
         with zipfile.ZipFile(destination, "x", zipfile.ZIP_DEFLATED, compresslevel=9) as package:
