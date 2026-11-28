@@ -106,16 +106,19 @@ impl ComposeService {
                 return Err(ComposeYamlError::EnvFileInvalid(issue));
             }
             for binding in doc.bindings {
-                if matches!(binding.value, ConfigValue::Missing {}) {
-                    continue;
-                }
-                if let ConfigValue::Known {
-                    value: Scalar::String(text),
-                } = &binding.value
-                {
-                    output_left = output_left
-                        .checked_sub(text.len())
-                        .ok_or(ComposeYamlError::Limit)?;
+                match &binding.value {
+                    ConfigValue::Missing {} => continue,
+                    ConfigValue::Unknown {
+                        reason: UnknownReason::Limit,
+                    } => return Err(ComposeYamlError::Limit),
+                    ConfigValue::Known {
+                        value: Scalar::String(text),
+                    } => {
+                        output_left = output_left
+                            .checked_sub(text.len())
+                            .ok_or(ComposeYamlError::Limit)?;
+                    }
+                    _ => {}
                 }
                 merge_binding(
                     &mut merged,
@@ -534,7 +537,7 @@ fn lower_compose(
         if let Some(profiles) = service.get("profiles") {
             lowered.profiles = ctx.profiles(profiles)?;
         }
-        for gap in ["env_file", "build", "configs", "secrets"] {
+        for gap in ["build", "configs", "secrets"] {
             if service.contains_key(gap) {
                 lowered.coverage_gaps.push(gap);
             }

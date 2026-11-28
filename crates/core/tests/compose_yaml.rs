@@ -294,11 +294,30 @@ fn compose_env_file_metadata_preserves_order_and_requires_safe_paths() {
     assert_eq!(refs[1].path.as_str(), "cfg/two.env");
     assert!(!refs[1].required);
     assert!(refs[1].raw);
-    assert!(result.services["api"].coverage_gaps.contains(&"env_file"));
+    assert!(result.services["api"].coverage_gaps.is_empty());
     for invalid in ["../out.env", "C:/secrets.env", "/private/vars.env"] {
         let bad = format!("services: {{api: {{env_file: '{invalid}'}}}}");
         assert!(parse_compose_yaml(&bad, &path, &BTreeMap::new(), 4096).is_err());
     }
+}
+
+#[test]
+fn resolve_supplied_env_file_reports_expansion_limit() {
+    let path = RelativePath::new("compose.yaml").unwrap();
+    let file = RelativePath::new("data.env").unwrap();
+    let host = BTreeMap::from([("SEED".to_owned(), string("abcdefghijklmnopqrst"))]);
+    let project = parse_compose_yaml(
+        "services: {api: {env_file: [data.env]}}",
+        &path,
+        &host,
+        4096,
+    )
+    .unwrap();
+    let inputs = BTreeMap::from([(file, Some("OUTPUT=${SEED}${SEED}\n"))]);
+    assert!(matches!(
+        project.services["api"].resolve_environment(None, &inputs, &host, &BTreeSet::new(), 32),
+        Err(ComposeYamlError::Limit)
+    ));
 }
 
 #[test]

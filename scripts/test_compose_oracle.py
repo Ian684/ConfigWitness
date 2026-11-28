@@ -229,6 +229,33 @@ def test_cw003_keeps_an_unavailable_env_file_inconclusive(compose, tmp_path):
                for issue in report["issues"]), report["issues"]
 
 
+@pytest.mark.parametrize("raw", [False, True], ids=["standard", "raw"])
+def test_selected_env_file_consumes_approved_input_without_a_coverage_gap(compose, tmp_path, raw):
+    name = "features.env"
+    declaration = {"path": "${INPUT_FILE}", **({"format": "raw"} if raw else {})}
+    layer = spec({}, env_file=[declaration])
+    files = {name: "DEPLOY_TRACK=stable\nAUTH_TOKEN=synthetic-file-secret\n"}
+    host = {"INPUT_FILE": name}
+    rendered = compose([layer], host, files)
+    assert rendered.returncode == 0, rendered.stderr
+    environment = json.loads(rendered.stdout)["services"]["api"]["environment"]
+    assert environment["DEPLOY_TRACK"] == "stable"
+
+    unavailable = scan_compose_fixture(tmp_path, host_values=host)
+    assert any(issue["path"] == name and issue["kind"] == "unsupported_source"
+               for issue in unavailable["issues"])
+    assert not any(item["key"]["name"] == "DEPLOY_TRACK" for item in unavailable["values"])
+
+    report = scan_compose_fixture(tmp_path, env_files=files, host_values=host)
+    assert not report["issues"]
+    selected = [item for item in report["values"] if item["key"]["name"] == "DEPLOY_TRACK"]
+    assert {item["key"]["scope"] for item in selected} == {"service", "container_runtime"}
+    for item in selected:
+        assert item["value"]["value"]["value"] == environment["DEPLOY_TRACK"]
+        assert item["candidates"][0]["definition"]["source"]["path"] == name
+    assert "synthetic-file-secret" not in json.dumps(report)
+
+
 @pytest.mark.parametrize(
     "suffix,host,declared,expected",
     [
@@ -523,6 +550,19 @@ def test_service_profiles_filter_the_default_project(compose):
         result = compose([model], {"COMPOSE_PROFILES": active})
         assert result.returncode == 0, result.stderr
         assert set(json.loads(result.stdout)["services"]) == expected
+
+
+def test_secret_like_host_input_is_not_exposed_as_a_profile(compose, tmp_path):
+    for variable, expected_parse_issue in [("PUBLIC_PROFILE", False), ("AUTH_TOKEN", True)]:
+        layer = spec({"FEATURE": "enabled"}, profiles=["${" + variable + ":?fixture-profile}"])
+        host = {variable: "synthetic-profile-canary"}
+        reference = compose([layer], {**host, "COMPOSE_PROFILES": host[variable]})
+        assert reference.returncode == 0, reference.stderr
+        assert "api" in json.loads(reference.stdout)["services"]
+        report = scan_compose_fixture(tmp_path, host_values=host)
+        assert any(issue["kind"] == "parse" for issue in report["issues"]) == expected_parse_issue
+        if expected_parse_issue:
+            assert "synthetic-profile-canary" not in json.dumps(report)
 
 
 def test_compose_dotenv_reference_fixture(compose):

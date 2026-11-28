@@ -712,6 +712,10 @@ impl Analysis<'_> {
                     self.issue(&source.path, WorkspaceIssueKind::Parse);
                     service.environment
                 }
+                Err(crate::ComposeYamlError::Limit) => {
+                    self.issue(&chosen[0], WorkspaceIssueKind::Limit);
+                    service.environment
+                }
                 Err(_) => {
                     self.issue(&chosen[0], WorkspaceIssueKind::UnsupportedSource);
                     service.environment
