@@ -1,0 +1,42 @@
+[
+  {
+    "suite": "cw001-holdout",
+    "exit_code": 0,
+    "receipt": "cw001-holdout-windows-20261128.json"
+  },
+  {
+    "suite": "compose-cw004-holdout",
+    "exit_code": 2,
+    "receipt": "compose-cw004-holdout-windows-20261128-nested-validation.json"
+  },
+  {
+    "suite": "compose-cw004-followup",
+    "exit_code": 2,
+    "receipt": "compose-cw004-followup-windows-20261128.json"
+  },
+  {
+    "suite": "multi-rule-holdout",
+    "exit_code": 0,
+    "receipt": "multi-rule-holdout-windows-20261128-host-uncertainty.json"
+  },
+  {
+    "suite": "drift-holdout",
+    "exit_code": 0,
+    "receipt": "drift-holdout-windows-20261128.json"
+  },
+  {
+    "suite": "coverage-holdout",
+    "exit_code": 0,
+    "receipt": "coverage-holdout-windows-20261128.json"
+  },
+  {
+    "suite": "settings-source-holdout",
+    "exit_code": 0,
+    "receipt": "settings-source-holdout-windows-20261128-verified.json"
+  },
+  {
+    "suite": "socket-transport-holdout",
+    "exit_code": 0,
+    "receipt": "socket-transport-holdout-windows-20261128.json"
+  }
+]

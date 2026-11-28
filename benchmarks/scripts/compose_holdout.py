@@ -2,6 +2,7 @@
 
 import argparse
 from datetime import datetime, timezone
+from functools import partial
 import hashlib
 import json
 import os
@@ -82,7 +83,15 @@ def reference(distro, directory, args, host):
     return subprocess.run(command, cwd=ROOT, env=env, capture_output=True, timeout=30)
 
 
-def measure(binary, distro, case, directory):
+def native_reference(compose, directory, args, host):
+    env = {key: os.environ[key] for key in ("PATH", "SYSTEMROOT", "WINDIR") if key in os.environ}
+    env.update(host)
+    env.update(DOCKER_CONFIG=str(directory / "docker-config"), COMPOSE_DISABLE_ENV_FILE="1")
+    return subprocess.run([compose, "--project-directory", directory, "-f", directory / "compose.json", *args],
+                          cwd=directory, env=env, capture_output=True, timeout=30)
+
+
+def measure(binary, oracle_command, case, directory):
     compose, key_only, regex = write_case(directory, case)
     row = {
         "case": case["id"], "family": case["family"], "supported": case["supported"],
@@ -90,7 +99,7 @@ def measure(binary, distro, case, directory):
         "key_only": key_only, "regex": regex, "cir": "unknown", "has_expected_span": False, "errors": [],
     }
     try:
-        oracle = reference(distro, directory, [
+        oracle = oracle_command(directory, [
             "-p", "cw-holdout", "--profile", "blue", "config", "--format", "json",
         ], case["host"])
         row["oracle_exit"] = oracle.returncode
@@ -161,7 +170,7 @@ def summarize(rows):
     }
 
 
-def report_for(binary, distro, fixture_path=FIXTURE, protocol_path=PROTOCOL):
+def report_for(binary, distro, fixture_path=FIXTURE, protocol_path=PROTOCOL, *, compose=None):
     for path in (fixture_path, protocol_path):
         subprocess.run(["git", "ls-files", "--error-unmatch", "--", path],
                        cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
@@ -175,16 +184,19 @@ def report_for(binary, distro, fixture_path=FIXTURE, protocol_path=PROTOCOL):
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT).strip())
     data = fixture_path.read_bytes()
     fixture = json.loads(data)
+    pins = json.loads((ROOT / "docs/semantics/oracle-versions.json").read_bytes())
+    oracle_command = partial(native_reference, compose) if compose else partial(reference, distro)
+    reference_version = pins["compose"] if compose else fixture["compose_version"]
     with tempfile.TemporaryDirectory(prefix="cw-compose-oracle-") as directory:
-        version = reference(distro, Path(directory), ["version", "--short"], {})
+        version = oracle_command(Path(directory), ["version", "--short"], {})
     oracle_build = version.stdout.decode("utf-8").strip().removeprefix("v")
-    if version.returncode != 0 or oracle_build != fixture["compose_version"]:
+    if version.returncode != 0 or oracle_build != reference_version:
         raise SystemExit("Cannot verify the exact Compose reference build")
 
     rows = []
     for case in fixture["cases"]:
         with tempfile.TemporaryDirectory(prefix="cw-compose-case-") as directory:
-            rows.append(measure(binary, distro, case, Path(directory)))
+            rows.append(measure(binary, oracle_command, case, Path(directory)))
     families = sorted({row["family"] for row in rows})
     summary = {
         "all": summarize(rows),
@@ -202,12 +214,14 @@ def report_for(binary, distro, fixture_path=FIXTURE, protocol_path=PROTOCOL):
         "schema_version": "configwitness-compose-holdout-receipt/1",
         "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "oracle": oracle_build, "fixture_commit": fixture_commit, "source_commit": project_commit,
+        "native_compose_sha256": hashlib.sha256(compose.read_bytes()).hexdigest() if compose else None,
         "working_tree_dirty": dirty, "fixture_sha256": hashlib.sha256(data).hexdigest(),
         "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
         "scope": {"rule": fixture["rule"], "split": fixture["split"], "source": fixture["source"]},
         "host": {"platform": platform.platform(), "architecture": platform.machine(),
                  "logical_cpus": os.cpu_count(), "python": platform.python_version()},
-        "commands": {"reference": "docker compose --profile blue -f compose.json config --format json",
+        "commands": {"reference": ("docker-compose" if compose else "docker compose")
+                                   + " --profile blue -f compose.json config --format json",
                      "scanner": "configwitness scan --scenario scenario.json --format json --fail-on never"},
         "summary": summary, "thresholds": fixture["thresholds"], "supported_metrics_passed": score_passed,
         "evaluation_complete": not errors,
@@ -222,12 +236,14 @@ def main():
     parser.add_argument("--fixture", type=Path, default=FIXTURE)
     parser.add_argument("--protocol", type=Path, default=PROTOCOL)
     parser.add_argument("--wsl-distro", default=os.environ.get("CW_COMPOSE_WSL_DISTRO"))
+    parser.add_argument("--compose", type=Path, help="Use a pinned native Compose executable")
     args = parser.parse_args()
-    if not args.wsl_distro:
-        parser.error("--wsl-distro or CW_COMPOSE_WSL_DISTRO is required")
+    if not args.wsl_distro and not args.compose:
+        parser.error("Select a native --compose executable or a --wsl-distro")
     report = report_for(
         args.binary.resolve(strict=True), args.wsl_distro,
         args.fixture.resolve(strict=True), args.protocol.resolve(strict=True),
+        compose=args.compose.resolve(strict=True) if args.compose else None,
     )
     with args.out.open("x", encoding="utf-8") as output:
         json.dump(report, output, indent=2)
