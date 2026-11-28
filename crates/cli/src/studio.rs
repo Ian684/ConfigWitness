@@ -75,6 +75,11 @@ const BENCHMARKS: &[(&str, &str, &str, &[u8])] = &[
         "E02 · CW010 實際測試涵蓋率"
     ),
     benchmark!(
+        "settings-source-holdout-windows-20261128-verified",
+        "E02 · CW002 typed settings sources",
+        "E02 · CW002 型別化設定來源"
+    ),
+    benchmark!(
         "semantic-diff-linux-20261128",
         "E03 · Semantic diff",
         "E03 · 語意差異"

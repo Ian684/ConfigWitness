@@ -1,0 +1,421 @@
+{
+  "schema_version": "configwitness-settings-source-holdout-receipt/1",
+  "timestamp_utc": "2026-11-28T14:19:47+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "pydantic": "2.11.7",
+  "pydantic_settings": "2.10.1",
+  "fixture_commit": "bf132ecdac68ee07ca81b30545e04700e8b2fc3c",
+  "binary_sha256": "3618a865bcd915e1e03a4d4a100d1e09a968124dcd02ac13e20c7057699f2ce6",
+  "scanner_command": [
+    "configwitness",
+    "scan",
+    ".",
+    "--scenario",
+    "scenario.json",
+    "--format",
+    "json",
+    "--fail-on",
+    "never"
+  ],
+  "cases": 12,
+  "supported": 10,
+  "expected_unknown": 2,
+  "metrics": {
+    "key_only": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 5,
+      "tn": 5,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "unknown_rate": 0.0
+    },
+    "regex": {
+      "tp": 5,
+      "fp": 3,
+      "fn": 0,
+      "tn": 2,
+      "precision": 0.625,
+      "recall": 1.0,
+      "f1": 0.7692307692307693,
+      "unknown_rate": 0.0
+    },
+    "cir": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 4,
+      "tn": 5,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.3333333333333333,
+      "unknown_rate": 0.4
+    }
+  },
+  "passed": false,
+  "results": [
+    {
+      "case": "selected-env-replaces-invalid-default",
+      "family": "source-before-default-validation",
+      "expected_error": null,
+      "expected_scanner": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "clear",
+      "oracle_exit": 0,
+      "oracle": {
+        "value": 8,
+        "errors": []
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "known",
+        "value": {
+          "type": "integer",
+          "value": 8
+        }
+      },
+      "findings": []
+    },
+    {
+      "case": "invalid-primary-blocks-valid-legacy-alias",
+      "family": "ordered-alias-validation",
+      "expected_error": "int_parsing",
+      "expected_scanner": "defect",
+      "oracle_defect": true,
+      "cir": "unknown",
+      "errors": [
+        "scanner_disagrees_with_frozen_label"
+      ],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "errors": [
+          [
+            [
+              "PRIMARY_PORT"
+            ],
+            "int_parsing"
+          ]
+        ]
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "unknown",
+        "reason": "unsupported"
+      },
+      "findings": []
+    },
+    {
+      "case": "absent-primary-uses-typed-legacy-alias",
+      "family": "alias-fallback",
+      "expected_error": null,
+      "expected_scanner": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "value": 12,
+        "errors": []
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "known",
+        "value": {
+          "type": "integer",
+          "value": 12
+        }
+      },
+      "findings": []
+    },
+    {
+      "case": "present-empty-alias-wins",
+      "family": "empty-source-selected",
+      "expected_error": "bool_parsing",
+      "expected_scanner": "defect",
+      "oracle_defect": true,
+      "cir": "unknown",
+      "errors": [
+        "scanner_disagrees_with_frozen_label"
+      ],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "errors": [
+          [
+            [
+              "ENABLE_FEATURE"
+            ],
+            "bool_parsing"
+          ]
+        ]
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "unknown",
+        "reason": "unsupported"
+      },
+      "findings": []
+    },
+    {
+      "case": "ignored-empty-allows-default",
+      "family": "empty-source-filter",
+      "expected_error": null,
+      "expected_scanner": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "value": false,
+        "errors": []
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "known",
+        "value": {
+          "type": "boolean",
+          "value": false
+        }
+      },
+      "findings": []
+    },
+    {
+      "case": "boolean-numeric-domain",
+      "family": "boolean-value-validation",
+      "expected_error": "bool_parsing",
+      "expected_scanner": "defect",
+      "oracle_defect": true,
+      "cir": "unknown",
+      "errors": [
+        "scanner_disagrees_with_frozen_label"
+      ],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "errors": [
+          [
+            [
+              "diagnostics"
+            ],
+            "bool_parsing"
+          ]
+        ]
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "unknown",
+        "reason": "unsupported"
+      },
+      "findings": []
+    },
+    {
+      "case": "upper-bound-after-decimal-coercion",
+      "family": "bounds-after-coercion",
+      "expected_error": "less_than_equal",
+      "expected_scanner": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "errors": [
+          [
+            [
+              "SERVICE_THREADS"
+            ],
+            "less_than_equal"
+          ]
+        ]
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "known",
+        "value": {
+          "type": "integer",
+          "value": 9
+        }
+      },
+      "findings": [
+        {
+          "fingerprint": "b06efc4172340fe613e48739c8c991de909d0a77f7a2d06a9f75c36d92254be3",
+          "rule": "CW002",
+          "rule_id": "pydantic-declared-environment-range",
+          "status": "proven_in_model",
+          "severity": "warning",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "settings.py",
+              "start_byte": 200,
+              "end_byte": 269,
+              "line": 5,
+              "column": 5,
+              "revision": null
+            },
+            {
+              "path": "environment.json",
+              "start_byte": 208,
+              "end_byte": 326,
+              "line": 10,
+              "column": 16,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "app_settings",
+              "owner": "settings.py#Settings",
+              "name": "concurrency"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "explicit-alias-excludes-field-name",
+      "family": "alias-name-isolation",
+      "expected_error": null,
+      "expected_scanner": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "clear",
+      "oracle_exit": 0,
+      "oracle": {
+        "value": 6,
+        "errors": []
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "known",
+        "value": {
+          "type": "integer",
+          "value": 6
+        }
+      },
+      "findings": []
+    },
+    {
+      "case": "string-default-coerces-with-ignored-empty",
+      "family": "default-coercion",
+      "expected_error": null,
+      "expected_scanner": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [
+        "scanner_value_differs_from_reference"
+      ],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "value": 7,
+        "errors": []
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "known",
+        "value": {
+          "type": "string",
+          "value": "7"
+        }
+      },
+      "findings": []
+    },
+    {
+      "case": "nullable-type-keeps-textual-none-invalid",
+      "family": "nullable-text-input",
+      "expected_error": "bool_parsing",
+      "expected_scanner": "defect",
+      "oracle_defect": true,
+      "cir": "unknown",
+      "errors": [
+        "scanner_disagrees_with_frozen_label"
+      ],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "errors": [
+          [
+            [
+              "probe_enabled"
+            ],
+            "bool_parsing"
+          ]
+        ]
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "unknown",
+        "reason": "unsupported"
+      },
+      "findings": []
+    },
+    {
+      "case": "hidden-primary-makes-selected-alias-uncertain",
+      "family": "unknown-higher-priority-source",
+      "expected_error": "int_parsing",
+      "expected_scanner": "unknown",
+      "oracle_defect": true,
+      "cir": "unknown",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "clear",
+      "oracle_exit": 0,
+      "oracle": {
+        "errors": [
+          [
+            [
+              "PRIMARY_RETRIES"
+            ],
+            "int_parsing"
+          ]
+        ]
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "unknown",
+        "reason": "unavailable"
+      },
+      "findings": []
+    },
+    {
+      "case": "reference-int-exceeds-ir-range",
+      "family": "representational-uncertainty",
+      "expected_error": null,
+      "expected_scanner": "unknown",
+      "oracle_defect": false,
+      "cir": "unknown",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "clear",
+      "oracle_exit": 0,
+      "oracle": {
+        "value": 9223372036854775808,
+        "errors": []
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "unknown",
+        "reason": "unsupported"
+      },
+      "findings": []
+    }
+  ]
+}

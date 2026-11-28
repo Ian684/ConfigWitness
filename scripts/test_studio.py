@@ -147,6 +147,7 @@ def test_studio_session_guard_and_real_analysis():
         }
         assert len({entry["id"] for entry in catalog}) == len(catalog)
         assert "coverage-holdout-windows-20261128" in {entry["id"] for entry in catalog}
+        assert "settings-source-holdout-windows-20261128-verified" in {entry["id"] for entry in catalog}
         for entry in catalog:
             status, response = call("/api/v1/benchmark-receipts/" + entry["id"])
             assert status == 200

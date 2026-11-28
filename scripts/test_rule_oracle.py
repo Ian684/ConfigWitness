@@ -51,6 +51,8 @@ def write_declared_settings_scenario(folder, *, platform="linux"):
         ("int = Field(1_000, ge=999, le=1_000)", "", None, True),
         ("str = -5", "", "string_type", True),
         ("int = -9223372036854775809", "", None, False),
+        ('int = Field("21.0", ge=21)', "", None, True),
+        ('int = Field("-2", le=-3)', "", "less_than_equal", True),
     ],
     ids=[
         "below-lower-bound", "above-upper-bound", "inclusive-lower-bound",
@@ -59,6 +61,7 @@ def write_declared_settings_scenario(folder, *, platform="linux"):
         "disabled-validation-outside-subset",
         "negative-lower-bound", "negative-upper-bound", "int64-minimum",
         "positive-sign-space", "digit-separators", "negative-integer-to-string", "out-of-range-literal",
+        "string-default-coerced-at-minimum", "string-default-coerced-before-bound-error",
     ],
 )
 def test_cw002_default_matches_reference(binary, tmp_path, declaration, config, expected_error, supported):
@@ -264,11 +267,14 @@ def test_pydantic_windows_exact_aliases_use_canonical_environment_keys(
     ("int = 8080", "12.０", "int_parsing", False),
     ("int = 8080", "1e2", "int_parsing", False),
     ("int = 8080", "0x10", "int_parsing", False),
+    ("int = 8080", "25ms", "int_parsing", False),
+    ("int = 8080", "", "int_parsing", False),
     ("int = 8080", "9223372036854775808", None, False),
     ("bool = False", "YES", None, True),
     ("bool = True", "0", None, True),
     ("bool = True", "Off", None, True),
     ("bool = False", "maybe", "bool_parsing", False),
+    ("bool = False", "Yes ", "bool_parsing", False),
     ("int | None = Field(None, ge=1)", "12.00", None, True),
     ("int | None = Field(None, ge=1)", "0", "greater_than_equal", True),
     ("None | int = None", "27", None, True),
@@ -327,9 +333,13 @@ def test_pydantic_declared_typed_environment(binary, tmp_path, declaration, raw,
             assert {span["path"] for span in proven[0]["sources"]} == {"settings.py", "environment.json"}
     else:
         assert field["value"]["state"] == "unknown"
+        rejected = error == "bool_parsing" or raw in ("12 .0", "1e2", "0x10", "25ms", "")
+        assert bool(proven) is rejected
         assert any(issue["path"] == "settings.py" and issue["kind"] == "unsupported_source"
-                   for issue in report["issues"])
-        assert not proven
+                   for issue in report["issues"]) is not rejected
+        if rejected:
+            assert [item["rule_id"] for item in proven] == ["pydantic-declared-environment-format"]
+            assert {span["path"] for span in proven[0]["sources"]} == {"settings.py", "environment.json"}
 
 
 def test_cw008_declared_drift_preserves_redacted_uncertainty(binary):

@@ -1089,8 +1089,24 @@ impl Analysis<'_> {
                         class.env_ignore_empty == Some(true),
                     )
                     .map(|(index, raw, source)| {
-                        let value = coerce_pydantic_environment(raw, field.kind);
-                        if source.is_some() && matches!(value, ConfigValue::Unknown { .. }) {
+                        let rejected = rejected_pydantic_text(&raw, field.kind);
+                        let value = coerce_pydantic_text(raw, field.kind);
+                        if let Some(input_source) = &source
+                            && rejected
+                        {
+                            let mut evidence = vec![field.source.clone(), input_source.clone()];
+                            for span in &mut evidence {
+                                span.revision.clone_from(&self.scenario.revision);
+                            }
+                            self.findings.push(Finding::new(
+                                RuleCode::CW002,
+                                "pydantic-declared-environment-format",
+                                DiagnosticStatus::ProvenInModel,
+                                Severity::Error,
+                                vec![settings.clone(), process_keys[index].clone()],
+                                evidence,
+                            ));
+                        } else if source.is_some() && matches!(value, ConfigValue::Unknown { .. }) {
                             self.issue(path, WorkspaceIssueKind::UnsupportedSource);
                         }
                         (index, value, source)
@@ -1107,6 +1123,14 @@ impl Analysis<'_> {
                 } else {
                     None
                 };
+                let default = if class.coverage_gaps.is_empty() {
+                    coerce_pydantic_text(field.default, field.kind)
+                } else {
+                    field.default
+                };
+                if environment.is_none() && matches!(default, ConfigValue::Unknown { .. }) {
+                    self.issue(path, WorkspaceIssueKind::UnsupportedSource);
+                }
                 let integer_environment = environment.as_ref().is_some_and(|(_, value, _)| {
                     matches!(
                         value,
@@ -1119,7 +1143,7 @@ impl Analysis<'_> {
                     && (field.integer_minimum.is_some() || field.integer_maximum.is_some())
                     && (integer_environment
                         || matches!(
-                            field.default,
+                            default,
                             ConfigValue::Known {
                                 value: Scalar::Integer(_)
                             }
@@ -1177,7 +1201,7 @@ impl Analysis<'_> {
                 }
                 self.add(
                     settings,
-                    field.default,
+                    default,
                     field.source,
                     ("pydantic/declared-default", 1),
                     "pydantic-settings/2.10.1",
@@ -1385,7 +1409,7 @@ fn parse_pydantic_decimal(text: &str) -> Option<i64> {
     }
 }
 
-fn coerce_pydantic_environment(value: ConfigValue, kind: Option<&str>) -> ConfigValue {
+fn coerce_pydantic_text(value: ConfigValue, kind: Option<&str>) -> ConfigValue {
     let ConfigValue::Known {
         value: Scalar::String(text),
     } = &value
@@ -1394,11 +1418,7 @@ fn coerce_pydantic_environment(value: ConfigValue, kind: Option<&str>) -> Config
     };
     let scalar = match kind {
         Some("integer") => parse_pydantic_decimal(text).map(Scalar::Integer),
-        Some("boolean") => match text.to_ascii_lowercase().as_str() {
-            "1" | "on" | "t" | "true" | "y" | "yes" => Some(Scalar::Boolean(true)),
-            "0" | "off" | "f" | "false" | "n" | "no" => Some(Scalar::Boolean(false)),
-            _ => None,
-        },
+        Some("boolean") => pydantic_boolean(text).map(Scalar::Boolean),
         _ => return value,
     };
     scalar.map_or(
@@ -1407,6 +1427,38 @@ fn coerce_pydantic_environment(value: ConfigValue, kind: Option<&str>) -> Config
         },
         |value| ConfigValue::Known { value },
     )
+}
+
+fn rejected_pydantic_text(value: &ConfigValue, kind: Option<&str>) -> bool {
+    let ConfigValue::Known {
+        value: Scalar::String(text),
+    } = value
+    else {
+        return false;
+    };
+    match kind {
+        Some("boolean") => pydantic_boolean(text).is_none(),
+        // The pinned integer parser accepts decimal syntax after cleaning. Keep
+        // numeric forms outside our exact representation inconclusive.
+        Some("integer") => {
+            let text = text.trim();
+            text.is_empty()
+                || text.bytes().any(|byte| {
+                    byte.is_ascii()
+                        && !byte.is_ascii_digit()
+                        && !matches!(byte, b'+' | b'-' | b'.' | b'_')
+                })
+        }
+        _ => false,
+    }
+}
+
+fn pydantic_boolean(text: &str) -> Option<bool> {
+    match text.to_ascii_lowercase().as_str() {
+        "1" | "on" | "t" | "true" | "y" | "yes" => Some(true),
+        "0" | "off" | "f" | "false" | "n" | "no" => Some(false),
+        _ => None,
+    }
 }
 
 fn cast_python(value: ConfigValue, cast: Option<PythonCast>) -> ConfigValue {

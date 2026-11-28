@@ -3,6 +3,16 @@
 
 Project root: E:/Codex/ConfigWitness. The project contract is the byte-for-byte copy of the supplied ConfigWitness specification.
 
+## Current checkpoint
+
+The product is a verified development build. The latest core checks include the optional Compose env-file correction and pinned Pydantic text rejection and coercion. Windows passed the complete Rust and schema gate, 212 Python reference tests, the loopback Studio API and the ten-view Edge smoke. The archived [all-interface regression](benchmarks/raw/repair-all-interface-parity-packaged-windows-wsl-20261128.json) covers the same Git repair in CLI, Studio, MCP, and installed VS Code with an independent Docker replay.
+
+The [offline-link release dry run](https://github.com/Ian684/ConfigWitness/actions/runs/46153541177) at `9b5cbf2` passed five quickstarts per native target. The four archives and installed-verified VSIX are staged under `dist/verified-sdk-9b5cbf2` with SHA256SUMS. These archives predate the latest Pydantic core change.
+
+The 102 frozen rows contain unique IDs. Distinct-scenario qualification, the full defect and clean coverage targets, the recorded CW004 mismatches, manual accessibility and native-dialog checks, and release approvals remain open. Use TASKS.md and KNOWN_ISSUES.md for the exact gates.
+
+## Verified evidence history
+
 Last verified acceptance slice: CW-P6-01 synthetic repair and runtime replay. A throwaway Git repository produced a new CW006, the verified witness and patch both had cost 2, Git validated the patch, the preview preserved the workspace, and apply preserved an identical backup. Docker Engine 29.1.3 independently reproduced the failure and accepted the repaired case. See `benchmarks/raw/repair-replay-windows-wsl-20261128.json`.
 
 The Windows gate `python scripts/check.py` exited 0 with 65 tests, strict Clippy, and schema validation. Ubuntu-D x86-64 passed 66 Rust tests and native offline build and install smoke, including a disconnected archive run. VS Code 1.148.0 loaded the VSIX and displayed a real CW002 diagnostic. Studio API smoke and browser observations covered demo, sources, graph, semantic diff, witness, coverage, repair preview and report navigation. API tests verified opt-in apply, stale refusal and fixed-fixture Docker replay.
@@ -222,3 +232,5 @@ The same 69-test suite passed with the official Windows Compose release and on b
 Development archives now include the files linked directly from the README, Traditional Chinese quickstart and support matrix. The verifier found a missing demo receipt in the older archive. Five fresh extractions on [Windows](benchmarks/raw/archive-quickstart-docs-windows-20261128.json) and [loopback-only Linux](benchmarks/raw/archive-quickstart-docs-linux-isolated-20261128.json) each verified 17 local links, the shipped fixture and the bundled SDK. The extended release dry run enforces the check.
 
 The [dependency license inventory](benchmarks/raw/dependency-license-inventory-20261128.json) identifies 99 normal and build registry dependencies across the four native targets. All 99 have declared license metadata and a SHA-256-verified original crate containing license or notice files. Two offline runs produced identical bytes. The [OSV recheck](benchmarks/raw/dependency-audit-recheck-20261128.json) received no matching advisory for the 114 registry packages in the full lockfile. Repository license approval and final third-party notice assembly remain open.
+
+The [CW002 settings holdout](benchmarks/raw/settings-source-holdout-windows-20261128-verified.json) passed all 12 original labels after validating supported default text before range constraints and distinguishing definite lexical rejection from unmodeled values. There were five proven defects with both source locations, five clear cases and two Unknown cases. The earlier run missed four supported defects and exposed a default conversion mismatch. The project has 102 unique case IDs across eight frozen manifests. Distinct scenario qualification, the overall 40-defect and 30-clean targets and the separate CW004 disagreements remain open.
