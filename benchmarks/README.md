@@ -8,7 +8,7 @@ All fixtures are synthetic. The raw files retain the matched binary hashes and a
 | E01 | VERIFIED for documented cases | 49 static CPython, dotenv, Pydantic and Compose reference cases, plus an isolated Docker Engine fixture. Additional unsupported cases retain explicit limits. |
 | E02 | PARTIAL | In 8 supported CW001 cases, the CIR detected 3 defects with no false positives. Across all 11 cases, CIR recall was 0.50 and the unknown rate was 3/11. The file includes key-only and regex baselines. Separate regression suites contain ten CW002 cases against pinned Pydantic Settings and thirty-two CW003–CW007 and CW009 cases against pinned Compose. These regression cases count as conformance evidence. Broader independent holdout acceptance is open. |
 | E03 | PARTIAL | Real Git tests cover comments, values, rename, binary status, and downstream paths. The complete impact-coverage benchmark is open. |
-| E04 | VERIFIED for the bounded oracle | 96 full and sliced computations matched independent Python enumeration. The broader SMT and scaling comparison is open. |
+| E04 | VERIFIED for the bounded oracle | 96 integer/boolean computations and 48 additional predicate computations matched independent Python enumeration. The latter covered missing, null, empty values, string membership, infeasible assumptions and equal-cost witnesses. The broader SMT and scaling comparison is open. |
 | E05 | PARTIAL | One cost-2 witness independently reproduced the failure. Multi-family witness-size and replay comparisons are open. |
 | E06 | PARTIAL | The targeted patch passed Git's check, preserved the protected setting, and passed the independent runtime check. Naive repair and multi-family comparisons are open. |
 | E07 | DEFERRED | Scope and guard behavior have fixtures. A complete controlled ablation is pending. |
@@ -34,4 +34,5 @@ python benchmarks/scripts/dependency_density.py --binary <release-executable> --
 cargo build --release --locked --offline -p configwitness-core --example dependency_updates
 python benchmarks/scripts/incremental_density.py --binary <target/release/examples/dependency_updates> --out <new-receipt.json>
 python benchmarks/scripts/solver_oracle.py --binary <release-executable> --out <new-receipt.json>
+python benchmarks/scripts/solver_predicate_oracle.py --binary <release-executable> --out <new-receipt.json>
 ```
