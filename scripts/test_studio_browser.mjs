@@ -294,6 +294,8 @@ try {
   assert(!sarif.includes("workspace-example-canary"));
   await contains("#main", "Concurrent jobs");
   await contains("#main", "Session capabilities");
+  assert(!(await evaluate(() => Array.from(document.querySelectorAll("#main button"))
+    .some((button) => button.textContent === "Download demo PNG"))));
   await click("#main button", "Load offline documentation");
   await click("#main summary", "Support matrix");
   await contains("#support-matrix[open] pre", "Supported static semantics");
@@ -363,6 +365,20 @@ try {
   await cdp.command("Input.dispatchKeyEvent", {type: "keyUp", ...space});
   await contains("h1", "Overview");
   assert.equal(await evaluate(() => document.activeElement.id), "main");
+  await field("#workspace", "demo");
+  await click("#analyze", "Analyze");
+  const demoFindings = await waitFor(() => evaluate(() =>
+    document.querySelectorAll(".metric strong")[3]?.textContent || null), "demo finding count");
+  await page("Reports & Settings");
+  await click("#main button", "Download demo PNG");
+  const demoPng = await waitFor(async () => {
+    try { return await readFile(join(scratch, "configwitness-demo.png")); }
+    catch (error) { if (error.code !== "ENOENT") throw error; }
+  }, "synthetic demo PNG download");
+  assert.equal(demoPng.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  assert.equal(demoPng.readUInt32BE(16), 1120);
+  assert.equal(demoPng.readUInt32BE(20), 425 + 58 * Math.min(6, Number(demoFindings)));
+  assert(demoPng.length > 4096);
   console.log("Studio mobile reflow and keyboard controls passed.");
 } finally {
   cdp?.close();

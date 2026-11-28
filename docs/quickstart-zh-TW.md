@@ -60,4 +60,6 @@ configwitness scan fixtures/workspace --scenario scenario.json --format json
 
 同一頁也會顯示這個工作階段可用的功能。選取「載入離線說明」，即可查看支援範圍與安全模型。
 
+分析內建範例後，可在「報告與設定」下載範例 PNG。圖上會標示合成範例，並列出該次分析的統計與診斷來源。
+
 [支援範圍](semantics/SUPPORT.md) · [驗收進度](../STATUS.md)

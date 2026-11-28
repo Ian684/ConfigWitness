@@ -172,16 +172,17 @@ function render() {
   const views = {overview,config,graph,diff,findings,witness,repair,coverage,replay,reports};
   views[S.view]();
 }
+function overviewMetrics() {
+  return [
+    [tr("Scanned files","已掃描檔案"),S.scan.files.length,"config"],
+    [tr("Known settings","已知設定"),S.coverage.values.known,"config"],
+    [tr("Coverage gaps","涵蓋缺口"),S.scan.issues.length,"coverage"],
+    [tr("Findings","診斷"),S.scan.findings.length,"findings"],
+  ];
+}
 function overview() {
   if (!S.scan) return root.append(empty(tr("Select a workspace to analyze.","請選擇要分析的工作區。")));
-  const counts = S.coverage.values;
-  const items = [
-    [tr("Scanned files","已掃描檔案"),S.scan.files.length,"config"],
-    [tr("Known settings","已知設定"),counts.known,"config"],
-    [tr("Coverage gaps","涵蓋缺口"),S.scan.issues.length,"coverage"],
-    [tr("Findings","診斷"),S.scan.findings.length,"findings"]
-  ];
-  root.append(element("div",{class:"grid"},items.map(([caption,count,target]) => {
+  root.append(element("div",{class:"grid"},overviewMetrics().map(([caption,count,target]) => {
     const tile = button("", () => go(target), {class:"metric"});
     tile.append(element("span",{},caption), element("strong",{},String(count)));
     return tile;
@@ -751,6 +752,59 @@ function download(name, data, type) {
   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
+function downloadDemoSnapshot() {
+  if (S.target !== "demo" || S.scan?.scenario_id !== "synthetic-demo") return;
+  const findings = S.scan.findings.slice(0, 6);
+  const canvas = element("canvas", {width:"1120", height:String(425 + 58 * findings.length)});
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    status(tr("PNG export is unavailable.","無法匯出 PNG。"), true);
+    return;
+  }
+  ctx.fillStyle = "#0c1322";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#79adff";
+  ctx.font = "600 20px system-ui";
+  ctx.fillText(tr("SYNTHETIC DEMO","合成範例"), 56, 63);
+  ctx.fillStyle = "#f0f4fc";
+  ctx.font = "650 56px system-ui";
+  ctx.fillText("ConfigWitness", 52, 133);
+  overviewMetrics().forEach(([label, count], index) => {
+    const x = 56 + 256 * index;
+    ctx.fillStyle = "#131f34";
+    ctx.fillRect(x, 177, 240, 112);
+    ctx.fillStyle = "#a7b6cf";
+    ctx.font = "19px system-ui";
+    ctx.fillText(label, x + 16, 209, 208);
+    ctx.fillStyle = "#f0f4fc";
+    ctx.font = "650 40px system-ui";
+    ctx.fillText(String(count), x + 16, 262, 208);
+  });
+  ctx.fillStyle = "#79adff";
+  ctx.font = "600 24px system-ui";
+  const heading = findings.length < S.scan.findings.length
+    ? tr("Selected findings","部分診斷") : tr("Findings recorded in this scan","本次掃描的診斷");
+  ctx.fillText(heading, 56, 339);
+  findings.forEach((finding, index) => {
+    const y = 381 + 58 * index;
+    ctx.fillStyle = "#f0f4fc";
+    ctx.font = "600 19px system-ui";
+    ctx.fillText(finding.rule + " · " + finding.rule_id, 56, y, 630);
+    ctx.fillStyle = "#a7b6cf";
+    ctx.font = "16px system-ui";
+    ctx.fillText(finding.status.replaceAll("_", " ") + " · " + source(finding.sources[0]), 56, y + 25, 1008);
+  });
+  if (!findings.length) {
+    ctx.fillStyle = "#a7b6cf";
+    ctx.font = "18px system-ui";
+    ctx.fillText(tr("No findings in this scan.","本次掃描沒有診斷。"), 56, 383);
+  }
+  canvas.toBlob((blob) => {
+    if (blob) download("configwitness-demo.png", blob, "image/png");
+    else status(tr("PNG export is unavailable.","無法匯出 PNG。"), true);
+  }, "image/png");
+}
+
 async function clearSessionCache() {
   if (S.job || S.requesting) return;
   S.requesting = true;
@@ -807,7 +861,9 @@ function reports() {
         clearSessionCache();
       }, {class:"primary"})));
   root.append(card(tr("Export","匯出"),S.analysis?element("div",{class:"filters"},
-    ...["json","html","sarif"].map((format)=>button(format.toUpperCase(),()=>exportReport(format)))):
+    ...["json","html","sarif"].map((format)=>button(format.toUpperCase(),()=>exportReport(format))),
+    S.target === "demo" && S.scan?.scenario_id === "synthetic-demo"
+      ? button(tr("Download demo PNG","下載範例 PNG"),downloadDemoSnapshot) : null):
     empty(tr("Analyze a workspace first.","請先分析工作區。"))),
     card(tr("Display","顯示設定"),element("div",{class:"filters"},language,theme)),
     limits ? card(tr("Resource limits","資源上限"),details([
