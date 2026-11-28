@@ -187,9 +187,15 @@ async function answerNativeFile(label, value, key) {
   }, `native X11 file dialog for ${label}`);
   await xdo("windowactivate", "--sync", id);
   if (value) {
-    await xdo("key", "--clearmodifiers", "slash");
-    await delay(250);
-    await xdo("type", "--clearmodifiers", "--", value.slice(1));
+    if (label === "Save As") {
+      // The GTK name field initially selects only the stem, so select the extension too.
+      await xdo("key", "--clearmodifiers", "ctrl+a");
+      await xdo("type", "--clearmodifiers", "--", path.basename(value));
+    } else {
+      await xdo("key", "--clearmodifiers", "slash");
+      await delay(250);
+      await xdo("type", "--clearmodifiers", "--", value.slice(1));
+    }
     const {stdout} = await xdo("getwindowgeometry", "--shell", id);
     const size = (name) => Number(stdout.match(new RegExp(`^${name}=(\\d+)$`, "m"))?.[1]);
     const width = size("WIDTH");
