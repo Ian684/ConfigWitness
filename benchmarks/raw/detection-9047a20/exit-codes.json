@@ -1,0 +1,42 @@
+[
+  {
+    "suite": "cw001-holdout-windows-20261128.json",
+    "exit": 0,
+    "receipt": true
+  },
+  {
+    "suite": "compose-cw004-holdout-windows-20261128-nested-validation.json",
+    "exit": 2,
+    "receipt": true
+  },
+  {
+    "suite": "compose-cw004-followup-windows-20261128.json",
+    "exit": 2,
+    "receipt": true
+  },
+  {
+    "suite": "multi-rule-holdout-windows-20261128-host-uncertainty.json",
+    "exit": 0,
+    "receipt": true
+  },
+  {
+    "suite": "drift-holdout-windows-20261128.json",
+    "exit": 0,
+    "receipt": true
+  },
+  {
+    "suite": "coverage-holdout-windows-20261128.json",
+    "exit": 0,
+    "receipt": true
+  },
+  {
+    "suite": "settings-source-holdout-windows-20261128-verified.json",
+    "exit": 0,
+    "receipt": true
+  },
+  {
+    "suite": "socket-transport-holdout-windows-20261128.json",
+    "exit": 0,
+    "receipt": true
+  }
+]

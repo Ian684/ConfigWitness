@@ -1,0 +1,204 @@
+{
+  "schema_version": "configwitness-socket-transport-holdout-receipt/1",
+  "timestamp_utc": "2026-11-28T14:31:29+00:00",
+  "fixture_commit": "2f3cb615d714bcd4254c20cca1fb221a5c5b484d",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "compose_build": "2.40.3+ds1-0ubuntu1~24.04.1",
+  "binary_sha256": "e4ce068148b1af494a4b9d7c538dda9bc74d275016d5ce3e9485eb3b0c57e90c",
+  "listen_address": "127.0.0.1",
+  "cases": 4,
+  "passed": true,
+  "metrics": {
+    "key_only": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "tn": 2,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "unknown_rate": 0.0
+    },
+    "regex": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "tn": 2,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "unknown_rate": 0.0
+    },
+    "cir": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unknown_rate": 0.0
+    }
+  },
+  "results": [
+    {
+      "case": "tcp-listener-tcp-client",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "clear",
+      "frozen_defect": false,
+      "reference_exit": 0,
+      "protocols": {
+        "listener": "tcp",
+        "client": "tcp"
+      },
+      "reference_outcomes": [
+        "echo",
+        "echo",
+        "echo"
+      ],
+      "findings": []
+    },
+    {
+      "case": "udp-listener-udp-client",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "clear",
+      "frozen_defect": false,
+      "reference_exit": 0,
+      "protocols": {
+        "listener": "udp",
+        "client": "udp"
+      },
+      "reference_outcomes": [
+        "echo",
+        "echo",
+        "echo"
+      ],
+      "findings": []
+    },
+    {
+      "case": "udp-listener-tcp-client",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "clear",
+      "frozen_defect": true,
+      "reference_exit": 0,
+      "protocols": {
+        "listener": "udp",
+        "client": "tcp"
+      },
+      "reference_outcomes": [
+        "connection_deadline",
+        "connection_deadline",
+        "connection_deadline"
+      ],
+      "findings": [
+        {
+          "fingerprint": "91e46ab3d65ca9c80ab3e8f4d53f86dc05269d48e03a0639db829020bf6dcf6a",
+          "rule": "CW007",
+          "rule_id": "listener-client-transport",
+          "status": "proven_in_model",
+          "severity": "error",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "compose.json",
+              "start_byte": 227,
+              "end_byte": 232,
+              "line": 12,
+              "column": 22,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 113,
+              "end_byte": 118,
+              "line": 6,
+              "column": 22,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "service",
+              "owner": "client",
+              "name": "TRANSPORT"
+            },
+            {
+              "scope": "service",
+              "owner": "listener",
+              "name": "TRANSPORT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "tcp-listener-udp-client",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "clear",
+      "frozen_defect": true,
+      "reference_exit": 0,
+      "protocols": {
+        "listener": "tcp",
+        "client": "udp"
+      },
+      "reference_outcomes": [
+        "reply_absent",
+        "reply_absent",
+        "reply_absent"
+      ],
+      "findings": [
+        {
+          "fingerprint": "91e46ab3d65ca9c80ab3e8f4d53f86dc05269d48e03a0639db829020bf6dcf6a",
+          "rule": "CW007",
+          "rule_id": "listener-client-transport",
+          "status": "proven_in_model",
+          "severity": "error",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "compose.json",
+              "start_byte": 227,
+              "end_byte": 232,
+              "line": 12,
+              "column": 22,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 113,
+              "end_byte": 118,
+              "line": 6,
+              "column": 22,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "service",
+              "owner": "client",
+              "name": "TRANSPORT"
+            },
+            {
+              "scope": "service",
+              "owner": "listener",
+              "name": "TRANSPORT"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

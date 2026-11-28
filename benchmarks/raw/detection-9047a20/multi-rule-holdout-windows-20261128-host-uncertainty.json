@@ -1,0 +1,1238 @@
+{
+  "schema_version": "configwitness-multi-rule-holdout-receipt/1",
+  "compose_build": "2.40.3+ds1-0ubuntu1~24.04.1",
+  "timestamp_utc": "2026-11-28T14:31:16+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "fixture_sha256": "e0465c4a3ea1a071861b013a291abdc5fee0dd6aad77b78eed0118e833711554",
+  "fixture_commit": "3a5c17f1bc103346e627a9a5e92afc38ac2e9d0a",
+  "source_commit": "2f3cb615d714bcd4254c20cca1fb221a5c5b484d",
+  "binary_sha256": "e4ce068148b1af494a4b9d7c538dda9bc74d275016d5ce3e9485eb3b0c57e90c",
+  "thresholds": {
+    "precision": 0.9,
+    "recall": 0.8
+  },
+  "commands": {
+    "reference": "docker compose config --format json",
+    "scanner": "configwitness scan . --scenario scenario.json --rules rules.json --format json --fail-on never"
+  },
+  "complete": true,
+  "source_exact": true,
+  "unsupported_retained": true,
+  "passed": true,
+  "summary": {
+    "all": {
+      "cases": 17,
+      "agreed": 17,
+      "metrics": {
+        "key_only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 9,
+          "tn": 8,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 7,
+          "tn": 8,
+          "precision": 1.0,
+          "recall": 0.2222222222222222,
+          "f1": 0.36363636363636365,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 1,
+          "tn": 8,
+          "precision": 1.0,
+          "recall": 0.8888888888888888,
+          "f1": 0.9411764705882353,
+          "unknown_rate": 0.058823529411764705
+        }
+      }
+    },
+    "supported": {
+      "cases": 16,
+      "agreed": 16,
+      "metrics": {
+        "key_only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 8,
+          "tn": 8,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 6,
+          "tn": 8,
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "tn": 8,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        }
+      }
+    },
+    "families": {
+      "cache-namespace": {
+        "cases": 6,
+        "agreed": 6,
+        "metrics": {
+          "key_only": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4,
+            "tn": 2,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "unknown_rate": 0.0
+          },
+          "regex": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4,
+            "tn": 2,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "unknown_rate": 0.0
+          },
+          "cir": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2,
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571,
+            "unknown_rate": 0.16666666666666666
+          }
+        }
+      },
+      "queue-format": {
+        "cases": 6,
+        "agreed": 6,
+        "metrics": {
+          "key_only": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2,
+            "tn": 4,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "unknown_rate": 0.0
+          },
+          "regex": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 4,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "unknown_rate": 0.0
+          },
+          "cir": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "tn": 4,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "unknown_rate": 0.0
+          }
+        }
+      },
+      "transport-encoding": {
+        "cases": 5,
+        "agreed": 5,
+        "metrics": {
+          "key_only": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "tn": 2,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "unknown_rate": 0.0
+          },
+          "regex": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "tn": 2,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "unknown_rate": 0.0
+          },
+          "cir": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "unknown_rate": 0.0
+          }
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "case": "namespace-exact",
+      "family": "cache-namespace",
+      "rule": "CW005",
+      "supported": true,
+      "frozen_defect": false,
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "clear",
+      "errors": [],
+      "reference_exit": 0,
+      "rendered_environment": {
+        "api": {
+          "CACHE_NS": "cache-a"
+        },
+        "worker": {
+          "CACHE_NS": "cache-a"
+        }
+      },
+      "scan_exit": 0,
+      "issues": [],
+      "findings": [],
+      "expected_evidence_lines": [
+        6,
+        12
+      ],
+      "covered_evidence_lines": [],
+      "source_exact": null
+    },
+    {
+      "case": "namespace-different",
+      "family": "cache-namespace",
+      "rule": "CW005",
+      "supported": true,
+      "frozen_defect": true,
+      "oracle_defect": true,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "defect",
+      "errors": [],
+      "reference_exit": 0,
+      "rendered_environment": {
+        "api": {
+          "CACHE_NS": "cache-a"
+        },
+        "worker": {
+          "CACHE_NS": "cache-b"
+        }
+      },
+      "scan_exit": 0,
+      "issues": [],
+      "findings": [
+        {
+          "fingerprint": "776c270ef387b309fab2d4ddbf79a135fd5329c4eab4ce1d872ae00d98e1dc13",
+          "rule": "CW005",
+          "rule_id": "cache-namespace",
+          "status": "proven_in_model",
+          "severity": "warning",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "compose.json",
+              "start_byte": 110,
+              "end_byte": 119,
+              "line": 6,
+              "column": 21,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 230,
+              "end_byte": 239,
+              "line": 12,
+              "column": 21,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "service",
+              "owner": "api",
+              "name": "CACHE_NS"
+            },
+            {
+              "scope": "service",
+              "owner": "worker",
+              "name": "CACHE_NS"
+            }
+          ]
+        }
+      ],
+      "expected_evidence_lines": [
+        6,
+        12
+      ],
+      "covered_evidence_lines": [
+        6,
+        12
+      ],
+      "source_exact": true
+    },
+    {
+      "case": "namespace-case-distinct",
+      "family": "cache-namespace",
+      "rule": "CW005",
+      "supported": true,
+      "frozen_defect": true,
+      "oracle_defect": true,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "defect",
+      "errors": [],
+      "reference_exit": 0,
+      "rendered_environment": {
+        "api": {
+          "CACHE_NS": "Cache-A"
+        },
+        "worker": {
+          "CACHE_NS": "cache-a"
+        }
+      },
+      "scan_exit": 0,
+      "issues": [],
+      "findings": [
+        {
+          "fingerprint": "776c270ef387b309fab2d4ddbf79a135fd5329c4eab4ce1d872ae00d98e1dc13",
+          "rule": "CW005",
+          "rule_id": "cache-namespace",
+          "status": "proven_in_model",
+          "severity": "warning",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "compose.json",
+              "start_byte": 110,
+              "end_byte": 119,
+              "line": 6,
+              "column": 21,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 230,
+              "end_byte": 239,
+              "line": 12,
+              "column": 21,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "service",
+              "owner": "api",
+              "name": "CACHE_NS"
+            },
+            {
+              "scope": "service",
+              "owner": "worker",
+              "name": "CACHE_NS"
+            }
+          ]
+        }
+      ],
+      "expected_evidence_lines": [
+        6,
+        12
+      ],
+      "covered_evidence_lines": [
+        6,
+        12
+      ],
+      "source_exact": true
+    },
+    {
+      "case": "namespace-empty-pair",
+      "family": "cache-namespace",
+      "rule": "CW005",
+      "supported": true,
+      "frozen_defect": false,
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "clear",
+      "errors": [],
+      "reference_exit": 0,
+      "rendered_environment": {
+        "api": {
+          "CACHE_NS": ""
+        },
+        "worker": {
+          "CACHE_NS": ""
+        }
+      },
+      "scan_exit": 0,
+      "issues": [],
+      "findings": [],
+      "expected_evidence_lines": [
+        6,
+        12
+      ],
+      "covered_evidence_lines": [],
+      "source_exact": null
+    },
+    {
+      "case": "namespace-one-empty",
+      "family": "cache-namespace",
+      "rule": "CW005",
+      "supported": true,
+      "frozen_defect": true,
+      "oracle_defect": true,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "defect",
+      "errors": [],
+      "reference_exit": 0,
+      "rendered_environment": {
+        "api": {
+          "CACHE_NS": ""
+        },
+        "worker": {
+          "CACHE_NS": "cache-a"
+        }
+      },
+      "scan_exit": 0,
+      "issues": [],
+      "findings": [
+        {
+          "fingerprint": "776c270ef387b309fab2d4ddbf79a135fd5329c4eab4ce1d872ae00d98e1dc13",
+          "rule": "CW005",
+          "rule_id": "cache-namespace",
+          "status": "proven_in_model",
+          "severity": "warning",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "compose.json",
+              "start_byte": 110,
+              "end_byte": 112,
+              "line": 6,
+              "column": 21,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 223,
+              "end_byte": 232,
+              "line": 12,
+              "column": 21,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "service",
+              "owner": "api",
+              "name": "CACHE_NS"
+            },
+            {
+              "scope": "service",
+              "owner": "worker",
+              "name": "CACHE_NS"
+            }
+          ]
+        }
+      ],
+      "expected_evidence_lines": [
+        6,
+        12
+      ],
+      "covered_evidence_lines": [
+        6,
+        12
+      ],
+      "source_exact": true
+    },
+    {
+      "case": "namespace-hidden-host",
+      "family": "cache-namespace",
+      "rule": "CW005",
+      "supported": false,
+      "frozen_defect": true,
+      "oracle_defect": true,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "unknown",
+      "errors": [],
+      "reference_exit": 0,
+      "rendered_environment": {
+        "api": {
+          "CACHE_NS": ""
+        },
+        "worker": {
+          "CACHE_NS": "cache-a"
+        }
+      },
+      "scan_exit": 0,
+      "issues": [],
+      "findings": [
+        {
+          "fingerprint": "776c270ef387b309fab2d4ddbf79a135fd5329c4eab4ce1d872ae00d98e1dc13",
+          "rule": "CW005",
+          "rule_id": "cache-namespace",
+          "status": "inconclusive",
+          "severity": "warning",
+          "message": "Available evidence cannot establish whether the rule holds.",
+          "sources": [
+            {
+              "path": "compose.json",
+              "start_byte": 110,
+              "end_byte": 135,
+              "line": 6,
+              "column": 21,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 246,
+              "end_byte": 255,
+              "line": 12,
+              "column": 21,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "service",
+              "owner": "api",
+              "name": "CACHE_NS"
+            },
+            {
+              "scope": "service",
+              "owner": "worker",
+              "name": "CACHE_NS"
+            }
+          ]
+        }
+      ],
+      "expected_evidence_lines": [
+        6,
+        12
+      ],
+      "covered_evidence_lines": [],
+      "source_exact": null
+    },
+    {
+      "case": "queue-dormant",
+      "family": "queue-format",
+      "rule": "CW006",
+      "supported": true,
+      "frozen_defect": false,
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "clear",
+      "errors": [],
+      "reference_exit": 0,
+      "rendered_environment": {
+        "api": {
+          "PAYLOAD_FORMAT": "custom",
+          "QUEUE_MODE": "offline"
+        },
+        "worker": {
+          "QUEUE_BRIDGE": "off"
+        }
+      },
+      "scan_exit": 0,
+      "issues": [],
+      "findings": [],
+      "expected_evidence_lines": [
+        6,
+        7,
+        13
+      ],
+      "covered_evidence_lines": [],
+      "source_exact": null
+    },
+    {
+      "case": "queue-json",
+      "family": "queue-format",
+      "rule": "CW006",
+      "supported": true,
+      "frozen_defect": false,
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "clear",
+      "errors": [],
+      "reference_exit": 0,
+      "rendered_environment": {
+        "api": {
+          "PAYLOAD_FORMAT": "json",
+          "QUEUE_MODE": "live"
+        },
+        "worker": {
+          "QUEUE_BRIDGE": "off"
+        }
+      },
+      "scan_exit": 0,
+      "issues": [],
+      "findings": [],
+      "expected_evidence_lines": [
+        6,
+        7,
+        13
+      ],
+      "covered_evidence_lines": [],
+      "source_exact": null
+    },
+    {
+      "case": "queue-msgpack",
+      "family": "queue-format",
+      "rule": "CW006",
+      "supported": true,
+      "frozen_defect": false,
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "clear",
+      "errors": [],
+      "reference_exit": 0,
+      "rendered_environment": {
+        "api": {
+          "PAYLOAD_FORMAT": "msgpack",
+          "QUEUE_MODE": "live"
+        },
+        "worker": {
+          "QUEUE_BRIDGE": "off"
+        }
+      },
+      "scan_exit": 0,
+      "issues": [],
+      "findings": [],
+      "expected_evidence_lines": [
+        6,
+        7,
+        13
+      ],
+      "covered_evidence_lines": [],
+      "source_exact": null
+    },
+    {
+      "case": "queue-bridge",
+      "family": "queue-format",
+      "rule": "CW006",
+      "supported": true,
+      "frozen_defect": false,
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "clear",
+      "errors": [],
+      "reference_exit": 0,
+      "rendered_environment": {
+        "api": {
+          "PAYLOAD_FORMAT": "custom",
+          "QUEUE_MODE": "live"
+        },
+        "worker": {
+          "QUEUE_BRIDGE": "compat"
+        }
+      },
+      "scan_exit": 0,
+      "issues": [],
+      "findings": [],
+      "expected_evidence_lines": [
+        6,
+        7,
+        13
+      ],
+      "covered_evidence_lines": [],
+      "source_exact": null
+    },
+    {
+      "case": "queue-unsupported-format",
+      "family": "queue-format",
+      "rule": "CW006",
+      "supported": true,
+      "frozen_defect": true,
+      "oracle_defect": true,
+      "key_only": "clear",
+      "regex": "defect",
+      "cir": "defect",
+      "errors": [],
+      "reference_exit": 0,
+      "rendered_environment": {
+        "api": {
+          "PAYLOAD_FORMAT": "custom",
+          "QUEUE_MODE": "live"
+        },
+        "worker": {
+          "QUEUE_BRIDGE": "off"
+        }
+      },
+      "scan_exit": 0,
+      "issues": [],
+      "findings": [
+        {
+          "fingerprint": "068dd735edc8d24a54a94617b5e010dc8aef150b624c98625000f3744a78487e",
+          "rule": "CW006",
+          "rule_id": "queue-format",
+          "status": "proven_in_model",
+          "severity": "warning",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "compose.json",
+              "start_byte": 146,
+              "end_byte": 154,
+              "line": 7,
+              "column": 27,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 112,
+              "end_byte": 118,
+              "line": 6,
+              "column": 23,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 269,
+              "end_byte": 274,
+              "line": 13,
+              "column": 25,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "service",
+              "owner": "api",
+              "name": "PAYLOAD_FORMAT"
+            },
+            {
+              "scope": "service",
+              "owner": "api",
+              "name": "QUEUE_MODE"
+            },
+            {
+              "scope": "service",
+              "owner": "worker",
+              "name": "QUEUE_BRIDGE"
+            }
+          ]
+        }
+      ],
+      "expected_evidence_lines": [
+        6,
+        7,
+        13
+      ],
+      "covered_evidence_lines": [
+        6,
+        7,
+        13
+      ],
+      "source_exact": true
+    },
+    {
+      "case": "queue-no-fallback",
+      "family": "queue-format",
+      "rule": "CW006",
+      "supported": true,
+      "frozen_defect": true,
+      "oracle_defect": true,
+      "key_only": "clear",
+      "regex": "defect",
+      "cir": "defect",
+      "errors": [],
+      "reference_exit": 0,
+      "rendered_environment": {
+        "api": {
+          "PAYLOAD_FORMAT": "",
+          "QUEUE_MODE": "live"
+        },
+        "worker": {
+          "QUEUE_BRIDGE": ""
+        }
+      },
+      "scan_exit": 0,
+      "issues": [],
+      "findings": [
+        {
+          "fingerprint": "068dd735edc8d24a54a94617b5e010dc8aef150b624c98625000f3744a78487e",
+          "rule": "CW006",
+          "rule_id": "queue-format",
+          "status": "proven_in_model",
+          "severity": "warning",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "compose.json",
+              "start_byte": 146,
+              "end_byte": 148,
+              "line": 7,
+              "column": 27,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 112,
+              "end_byte": 118,
+              "line": 6,
+              "column": 23,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 263,
+              "end_byte": 265,
+              "line": 13,
+              "column": 25,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "service",
+              "owner": "api",
+              "name": "PAYLOAD_FORMAT"
+            },
+            {
+              "scope": "service",
+              "owner": "api",
+              "name": "QUEUE_MODE"
+            },
+            {
+              "scope": "service",
+              "owner": "worker",
+              "name": "QUEUE_BRIDGE"
+            }
+          ]
+        }
+      ],
+      "expected_evidence_lines": [
+        6,
+        7,
+        13
+      ],
+      "covered_evidence_lines": [
+        6,
+        7,
+        13
+      ],
+      "source_exact": true
+    },
+    {
+      "case": "encoding-match",
+      "family": "transport-encoding",
+      "rule": "CW007",
+      "supported": true,
+      "frozen_defect": false,
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "clear",
+      "errors": [],
+      "reference_exit": 0,
+      "rendered_environment": {
+        "api": {
+          "ENCODING": "json",
+          "FRAMING": "length"
+        },
+        "worker": {
+          "ENCODING": "json",
+          "FRAMING": "length"
+        }
+      },
+      "scan_exit": 0,
+      "issues": [],
+      "findings": [],
+      "expected_evidence_lines": [
+        6,
+        7,
+        13,
+        14
+      ],
+      "covered_evidence_lines": [],
+      "source_exact": null
+    },
+    {
+      "case": "encoding-mismatch",
+      "family": "transport-encoding",
+      "rule": "CW007",
+      "supported": true,
+      "frozen_defect": true,
+      "oracle_defect": true,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "defect",
+      "errors": [],
+      "reference_exit": 0,
+      "rendered_environment": {
+        "api": {
+          "ENCODING": "json",
+          "FRAMING": "length"
+        },
+        "worker": {
+          "ENCODING": "msgpack",
+          "FRAMING": "length"
+        }
+      },
+      "scan_exit": 0,
+      "issues": [],
+      "findings": [
+        {
+          "fingerprint": "6372398d9973dfac02069f1ee2d1d5c8f43d2983b23e5b4e3ff9925e96c19c0b",
+          "rule": "CW007",
+          "rule_id": "transport-encoding",
+          "status": "proven_in_model",
+          "severity": "warning",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "compose.json",
+              "start_byte": 110,
+              "end_byte": 116,
+              "line": 6,
+              "column": 21,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 137,
+              "end_byte": 145,
+              "line": 7,
+              "column": 20,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 256,
+              "end_byte": 265,
+              "line": 13,
+              "column": 21,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 286,
+              "end_byte": 294,
+              "line": 14,
+              "column": 20,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "service",
+              "owner": "api",
+              "name": "ENCODING"
+            },
+            {
+              "scope": "service",
+              "owner": "api",
+              "name": "FRAMING"
+            },
+            {
+              "scope": "service",
+              "owner": "worker",
+              "name": "ENCODING"
+            },
+            {
+              "scope": "service",
+              "owner": "worker",
+              "name": "FRAMING"
+            }
+          ]
+        }
+      ],
+      "expected_evidence_lines": [
+        6,
+        7,
+        13,
+        14
+      ],
+      "covered_evidence_lines": [
+        6,
+        7,
+        13,
+        14
+      ],
+      "source_exact": true
+    },
+    {
+      "case": "framing-mismatch",
+      "family": "transport-encoding",
+      "rule": "CW007",
+      "supported": true,
+      "frozen_defect": true,
+      "oracle_defect": true,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "defect",
+      "errors": [],
+      "reference_exit": 0,
+      "rendered_environment": {
+        "api": {
+          "ENCODING": "json",
+          "FRAMING": "lines"
+        },
+        "worker": {
+          "ENCODING": "json",
+          "FRAMING": "length"
+        }
+      },
+      "scan_exit": 0,
+      "issues": [],
+      "findings": [
+        {
+          "fingerprint": "6372398d9973dfac02069f1ee2d1d5c8f43d2983b23e5b4e3ff9925e96c19c0b",
+          "rule": "CW007",
+          "rule_id": "transport-encoding",
+          "status": "proven_in_model",
+          "severity": "warning",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "compose.json",
+              "start_byte": 110,
+              "end_byte": 116,
+              "line": 6,
+              "column": 21,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 137,
+              "end_byte": 144,
+              "line": 7,
+              "column": 20,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 255,
+              "end_byte": 261,
+              "line": 13,
+              "column": 21,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 282,
+              "end_byte": 290,
+              "line": 14,
+              "column": 20,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "service",
+              "owner": "api",
+              "name": "ENCODING"
+            },
+            {
+              "scope": "service",
+              "owner": "api",
+              "name": "FRAMING"
+            },
+            {
+              "scope": "service",
+              "owner": "worker",
+              "name": "ENCODING"
+            },
+            {
+              "scope": "service",
+              "owner": "worker",
+              "name": "FRAMING"
+            }
+          ]
+        }
+      ],
+      "expected_evidence_lines": [
+        6,
+        7,
+        13,
+        14
+      ],
+      "covered_evidence_lines": [
+        6,
+        7,
+        13,
+        14
+      ],
+      "source_exact": true
+    },
+    {
+      "case": "framing-length-encoding-alternative",
+      "family": "transport-encoding",
+      "rule": "CW007",
+      "supported": true,
+      "frozen_defect": false,
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "clear",
+      "errors": [],
+      "reference_exit": 0,
+      "rendered_environment": {
+        "api": {
+          "ENCODING": "msgpack",
+          "FRAMING": "length"
+        },
+        "worker": {
+          "ENCODING": "msgpack",
+          "FRAMING": "length"
+        }
+      },
+      "scan_exit": 0,
+      "issues": [],
+      "findings": [],
+      "expected_evidence_lines": [
+        6,
+        7,
+        13,
+        14
+      ],
+      "covered_evidence_lines": [],
+      "source_exact": null
+    },
+    {
+      "case": "encoding-and-framing-mismatch",
+      "family": "transport-encoding",
+      "rule": "CW007",
+      "supported": true,
+      "frozen_defect": true,
+      "oracle_defect": true,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "defect",
+      "errors": [],
+      "reference_exit": 0,
+      "rendered_environment": {
+        "api": {
+          "ENCODING": "json",
+          "FRAMING": "lines"
+        },
+        "worker": {
+          "ENCODING": "msgpack",
+          "FRAMING": "length"
+        }
+      },
+      "scan_exit": 0,
+      "issues": [],
+      "findings": [
+        {
+          "fingerprint": "6372398d9973dfac02069f1ee2d1d5c8f43d2983b23e5b4e3ff9925e96c19c0b",
+          "rule": "CW007",
+          "rule_id": "transport-encoding",
+          "status": "proven_in_model",
+          "severity": "warning",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "compose.json",
+              "start_byte": 110,
+              "end_byte": 116,
+              "line": 6,
+              "column": 21,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 137,
+              "end_byte": 144,
+              "line": 7,
+              "column": 20,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 255,
+              "end_byte": 264,
+              "line": 13,
+              "column": 21,
+              "revision": null
+            },
+            {
+              "path": "compose.json",
+              "start_byte": 285,
+              "end_byte": 293,
+              "line": 14,
+              "column": 20,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "service",
+              "owner": "api",
+              "name": "ENCODING"
+            },
+            {
+              "scope": "service",
+              "owner": "api",
+              "name": "FRAMING"
+            },
+            {
+              "scope": "service",
+              "owner": "worker",
+              "name": "ENCODING"
+            },
+            {
+              "scope": "service",
+              "owner": "worker",
+              "name": "FRAMING"
+            }
+          ]
+        }
+      ],
+      "expected_evidence_lines": [
+        6,
+        7,
+        13,
+        14
+      ],
+      "covered_evidence_lines": [
+        6,
+        7,
+        13,
+        14
+      ],
+      "source_exact": true
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "schema_version": "configwitness-frozen-dataset-inventory/1",
+  "frozen_case_identifiers": 106,
+  "frozen_source_conformance_cases": 8,
+  "supported_reference_defects": 41,
+  "supported_reference_legal": 37,
+  "oracle_disagreements": 1,
+  "unknown_or_outside_supported_model": 19,
+  "detection_binary_count": 7,
+  "scenario_family_independence_verified": false,
+  "suites": [
+    {
+      "manifest": "cw001-holdout",
+      "receipt": "cw001-holdout-windows-20261128",
+      "cases": 11,
+      "binary_sha256": "009ad24ab54a9121db734fa9411ce313b8f08b863da4d4faf04aa43660b92b68",
+      "supported_reference_defects": 3,
+      "supported_reference_legal": 5,
+      "oracle_disagreements": [],
+      "unknown_or_outside_supported_model": [
+        "undeclared-input",
+        "unknown-guard",
+        "unsupported-version"
+      ],
+      "supported_scanner_mismatches": []
+    },
+    {
+      "manifest": "compose-cw004-holdout",
+      "receipt": "compose-cw004-holdout-windows-20261128-nested-validation",
+      "cases": 16,
+      "binary_sha256": "c0fe674e079ea061dfa1f701729941db9e56446106b3f3c7785f92e37792a129",
+      "supported_reference_defects": 7,
+      "supported_reference_legal": 5,
+      "oracle_disagreements": [
+        "profile-alias-short-circuits"
+      ],
+      "unknown_or_outside_supported_model": [
+        "port-undisclosed",
+        "file-undisclosed",
+        "profile-undisclosed"
+      ],
+      "supported_scanner_mismatches": [
+        "file-explicit-present",
+        "file-default"
+      ]
+    },
+    {
+      "manifest": "compose-cw004-followup",
+      "receipt": "compose-cw004-followup-windows-20261128",
+      "cases": 14,
+      "binary_sha256": "c0fe674e079ea061dfa1f701729941db9e56446106b3f3c7785f92e37792a129",
+      "supported_reference_defects": 6,
+      "supported_reference_legal": 4,
+      "oracle_disagreements": [],
+      "unknown_or_outside_supported_model": [
+        "loopback-port-operand-input-not-disclosed",
+        "profile-alternative-token-not-disclosed",
+        "file-valid-nested-selection-with-limited-coverage",
+        "file-discarded-default-input-not-disclosed"
+      ],
+      "supported_scanner_mismatches": [
+        "profile-active-alternative-selects-operand"
+      ]
+    },
+    {
+      "manifest": "multi-rule-holdout",
+      "receipt": "multi-rule-holdout-windows-20261128-host-uncertainty",
+      "cases": 17,
+      "binary_sha256": "782d3f6ae185113b013ffa6ddb7df0283c4f21d9d6750bbf6a26f4c3a2a87927",
+      "supported_reference_defects": 8,
+      "supported_reference_legal": 8,
+      "oracle_disagreements": [],
+      "unknown_or_outside_supported_model": [
+        "namespace-hidden-host"
+      ],
+      "supported_scanner_mismatches": []
+    },
+    {
+      "manifest": "drift-holdout",
+      "receipt": "drift-holdout-windows-20261128",
+      "cases": 12,
+      "binary_sha256": "a1be8ede060eb42a03a9e4b1459d766a7e9437a723b4792ba1f35b460041d4c9",
+      "supported_reference_defects": 5,
+      "supported_reference_legal": 4,
+      "oracle_disagreements": [],
+      "unknown_or_outside_supported_model": [
+        "profile-removed-mapping",
+        "mapped-key-missing",
+        "classified-rotation"
+      ],
+      "supported_scanner_mismatches": []
+    },
+    {
+      "manifest": "coverage-holdout",
+      "receipt": "coverage-holdout-windows-20261128",
+      "cases": 12,
+      "binary_sha256": "ac48e869a542c1ca4b6a4f2aaf38e6df3506c41b668b8ccf8d82ebc55d31fe09",
+      "supported_reference_defects": 5,
+      "supported_reference_legal": 4,
+      "oracle_disagreements": [],
+      "unknown_or_outside_supported_model": [
+        "partial-worker",
+        "lost-receipt",
+        "partial-skip"
+      ],
+      "supported_scanner_mismatches": []
+    },
+    {
+      "manifest": "settings-source-holdout",
+      "receipt": "settings-source-holdout-windows-20261128-verified",
+      "cases": 12,
+      "binary_sha256": "469feea8e165e148dfb5d0ed27bdce74bfa990b2f974fbac2eb1c62a21ad3c00",
+      "supported_reference_defects": 5,
+      "supported_reference_legal": 5,
+      "oracle_disagreements": [],
+      "unknown_or_outside_supported_model": [
+        "hidden-primary-makes-selected-alias-uncertain",
+        "reference-int-exceeds-ir-range"
+      ],
+      "supported_scanner_mismatches": []
+    },
+    {
+      "manifest": "socket-transport-holdout",
+      "receipt": "socket-transport-holdout-windows-20261128",
+      "cases": 4,
+      "binary_sha256": "02cf4d10e030e18c5d64cbd945112cfb740a06f2b880a14c13632775e71d2afd",
+      "supported_reference_defects": 2,
+      "supported_reference_legal": 2,
+      "oracle_disagreements": [],
+      "unknown_or_outside_supported_model": [],
+      "supported_scanner_mismatches": []
+    }
+  ]
+}
