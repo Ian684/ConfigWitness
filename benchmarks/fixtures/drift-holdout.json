@@ -1,0 +1,114 @@
+[
+  {
+    "id": "service-move",
+    "family": "scope-mapping",
+    "base": {"api": {"MODE": "steady"}, "worker": {"MODE": "obsolete"}},
+    "head": {"worker": {"MODE": "steady"}, "api": {"MODE": "unrelated"}},
+    "pair": [["service", "api", "MODE"], ["service", "worker", "MODE"]],
+    "oracle": "clear",
+    "expected": "clear"
+  },
+  {
+    "id": "runtime-region-drift",
+    "family": "scope-mapping",
+    "base": {"gateway": {"REGION": "west"}, "worker": {"ZONE": "east"}},
+    "head": {"gateway": {"REGION": "west"}, "worker": {"ZONE": "east"}},
+    "pair": [["service", "gateway", "REGION"], ["container_runtime", "worker", "ZONE"]],
+    "oracle": "defect",
+    "expected": "defect"
+  },
+  {
+    "id": "runtime-region-equivalence",
+    "family": "scope-mapping",
+    "base": {"gateway": {"REGION": "west"}},
+    "head": {"worker": {"ZONE": "west"}, "gateway": {"ZONE": "east"}},
+    "pair": [["container_runtime", "gateway", "REGION"], ["service", "worker", "ZONE"]],
+    "oracle": "clear",
+    "expected": "clear"
+  },
+  {
+    "id": "migration-allowed",
+    "family": "directional-policy",
+    "base": {"edge": {"BACKEND": "primary"}},
+    "head": {"edge": {"BACKEND": "standby"}},
+    "pair": [["service", "edge", "BACKEND"], ["container_runtime", "edge", "BACKEND"]],
+    "allowed": [["primary", "standby"]],
+    "oracle": "clear",
+    "expected": "clear"
+  },
+  {
+    "id": "migration-reversed",
+    "family": "directional-policy",
+    "base": {"edge": {"BACKEND": "standby"}},
+    "head": {"edge": {"BACKEND": "primary"}},
+    "pair": [["service", "edge", "BACKEND"], ["container_runtime", "edge", "BACKEND"]],
+    "allowed": [["primary", "standby"]],
+    "oracle": "defect",
+    "expected": "defect"
+  },
+  {
+    "id": "allowance-for-different-target-value",
+    "family": "directional-policy",
+    "base": {"api": {"SEGMENT": "north"}},
+    "head": {"worker": {"PARTITION": "south"}},
+    "pair": [["service", "api", "SEGMENT"], ["service", "worker", "PARTITION"]],
+    "allowed": [["north", "east"], ["west", "south"]],
+    "oracle": "defect",
+    "expected": "defect"
+  },
+  {
+    "id": "blank-namespace",
+    "family": "literal-identity",
+    "base": {"relay": {"NAMESPACE": "traffic"}},
+    "head": {"relay": {"NAMESPACE": ""}},
+    "pair": [["container_runtime", "relay", "NAMESPACE"], ["service", "relay", "NAMESPACE"]],
+    "oracle": "defect",
+    "expected": "defect"
+  },
+  {
+    "id": "preserve-empty-marker",
+    "family": "literal-identity",
+    "base": {"relay": {"PREFIX": ""}},
+    "head": {"proxy": {"SUFFIX": ""}},
+    "pair": [["service", "relay", "PREFIX"], ["container_runtime", "proxy", "SUFFIX"]],
+    "oracle": "clear",
+    "expected": "clear"
+  },
+  {
+    "id": "fixed-width-protocol-code",
+    "family": "literal-identity",
+    "base": {"collector": {"ROUTE_CODE": "0012"}},
+    "head": {"collector": {"ROUTE_CODE": "12"}},
+    "pair": [["service", "collector", "ROUTE_CODE"], ["service", "collector", "ROUTE_CODE"]],
+    "oracle": "defect",
+    "expected": "defect"
+  },
+  {
+    "id": "profile-removed-mapping",
+    "family": "unavailable-evidence",
+    "base": {"api": {"MODE": "blue"}, "sidecar": {"STATE": "ready"}},
+    "head": {"api": {"MODE": "green"}, "sidecar": {"STATE": "ready"}},
+    "head_profiled": ["api"],
+    "pair": [["service", "api", "MODE"], ["service", "api", "MODE"]],
+    "oracle": "unknown",
+    "expected": "unknown"
+  },
+  {
+    "id": "mapped-key-missing",
+    "family": "unavailable-evidence",
+    "base": {"proxy": {"DIRECTION": "egress"}},
+    "head": {"proxy": {"OTHER": "egress"}},
+    "pair": [["service", "proxy", "DIRECTION"], ["container_runtime", "proxy", "DIRECTION"]],
+    "oracle": "unknown",
+    "expected": "unknown"
+  },
+  {
+    "id": "classified-rotation",
+    "family": "unavailable-evidence",
+    "base": {"api": {"SESSION_PASSWORD": "cw-drift-synthetic-old"}},
+    "head": {"worker": {"SESSION_PASSWORD": "cw-drift-synthetic-new"}},
+    "pair": [["service", "api", "SESSION_PASSWORD"], ["container_runtime", "worker", "SESSION_PASSWORD"]],
+    "oracle": "defect",
+    "expected": "unknown"
+  }
+]
