@@ -109,15 +109,31 @@ try {
   const chromium = spawn(browser, [
     "--headless", "--no-first-run", "--no-default-browser-check", "--disable-background-networking",
     "--remote-debugging-port=0", "--user-data-dir=" + profile, "--window-size=1280,900", "about:blank"
-  ], {windowsHide:true, stdio:"ignore"});
+  ], {windowsHide:true, stdio:["ignore", "ignore", "pipe"]});
   children.push(chromium);
+  let announcedPort;
+  const startup = [];
+  createInterface({input:chromium.stderr}).on("line", (line) => {
+    const port = /^DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//.exec(line);
+    if (port) announcedPort = port[1];
+    if (startup.length === 12) startup.shift();
+    startup.push(line.slice(0, 500));
+  });
   // Fail immediately on a missing executable instead of emitting an unhandled child-process error.
   await once(chromium, "spawn");
-  const port = await waitFor(async () => {
-    if (chromium.exitCode !== null) throw new Error("Browser exited with " + chromium.exitCode);
-    try { return (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0].trim(); }
-    catch (error) { if (!["ENOENT", "EBUSY"].includes(error.code)) throw error; }
-  }, "the browser debug port");
+  let port;
+  try {
+    port = await waitFor(async () => {
+      if (chromium.exitCode !== null || chromium.signalCode !== null) {
+        throw new Error("Browser exited with " + (chromium.exitCode ?? chromium.signalCode));
+      }
+      if (announcedPort) return announcedPort;
+      try { return (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0].trim(); }
+      catch (error) { if (!["ENOENT", "EBUSY"].includes(error.code)) throw error; }
+    }, "the browser debug port", 45_000);
+  } catch (error) {
+    throw new Error(error.message + "\n" + startup.join("\n"), {cause:error});
+  }
   const target = await waitFor(async () => {
     if (chromium.exitCode !== null) throw new Error("Browser exited with " + chromium.exitCode);
     let response;

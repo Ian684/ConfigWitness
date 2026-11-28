@@ -51,6 +51,10 @@ The [hosted VS Code smoke](https://github.com/Ian684/ConfigWitness/actions/runs/
 
 The incremental resolver reuses an existing topological order when dependency shape, key set and work budget permit. The [exact source rerun](benchmarks/raw/incremental-density-windows-20261129-cached-order.json) matched full resolution in all 60 pairs. At 10,000 keys and six references per binding, local-edit incremental median moved from 142.45 ms to 130.74 ms and shared-edit median from 145.81 ms to 137.92 ms. In the optimized run, the shared one-reference workload measured 49.14 ms incrementally and 48.54 ms for full resolution. The [baseline](benchmarks/raw/incremental-density-windows-20261129-order-baseline.json) and all optimized rows are retained.
 
+The [Ubuntu-D repeat](benchmarks/raw/incremental-density-linux-20261129-cached-order.json) also matched all 60 pairs. On the dense 10k workload the local edit measured 109.98 ms incrementally and 121.79 ms for a full rebuild. The shared edit measured 111.93 ms incrementally and 101.00 ms for a full rebuild. The first Ubuntu-D build found an incomplete local registry index. A fresh temporary cache populated from existing compressed packages and indexes compiled offline.
+
+The [Ubuntu Chrome check](https://github.com/Ian684/ConfigWitness/actions/runs/46164984244/job/141040399422) stalled before announcing the DevTools port. The harness now recognizes Chromium's loopback announcement and the port file, bounds the startup wait, and includes startup diagnostics on failure. The Windows browser, API and workspace gates passed with the updated harness.
+
 ## Verified evidence history
 
 Last verified acceptance slice: CW-P6-01 synthetic repair and runtime replay. A throwaway Git repository produced a new CW006, the verified witness and patch both had cost 2, Git validated the patch, the preview preserved the workspace, and apply preserved an identical backup. Docker Engine 29.1.3 independently reproduced the failure and accepted the repaired case. See `benchmarks/raw/repair-replay-windows-wsl-20261128.json`.
