@@ -9,16 +9,19 @@ import uuid
 import pytest
 
 PIN = "29.1.3"
+BUILDX_PIN = "github.com/docker/buildx 0.30.1 0.30.1-0ubuntu1~24.04.1"
+BUILDKIT_PIN = "v0.26.2"
 
 
 def test_container_environment_precedence(tmp_path):
     distro = os.environ.get("CW_COMPOSE_WSL_DISTRO")
+    buildx_config = os.environ.get("CW_DOCKER_BUILDX_CONFIG")
     wsl = shutil.which("wsl")
     assert distro and wsl, "The pinned Docker runtime fixture requires CW_COMPOSE_WSL_DISTRO and wsl.exe."
     prefix = [
         wsl, "-d", distro, "--cd", str(tmp_path), "--exec", "/usr/bin/env", "-i",
-        "PATH=/usr/bin:/bin", "DOCKER_CONFIG=./empty-docker-config", "COMPOSE_DISABLE_ENV_FILE=1",
-        "DOCKER_BUILDKIT=0",
+        "PATH=/usr/bin:/bin", f"DOCKER_CONFIG={buildx_config or './empty-docker-config'}",
+        "COMPOSE_DISABLE_ENV_FILE=1", "DOCKER_BUILDKIT=1" if buildx_config else "DOCKER_BUILDKIT=0",
     ]
     docker = ["/usr/bin/docker", "-H", "unix:///var/run/docker.sock"]
     env = {key: os.environ[key] for key in ("PATH", "SYSTEMROOT", "WINDIR") if key in os.environ}
@@ -35,6 +38,12 @@ def test_container_environment_precedence(tmp_path):
         return result.stdout
 
     assert checked([*docker, "version", "--format", "{{.Server.Version}}"]).strip() == PIN
+    if buildx_config:
+        assert checked([*docker, "buildx", "version"]).strip() == BUILDX_PIN
+        builder = checked([*docker, "buildx", "inspect", "default"])
+        capabilities = dict(line.split(":", 1) for line in builder.splitlines() if ":" in line)
+        assert capabilities["Driver"].strip() == "docker"
+        assert capabilities["BuildKit version"].strip() == BUILDKIT_PIN
     compose = [*docker, "compose"]
     expected_compose = json.loads(
         (Path(__file__).resolve().parent.parent / "docs/semantics/oracle-versions.json").read_text()
@@ -65,7 +74,8 @@ def test_container_environment_precedence(tmp_path):
         'ENV CW_PARENT_BUILD="$PROFILE_TAG"\n'
         'FROM foundation AS release\n'
         'ENV CW_CHILD="$CW_PRIOR" CW_BUILD_TAG="$CW_PARENT_BUILD"\n'
-        'ENTRYPOINT ["/probe"]\n', encoding="ascii",
+        + ('ENV CW_DIRECT_ARG="$PROFILE_TAG"\n' if buildx_config else "")
+        + 'ENTRYPOINT ["/probe"]\n', encoding="ascii",
     )
     (tmp_path / "service.env").write_text("CW_VALUE=file\nCW_FROM_FILE=file\n", encoding="ascii")
     (tmp_path / "compose.json").write_text(json.dumps({"services": {"api": {
@@ -79,13 +89,16 @@ def test_container_environment_precedence(tmp_path):
         checked([*docker, "build", "--network=none", "--pull=false", "--tag", tag, "."], timeout=90)
         metadata = checked([*docker, "image", "inspect", "--format", "{{json .Config.Env}}", tag])
         image = dict(item.split("=", 1) for item in json.loads(metadata))
-        assert {f"{key}={value}" for key, value in image.items()} == {
+        expected_image = {
             "CW_VALUE=image", "CW_EMPTY=image", "CW_REMOVED=image", "CW_FROM_IMAGE=image",
             "CW_EXPANDED=image-default", "CW_ESCAPED=$CW_VALUE",
             "CW_GLOBAL_HIDDEN=stage-only", "CW_PRIOR=after", "CW_SAME=before",
             "CW_CHILD=after", "CW_PARENT_BUILD=local-default", "CW_BUILD_TAG=local-default",
             "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
         }
+        if buildx_config:
+            expected_image.add("CW_DIRECT_ARG=local-default")
+        assert {f"{key}={value}" for key, value in image.items()} == expected_image
         root = Path(__file__).resolve().parent.parent
         executable = "configwitness.exe" if os.name == "nt" else "configwitness"
         target = Path(os.environ.get("CARGO_TARGET_DIR", root / "target"))

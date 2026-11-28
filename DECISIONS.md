@@ -128,4 +128,4 @@ Apply partial host inputs to profile and env-file selection. When a profile is u
 
 ## ADR-027 · 2026-11-28 · Keep global Dockerfile ARG defaults scoped
 
-Evaluate single-name global arguments in declaration order and keep them separate from stage environments. A stage declaration without a default can consume a global value, while an explicit build argument and an existing stage argument keep their precedence. The classic Docker builder verifies in-stage consumption and ENV inheritance. Its observed direct ARG inheritance differs from BuildKit documentation, so the differential fixture transfers the consumed value through ENV.
+Evaluate single-name global arguments in declaration order and keep them separate from stage environments. A stage declaration without a default can consume a global value, while an explicit build argument and an existing stage argument keep their precedence. Both pinned builders verify in-stage consumption and ENV inheritance. BuildKit also verifies direct child-stage ARG inheritance, which differs from the classic builder. The scanner uses BuildKit's documented semantics for that case.
