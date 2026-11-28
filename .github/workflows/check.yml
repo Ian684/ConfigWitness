@@ -7,11 +7,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-24.04]
+        os: [windows-latest, macos-latest, macos-15-intel, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -20,6 +21,14 @@ jobs:
       - run: rustup default 1.100.0
       - run: python -m pip install -r scripts/schema-requirements.txt -r scripts/oracle-requirements.txt
       - run: python scripts/check.py
+      - name: Compare CW010 with unittest execution
+        shell: bash
+        run: |
+          cli="target/debug/configwitness"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            cli="$cli.exe"
+          fi
+          python benchmarks/scripts/coverage_holdout.py --binary "$cli" --out "$RUNNER_TEMP/coverage-holdout.json"
       - run: python -m pytest -q scripts/test_studio.py
         env:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
@@ -39,7 +48,15 @@ jobs:
           test -f "$CW_TEST_BROWSER"
           export CW_TEST_BROWSER
           node --version
-          node scripts/test_studio_browser.mjs
+          node scripts/test_studio_browser.mjs | tee "$RUNNER_TEMP/studio-browser.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-and-studio-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/coverage-holdout.json
+            ${{ runner.temp }}/studio-browser.log
+          if-no-files-found: ignore
       - run: python -m pytest -q scripts/test_python_oracle.py scripts/test_dotenv_oracle.py scripts/test_settings_oracle.py scripts/test_rule_oracle.py
         env:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
