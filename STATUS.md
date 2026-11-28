@@ -47,4 +47,6 @@ E08 full-scan density measurement passed all 30 exact-result checks across 100, 
 
 All 60 paired incremental and full core results matched. Incremental resolution evaluated fewer keys but was slower by median in the twelve tested workloads. In the densest 10k-key local-edit case, full and incremental medians were 141.8 ms and 166.5 ms.
 
-Next local task: reduce repeated work building the affected dependency set and rerun the same paired benchmark. V1 release also requires a native macOS dry-run and remaining research gates. Publication approval remains open.
+The incremental resolver now reuses the previous dependency index and avoids grouping records when key order matches. Sixty paired results still matched. At 10k keys and six references per derived key, the local-edit median dropped from 172.0 ms in the repeated baseline to 134.3 ms. Shared edits remained slower incrementally than full resolution. The Windows gate passed 70 Rust tests and Ubuntu-D passed 71 with a dedicated offline crate cache.
+
+Next local task: extend independent finite-domain solver workloads and the remaining E04 and E07 comparisons. V1 release also requires a native macOS dry-run and other research gates. Publication approval remains open.

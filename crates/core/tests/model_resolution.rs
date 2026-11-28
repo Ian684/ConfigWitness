@@ -29,6 +29,13 @@ fn incremental_resolution_matches_full_rebuild_after_edits_removal_and_new_cycle
     let expected = resolve_model(&changed, &rules, &sensitive, 100).unwrap();
     assert_eq!(
         serde_json::to_value(index.result()).unwrap(),
+        serde_json::to_value(&expected).unwrap()
+    );
+    let reordered = vec![c.clone(), b.clone(), updated_a.clone()];
+    let stats = index.update(reordered).unwrap();
+    assert_eq!(stats.evaluated_keys, 0);
+    assert_eq!(
+        serde_json::to_value(index.result()).unwrap(),
         serde_json::to_value(expected).unwrap()
     );
     let removed = vec![b.clone(), c.clone()];

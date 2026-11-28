@@ -78,6 +78,7 @@ pub struct IncrementalResolver {
     sensitive: BTreeSet<KeyId>,
     max_work: usize,
     ordered: bool,
+    downstream: Users,
     result: ModelResolution,
 }
 
@@ -107,12 +108,14 @@ impl IncrementalResolver {
         } else {
             worklist_resolution(&prepared, &precedence, &sensitive, max_work)?
         };
+        let downstream = prepared.downstream;
         Ok(Self {
             definitions,
             precedence,
             sensitive,
             max_work,
             ordered: order.is_some(),
+            downstream,
             result,
         })
     }
@@ -133,7 +136,7 @@ impl IncrementalResolver {
             let affected = changed_closure(
                 &self.definitions,
                 &definitions,
-                &self.result.links,
+                &self.downstream,
                 &prepared.downstream,
             );
             let seed = self
@@ -184,6 +187,7 @@ impl IncrementalResolver {
             )
         };
         self.ordered = order.is_some();
+        self.downstream = prepared.downstream;
         self.definitions = definitions;
         self.result = result;
         Ok(stats)
@@ -193,9 +197,40 @@ impl IncrementalResolver {
 fn changed_closure(
     previous: &[ModelDefinition],
     current: &[ModelDefinition],
-    previous_links: &[DependencyEdge],
+    previous_downstream: &Users,
     downstream: &Users,
 ) -> BTreeSet<KeyId> {
+    let mut affected = changed_keys(previous, current);
+    let mut queue: VecDeque<_> = affected.iter().cloned().collect();
+    while let Some(key) = queue.pop_front() {
+        let users = previous_downstream
+            .get(&key)
+            .into_iter()
+            .chain(downstream.get(&key))
+            .flatten();
+        for user in users {
+            if affected.insert(user.clone()) {
+                queue.push_back(user.clone());
+            }
+        }
+    }
+    affected
+}
+
+fn changed_keys(previous: &[ModelDefinition], current: &[ModelDefinition]) -> BTreeSet<KeyId> {
+    if previous.len() == current.len()
+        && previous
+            .iter()
+            .zip(current)
+            .all(|(left, right)| left.definition.key == right.definition.key)
+    {
+        return previous
+            .iter()
+            .zip(current)
+            .filter(|(left, right)| left != right)
+            .map(|(_, record)| record.definition.key.clone())
+            .collect();
+    }
     fn by_key(definitions: &[ModelDefinition]) -> BTreeMap<&KeyId, Vec<&ModelDefinition>> {
         let mut map = BTreeMap::<_, Vec<_>>::new();
         for record in definitions {
@@ -205,28 +240,12 @@ fn changed_closure(
     }
     let previous = by_key(previous);
     let current = by_key(current);
-    let mut affected: BTreeSet<_> = previous
+    previous
         .keys()
         .chain(current.keys())
         .filter(|key| previous.get(**key) != current.get(**key))
         .map(|key| (**key).clone())
-        .collect();
-    let mut all_users = downstream.clone();
-    for edge in previous_links {
-        all_users
-            .entry(edge.from.clone())
-            .or_default()
-            .insert(edge.to.clone());
-    }
-    let mut queue: VecDeque<_> = affected.iter().cloned().collect();
-    while let Some(key) = queue.pop_front() {
-        for user in all_users.get(&key).into_iter().flatten() {
-            if affected.insert(user.clone()) {
-                queue.push_back(user.clone());
-            }
-        }
-    }
-    affected
+        .collect()
 }
 
 /// Resolve a closed scenario. Declare uncertain external sources explicitly as Unknown.
