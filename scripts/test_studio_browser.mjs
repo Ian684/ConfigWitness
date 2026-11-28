@@ -385,6 +385,13 @@ try {
   const {root: documentNode} = await cdp.command("DOM.getDocument");
   const {nodeId} = await cdp.command("DOM.querySelector", {nodeId:documentNode.nodeId, selector:'input[type="file"]'});
   await cdp.command("DOM.setFileInputFiles", {nodeId, files:[receipt]});
+  await contains("#main", "Imported receipt");
+  await contains("#main", "replay_confirmed");
+  const malformedReceipt = join(scratch, "invalid-replay.json");
+  await writeFile(malformedReceipt, JSON.stringify({schema_version:"configwitness-replay/1", status:"replay_confirmed", reason:{nested:"invalid"}}));
+  const {nodeId: refreshedFile} = await cdp.command("DOM.querySelector", {nodeId:documentNode.nodeId, selector:'input[type="file"]'});
+  await cdp.command("DOM.setFileInputFiles", {nodeId:refreshedFile, files:[malformedReceipt]});
+  await contains("#status", "Invalid replay receipt");
   await contains("#main", "replay_confirmed");
   await click("#main button", "Load recorded benchmark");
   await contains("#main", "scan_1000");

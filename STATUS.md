@@ -35,6 +35,8 @@ Counterexample Lab now uses React and TypeScript. A blank rule field requests al
 
 Reports & Settings now uses React and TypeScript for report export, display preferences, resource limits, offline documentation and the session-cache dialog. Edge verified exact JSON, SARIF parity with the CLI, safe default focus on Cancel and focus return after cancellation. The ten-view and mobile browser smoke and four API tests passed.
 
+Benchmark & Replay now uses React and TypeScript. Studio distinguishes imported receipts from executions in the current session and validates imported state and field types. Windows Edge verified a real replay receipt, rejection of a malformed copy, the recorded benchmark statuses and byte-identical JSON export. The Windows workspace gate passed.
+
 ## Verified evidence history
 
 Last verified acceptance slice: CW-P6-01 synthetic repair and runtime replay. A throwaway Git repository produced a new CW006, the verified witness and patch both had cost 2, Git validated the patch, the preview preserved the workspace, and apply preserved an identical backup. Docker Engine 29.1.3 independently reproduced the failure and accepted the repaired case. See `benchmarks/raw/repair-replay-windows-wsl-20261128.json`.
