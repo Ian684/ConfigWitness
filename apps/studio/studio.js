@@ -8,6 +8,7 @@ const S = {language: localStorage.getItem("cw-language") || "en", view: "overvie
   job: null, scan: null, analysis: null, graph: null, capabilities: {}, query: "", scope: "", filePath: "",
   diff: null, witness: null, repair: null, coverage: null, comparison: null, receipt: null, benchmark: null, finding: "",
   benchmarkCatalog: null, benchmarkId: "", benchmarkLoading: false,
+  documentation: null,
   graphFilter: "", graphDirection: "forward", resultStatus: "", type: "",
   scenarioDraft: null, draftBase: null, draftResult: null, draftComparison: null, witnessDomains: {}};
 const tr = (english, chinese) => S.language === "zh" ? chinese : english;
@@ -788,6 +789,13 @@ function reports() {
       document.documentElement.dataset.theme=value;localStorage.setItem("cw-theme",value);render();
     });
   const limits = S.capabilities.launch_scan_limits;
+  const capabilityRows = [
+    [tr("Local workspace","本機工作區"), S.capabilities.workspace],
+    [tr("Revision comparison","版本比較"), S.capabilities.diff],
+    [tr("Scenario drift comparison","情境漂移比較"), S.capabilities.scenario_comparison],
+    [tr("Apply verified repairs","套用已驗證修復"), S.capabilities.repair_apply],
+    [tr("Isolated demo replay","隔離範例重播"), S.capabilities.demo_replay],
+  ].map(([name, enabled]) => [name, enabled ? tr("Available","可用") : tr("Unavailable in this session","此工作階段無法使用")]);
   const cachePrompt = element("dialog", {class:"card", "aria-labelledby":"cache-clear-heading"});
   cachePrompt.append(
     element("h2", {id:"cache-clear-heading"}, tr("Clear session cache?","要清除工作階段快取嗎？")),
@@ -813,8 +821,24 @@ function reports() {
       button(tr("Clear session cache","清除工作階段快取"), () => {
         if (!S.job && !S.requesting && !cachePrompt.open) cachePrompt.showModal();
       }), cachePrompt),
-    card(tr("Privacy","隱私"),muted(tr("The selected project is analyzed locally. The browser receives redacted analysis data.",
-      "分析在本機執行。瀏覽器取得的是已遮蔽的分析資料。"))));
+    limits ? card(tr("Session capabilities","工作階段功能"),details(capabilityRows)) : null,
+    card(tr("Privacy and support","隱私與支援"),
+      element("ul", {},
+        element("li", {}, tr("Analysis runs locally. Studio connects through a loopback session.",
+          "分析在本機執行，Studio 透過本機迴路連線。")),
+        element("li", {}, tr("Reports redact sensitive values and preserve setting names and relative source paths.",
+          "報告會遮蔽敏感值，並保留設定名稱與來源的相對路徑。")),
+        element("li", {}, tr("Analysis results stay in session memory. Language and theme are stored in this browser.",
+          "分析結果保留在工作階段記憶體。語言與主題設定儲存在此瀏覽器。"))),
+      ...(S.documentation ? [
+        element("details", {id:"support-matrix"}, element("summary", {}, tr("Support matrix","支援範圍")),
+          element("pre", {}, S.documentation.support_markdown)),
+        element("details", {id:"security-model"}, element("summary", {}, tr("Security model","安全模型")),
+          element("pre", {}, S.documentation.security_markdown)),
+      ] : [button(tr("Load offline documentation","載入離線說明"), async () => {
+        try { S.documentation = await api("documentation"); render(); }
+        catch (error) { status(error.message, true); }
+      })])));
 }
 byId("analyze").addEventListener("click",()=>analyze());
 byId("global-search").addEventListener("input",(event)=>{ S.query=event.target.value; if(S.view!=="config") S.view="config"; render(); });

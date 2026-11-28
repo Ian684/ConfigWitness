@@ -58,4 +58,6 @@ configwitness scan fixtures/workspace --scenario scenario.json --format json
 
 「報告與設定」會顯示啟動情境的掃描限制和一般工作的逾時。確認清除工作階段快取後，需重新分析才能產生新的報告。請等正在執行或取消中的工作結束後再清除。
 
+同一頁也會顯示這個工作階段可用的功能。選取「載入離線說明」，即可查看支援範圍與安全模型。
+
 [支援範圍](semantics/SUPPORT.md) · [驗收進度](../STATUS.md)

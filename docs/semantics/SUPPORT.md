@@ -1,11 +1,11 @@
-# Reference semantics and oracle plan
+# Supported static semantics
 
-This is the P0 target matrix. Release support requires P2 conformance receipts.
+The table summarizes the implemented static subset. The detailed notes below link to the pinned references and record remaining limits.
 
-| Surface | Reference | Planned supported subset | Independent check |
+| Surface | Reference | Supported subset | Independent check |
 |---|---|---|---|
 | Python | CPython 3.12.10 on Linux and Windows | Literal keys, direct os aliases, getenv, environ get/subscript, literal defaults, explicit casts, simple guards and local bindings | Run trusted synthetic Python fixtures with a fixed environment; record value, exception or branch |
-| Pydantic Settings | settings 2.10.1 / Pydantic 2.11.7 | BaseSettings, SettingsConfigDict, aliases, prefix, case mode, nested delimiter, supported scalar and Field constraints | Instantiate trusted fixture models in a separate pinned virtual environment; compare missing/accepted/rejected and provenance expectations |
+| Pydantic Settings | settings 2.10.1 / Pydantic 2.11.7 | BaseSettings fields, static aliases, prefix, case mode, supported scalar casts and inclusive integer Field bounds | Compare trusted fixture models in a pinned environment with scanner values and provenance |
 | dotenv | Compose v2.40.3 and python-dotenv 1.1.1 separately | Quoting, comments, absent/empty, duplicate assignment, escapes, CRLF, Unicode and supported expansion | Use official reader per dialect with clean env and compare observations, including named dialect differences |
 | Compose | v2.40.3; Ubuntu reference build pinned separately | Environment map/list, ordered env files, host defaults and required interpolation, literal dollar, per-file interpolation before merge, static profiles and port scopes | Version-gated docker compose config --format json using synthetic fixtures and fixed cwd; inspect runtime precedence cases only using approved isolated fixtures |
 | Dockerfile | Dockerfile syntax 1.x static ENV subset | Explicit stage, known ARG, literal ENV; unknown base metadata or unsupported expansion is Unknown | Hand label source spans and independently compare trusted fixture image config where permitted |

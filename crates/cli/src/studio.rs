@@ -487,6 +487,13 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
                     .collect::<Vec<_>>()
             ),
         ),
+        ("GET", "documentation") => (
+            200,
+            json!({
+                "support_markdown":include_str!("../../../docs/semantics/SUPPORT.md"),
+                "security_markdown":include_str!("../../../SECURITY.md"),
+            }),
+        ),
         ("GET", "domains/demo") => match serde_json::from_slice(DEMO_DOMAIN) {
             Ok(document) => (200, document),
             Err(_) => unavailable(),

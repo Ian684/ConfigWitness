@@ -293,6 +293,12 @@ try {
   assert.deepEqual(JSON.parse(sarif), JSON.parse(cliSarif));
   assert(!sarif.includes("workspace-example-canary"));
   await contains("#main", "Concurrent jobs");
+  await contains("#main", "Session capabilities");
+  await click("#main button", "Load offline documentation");
+  await click("#main summary", "Support matrix");
+  await contains("#support-matrix[open] pre", "Supported static semantics");
+  await click("#main summary", "Security model");
+  await contains("#security-model[open] pre", "Studio binds loopback");
   await click("#main button", "Clear session cache");
   await contains("dialog[open]", "Clear session cache?");
   assert.equal(await evaluate(() => document.activeElement.textContent), "Cancel");

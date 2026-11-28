@@ -153,6 +153,12 @@ def test_studio_session_guard_and_real_analysis():
             assert response == source.read_bytes()
             assert json.loads(response)["schema_version"].startswith("configwitness-")
         assert call("/api/v1/benchmark-receipts/not-a-receipt")[0] == 404
+        assert call("/api/v1/documentation", authorized=False)[0] == 401
+        status, response = call("/api/v1/documentation")
+        assert status == 200
+        documentation = json.loads(response)
+        assert documentation["support_markdown"] == (ROOT / "docs/semantics/SUPPORT.md").read_bytes().decode()
+        assert documentation["security_markdown"] == (ROOT / "SECURITY.md").read_bytes().decode()
         capabilities = json.loads(call("/api/v1/capabilities")[1])
         assert capabilities["launch_scan_limits"]["files"] == 4096
         assert capabilities["active_job_limit"] == 2

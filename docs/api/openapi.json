@@ -677,6 +677,30 @@
         }
       }
     },
+    "/documentation": {
+      "get": {
+        "description": "Return the embedded support matrix and security model for offline reading.",
+        "responses": {
+          "200": {
+            "description": "Bundled documentation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["support_markdown", "security_markdown"],
+                  "properties": {
+                    "support_markdown": {"type": "string"},
+                    "security_markdown": {"type": "string"}
+                  }
+                }
+              }
+            }
+          },
+          "401": {"description": "Session required"}
+        }
+      }
+    },
     "/scenario-comparison": {
       "post": {
         "description": "Compare the configured scenarios or substitute either side with a draft that matches the configured drift policy. Drafts inherit launch workspace options.",
