@@ -56,7 +56,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "required": ["launch_scan_limits", "active_job_limit", "job_deadline_seconds"],
+                  "properties": {
+                    "launch_scan_limits": {"$ref": "../../schemas/scenario/v1.json#/properties/limits"},
+                    "active_job_limit": {"type": "integer", "minimum": 1},
+                    "job_deadline_seconds": {"type": "integer", "minimum": 1}
+                  }
                 }
               }
             }
@@ -570,6 +576,104 @@
           "409": {
             "description": "Job capacity reached"
           }
+        }
+      }
+    },
+    "/benchmark-receipts": {
+      "get": {
+        "description": "List the embedded synthetic benchmark receipts available to this session.",
+        "responses": {
+          "200": {
+            "description": "Receipt catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "label_en", "label_zh"],
+                    "properties": {
+                      "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+                      "label_en": {"type": "string"},
+                      "label_zh": {"type": "string"}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {"description": "Session required"}
+        }
+      }
+    },
+    "/benchmark-receipts/{id}": {
+      "get": {
+        "description": "Return the stored JSON bytes for a receipt from the catalog.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string", "pattern": "^[a-z0-9-]+$"}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original benchmark receipt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["schema_version"],
+                  "properties": {"schema_version": {"type": "string"}}
+                }
+              }
+            }
+          },
+          "401": {"description": "Session required"},
+          "404": {"description": "Unknown receipt"}
+        }
+      }
+    },
+    "/session-cache/clear": {
+      "post": {
+        "description": "Clear the retained analyses and finished jobs for the current session after confirmation.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["confirmed"],
+                "properties": {"confirmed": {"const": true}}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Counts of cleared entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["analyses", "jobs"],
+                  "properties": {
+                    "analyses": {"type": "integer", "minimum": 0},
+                    "jobs": {"type": "integer", "minimum": 0}
+                  }
+                }
+              }
+            }
+          },
+          "400": {"description": "Invalid request or missing JSON content type"},
+          "401": {"description": "Session required"},
+          "403": {"description": "Explicit confirmation required or request origin refused"},
+          "409": {"description": "An active job still holds the cache"},
+          "503": {"description": "Studio unavailable"}
         }
       }
     },
