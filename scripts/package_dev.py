@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import io
+import json
 from pathlib import Path
 import subprocess
 import tarfile
@@ -34,11 +35,32 @@ QUICKSTART_REFERENCES = (
 )
 
 
-def make_archive(binary: Path, destination: Path, platform: str):
+def third_party_files(directory: Path):
+    index = directory / "notice-index.json"
+    report = json.loads(index.read_bytes())
+    if report["cargo_lock_sha256"] != hashlib.sha256((ROOT / "Cargo.lock").read_bytes()).hexdigest():
+        raise ValueError("Third-party notices do not match Cargo.lock")
+    if report["studio_notice_sha256"] != hashlib.sha256((ROOT / STUDIO_NOTICES).read_bytes()).hexdigest():
+        raise ValueError("Third-party notices do not match the Studio bundle")
+    expected = {path for package in report["rust"].values() for path in package["notices"].values()}
+    notices = {f"rust/{path.name}": path for path in (directory / "rust").glob("*.txt")}
+    if not expected or expected != notices.keys() or any(
+        hashlib.sha256(path.read_bytes()).hexdigest() != path.stem for path in notices.values()
+    ):
+        raise ValueError("Third-party notice files are incomplete or differ from the index")
+    return [("third-party-notices/notice-index.json", index),
+            *((f"third-party-notices/{name}", path) for name, path in sorted(notices.items()))]
+
+
+def make_archive(binary: Path, destination: Path, platform: str, notices: Path):
     names = (*QUICKSTART_DOCS, *QUICKSTART_REFERENCES, STUDIO_NOTICES, "docs/demo.gif",
-             "docs/demo.cast", "STATUS.md", "SECURITY.md", "CHANGELOG.md")
+             "docs/demo.cast", "STATUS.md", "SECURITY.md", "CHANGELOG.md", "LICENSE")
     filenames = [(name, ROOT / name) for name in (*names, *QUICKSTART_FIXTURE, *DEVELOPER_ASSETS)]
-    files = [("configwitness.exe" if platform == "windows-x64" else "configwitness", binary), *filenames]
+    files = [
+        ("configwitness.exe" if platform == "windows-x64" else "configwitness", binary),
+        *filenames,
+        *third_party_files(notices),
+    ]
     if platform == "windows-x64":
         with zipfile.ZipFile(destination, "x", zipfile.ZIP_DEFLATED, compresslevel=9) as package:
             for name, source in files:
@@ -58,6 +80,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--binary", required=True, type=Path)
     parser.add_argument("--platform", required=True, choices=["windows-x64", "linux-x64", "macos-x64", "macos-arm64"])
+    parser.add_argument("--third-party-notices", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
@@ -69,7 +92,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     extension = "zip" if args.platform == "windows-x64" else "tar.gz"
     destination = args.out / f"configwitness-0.1.0-dev-{args.platform}.{extension}"
-    make_archive(binary, destination, args.platform)
+    make_archive(binary, destination, args.platform, args.third_party_notices)
     digest = hashlib.sha256(destination.read_bytes()).hexdigest()
     print(f"{digest}  {destination.name}")
 

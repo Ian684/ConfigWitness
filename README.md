@@ -46,3 +46,5 @@ The [GitHub Actions SARIF example](.github/workflows/sarif-example.yml) builds t
 To reuse a Studio draft in the CLI, download it from Scenario & Coverage and run `configwitness scenario --draft scenario-draft.json > scenario.json`. Pass `--base` with the scenario file used to launch Studio if you selected one. Use the result with `scan --scenario scenario.json` from the same workspace.
 
 See the [support matrix](docs/semantics/SUPPORT.md), [繁體中文快速入門](docs/quickstart-zh-TW.md), and [development status](STATUS.md). The current local artifacts are development builds.
+
+ConfigWitness is distributed under the [MIT License](LICENSE). CLI archives also include notices for the bundled dependencies.

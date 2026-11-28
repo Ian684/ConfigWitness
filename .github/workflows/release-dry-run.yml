@@ -32,6 +32,8 @@ jobs:
           if-no-files-found: ignore
       - run: cargo +1.100.0 build --release --locked --offline -p configwitness
       - name: Package and smoke
+        env:
+          RUSTUP_TOOLCHAIN: '1.100.0'
         shell: python
         run: |
           import hashlib
@@ -40,13 +42,22 @@ jobs:
           import platform
           import subprocess
           import sys
+          if pathlib.Path('LICENSE').read_bytes() != pathlib.Path('extensions/vscode/LICENSE').read_bytes():
+              raise SystemExit('The VS Code extension must use the project license')
           op = {'Darwin':'macos','Linux':'linux','Windows':'windows'}[platform.system()]
           arch = {'x86_64':'x64','amd64':'x64','arm64':'arm64','aarch64':'arm64'}[platform.machine().lower()]
           build_dir = pathlib.Path(os.environ.get('CARGO_TARGET_DIR', 'target')) / 'release'
           binary = build_dir / ('configwitness.exe' if os.name == 'nt' else 'configwitness')
           output = pathlib.Path(os.environ.get('CW_DRY_RUN_OUT', 'dist'))
+          temporary = pathlib.Path(os.environ['RUNNER_TEMP'])
+          inventory = temporary / 'dependency-licenses.json'
+          notices = temporary / 'third-party-notices'
+          subprocess.check_call([sys.executable, 'scripts/inventory_dependency_licenses.py', '--out', str(inventory)])
+          subprocess.check_call([sys.executable, 'scripts/prepare_dependency_notices.py', '--inventory', str(inventory),
+                                 '--out-dir', str(notices)])
           checksum = subprocess.check_output([sys.executable, 'scripts/package_dev.py', '--binary', str(binary),
-                                              '--platform', op+'-'+arch, '--out', str(output)], text=True).strip()
+                                              '--platform', op+'-'+arch, '--third-party-notices', str(notices),
+                                              '--out', str(output)], text=True).strip()
           digest, filename = checksum.split('  ', 1)
           archive = output / filename
           subprocess.check_call([sys.executable, 'benchmarks/scripts/archive_quickstart.py', '--verify-sdk',

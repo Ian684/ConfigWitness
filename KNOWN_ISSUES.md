@@ -1,7 +1,7 @@
 
 # Known issues
 
-- Release license and publication require human approval under §13. The local review draft contains the verified upstream notices and Studio bundle licenses.
+- Formal publication requires human approval under §13 after release acceptance. The owner approved the MIT project license and the Ian684 copyright notice.
 - Static Compose differential tests pass with upstream Compose 2.40.3 on Windows x64 and macOS ARM64 and with the pinned Ubuntu-D package build. Runtime isolation and precedence are verified on Docker Engine 29.1.3 under Ubuntu-D. Windows and macOS Docker runtime parity remain open.
 - The Windows sandbox returned Win32 access denied for the Rust formatter and project-local build output incurred long waits. Native verification with `CARGO_TARGET_DIR` on the local temporary drive completed. Source and fixtures stay on E:.
 - The shared Windows/WSL Cargo source cache lost two Linux-only source paths during a concurrent build. A separate Ubuntu-D cache populated from the existing offline archives and index passed the native suite.

@@ -4,6 +4,8 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 
 ## Latest verified results
 
+- Ian684 approved MIT for the project. The Windows CLI archive and the freshly installed VSIX both contain the approved license text. The CLI archive contains 83 verified Rust notice files covering 126 dependencies and the Studio bundle notice. The Windows CLI passed five extracted quickstarts and 19 document links.
+
 - CW-P2-20 records host dependencies on effective bare Compose environment entries and resolved port declarations. Four graph tests failed before the change. The Windows offline release build, [286 pinned reference tests](benchmarks/raw/e01-oracle-matrix-cf179ab-windows-20261129.json) and the full Rust and schema gate passed afterward.
 
 - [Four-platform packaging](https://github.com/Ian684/ConfigWitness/actions/runs/46166340940) at `cf179ab` verified Windows x64, Ubuntu x64, macOS ARM64 and macOS Intel. Each archive passed five fixture and SDK quickstarts, 17 local document links and the authenticated Studio demo with byte-identical bundled JavaScript. The four archives and the installed-verified VSIX at `855abdf` match `dist/verified-sdk-cf179ab/SHA256SUMS`. The exact Linux archive also passed the [offline CLI and SDK quickstart](benchmarks/raw/archive-quickstart-sdk-linux-isolated-cf179ab-20261129.json) and [offline Studio demo](benchmarks/raw/offline-studio-linux-cf179ab-20261129.json) with loopback as its only interface.
@@ -16,6 +18,6 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 
 - The original and follow-up CW004 evaluations still fail their frozen gates. The [original CW009 holdout](benchmarks/raw/unused-source-holdout-windows-native-20261129.json) recorded two false candidates in seven scored rows. Both fixed Compose builds reproduced four expected candidates and zero false candidates in the [Windows](benchmarks/raw/unused-source-regression-cf179ab-windows-native-20261129.json) and [Ubuntu-D](benchmarks/raw/unused-source-regression-cf179ab-windows-wsl-20261129.json) post-fix runs. A new independent split remains open.
 - Manual assistive-technology review, native macOS/Linux file pickers, and broader independently split evaluation remain open. See [known issues](KNOWN_ISSUES.md) and the [experiment ledger](benchmarks/README.md).
-- The current third-party notice draft is in `dist/notice-review-dagre-20261128`. The repository license identifier and copyright holder await owner approval. Formal publication requires separate approval under AGENTS.md §13 after release acceptance.
+- Formal publication requires separate owner approval under AGENTS.md §13 after release acceptance.
 
 Run `python scripts/check.py` for the core gate. Follow the commands in [TASKS.md](TASKS.md) to rerun the browser, editor and package checks. Keep the exact binary and reference versions with each new receipt.

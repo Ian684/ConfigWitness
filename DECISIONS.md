@@ -1,5 +1,7 @@
 # Decisions
 
+The owner approved the MIT project license under the name Ian684 on 2026-11-29. The CLI and VS Code package include the same MIT text. The CLI package additionally includes an index and original notices for the locked Rust dependency set alongside the Studio bundle notice. Publication remains a separate owner decision.
+
 ## ADR-001 · 2026-11-28 · Keep the contract with the project
 
 Use the working name and directory ConfigWitness. Copy the supplied contract byte for byte into the project root. A separate existing project in the parent workspace has its own contract. This establishes the source of truth and avoids duplicating or restarting any established application.

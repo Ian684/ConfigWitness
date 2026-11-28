@@ -76,3 +76,5 @@ configwitness scan fixtures/workspace --scenario scenario.json --format json
 分析內建範例後，可在「報告與設定」下載範例 PNG。圖上會標示合成範例，並列出該次分析的統計與診斷來源。
 
 [支援範圍](semantics/SUPPORT.md) · [驗收進度](../STATUS.md)
+
+ConfigWitness 採用 [MIT 授權](../LICENSE)。CLI 安裝包也附有內含第三方套件的授權聲明。
