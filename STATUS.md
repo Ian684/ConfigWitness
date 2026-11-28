@@ -27,4 +27,6 @@ The CW002 differential suite passed ten cases against pinned Pydantic Settings o
 
 CW004 now keeps Compose fallback and alternative inputs in the graph without reporting them as missing direct references. The pinned Compose suite passed 18 cases, including eight CW004 comparisons for absence, empty input, defaults, nested substitutions and undeclared input.
 
-Next local task: verify CW003 precedence and the remaining rule families against independent fixtures. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.
+Five CW003 cases matched the pinned Compose oracle for an explicit empty override, ordered environment files, Compose layers, independent services and an unavailable file. Comparable overrides are informational candidates with source spans.
+
+Next local task: retain source evidence for failed required Compose interpolation and validate the remaining rule families. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.

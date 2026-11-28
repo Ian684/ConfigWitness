@@ -76,6 +76,37 @@ def spec(environment, **other):
     return {"services": {"api": {"image": "synthetic:test", "environment": environment, **other}}}
 
 
+def scan_compose_fixture(directory, *, files=1, env_files=(), host_values=None):
+    scenario = {
+        "schema_version": "configwitness-scenario/1", "id": "reference", "platform": "linux",
+        "compose_files": [f"compose-{index}.json" for index in range(files)],
+        "env_files": list(env_files), "profiles": [], "versions": {"compose": PINS["compose"]},
+        "assumptions": [], "secret_policy": "symbolic",
+        "limits": {"files": 32, "bytes_per_file": 262144, "depth": 4},
+    }
+    if host_values is not None:
+        metadata = {"schema_version": "configwitness-environment/1", "bindings": [
+            {
+                "key": {"scope": "host_interpolation", "owner": "reference", "name": name},
+                "value": {"state": "missing"} if value is None else {
+                    "state": "known", "value": {"type": "string", "value": value}
+                },
+            } for name, value in host_values.items()
+        ]}
+        (directory / "metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
+        scenario["environment_ref"] = "metadata.json"
+    scenario_path = directory / "scenario.json"
+    scenario_path.write_text(json.dumps(scenario), encoding="utf-8")
+    root = Path(__file__).resolve().parent.parent
+    executable = "configwitness.exe" if os.name == "nt" else "configwitness"
+    target = Path(os.environ.get("CARGO_TARGET_DIR", root / "target"))
+    binary = Path(os.environ.get("CW_TEST_BIN", target / "debug" / executable)).resolve(strict=True)
+    return json.loads(subprocess.check_output(
+        [binary, "scan", directory, "--scenario", scenario_path, "--format", "json", "--fail-on", "never"],
+        cwd=root, timeout=10,
+    ))
+
+
 def test_empty_vs_unset_and_literal_dollar(compose):
     result = compose([spec({
         "EMPTY_WITH_COLON": "${INPUT:-fallback}",
@@ -133,31 +164,7 @@ def test_cw004_follows_required_compose_references(
         with_value = compose([spec({"VALUE": expression})], {"CW_INPUT": "configured"})
         assert with_value.returncode == 0, with_value.stderr
         assert json.loads(with_value.stdout)["services"]["api"]["environment"]["VALUE"] == "configured"
-    metadata = {"schema_version": "configwitness-environment/1", "bindings": [
-        {
-            "key": {"scope": "host_interpolation", "owner": "reference", "name": name},
-            "value": {"state": "missing"} if value is None else {
-                "state": "known", "value": {"type": "string", "value": value}
-            },
-        } for name, value in host_values.items()
-    ]}
-    scenario = {
-        "schema_version": "configwitness-scenario/1", "id": "reference", "platform": "linux",
-        "compose_files": ["compose-0.json"], "env_files": [], "profiles": [],
-        "environment_ref": "metadata.json", "versions": {"compose": "2.40.3"}, "assumptions": [],
-        "limits": {"files": 32, "bytes_per_file": 262144, "depth": 4}, "secret_policy": "symbolic",
-    }
-    (tmp_path / "metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
-    scenario_path = tmp_path / "scenario.json"
-    scenario_path.write_text(json.dumps(scenario), encoding="utf-8")
-    root = Path(__file__).resolve().parent.parent
-    executable = "configwitness.exe" if os.name == "nt" else "configwitness"
-    target = Path(os.environ.get("CARGO_TARGET_DIR", root / "target"))
-    binary = Path(os.environ.get("CW_TEST_BIN", target / "debug" / executable)).resolve(strict=True)
-    report = json.loads(subprocess.check_output(
-        [binary, "scan", tmp_path, "--scenario", scenario_path, "--format", "json", "--fail-on", "never"],
-        cwd=root, timeout=10,
-    ))
+    report = scan_compose_fixture(tmp_path, host_values=host_values)
     findings = [finding for finding in report["findings"] if finding["rule"] == "CW004"]
     assert [finding["status"] for finding in findings] == ([diagnostic] if diagnostic else [])
     for finding in findings:
@@ -166,6 +173,57 @@ def test_cw004_follows_required_compose_references(
     edges = [edge for edge in report["dependencies"] if edge["to"]["name"] == "VALUE"]
     assert sorted(edge["from"]["name"] for edge in edges if edge["kind"] == "references") == required
     assert sorted(edge["from"]["name"] for edge in edges if edge["kind"] == "guards") == guards
+
+
+@pytest.mark.parametrize(
+    "environment,overlay,files,selected,shadowed",
+    [
+        ({"PORT": ""}, None, {"one.env": "PORT=9000\n", "two.env": "PORT=9001\n"}, "", ["one.env", "two.env"]),
+        ({}, None, {"one.env": "PORT=9000\n", "two.env": "PORT=9001\n"}, "9001", ["one.env"]),
+        ({"PORT": "9000"}, "9001", {}, "9001", ["compose-0.json"]),
+        ({"PORT": "9000"}, None, {}, "9000", []),
+    ],
+    ids=["explicit-empty", "env-file-order", "compose-layer-order", "independent-services"],
+)
+def test_cw003_reports_only_comparable_overrides(
+    compose, tmp_path, environment, overlay, files, selected, shadowed
+):
+    extra = {"env_file": list(files)} if files else {}
+    base = spec(environment, **extra)
+    base["services"]["worker"] = {"image": "synthetic:test", "environment": {"PORT": "7777"}}
+    layers = [base]
+    if overlay is not None:
+        layers.append(spec({"PORT": overlay}))
+    reference = compose(layers, env_files=files)
+    assert reference.returncode == 0, reference.stderr
+    rendered = json.loads(reference.stdout)["services"]
+    assert rendered["api"]["environment"]["PORT"] == selected
+    assert rendered["worker"]["environment"]["PORT"] == "7777"
+
+    report = scan_compose_fixture(tmp_path, files=len(layers), env_files=files)
+    service_ports = {item["key"]["owner"]: item["value"]["value"]["value"]
+                     for item in report["values"]
+                     if item["key"]["scope"] == "service" and item["key"]["name"] == "PORT"}
+    assert service_ports == {"api": selected, "worker": "7777"}
+    findings = [finding for finding in report["findings"] if finding["rule"] == "CW003"]
+    if shadowed:
+        assert len(findings) == 1
+        assert findings[0]["status"] == "candidate"
+        assert findings[0]["severity"] == "note"
+        assert findings[0]["keys"] == [{"name": "PORT", "scope": "service", "owner": "api"}]
+        assert sorted(source["path"] for source in findings[0]["sources"]) == shadowed
+    else:
+        assert not findings
+
+
+def test_cw003_keeps_an_unavailable_env_file_inconclusive(compose, tmp_path):
+    reference = compose([spec({"PORT": "9000"}, env_file=["absent.env"])])
+    assert reference.returncode != 0
+    assert "absent.env" in reference.stderr
+    report = scan_compose_fixture(tmp_path, env_files=["absent.env"])
+    assert not any(finding["rule"] == "CW003" for finding in report["findings"])
+    assert any(issue["path"] == "absent.env" and issue["kind"] == "unsupported_source"
+               for issue in report["issues"]), report["issues"]
 
 
 def test_port_scope_and_separate_host_environment(compose):
