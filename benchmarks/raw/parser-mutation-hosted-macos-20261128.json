@@ -1,0 +1,79 @@
+{
+  "schema_version": "configwitness-parser-mutation/1",
+  "timestamp_utc": "2026-11-28T12:42:15+00:00",
+  "source_commit": "c0ac24787e86bc7e4dd9d4022a5e71da2b844169",
+  "platform": {
+    "os": "Darwin",
+    "release": "25.6.0",
+    "architecture": "arm64",
+    "processor": "arm",
+    "logical_cpus": 3,
+    "physical_memory_bytes": 7516192768
+  },
+  "rust": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "python": "3.12.10",
+  "command": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "-p",
+    "configwitness-core",
+    "--test",
+    "robustness",
+    "parser_source_spans_slice_the_original_utf8_input",
+    "--",
+    "--exact",
+    "--nocapture"
+  ],
+  "rounds_per_parser": 100000,
+  "elapsed_s": 37.50147800000002,
+  "timeout_seconds": 180,
+  "timed_out": false,
+  "exit_code": 0,
+  "passed": true,
+  "raw": [
+    {
+      "parser": "compose-dotenv",
+      "seed_hex": "19f41a07c10d0927",
+      "mutations": 100000,
+      "with_primary_spans": 88530
+    },
+    {
+      "parser": "compose-yaml",
+      "seed_hex": "19f41a07c10d0927",
+      "mutations": 100000,
+      "with_primary_spans": 17022
+    },
+    {
+      "parser": "dockerfile",
+      "seed_hex": "19f41a07c10d0927",
+      "mutations": 100000,
+      "with_primary_spans": 13671
+    },
+    {
+      "parser": "python-env",
+      "seed_hex": "19f41a07c10d0927",
+      "mutations": 100000,
+      "with_primary_spans": 10450
+    },
+    {
+      "parser": "json",
+      "seed_hex": "19f41a07c10d0927",
+      "mutations": 100000,
+      "with_primary_spans": 8814
+    },
+    {
+      "parser": "yaml",
+      "seed_hex": "19f41a07c10d0927",
+      "mutations": 100000,
+      "with_primary_spans": 40533
+    },
+    {
+      "parser": "toml",
+      "seed_hex": "19f41a07c10d0927",
+      "mutations": 100000,
+      "with_primary_spans": 7804
+    }
+  ]
+}
