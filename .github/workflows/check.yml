@@ -23,6 +23,23 @@ jobs:
       - run: python -m pytest -q scripts/test_studio.py
         env:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      - name: Studio browser smoke
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux) CW_TEST_BROWSER="$(command -v google-chrome)" ;;
+            macOS) CW_TEST_BROWSER="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" ;;
+            Windows)
+              CW_TEST_BROWSER="C:/Program Files/Google/Chrome/Application/chrome.exe"
+              if [[ ! -f "$CW_TEST_BROWSER" ]]; then
+                CW_TEST_BROWSER="C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"
+              fi
+              ;;
+          esac
+          test -f "$CW_TEST_BROWSER"
+          export CW_TEST_BROWSER
+          node --version
+          node scripts/test_studio_browser.mjs
       - run: python -m pytest -q scripts/test_python_oracle.py scripts/test_dotenv_oracle.py scripts/test_settings_oracle.py scripts/test_rule_oracle.py
         env:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'

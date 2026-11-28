@@ -113,6 +113,8 @@ try {
   }, "the browser debug port");
   const targets = await fetch("http://127.0.0.1:" + port + "/json/list", {signal:AbortSignal.timeout(5_000)}).then((r) => r.json());
   cdp = await connect(targets.find((target) => target.type === "page").webSocketDebuggerUrl);
+  const {product} = await cdp.command("Browser.getVersion");
+  console.log("Studio browser:", product);
   await cdp.command("Page.navigate", {url:endpoint});
 
   async function evaluate(fn, ...args) {
