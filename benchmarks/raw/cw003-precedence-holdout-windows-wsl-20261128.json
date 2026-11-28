@@ -1,0 +1,43 @@
+{
+  "schema_version": "configwitness-precedence-holdout-receipt/1",
+  "fixture_commit": "4eba3d7b2c1e1bf684ca0241ebcbc580c0b9a12a",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "reference": "Docker Compose 2.40.3+ds1-0ubuntu1~24.04.1 under Ubuntu-D",
+  "fixed_binary_sha256": "f5d2aeeaa187ba5e86f3181cbe270d219b86c3b40f7f40157917eb60818eb590",
+  "before": {
+    "tests": 8,
+    "failures": [
+      "test_cw003_frozen_precedence_sources[optional-absent-then-present]"
+    ],
+    "errors": 0,
+    "skipped": 0,
+    "frozen_cases": [
+      "map-overlay-on-list",
+      "numeric-map-over-file",
+      "raw-file-before-standard-file",
+      "optional-absent-then-present",
+      "file-list-merged-between-layers",
+      "interpolated-overlay-fallback",
+      "list-pass-through-over-file",
+      "equal-values-still-ordered"
+    ],
+    "difference": "Compose returned retained; scanner omitted the service key"
+  },
+  "after": {
+    "tests": 69,
+    "failures": [],
+    "errors": 0,
+    "skipped": 0,
+    "frozen_cases": [
+      "map-overlay-on-list",
+      "numeric-map-over-file",
+      "raw-file-before-standard-file",
+      "optional-absent-then-present",
+      "file-list-merged-between-layers",
+      "interpolated-overlay-fallback",
+      "list-pass-through-over-file",
+      "equal-values-still-ordered"
+    ]
+  }
+}

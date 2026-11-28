@@ -198,6 +198,7 @@ pub fn scan_demo() -> Result<WorkspaceScan, WorkspaceError> {
     scan_inventory(
         Inventory {
             files,
+            absent_env: BTreeSet::new(),
             issues: Vec::new(),
             max_file_bytes: 1024 * 1024,
         },
@@ -282,7 +283,12 @@ pub(crate) fn scan_inventory_until(
     }
     if let Some(host) = &host {
         check_cancel(stop)?;
-        analysis.compose(&input.files, host, example_environment.is_none())?;
+        analysis.compose(
+            &input.files,
+            &input.absent_env,
+            host,
+            example_environment.is_none(),
+        )?;
     }
     check_cancel(stop)?;
     analysis.collect_runtime_inputs()?;
@@ -576,6 +582,7 @@ impl Analysis<'_> {
     fn compose(
         &mut self,
         files: &BTreeMap<RelativePath, crate::workspace::WorkspaceFile>,
+        absent_env: &BTreeSet<RelativePath>,
         host: &BTreeMap<String, ConfigValue>,
         partial_host: bool,
     ) -> Result<(), WorkspaceError> {
@@ -648,7 +655,7 @@ impl Analysis<'_> {
             .as_str()
             .rsplit_once('/')
             .and_then(|(parent, _)| RelativePath::new(parent).ok());
-        let supplied_env: BTreeMap<_, _> = self
+        let mut supplied_env: BTreeMap<_, _> = self
             .scenario
             .env_files
             .iter()
@@ -667,6 +674,8 @@ impl Analysis<'_> {
                         kind: files[path].kind,
                         observed_items: 0,
                     });
+            } else if absent_env.contains(path) {
+                supplied_env.insert(path.clone(), None);
             } else {
                 self.issue(path, WorkspaceIssueKind::Read);
             }

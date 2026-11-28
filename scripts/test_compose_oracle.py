@@ -7,8 +7,9 @@ import subprocess
 
 import pytest
 
+ROOT = Path(__file__).resolve().parent.parent
 PINS = json.loads(
-    (Path(__file__).resolve().parent.parent / "docs/semantics/oracle-versions.json")
+    (ROOT / "docs/semantics/oracle-versions.json")
     .read_text(encoding="utf-8")
 )
 
@@ -76,6 +77,12 @@ def spec(environment, **other):
     return {"services": {"api": {"image": "synthetic:test", "environment": environment, **other}}}
 
 
+def workspace_binary():
+    executable = "configwitness.exe" if os.name == "nt" else "configwitness"
+    target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
+    return Path(os.environ.get("CW_TEST_BIN", target / "debug" / executable)).resolve(strict=True)
+
+
 def scan_compose_fixture(directory, *, files=1, env_files=(), profiles=(), host_values=None, rules=None):
     scenario = {
         "schema_version": "configwitness-scenario/1", "id": "reference", "platform": "linux",
@@ -97,17 +104,14 @@ def scan_compose_fixture(directory, *, files=1, env_files=(), profiles=(), host_
         scenario["environment_ref"] = "metadata.json"
     scenario_path = directory / "scenario.json"
     scenario_path.write_text(json.dumps(scenario), encoding="utf-8")
-    root = Path(__file__).resolve().parent.parent
-    executable = "configwitness.exe" if os.name == "nt" else "configwitness"
-    target = Path(os.environ.get("CARGO_TARGET_DIR", root / "target"))
-    binary = Path(os.environ.get("CW_TEST_BIN", target / "debug" / executable)).resolve(strict=True)
-    command = [binary, "scan", directory, "--scenario", scenario_path, "--format", "json", "--fail-on", "never"]
+    command = [workspace_binary(), "scan", directory, "--scenario", scenario_path,
+               "--format", "json", "--fail-on", "never"]
     if rules is not None:
         rule_path = directory / "rules.json"
         rule_path.write_text(json.dumps({"schema_version": "configwitness-rules/1", "rules": rules}),
                              encoding="utf-8")
         command.extend(["--rules", rule_path])
-    return json.loads(subprocess.check_output(command, cwd=root, timeout=10))
+    return json.loads(subprocess.check_output(command, cwd=ROOT, timeout=10))
 
 
 def test_empty_vs_unset_and_literal_dollar(compose):
@@ -227,6 +231,90 @@ def test_cw003_keeps_an_unavailable_env_file_inconclusive(compose, tmp_path):
     assert not any(finding["rule"] == "CW003" for finding in report["findings"])
     assert any(issue["path"] == "absent.env" and issue["kind"] == "unsupported_source"
                for issue in report["issues"]), report["issues"]
+
+
+PRECEDENCE_HOLDOUT = json.loads((ROOT / "benchmarks/fixtures/precedence-holdout.json").read_bytes())["cases"]
+
+
+@pytest.mark.parametrize("case", PRECEDENCE_HOLDOUT, ids=lambda case: case["id"])
+def test_cw003_frozen_precedence_sources(compose, tmp_path, case):
+    layers = [{"services": {"api": {"image": "synthetic:test", **layer}}} for layer in case["layers"]]
+    files = case["files"]
+    host = {key: value for key, value in case["host"].items() if value is not None}
+    rendered = compose(layers, variables=host, env_files=files)
+    assert rendered.returncode == 0, rendered.stderr
+    oracle = json.loads(rendered.stdout)["services"]["api"]["environment"]["MODE"]
+    assert oracle == case["selected"], "Compose disagrees with the frozen selected value"
+    declared_files = dict.fromkeys(
+        entry if isinstance(entry, str) else entry["path"]
+        for layer in case["layers"] for entry in layer.get("env_file", [])
+    )
+    report = scan_compose_fixture(
+        tmp_path, files=len(layers), env_files=declared_files, host_values=case["host"],
+    )
+    key = {"scope": "service", "owner": "api", "name": "MODE"}
+    selected = next(item["value"] for item in report["values"] if item["key"] == key)
+    findings = [finding for finding in report["findings"] if finding["rule"] == "CW003" and finding["keys"] == [key]]
+    spans = [source for finding in findings for source in finding["sources"]]
+    assert selected == {"state": "known", "value": {"type": "string", "value": oracle}}
+    assert [item["status"] for item in findings] == (["candidate"] if case["sources"] else [])
+    assert sorted(source["path"] for source in spans) == sorted(case["sources"])
+    for source in spans:
+        data = (tmp_path / source["path"]).read_bytes()
+        start, end = source["start_byte"], source["end_byte"]
+        assert 0 <= start < end <= len(data)
+        assert data.count(b"\n", 0, start) + 1 == source["line"]
+
+
+@pytest.mark.parametrize("restriction", ["ignored", "not-allowlisted", "oversized", "directory"])
+def test_optional_compose_env_file_unavailable_is_not_absent(tmp_path, restriction):
+    optional = tmp_path / "optional.env"
+    known = tmp_path / "base.env"
+    known.write_text("FEATURE_MODE=stable\n", encoding="ascii")
+    if restriction == "ignored":
+        (tmp_path / ".gitignore").write_text("optional.env\n", encoding="ascii")
+    if restriction == "directory":
+        optional.mkdir()
+    elif restriction != "not-allowlisted":
+        optional.write_text("FEATURE_MODE=" + "x" * (300000 if restriction == "oversized" else 10), encoding="ascii")
+
+    layers = [spec({}, env_file=[known.name, {"path": optional.name, "required": False}])]
+    (tmp_path / "compose-0.json").write_text(json.dumps(layers[0]), encoding="ascii")
+    paths = [known.name] if restriction == "not-allowlisted" else [known.name, optional.name]
+    report = scan_compose_fixture(tmp_path, env_files=paths)
+    assert not any(item["key"]["scope"] == "service" and item["key"]["name"] == "FEATURE_MODE"
+                   for item in report["values"])
+    assert any(issue["path"] == optional.name and issue["kind"] == "unsupported_source"
+               for issue in report["issues"])
+
+
+def test_git_diff_distinguishes_absent_optional_file_from_added_file(tmp_path):
+    optional = "config/optional.env"
+    known = "base.env"
+    layer = spec({}, env_file=[known, {"path": optional, "required": False}])
+    (tmp_path / "compose-0.json").write_text(json.dumps(layer), encoding="ascii")
+    (tmp_path / known).write_text("FEATURE_MODE=stable\n", encoding="ascii")
+    baseline = scan_compose_fixture(tmp_path, env_files=[known, optional])
+    assert any(item["key"]["scope"] == "service" and item["key"]["name"] == "FEATURE_MODE"
+               and item["value"]["value"]["value"] == "stable" for item in baseline["values"])
+    assert not any(issue["path"] == optional for issue in baseline["issues"])
+    command = ["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+               "-c", "commit.gpgsign=false"]
+    env = dict(os.environ, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+    for args in (("init", "-q", "--template="), ("add", "."), ("commit", "-qm", "base")):
+        subprocess.run([*command, *args], cwd=tmp_path, check=True, env=env, timeout=10)
+    (tmp_path / "config").mkdir()
+    (tmp_path / optional).write_text("FEATURE_MODE=preview\n", encoding="ascii")
+    subprocess.run([*command, "add", optional], cwd=tmp_path, check=True, env=env, timeout=10)
+    subprocess.run([*command, "commit", "-qm", "head"], cwd=tmp_path, check=True, env=env, timeout=10)
+    result = json.loads(subprocess.check_output([
+        workspace_binary(), "diff", "HEAD~1", "HEAD", "--scenario", "scenario.json", "--fail-on", "never",
+    ], cwd=tmp_path, timeout=15, env=env))
+    change = next(item for item in result["keys"] if item["key"]["scope"] == "service"
+                  and item["key"]["name"] == "FEATURE_MODE")
+    assert change["effective"] == "changed"
+    assert change["base_value"]["value"]["value"] == "stable"
+    assert change["head_value"]["value"]["value"] == "preview"
 
 
 @pytest.mark.parametrize("raw", [False, True], ids=["standard", "raw"])

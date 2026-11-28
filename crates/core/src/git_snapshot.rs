@@ -240,6 +240,7 @@ impl<'a> Git<'a> {
         )?;
         let mut inventory = Inventory {
             files: BTreeMap::new(),
+            absent_env: BTreeSet::new(),
             issues: Vec::new(),
             max_file_bytes: (scenario.limits.bytes_per_file.get() as usize).min(1024 * 1024),
         };
@@ -285,6 +286,28 @@ impl<'a> Git<'a> {
                 .is_some_and(|root| root.as_str().split('/').any(excluded_directory))
         {
             return Err(GitDiffError::Scenario);
+        }
+        for path in &scenario.env_files {
+            check_git_cancel(stop)?;
+            let parents: Vec<_> = path
+                .as_str()
+                .match_indices('/')
+                .map(|(index, _)| index)
+                .collect();
+            if !entries.contains_key(path)
+                && parents.len() <= scenario.limits.depth.get().min(64) as usize
+                && parents.iter().all(|&index| {
+                    let prefix = &path.as_str()[..index];
+                    !excluded_directory(prefix.rsplit('/').next().unwrap_or(prefix))
+                        && RelativePath::new(prefix).ok().is_some_and(|parent| {
+                            entries
+                                .get(&parent)
+                                .is_none_or(|entry| entry.mode == "040000")
+                        })
+                })
+            {
+                inventory.absent_env.insert(path.clone());
+            }
         }
         Snapshot::new(self, entries, inventory, scenario)?.read(stop)
     }

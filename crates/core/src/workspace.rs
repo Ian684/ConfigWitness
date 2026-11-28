@@ -69,6 +69,7 @@ pub(crate) struct WorkspaceFile {
 #[derive(Clone)]
 pub(crate) struct Inventory {
     pub(crate) files: BTreeMap<RelativePath, WorkspaceFile>,
+    pub(crate) absent_env: BTreeSet<RelativePath>,
     pub(crate) issues: Vec<WorkspaceIssue>,
     pub(crate) max_file_bytes: usize,
 }
@@ -88,6 +89,7 @@ pub(crate) fn inventory(
     let mut walk = Walk {
         result: Inventory {
             files: BTreeMap::new(),
+            absent_env: BTreeSet::new(),
             issues: Vec::new(),
             max_file_bytes: (limits.bytes_per_file.get() as usize).min(1024 * 1024),
         },
@@ -100,7 +102,40 @@ pub(crate) fn inventory(
         stop,
     };
     walk.directory(&dir, Path::new(""), 0, &mut Vec::new())?;
+    for path in explicit_env {
+        check_cancel(stop)?;
+        if !walk.result.files.contains_key(path) && confirmed_absent(&dir, path, walk.max_depth) {
+            walk.result.absent_env.insert(path.clone());
+        }
+    }
     Ok(walk.result)
+}
+
+fn confirmed_absent(root: &Dir, path: &RelativePath, max_depth: u32) -> bool {
+    let mut parts: Vec<_> = path.as_str().split('/').collect();
+    let Some(name) = parts.pop() else {
+        return false;
+    };
+    if parts.len() > max_depth as usize || parts.iter().any(|part| excluded_directory(part)) {
+        return false;
+    }
+    let mut parent = None;
+    for component in parts {
+        let directory = parent.as_ref().unwrap_or(root);
+        match directory.symlink_metadata(component) {
+            Ok(metadata) if metadata.is_dir() && !metadata.file_type().is_symlink() => {}
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return true,
+            _ => return false,
+        }
+        let Ok(child) = directory.open_dir_nofollow(component) else {
+            return false;
+        };
+        parent = Some(child);
+    }
+    matches!(
+        parent.as_ref().unwrap_or(root).symlink_metadata(name),
+        Err(error) if error.kind() == io::ErrorKind::NotFound
+    )
 }
 
 pub(crate) fn open_scan_root(
