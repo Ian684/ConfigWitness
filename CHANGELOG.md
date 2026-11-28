@@ -17,4 +17,5 @@
 - Recognize Unicode 15.0 decimal digits and enforce CPython's default digit limit for bare Python integer casts.
 - Resolve Pydantic integer overrides with zero fractional digits while preserving exact bounds and metadata provenance.
 - Resolve literal Pydantic scalar unions with `None` and keep unmodeled explicit environment overrides inconclusive.
+- Align 64-bit JSON Schema bounds with Rust and preserve large integers in Studio domain inputs, witnesses and JSON report downloads.
 - Verified development binaries on Windows x64, Ubuntu x64, and macOS ARM64. Full V1 acceptance remains open.

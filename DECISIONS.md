@@ -149,3 +149,7 @@ Embed an explicit list of public synthetic benchmark receipts in the Studio bina
 ## ADR-032 · 2026-11-28 · Preserve explicit settings uncertainty above defaults
 
 For literal unions of a supported scalar with `None`, apply the same environment coercion as the scalar and retain an explicit null default. If declared process input falls outside the supported model, carry an Unknown candidate at its environment precedence so the lower-priority default cannot be reported as the effective value.
+
+## ADR-033 · 2026-11-28 · Keep integer wire values exact in Studio
+
+The v1 schemas use decimal representations of the exact Rust i64 and u64 endpoints. In Studio, source-aware JSON parsing converts large integer tokens to BigInt, and JSON serialization emits the same integer token for the Rust API. A browser without exact JSON support reports the limit when it encounters such an integer. Report downloads use the server's JSON bytes. [ECMAScript JSON specification](https://tc39.es/ecma262/multipage/structured-data.html#sec-json-object)

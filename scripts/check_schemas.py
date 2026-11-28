@@ -14,6 +14,37 @@ def read(relative):
 
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def check_integer_bounds(schema, label, minimum, maximum):
+    validator = Draft202012Validator(schema)
+    for value in (minimum, maximum):
+        if not validator.is_valid(value):
+            raise SystemExit(f"{label} rejected valid boundary {value}")
+    for value in (minimum - 1, maximum + 1):
+        if validator.is_valid(value):
+            raise SystemExit(f"{label} accepted out-of-range integer {value}")
+
+
+for name in ("cir", "domain", "drift-policy", "rules", "witness"):
+    definitions = read(f"schemas/{name}/v1.json")["$defs"]
+    scalar = next(item for item in definitions["scalar"]["oneOf"]
+                  if item["properties"]["type"]["const"] == "integer")
+    check_integer_bounds(scalar["properties"]["value"], f"{name} integer scalar", -(2**63), 2**63 - 1)
+
+for name in ("cir", "coverage-evidence", "domain", "findings", "rules"):
+    properties = read(f"schemas/{name}/v1.json")["$defs"]["sourceSpan"]["properties"]
+    for field in ("start_byte", "end_byte"):
+        check_integer_bounds(properties[field], f"{name} {field}", 0, 2**64 - 1)
+
+for name in ("domain", "rules"):
+    expressions = read(f"schemas/{name}/v1.json")["$defs"]["expression"]["oneOf"]
+    properties = next(item["properties"] for item in expressions
+                      if item["properties"]["op"]["const"] == "range")
+    for field in ("minimum", "maximum"):
+        check_integer_bounds(properties[field], f"{name} range {field}", -(2**63), 2**63 - 1)
+
+
 cir = read("fixtures/demo/cir.json")
 scenario = read("fixtures/demo/scenario.json")
 draft = {

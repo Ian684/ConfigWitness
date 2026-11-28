@@ -29,7 +29,23 @@ const session = sessionStorage.getItem("cw-session");
 document.documentElement.dataset.theme = localStorage.getItem("cw-theme") || "dark";
 const label = (key) => key ? key.scope + ":" + key.owner + " " + key.name : "—";
 const identity = (key) => JSON.stringify([key.scope,key.owner,key.name]);
-const valueText = (value) => value?.state === "known" ? JSON.stringify(value.value.value) : value?.state || "—";
+const valueText = (value) => value?.state === "known" ? stringifyWireJson(value.value.value) : value?.state || "—";
+
+function parseWireJson(text) {
+  return JSON.parse(text, (_key, value, context) => {
+    if (typeof value !== "number" || !Number.isInteger(value) || Number.isSafeInteger(value)) return value;
+    if (!context || typeof JSON.rawJSON !== "function") {
+      throw new Error(tr("This browser cannot preserve the exact integer in this document.",
+        "此瀏覽器無法保留文件中的完整整數。"));
+    }
+    return /^-?\d+$/.test(context.source) ? BigInt(context.source) : value;
+  });
+}
+
+function stringifyWireJson(value, space) {
+  return JSON.stringify(value, (_key, item) =>
+    typeof item === "bigint" ? JSON.rawJSON(item.toString()) : item, space);
+}
 const input = (labelText, value = "", type = "text") => {
   const field = element("input", {type, placeholder: labelText, "aria-label": labelText});
   field.value = value;
@@ -79,10 +95,14 @@ function status(message, bad = false, canCancel = true) {
 async function api(path, method = "GET", body, asText = false) {
   const headers = {"Authorization":"Bearer " + session};
   if (body !== undefined) headers["Content-Type"] = "application/json";
-  const response = await fetch("/api/v1/" + path, {method, headers, body:body === undefined ? undefined : JSON.stringify(body)});
+  const response = await fetch("/api/v1/" + path, {method, headers, body:body === undefined ? undefined : stringifyWireJson(body)});
   if (asText && response.ok) return response.text();
   let data;
-  try { data = await response.json(); } catch { throw new Error(tr("Studio request failed","Studio 請求失敗")); }
+  try { data = parseWireJson(await response.text()); }
+  catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    throw new Error(tr("Studio request failed","Studio 請求失敗"));
+  }
   if (!response.ok) throw new Error(data.error || tr("Studio request failed","Studio 請求失敗"));
   return data;
 }
@@ -446,8 +466,11 @@ function witness() {
       const text=domain.value.trim();
       let custom;
       if (text) {
-        try { custom=JSON.parse(text); }
-        catch { return status(tr("Finite domain JSON is invalid.","有限域 JSON 格式錯誤。"),true); }
+        try { custom=parseWireJson(text); }
+        catch (error) {
+          return status(error instanceof SyntaxError
+            ? tr("Finite domain JSON is invalid.","有限域 JSON 格式錯誤。") : error.message,true);
+        }
         if (!custom || typeof custom !== "object" || Array.isArray(custom)) {
           return status(tr("Enter a finite domain JSON object.","請輸入有限域 JSON 物件。"),true);
         }
@@ -455,7 +478,7 @@ function witness() {
         return status(tr("Enter a finite domain before searching.","請先輸入有限域，再開始搜尋。"),true);
       }
       const body={workspace:target,rule_id:rule.value||null,max_results:Number(max.value),timeout:Number(timeout.value),domain:custom};
-      if (new TextEncoder().encode(JSON.stringify(body)).length > 4096) {
+      if (new TextEncoder().encode(stringifyWireJson(body)).length > 4096) {
         return status(tr("This domain exceeds the Studio request limit.","這份有限域超出 Studio 的請求大小上限。"),true);
       }
       runJob("witnesses",body,(result)=>{S.witness=result;});
@@ -467,7 +490,7 @@ function witness() {
     hasDefault ? muted(tr("Leave blank to use the configured domain.","保留空白時使用已指定的有限域。")) : null);
   if (target==="demo") editor.append(button(tr("Load demo domain","載入範例有限域"),async()=>{
     try {
-      domain.value=JSON.stringify(await api("domains/demo"),null,2);
+      domain.value=stringifyWireJson(await api("domains/demo"),2);
       S.witnessDomains[target]=domain.value;
     } catch (error) { status(error.message,true); }
   }));
@@ -476,11 +499,11 @@ function witness() {
   const result=S.witness.queries[0];
   root.append(card(tr("Search result","搜尋結果"),details([["Status",badge(result.status)],["Nodes",String(result.visited_nodes)],
     ["Optimal",String(result.optimal)],["Reason",result.reason||"—"]]),
-    button(tr("Export witness","匯出反例"),()=>download("witness.json",JSON.stringify(S.witness,null,2),"application/json"))));
+    button(tr("Export witness","匯出反例"),()=>download("witness.json",stringifyWireJson(S.witness,2),"application/json"))));
   for (const row of result.witnesses) root.append(card(tr("Verified assignment","已驗證的設定組合"),
     table(["Key","Value"],row.assignment.map((assignment)=>[label(assignment.key),valueText(assignment.value)])),
     element("h3",{},tr("Changes from baseline","相對於基準的變更")),
-    element("pre",{},JSON.stringify(row.delta,null,2))));
+    element("pre",{},stringifyWireJson(row.delta,2))));
 }
 function repair() {
   if (!S.capabilities.repairs || S.target!=="local") return root.append(empty(tr("Select a local workspace configured with rules and a repair domain.","請選擇已指定規則檔與修復有限域的本機工作區。")));
@@ -830,8 +853,8 @@ function reports() {
   const exportReport=async(format)=>{
     try{
       const endpoint="analyses/"+S.analysis+"/reports";
-      const result=await api(format==="json"?endpoint:endpoint+"/"+format);
-      download("configwitness."+format,format==="json"?JSON.stringify(result,null,2):result.content,
+      const result=await api(format==="json"?endpoint:endpoint+"/"+format, "GET", undefined, format==="json");
+      download("configwitness."+format,format==="json"?result:result.content,
         format==="json"?"application/json":"text/"+(format==="sarif"?"plain":"html"));
     }catch(error){status(error.message,true);}
   };

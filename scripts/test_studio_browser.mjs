@@ -73,6 +73,8 @@ try {
   const fixtures = join(root, "fixtures", "workspace");
   await cp(fixtures, project, {recursive: true});
   await writeFile(join(project, "comparison-base.yaml"), "services:\n  api:\n    environment:\n      PORT: '8077'\n");
+  await writeFile(join(project, "wide_settings.py"),
+    "from pydantic_settings import BaseSettings\n\nclass WideSettings(BaseSettings):\n    upper_limit: int = 9223372036854775807\n");
   const git = (...args) => execFileSync("git", [
     "-c", "user.name=ConfigWitness fixture", "-c", "user.email=fixture@example.invalid",
     "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", ...args
@@ -162,6 +164,28 @@ try {
   await field('textarea[aria-label="Finite domain JSON"]', JSON.stringify(restricted), "input");
   await click("#main button", "Search finite domain");
   await contains("#main .state.unsat", "unsat");
+  const wideDomain = JSON.parse(loadedDomain);
+  for (const [name, marker] of [["UPPER_LIMIT", "CW_INT64_MAX"], ["LOWER_LIMIT", "CW_INT64_MIN"]]) {
+    const key = {scope:"service", owner:"api", name};
+    const value = {state:"known", value:{type:"integer", value:marker}};
+    wideDomain.variables.push({key, weight:1, values:[value]});
+    wideDomain.baseline.push({key, value});
+  }
+  const wideJson = JSON.stringify(wideDomain)
+    .replaceAll('"CW_INT64_MAX"', "9223372036854775807")
+    .replaceAll('"CW_INT64_MIN"', "-9223372036854775808");
+  await field('textarea[aria-label="Finite domain JSON"]', wideJson, "input");
+  await click("#main button", "Search finite domain");
+  await contains("#main", "9223372036854775807");
+  await contains("#main", "-9223372036854775808");
+  await cdp.command("Browser.setDownloadBehavior", {behavior:"allow", downloadPath:scratch});
+  await click("#main button", "Export witness");
+  const wideWitness = await waitFor(async () => {
+    try { return await readFile(join(scratch, "witness.json"), "utf8"); }
+    catch (error) { if (error.code !== "ENOENT") throw error; }
+  }, "exact integer witness download");
+  assert.match(wideWitness, /"value":\s*9223372036854775807[\s,}]/);
+  assert.match(wideWitness, /"value":\s*-9223372036854775808[\s,}]/);
   await field("#workspace", "local");
   await click("#analyze", "Analyze");
   await contains("#status", "Analysis complete");
@@ -294,6 +318,12 @@ try {
   const cliSarif = execFileSync(binary, ["scan", project, "--rules", join(fixtures, "repair.rules.json"), "--format", "sarif"], {encoding:"utf8"});
   assert.deepEqual(JSON.parse(sarif), JSON.parse(cliSarif));
   assert(!sarif.includes("workspace-example-canary"));
+  await click("#main button", "JSON");
+  const jsonReport = await waitFor(async () => {
+    try { return await readFile(join(scratch, "configwitness.json"), "utf8"); }
+    catch (error) { if (error.code !== "ENOENT") throw error; }
+  }, "exact JSON report download");
+  assert.match(jsonReport, /"value":\s*9223372036854775807[\s,}]/);
   await contains("#main", "Concurrent jobs");
   await contains("#main", "Session capabilities");
   assert(!(await evaluate(() => Array.from(document.querySelectorAll("#main button"))
