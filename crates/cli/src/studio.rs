@@ -405,7 +405,7 @@ async fn serve(State(studio): State<Arc<Studio>>, request: Request) -> Response 
             )),
             "/studio.js" => Some((
                 "application/javascript; charset=utf-8",
-                include_bytes!("../../../apps/studio/studio.js").as_slice(),
+                include_bytes!("../../../apps/studio/generated/studio.bundle.js").as_slice(),
             )),
             _ => None,
         };

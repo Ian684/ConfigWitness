@@ -1,6 +1,9 @@
 
 "use strict";
 
+import {renderNavigation} from "./navigation.tsx";
+import {renderOverviewMetrics} from "./overview-metrics.tsx";
+
 const byId = (id) => document.getElementById(id);
 const root = byId("main");
 const side = byId("inspector");
@@ -182,8 +185,7 @@ function render() {
   byId("global-search").placeholder = tr("Search keys, services, files","搜尋鍵、服務、檔案");
   byId("workspace").options[0].textContent = tr("Demo project","範例專案");
   if (byId("workspace").options.length > 1) byId("workspace").options[1].textContent = tr("Local workspace","本機工作區");
-  byId("navigation").replaceChildren(...pages.map(([id,en,zh]) =>
-    button(tr(en,zh), () => go(id), {"aria-current":S.view===id ? "page":"false"})));
+  renderNavigation(byId("navigation"), {pages, language:S.language, current:S.view, onNavigate:go});
   const page = pages.find(([name]) => name === S.view);
   const id = S.scan?.scenario_id;
   root.replaceChildren(element("div",{class:"hero"},element("div",{},element("h1",{},tr(page[1],page[2])),
@@ -202,11 +204,7 @@ function overviewMetrics() {
 }
 function overview() {
   if (!S.scan) return root.append(empty(tr("Select a workspace to analyze.","請選擇要分析的工作區。")));
-  root.append(element("div",{class:"grid"},overviewMetrics().map(([caption,count,target]) => {
-    const tile = button("", () => go(target), {class:"metric"});
-    tile.append(element("span",{},caption), element("strong",{},String(count)));
-    return tile;
-  })));
+  root.append(renderOverviewMetrics({entries:overviewMetrics(), onNavigate:go}));
   const rows = S.scan.findings.slice(0,8).map((finding) => findingRow(finding));
   const pipeline = S.graph.edges.slice(0,5).map((edge) => [button(label(edge.from), () => showEdge(edge)),label(edge.to),edge.kind]);
   root.append(element("div",{class:"columns"},

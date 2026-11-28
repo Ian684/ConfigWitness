@@ -19,4 +19,6 @@
 - Resolve literal Pydantic scalar unions with `None` and keep unmodeled explicit environment overrides inconclusive.
 - Align 64-bit JSON Schema bounds with Rust and preserve large integers in Studio domain inputs, witnesses and JSON report downloads.
 - Retain signed decimal Python constants and digit separators in defaults and Pydantic bounds.
+- Use Axum for the loopback Studio API with bounded HTTP/1 requests.
+- Build and embed Studio with Vite. Navigation and overview metrics use typed React components.
 - Verified development binaries on Windows x64, Ubuntu x64, and macOS ARM64. Full V1 acceptance remains open.

@@ -16,7 +16,7 @@ import time
 import zipfile
 from urllib.parse import unquote, urlsplit
 
-from package_dev import DEVELOPER_ASSETS, QUICKSTART_DOCS, QUICKSTART_FIXTURE
+from package_dev import DEVELOPER_ASSETS, QUICKSTART_DOCS, QUICKSTART_FIXTURE, STUDIO_NOTICES
 
 
 def read_members(archive, executable, asset_names):
@@ -75,9 +75,11 @@ def main():
     if args.verify_sdk:
         asset_names += DEVELOPER_ASSETS
     if args.verify_docs:
-        asset_names += QUICKSTART_DOCS
+        asset_names += (*QUICKSTART_DOCS, STUDIO_NOTICES)
     content, assets = read_members(archive, executable, asset_names)
     links = verify_doc_links(archive, {name: assets[name] for name in QUICKSTART_DOCS}) if args.verify_docs else None
+    if args.verify_docs:
+        assert b"## react-dom" in assets[STUDIO_NOTICES] and b"MIT License" in assets[STUDIO_NOTICES]
     with tempfile.TemporaryDirectory(prefix="configwitness-archive-smoke-") as directory:
         binary = Path(directory) / executable
         binary.write_bytes(content)

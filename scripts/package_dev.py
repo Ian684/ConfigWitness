@@ -24,6 +24,7 @@ DEVELOPER_ASSETS = (
 QUICKSTART_DOCS = (
     "README.md", "docs/quickstart-zh-TW.md", "docs/semantics/SUPPORT.md",
 )
+STUDIO_NOTICES = "apps/studio/generated/studio.bundle.licenses.md"
 QUICKSTART_REFERENCES = (
     ".github/workflows/sarif-example.yml",
     "benchmarks/raw/compose-native-macos-20261128.json",
@@ -34,7 +35,7 @@ QUICKSTART_REFERENCES = (
 
 
 def make_archive(binary: Path, destination: Path, platform: str):
-    names = (*QUICKSTART_DOCS, *QUICKSTART_REFERENCES, "docs/demo.gif",
+    names = (*QUICKSTART_DOCS, *QUICKSTART_REFERENCES, STUDIO_NOTICES, "docs/demo.gif",
              "docs/demo.cast", "STATUS.md", "SECURITY.md", "CHANGELOG.md")
     filenames = [(name, ROOT / name) for name in (*names, *QUICKSTART_FIXTURE, *DEVELOPER_ASSETS)]
     files = [("configwitness.exe" if platform == "windows-x64" else "configwitness", binary), *filenames]

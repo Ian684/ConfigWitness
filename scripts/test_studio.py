@@ -111,7 +111,8 @@ def test_studio_session_guard_and_real_analysis():
         assert call("/api/v1/health", Origin="https://example.invalid")[0] == 403
         assert call("/api/v1/health", Host="example.invalid")[0] == 403
         assert call("/", authorized=False)[0] == 200
-        assert call("/studio.js", authorized=False)[0] == 200
+        status, script = call("/studio.js", authorized=False)
+        assert status == 200 and script == (ROOT / "apps/studio/generated/studio.bundle.js").read_bytes()
         local = job("analyses", {"workspace":"local"})["analysis_id"]
         demo = job("analyses", {"workspace":"demo"})["analysis_id"]
         root_endpoint = f"/api/v1/analyses/{local}"

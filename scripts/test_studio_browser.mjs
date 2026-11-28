@@ -148,6 +148,7 @@ try {
   const page = async (name) => {
     await click("#navigation button", name);
     await contains("h1", name);
+    await contains('#navigation button[aria-current="page"]', name);
   };
 
   await contains("#status", "Analysis complete");
@@ -334,7 +335,8 @@ try {
   await click("#main summary", "Support matrix");
   await contains("#support-matrix[open] pre", "Supported static semantics");
   await click("#main summary", "Security model");
-  await contains("#security-model[open] pre", "Studio binds loopback");
+  await contains("#security-model[open] pre", "binds loopback");
+  await contains("#security-model[open] pre", "requires a random session token");
   await click("#main button", "Clear session cache");
   await contains("dialog[open]", "Clear session cache?");
   assert.equal(await evaluate(() => document.activeElement.textContent), "Cancel");
@@ -413,6 +415,10 @@ try {
   assert.equal(demoPng.readUInt32BE(16), 1120);
   assert.equal(demoPng.readUInt32BE(20), 425 + 58 * Math.min(6, Number(demoFindings)));
   assert(demoPng.length > 4096);
+  assert.deepEqual(await evaluate(() => performance.getEntriesByType("resource")
+    .map((entry) => new URL(entry.name))
+    .filter((url) => (url.protocol === "http:" || url.protocol === "https:") && url.origin !== location.origin)
+    .map((url) => url.origin)), [], "Studio loads its resources from the loopback origin");
   console.log("Studio mobile reflow and keyboard controls passed.");
 } finally {
   cdp?.close();
