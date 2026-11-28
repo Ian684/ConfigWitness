@@ -103,6 +103,71 @@ def test_required_empty_vs_unset(compose):
     assert "fixture-required" in required_nonempty.stderr
 
 
+@pytest.mark.parametrize(
+    "expression,host,rendered,required,guards,diagnostic",
+    [
+        ("${CW_INPUT:-fallback}", None, "fallback", [], ["CW_INPUT"], None),
+        ("${CW_INPUT:+provided}", None, "", [], ["CW_INPUT"], None),
+        ("${CW_INPUT:-fallback}", "", "fallback", [], ["CW_INPUT"], None),
+        ("${CW_INPUT:-fallback}", "configured", "configured", [], ["CW_INPUT"], None),
+        ("${CW_INPUT}", None, "", ["CW_INPUT"], [], "proven_in_model"),
+        ("${CW_SWITCH:-${CW_INPUT}}", None, "", ["CW_INPUT"], ["CW_SWITCH"], "proven_in_model"),
+        ("${CW_INPUT:-fallback}/${CW_INPUT}", None, "fallback/", ["CW_INPUT"], [], "proven_in_model"),
+        ("${CW_INPUT}", None, "", ["CW_INPUT"], [], "inconclusive"),
+    ],
+    ids=["fallback", "alternative", "empty-fallback", "present-fallback",
+         "direct-unset", "nested-unset", "mixed-reference", "undeclared-host-input"],
+)
+def test_cw004_follows_required_compose_references(
+    compose, tmp_path, expression, host, rendered, required, guards, diagnostic
+):
+    configured = {} if host is None else {"CW_INPUT": host}
+    result = compose([spec({"VALUE": expression})], configured)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["services"]["api"]["environment"]["VALUE"] == rendered
+    assert ("CW_INPUT" in result.stderr) == bool(required)
+
+    host_values = {"CW_INPUT": host, "CW_SWITCH": None}
+    if diagnostic == "inconclusive":
+        del host_values["CW_INPUT"]
+        with_value = compose([spec({"VALUE": expression})], {"CW_INPUT": "configured"})
+        assert with_value.returncode == 0, with_value.stderr
+        assert json.loads(with_value.stdout)["services"]["api"]["environment"]["VALUE"] == "configured"
+    metadata = {"schema_version": "configwitness-environment/1", "bindings": [
+        {
+            "key": {"scope": "host_interpolation", "owner": "reference", "name": name},
+            "value": {"state": "missing"} if value is None else {
+                "state": "known", "value": {"type": "string", "value": value}
+            },
+        } for name, value in host_values.items()
+    ]}
+    scenario = {
+        "schema_version": "configwitness-scenario/1", "id": "reference", "platform": "linux",
+        "compose_files": ["compose-0.json"], "env_files": [], "profiles": [],
+        "environment_ref": "metadata.json", "versions": {"compose": "2.40.3"}, "assumptions": [],
+        "limits": {"files": 32, "bytes_per_file": 262144, "depth": 4}, "secret_policy": "symbolic",
+    }
+    (tmp_path / "metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
+    scenario_path = tmp_path / "scenario.json"
+    scenario_path.write_text(json.dumps(scenario), encoding="utf-8")
+    root = Path(__file__).resolve().parent.parent
+    executable = "configwitness.exe" if os.name == "nt" else "configwitness"
+    target = Path(os.environ.get("CARGO_TARGET_DIR", root / "target"))
+    binary = Path(os.environ.get("CW_TEST_BIN", target / "debug" / executable)).resolve(strict=True)
+    report = json.loads(subprocess.check_output(
+        [binary, "scan", tmp_path, "--scenario", scenario_path, "--format", "json", "--fail-on", "never"],
+        cwd=root, timeout=10,
+    ))
+    findings = [finding for finding in report["findings"] if finding["rule"] == "CW004"]
+    assert [finding["status"] for finding in findings] == ([diagnostic] if diagnostic else [])
+    for finding in findings:
+        assert any(key["name"] in required for key in finding["keys"])
+        assert finding["sources"][0]["path"] == "compose-0.json"
+    edges = [edge for edge in report["dependencies"] if edge["to"]["name"] == "VALUE"]
+    assert sorted(edge["from"]["name"] for edge in edges if edge["kind"] == "references") == required
+    assert sorted(edge["from"]["name"] for edge in edges if edge["kind"] == "guards") == guards
+
+
 def test_port_scope_and_separate_host_environment(compose):
     result = compose([spec({"PORT": "8080"}, ports=["9090:8080"])], {"HOST_ONLY": "synthetic"})
     assert result.returncode == 0, result.stderr

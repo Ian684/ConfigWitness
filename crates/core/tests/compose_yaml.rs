@@ -2,6 +2,29 @@ use configwitness_core::{ComposeYamlError, ConfigValue, RelativePath, Scalar, pa
 use std::collections::{BTreeMap, BTreeSet};
 
 #[test]
+fn compose_tracks_fallback_controls_and_their_active_inputs() {
+    let text = "services:\n  api:\n    environment:\n      ONLY: '${SOURCE:-${NESTED}}'\n      MIXED: '${SOURCE:-fallback}/${SOURCE}'\n";
+    let path = RelativePath::new("compose.yaml").unwrap();
+    let project = parse_compose_yaml(text, &path, &BTreeMap::new(), 4096).unwrap();
+    let bindings = &project.services["api"].environment;
+    assert_eq!(
+        bindings["ONLY"].host_references,
+        BTreeSet::from(["SOURCE".to_owned(), "NESTED".to_owned()])
+    );
+    assert_eq!(
+        bindings["ONLY"].host_guards,
+        BTreeSet::from(["SOURCE".to_owned()])
+    );
+    assert!(bindings["MIXED"].host_guards.is_empty());
+
+    let host = BTreeMap::from([("SOURCE".to_owned(), string("selected"))]);
+    let project = parse_compose_yaml(text, &path, &host, 4096).unwrap();
+    let only = &project.services["api"].environment["ONLY"];
+    assert_eq!(only.value, string("selected"));
+    assert_eq!(only.host_references, BTreeSet::from(["SOURCE".to_owned()]));
+}
+
+#[test]
 fn compose_container_environment_models_image_defaults_and_run_overrides() {
     use configwitness_core::{
         ComposeBinding, SourceSpan, UnknownReason, parse_dockerfile_env,
@@ -36,6 +59,7 @@ fn compose_container_environment_models_image_defaults_and_run_overrides() {
                 source: run_source.clone(),
                 shadowed: Vec::new(),
                 host_references: BTreeSet::new(),
+                host_guards: BTreeSet::new(),
             },
         ),
         (
@@ -45,6 +69,7 @@ fn compose_container_environment_models_image_defaults_and_run_overrides() {
                 source: run_source,
                 shadowed: Vec::new(),
                 host_references: BTreeSet::new(),
+                host_guards: BTreeSet::new(),
             },
         ),
     ]);

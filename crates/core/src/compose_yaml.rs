@@ -1,4 +1,4 @@
-use crate::compose::interpolate_with_lookup;
+use crate::compose::{ReferenceRole, interpolate_with_lookup};
 use crate::dotenv::{DotenvBinding, DotenvDocument, looks_sensitive, parse_compose_dotenv_lookup};
 use crate::{
     ComposeInterpolationError, ConfigValue, DockerEnv, RelativePath, Scalar, SourceSpan,
@@ -124,6 +124,7 @@ impl ComposeService {
                         source: binding.source,
                         shadowed: Vec::new(),
                         host_references: BTreeSet::new(),
+                        host_guards: BTreeSet::new(),
                     },
                 );
             }
@@ -221,6 +222,9 @@ pub struct ComposeBinding {
     pub source: SourceSpan,
     pub shadowed: Vec<SourceSpan>,
     pub host_references: BTreeSet<String>,
+    /// Host variables consulted only by fallback or alternative operators.
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    pub host_guards: BTreeSet<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -263,6 +267,7 @@ pub fn resolve_container_environment(
                     source: value.source.clone(),
                     shadowed: Vec::new(),
                     host_references: BTreeSet::new(),
+                    host_guards: BTreeSet::new(),
                 },
             )
         }));
@@ -673,9 +678,13 @@ impl Lower<'_> {
         {
             return Err(ComposeYamlError::Unsupported);
         }
-        let references = RefCell::new(BTreeSet::new());
-        let lookup = |key: &str| {
-            references.borrow_mut().insert(key.to_owned());
+        let references = RefCell::new(BTreeMap::new());
+        let lookup = |key: &str, role: ReferenceRole| {
+            references
+                .borrow_mut()
+                .entry(key.to_owned())
+                .and_modify(|current| *current = role.max(*current))
+                .or_insert(role);
             self.host.get(key)
         };
         let interpolated = match declaration {
@@ -702,11 +711,16 @@ impl Lower<'_> {
                 .checked_sub(text.len())
                 .ok_or(ComposeYamlError::Limit)?;
         }
+        let references = references.into_inner();
         let binding = ComposeBinding {
             value,
             source: self.source(span)?,
             shadowed: Vec::new(),
-            host_references: references.into_inner(),
+            host_references: references.keys().cloned().collect(),
+            host_guards: references
+                .into_iter()
+                .filter_map(|(name, role)| (role == ReferenceRole::Condition).then_some(name))
+                .collect(),
         };
         if bindings.insert(name.to_owned(), binding).is_some() {
             return Err(ComposeYamlError::DuplicateKey);

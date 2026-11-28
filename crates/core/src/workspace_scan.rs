@@ -649,10 +649,15 @@ impl Analysis<'_> {
                     )?;
                 }
                 for reference in &binding.host_references {
+                    let kind = if binding.host_guards.contains(reference) {
+                        DependencyKind::Guards
+                    } else {
+                        DependencyKind::References
+                    };
                     self.edge(
                         self.host_key(reference),
                         service_key.clone(),
-                        DependencyKind::References,
+                        kind,
                         binding.source.clone(),
                         true,
                     )?;

@@ -356,7 +356,7 @@ fn evaluate(raw: &str, stage: &Stage, remaining: usize) -> ConfigValue {
         }
     }
     let unknown = unavailable();
-    let lookup = |name: &str| {
+    let lookup = |name: &str, _| {
         if let Some(binding) = stage.environment.environment.get(name) {
             Some(&binding.value)
         } else if !stage.environment.base_environment_complete {

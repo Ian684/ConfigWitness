@@ -25,4 +25,6 @@ The Counterexample Lab accepts editable finite-domain JSON for demo and local se
 
 The CW002 differential suite passed ten cases against pinned Pydantic Settings on Windows. Eight supported cases cover type errors and inclusive bounds. Two unsupported behaviors produce an explicit coverage gap.
 
-Next local task: expand the CW001–CW010 rule fixture matrix and evaluate independent case families. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.
+CW004 now keeps Compose fallback and alternative inputs in the graph without reporting them as missing direct references. The pinned Compose suite passed 18 cases, including eight CW004 comparisons for absence, empty input, defaults, nested substitutions and undeclared input.
+
+Next local task: verify CW003 precedence and the remaining rule families against independent fixtures. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.

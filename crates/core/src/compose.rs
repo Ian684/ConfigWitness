@@ -11,6 +11,12 @@ pub enum ComposeInterpolationError {
 
 type Interpolation = Result<ConfigValue, ComposeInterpolationError>;
 
+#[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd)]
+pub(crate) enum ReferenceRole {
+    Condition,
+    Value,
+}
+
 /// Evaluate a Compose scalar against an explicitly complete host interpolation map.
 /// Omitted names are unset. Consumers with incomplete information can supply Unknown.
 pub fn interpolate_compose(
@@ -18,12 +24,12 @@ pub fn interpolate_compose(
     host: &BTreeMap<String, ConfigValue>,
     max_output_bytes: usize,
 ) -> Interpolation {
-    interpolate_with_lookup(text, &|name| host.get(name), max_output_bytes)
+    interpolate_with_lookup(text, &|name, _| host.get(name), max_output_bytes)
 }
 
 pub(crate) fn interpolate_with_lookup<'v>(
     text: &str,
-    lookup: &impl Fn(&str) -> Option<&'v ConfigValue>,
+    lookup: &impl Fn(&str, ReferenceRole) -> Option<&'v ConfigValue>,
     max_output_bytes: usize,
 ) -> Interpolation {
     const HARD_LIMIT: usize = 1024 * 1024;
@@ -35,7 +41,7 @@ pub(crate) fn interpolate_with_lookup<'v>(
 
 fn expand<'v>(
     mut text: &str,
-    lookup: &impl Fn(&str) -> Option<&'v ConfigValue>,
+    lookup: &impl Fn(&str, ReferenceRole) -> Option<&'v ConfigValue>,
     max: usize,
     depth: usize,
 ) -> Interpolation {
@@ -77,7 +83,7 @@ fn expand<'v>(
 
 fn evaluate<'v>(
     expression: &str,
-    lookup: &impl Fn(&str) -> Option<&'v ConfigValue>,
+    lookup: &impl Fn(&str, ReferenceRole) -> Option<&'v ConfigValue>,
     max: usize,
     depth: usize,
 ) -> Interpolation {
@@ -91,7 +97,12 @@ fn evaluate<'v>(
     {
         return Err(ComposeInterpolationError::Syntax);
     }
-    let current = match lookup(name) {
+    let role = if matches!(operation, Some(b'-' | b'+')) {
+        ReferenceRole::Condition
+    } else {
+        ReferenceRole::Value
+    };
+    let current = match lookup(name, role) {
         None | Some(ConfigValue::Missing {} | ConfigValue::Null {}) => None,
         Some(_) if looks_sensitive(name) => return Ok(ConfigValue::Redacted {}),
         Some(ConfigValue::Known {

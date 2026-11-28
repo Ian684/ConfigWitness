@@ -137,7 +137,7 @@ fn parse_dotenv(
                     Some(value) => value.clone(),
                 },
                 (Dialect::Compose { inherited, earlier }, Some(text)) => {
-                    let lookup = |name: &str| {
+                    let lookup = |name: &str, _| {
                         inherited(name)
                             .or_else(|| {
                                 previous.get(name).map(|idx| &document.bindings[*idx].value)
