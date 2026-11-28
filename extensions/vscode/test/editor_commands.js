@@ -185,10 +185,11 @@ async function answerNativeFile(label, value, key) {
   const id = await waitFor(async () => {
     return (await windows()).at(-1);
   }, `native X11 file dialog for ${label}`);
-  await xdo("windowfocus", id);
+  await xdo("windowactivate", "--sync", id);
   if (value) {
-    await xdo("key", "--clearmodifiers", "--delay", "180", "ctrl+l", "ctrl+a");
-    await xdo("type", "--clearmodifiers", "--", value);
+    await xdo("key", "--clearmodifiers", "slash");
+    await delay(250);
+    await xdo("type", "--clearmodifiers", "--", value.slice(1));
   }
   await xdo("key", "--clearmodifiers", key === "Enter" ? "Return" : "Escape");
   if (value) {
@@ -196,10 +197,15 @@ async function answerNativeFile(label, value, key) {
     await delay(350);
     if ((await windows()).includes(id)) await xdo("key", "--clearmodifiers", "Return");
   }
-  await waitFor(
-    async () => !(await windows()).includes(id),
-    `closing native X11 file dialog for ${label}`,
-  );
+  try {
+    await waitFor(async () => !(await windows()).includes(id), `closing native X11 file dialog for ${label}`);
+  } catch (error) {
+    if (process.env.RUNNER_TEMP) {
+      await runCommand("xwd", ["-silent", "-root", "-out", path.join(process.env.RUNNER_TEMP, "native-dialog.xwd")],
+        {timeout: 2500}).catch(() => {});
+    }
+    throw error;
+  }
 }
 
 module.exports = {runEditorCommands};

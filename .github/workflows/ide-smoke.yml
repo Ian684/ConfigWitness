@@ -1,6 +1,11 @@
 name: VS Code smoke
 on:
   workflow_dispatch:
+    inputs:
+      native_linux_dialogs:
+        description: Exercise real GTK dialogs and retain screenshots on failure
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -37,6 +42,7 @@ jobs:
           CW_EDITOR_VERSION: '1.148.0'
           CW_EDITOR_PLATFORM: ${{ matrix.platform }}
           CW_EDITOR_SHA256: ${{ matrix.sha256 }}
+          CW_IDE_NATIVE_LINUX: ${{ inputs.native_linux_dialogs }}
         shell: python
         run: |
           import hashlib
@@ -52,6 +58,7 @@ jobs:
 
           temp = Path(os.environ["RUNNER_TEMP"])
           host = platform.system()
+          native_linux = host == "Linux" and os.environ["CW_IDE_NATIVE_LINUX"] == "true"
           payload = temp / ("vscode.deb" if host == "Linux" else "vscode.zip")
           editor = temp / "vscode"
           editor.mkdir()
@@ -85,7 +92,8 @@ jobs:
               headless = []
               executable = "configwitness"
           else:
-              subprocess.check_call(["sudo", "apt-get", "-y", "install", str(payload), "xdotool"])
+              tools = ["xdotool", "x11-apps", "openbox"] if native_linux else []
+              subprocess.check_call(["sudo", "apt-get", "-y", "install", str(payload), *tools])
               code = Path("/usr/share/code/code")
               headless = ["xvfb-run", "-a"]
               executable = "configwitness"
@@ -93,14 +101,17 @@ jobs:
           with (temp / "ide-smoke.log").open("w", encoding="utf-8") as log:
               command = [*headless, sys.executable, "scripts/test_vscode.py", "--code", str(code), "--binary", str(binary)]
               result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=130)
-              if host == "Linux" and result.returncode == 0:
-                  result = subprocess.run([*command, "--native-linux-dialogs"], stdout=log,
-                                          stderr=subprocess.STDOUT, timeout=130)
+              if native_linux and result.returncode == 0:
+                  native = ["xvfb-run", "-a", "sh", "-c", 'openbox >/dev/null 2>&1 & exec "$@"',
+                            "cw-native", *command[2:], "--native-linux-dialogs"]
+                  result = subprocess.run(native, stdout=log, stderr=subprocess.STDOUT, timeout=130)
           print((temp / "ide-smoke.log").read_text(encoding="utf-8", errors="replace"))
           raise SystemExit(result.returncode)
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: vscode-smoke-${{ runner.os }}-${{ runner.arch }}
-          path: ${{ runner.temp }}/ide-smoke.log
+          path: |
+            ${{ runner.temp }}/ide-smoke.log
+            ${{ runner.temp }}/native-dialog.xwd
           if-no-files-found: ignore
