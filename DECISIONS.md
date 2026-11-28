@@ -169,3 +169,7 @@ Use React and TypeScript for migrated panels while keeping the session and analy
 ## ADR-035 · 2026-11-28 · Lay out directed graph edges with Dagre
 
 Bundle the pinned Dagre client layout with the offline Studio. Use a directed multigraph so parallel source edges can keep independent routing. Keep canvas zoom and pan and the keyboard-accessible evidence table. Dagre 3.1.3 and its pinned Graphlib release carry identical MIT license files. The package notice is included in the generated client notice and ships in the development archive. [Dagre documentation](https://github.com/dagrejs/dagre/wiki)
+
+## ADR-036 · 2026-11-29 · Use official, pinned VS Code packages for hosted tests
+
+Verify each editor archive against its Microsoft SHA-256 before using it in a disposable runner. Locate the macOS binary from the signed application's bundle metadata. Use the official Ubuntu Debian package so the editor's Chromium sandbox is configured by the vendor package. Keep the fixture and editor profile isolated and reuse the same extension smoke test as local Windows.

@@ -13,8 +13,8 @@ jobs:
             platform: win32-x64-archive
             sha256: 56ee0e1f9bd36c55c84bfc435971c9a95802a80197f7cc13c009bf686187abc7
           - os: ubuntu-24.04
-            platform: linux-x64
-            sha256: 7acdaf01a1d7a27c55828156ec3fdbe75b8e0809070fecd10de022c4982a0f16
+            platform: linux-deb-x64
+            sha256: da33c10565e17b83f93508a365222f31bba116ab5c9e7bef7f562783943fd513
           - os: macos-latest
             platform: darwin-arm64
             sha256: 5a6d11ecf8bed45860f81379bc55d1551e561c37076cb4ab8e2c562b3017e183
@@ -43,6 +43,7 @@ jobs:
           import os
           from pathlib import Path
           import platform
+          import plistlib
           import shutil
           import subprocess
           import sys
@@ -50,7 +51,8 @@ jobs:
           import zipfile
 
           temp = Path(os.environ["RUNNER_TEMP"])
-          payload = temp / "vscode-download"
+          host = platform.system()
+          payload = temp / ("vscode.deb" if host == "Linux" else "vscode.zip")
           editor = temp / "vscode"
           editor.mkdir()
           slug = os.environ["CW_EDITOR_PLATFORM"]
@@ -63,7 +65,6 @@ jobs:
           if digest != os.environ["CW_EDITOR_SHA256"]:
               raise SystemExit("The Microsoft editor archive SHA-256 differs from the pinned release")
           print(f"VS Code {version} {slug} archive SHA-256 {digest}", flush=True)
-          host = platform.system()
           if host == "Windows":
               with zipfile.ZipFile(payload) as archive:
                   archive.extractall(editor)
@@ -72,12 +73,20 @@ jobs:
               executable = "configwitness.exe"
           elif host == "Darwin":
               subprocess.check_call(["ditto", "-x", "-k", str(payload), str(editor)])
-              code = editor / "Visual Studio Code.app" / "Contents" / "MacOS" / "Electron"
+              bundles = []
+              for info in editor.rglob("*.app/Contents/Info.plist"):
+                  with info.open("rb") as stream:
+                      details = plistlib.load(stream)
+                  if details.get("CFBundleIdentifier") == "com.microsoft.VSCode":
+                      bundles.append(info.parent / "MacOS" / details["CFBundleExecutable"])
+              if len(bundles) != 1:
+                  raise SystemExit("Expected one Microsoft VS Code bundle")
+              code = bundles[0]
               headless = []
               executable = "configwitness"
           else:
-              subprocess.check_call(["tar", "-xzf", str(payload), "-C", str(editor), "--no-same-owner"])
-              code = editor / "VSCode-linux-x64" / "code"
+              subprocess.check_call(["sudo", "apt-get", "-y", "install", str(payload)])
+              code = Path("/usr/share/code/code")
               headless = ["xvfb-run", "-a"]
               executable = "configwitness"
           binary = Path(os.environ.get("CARGO_TARGET_DIR", "target")) / "debug" / executable
