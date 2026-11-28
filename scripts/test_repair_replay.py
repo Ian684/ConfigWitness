@@ -7,6 +7,58 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from test_studio import serve
+
+
+def verify_interfaces(binary, root, scan, diff, patch, canary):
+    rule = "cache-or-fallback"
+    allowed = [".env.example"]
+    selector = {"name": "CACHE_ENABLED", "scope": "service", "owner": "api"}
+    configured = ["--rules", root / "rules.json", "--domain", root / "domain.json"]
+    analysis_id = scan["analysis_id"]
+    matches = [value for value in scan["values"] if value["key"] == selector]
+    assert len(matches) == 1
+    with serve(binary, root, *configured) as (call, job):
+        studio_id = job("analyses", {"workspace": "local"})["analysis_id"]
+        route = f"/api/v1/analyses/{studio_id}"
+        status, body = call(route)
+        assert status == 200
+        studio_scan = json.loads(body)
+        assert studio_scan == scan, [key for key in scan if scan[key] != studio_scan.get(key)]
+        assert job("diff", {"base": "HEAD~1", "head": "HEAD"}) == diff
+        plan = job("repairs", {"rule_id": rule, "allowed": allowed})
+        assert plan["status"] == "verified" and plan["candidates"][0]["patch"] == patch
+        for export, marker in (("/reports", rule), ("/reports/html", rule), ("/reports/sarif", "CW006")):
+            status, body = call(route + export)
+            assert status == 200 and canary not in body and marker.encode("ascii") in body, export
+
+    messages = [
+        {"id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25",
+          "capabilities": {}, "clientInfo": {"name": "repair-acceptance", "version": "1"}}},
+        {"method": "notifications/initialized"},
+    ]
+    for index, (name, arguments) in enumerate((
+        ("scan_config", {"workspace": "local"}),
+        ("explain_key", selector),
+        ("get_findings", {}),
+        ("preview_repair", {"finding": rule, "allowed": allowed}),
+    ), 2):
+        messages.append({"id": index, "method": "tools/call", "params": {"name": name, "arguments": arguments}})
+    payload = "".join(json.dumps({"jsonrpc": "2.0", **message}) + "\n" for message in messages)
+    stdout = subprocess.check_output(
+        [binary, "mcp", "--root", root, *configured], input=payload.encode("ascii"), cwd=root, timeout=15,
+    )
+    assert canary not in stdout
+    responses = [json.loads(line) for line in stdout.splitlines()]
+    assert [reply["id"] for reply in responses] == [1, 2, 3, 4, 5]
+    assert responses[0]["result"]["protocolVersion"] == "2025-11-25"
+    summary, explanation, findings, plan = [reply["result"]["structuredContent"] for reply in responses[1:]]
+    assert summary["analysis_id"] == explanation["analysis_id"] == findings["analysis_id"] == analysis_id
+    assert explanation["matches"] == matches and findings["findings"] == scan["findings"]
+    assert plan["status"] == "verified" and plan["candidates"][0]["patch"] == patch
+    return {"analysis_id": analysis_id, "studio": ["scan", "git_diff", "repair_preview", "json", "html", "sarif"],
+            "mcp": ["scan", "scoped_explain", "findings", "repair_preview"]}
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -142,6 +194,9 @@ def run(binary, wsl_distro, capture=None):
             cwd=root,capture_output=True,
         )
         assert check_patch.returncode==0, check_patch.stderr
+        broken = cli("scan",".","--rules","rules.json","--format","json","--fail-on","never")
+        assert any(item["fingerprint"] == finding["fingerprint"] for item in broken["findings"])
+        interfaces = verify_interfaces(binary, root, broken, diff, candidate["patch"], canary.encode("ascii"))
         assert sample.read_bytes()==b"CACHE_ENABLED=0\nFALLBACK_ENABLED=0\n"
         if capture:
             capture(("configwitness", *repair_args), candidate["patch"])
@@ -177,7 +232,7 @@ def run(binary, wsl_distro, capture=None):
                   "repair_weight":candidate["cost"]["weight"],
                   "protected_rule":"protect-fallback","git_patch_check":True,
                   "workspace_preserved_in_preview":True,"backup_identical":True,
-                  "removed_finding_after_apply":True,"replay":replay}
+                  "removed_finding_after_apply":True,"interface_parity":interfaces,"replay":replay}
 
 
 if __name__=="__main__":

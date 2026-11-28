@@ -18,7 +18,7 @@ This ledger records local and hosted verification of the ConfigWitness 0.1.0 dev
 
 ## Product and engineering evidence
 
-The tested workflow connects source evidence, effective Git changes, verified counterexamples and repair. A selected scenario declares container-to-process links so identically named settings can remain independent. A single Rust core powers CLI, browser API, MCP and editor integration. The work in this session used one development agent and no external AI API.
+The tested workflow connects source evidence, effective Git changes, verified counterexamples and repair. [One guarded regression](../benchmarks/raw/repair-interface-parity-windows-wsl-20261128.json) produced identical evidence through the CLI, Studio and MCP checks. A selected scenario declares container-to-process links so identically named settings can remain independent. A single Rust core powers CLI, browser API, MCP and editor integration. The work in this session used one development agent and no external AI API.
 
 The README presents a 24.5-second capture from a single synthetic Git, CLI and Docker run. The [terminal recording](demo.cast) and [same-run receipt](../benchmarks/raw/repair-demo-recording-windows-wsl-20261128.json) are included. Local packages, checksums, an English quickstart and a Traditional Chinese guide are available. Public adoption is unmeasured.
 
