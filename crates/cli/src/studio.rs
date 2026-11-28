@@ -137,6 +137,19 @@ struct ScenarioDraft {
     image_metadata_ref: Option<RelativePath>,
 }
 
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct ScenarioDraftDocument {
+    schema_version: ScenarioDraftVersion,
+    draft: ScenarioDraft,
+}
+
+#[derive(Deserialize, Serialize)]
+enum ScenarioDraftVersion {
+    #[serde(rename = "configwitness-scenario-draft/1")]
+    V1,
+}
+
 impl ScenarioDraft {
     fn from_base(base: &Scenario) -> Self {
         Self {
@@ -402,6 +415,12 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
         },
         ("GET", "scenario-drafts/template") if studio.root.is_some() => {
             (200, json!(ScenarioDraft::from_base(&studio.scenario)))
+        }
+        ("POST", "scenario-drafts/document") if studio.root.is_some() => {
+            match serde_json::from_slice::<ScenarioDraftDocument>(&request.body) {
+                Ok(document) if valid_profiles(&document.draft.profiles) => (200, json!(document)),
+                _ => (400, json!({"error":"Invalid scenario draft document"})),
+            }
         }
         ("POST", "scenario-drafts") if studio.root.is_some() => {
             submit::<ScenarioDraft>(studio, &request.body, |studio, draft, stop| {

@@ -427,13 +427,30 @@ function coverage() {
 
 function scenarioDraft() {
   const title = tr("Scenario draft","情境草稿");
+  const version = "configwitness-scenario-draft/1";
   if (!S.scenarioDraft) {
-    return card(title, button(tr("Copy launch scenario","複製啟動情境"), async () => {
+    const file = input(tr("Import a scenario draft","匯入情境草稿"),"", "file");
+    file.accept = ".json,application/json";
+    file.addEventListener("change", async () => {
+      const selected = file.files[0];
+      if (!selected) return;
+      try {
+        if (selected.size > 4096) throw new Error();
+        const document = await api("scenario-drafts/document","POST",JSON.parse(await selected.text()));
+        S.scenarioDraft = document.draft;
+        status(tr("Draft loaded","已載入草稿"));
+        render();
+      } catch {
+        file.value = "";
+        status(tr("Invalid scenario draft. Select a Studio draft JSON file up to 4 KB.","情境草稿無效。請選擇 4 KB 以內的 Studio 草稿 JSON 檔。"), true);
+      }
+    });
+    return card(title, element("div",{class:"filters"},button(tr("Copy launch scenario","複製啟動情境"), async () => {
       try {
         S.scenarioDraft = await api("scenario-drafts/template");
         render();
       } catch (error) { status(error.message, true); }
-    }));
+    }), element("label",{class:"draft-field"},tr("Import a scenario draft","匯入情境草稿"),file)));
   }
   const draft = S.scenarioDraft;
   const fields = [
@@ -466,6 +483,12 @@ function scenarioDraft() {
         const report = await api("analyses/" + id);
         if (S.scenarioDraft === draft) S.draftResult = report;
       }), {class:"primary"}),
+      button(tr("Download draft","下載草稿"), async () => {
+        try {
+          const document = await api("scenario-drafts/document","POST",{schema_version:version,draft});
+          download("scenario-draft.json", JSON.stringify(document), "application/json");
+        } catch (error) { status(error.message, true); }
+      }),
       button(tr("Discard draft","捨棄草稿"), () => {
         S.scenarioDraft = null;
         S.draftResult = null;

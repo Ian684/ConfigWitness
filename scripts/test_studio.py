@@ -115,6 +115,12 @@ def test_studio_session_guard_and_real_analysis():
                    and item["value"]["value"]["value"] == "9090" for item in drafted["values"])
         assert call("/api/v1/scenario-drafts", "POST", {**draft, "root": "../"})[0] == 400
         assert call("/api/v1/scenario-drafts", "POST", {**draft, "env_files": ["../outside.env"]})[0] == 400
+        document = {"schema_version":"configwitness-scenario-draft/1", "draft":draft}
+        code, data = call("/api/v1/scenario-drafts/document", "POST", document)
+        assert code == 200
+        assert json.loads(data) == document
+        assert call("/api/v1/scenario-drafts/document", "POST", {**document, "schema_version":"unsupported"})[0] == 400
+        assert call("/api/v1/scenario-drafts/document", "POST", {**document, "draft":{**draft, "environment_ref":"../secret"}})[0] == 400
         assert json.loads(call(root_endpoint)[1]) == evaluated
         assert call("/api/v1/repairs/apply","POST",{})[0]==403
         assert json.loads(call("/api/v1/benchmarks")[1])["summary"]["scan_1000"]["count"] == 5

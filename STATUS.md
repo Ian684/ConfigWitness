@@ -17,4 +17,6 @@ The automated Edge smoke passed across all ten Studio views. It exercised an inv
 
 Studio scenario drafts can now copy the launch scenario and preview edits to profiles, Compose paths and environment or image metadata. The updated native gate passed 68 Rust tests on Windows and 69 on Ubuntu-D with Rust 1.100.0. Edge and the loopback tests passed. The tests also verify that equal scenario IDs do not carry launch runtime observations into a draft or profile override.
 
-Next local task: add reusable scenario files and comparison for draft scenarios. V1 release also requires a native macOS dry-run, broader independent rule fixtures and the remaining research gates. Publication approval remains open.
+Studio can download and reimport the editable draft as versioned JSON. The Edge round trip and API checks passed, including unknown version and out-of-workspace path rejection.
+
+Next local task: compare saved drafts and add finite-domain authoring. V1 release also requires a native macOS dry-run, broader independent rule fixtures and the remaining research gates. Publication approval remains open.

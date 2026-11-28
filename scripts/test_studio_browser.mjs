@@ -187,6 +187,22 @@ try {
   await contains("#main", "Draft result");
   await contains("#main", "review-draft");
   assert(!(await evaluate(() => document.querySelector(".hero").textContent.includes("review-draft"))));
+  await cdp.command("Browser.setDownloadBehavior", {behavior:"allow", downloadPath:scratch});
+  await click("#main button", "Download draft");
+  const draftPath = join(scratch, "scenario-draft.json");
+  const downloaded = await waitFor(async () => {
+    try { return JSON.parse(await readFile(draftPath, "utf8")); }
+    catch (error) { if (error.code !== "ENOENT") throw error; }
+  }, "scenario draft download");
+  assert.equal(downloaded.schema_version, "configwitness-scenario-draft/1");
+  assert.equal(downloaded.draft.id, "review-draft");
+  await click("#main button", "Discard draft");
+  const {root: draftDocument} = await cdp.command("DOM.getDocument");
+  const {nodeId: draftInput} = await cdp.command("DOM.querySelector", {
+    nodeId:draftDocument.nodeId, selector:'input[aria-label="Import a scenario draft"]'
+  });
+  await cdp.command("DOM.setFileInputFiles", {nodeId:draftInput, files:[draftPath]});
+  await waitFor(() => evaluate(() => document.querySelector('input[aria-label="Scenario ID"]')?.value === "review-draft"), "restored draft");
   await page("Benchmark & Replay");
   await contains("#main", "No replay receipt in this session.");
   const evidence = JSON.parse(await readFile(join(root, "benchmarks", "raw", "repair-replay-windows-wsl-20261128.json"), "utf8"));

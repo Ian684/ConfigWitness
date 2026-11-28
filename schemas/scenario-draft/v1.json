@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ConfigWitness Studio Scenario Draft v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "draft"],
+  "properties": {
+    "schema_version": {"const": "configwitness-scenario-draft/1"},
+    "draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "profiles", "compose_files", "env_files"],
+      "properties": {
+        "id": {"type": "string"},
+        "profiles": {
+          "type": "array",
+          "maxItems": 24,
+          "items": {"type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_.*-]+(?![\\s\\S])"}
+        },
+        "compose_files": {"type": "array", "items": {"$ref": "urn:configwitness:scenario:1#/$defs/relativePath"}},
+        "env_files": {"type": "array", "items": {"$ref": "urn:configwitness:scenario:1#/$defs/relativePath"}},
+        "environment_ref": {"$ref": "#/$defs/pathOrNull"},
+        "image_metadata_ref": {"$ref": "#/$defs/pathOrNull"}
+      }
+    }
+  },
+  "$defs": {
+    "pathOrNull": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "urn:configwitness:scenario:1#/$defs/relativePath"}
+      ]
+    }
+  }
+}

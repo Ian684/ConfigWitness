@@ -6,6 +6,7 @@ import subprocess
 import sys
 
 from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
 
 
 def read(relative):
@@ -15,6 +16,11 @@ def read(relative):
 ROOT = Path(__file__).resolve().parent.parent
 cir = read("fixtures/demo/cir.json")
 scenario = read("fixtures/demo/scenario.json")
+draft = {
+    "schema_version": "configwitness-scenario-draft/1",
+    "draft": {"id": "testing", "profiles": ["debug"], "compose_files": ["compose.yaml"],
+              "env_files": ["declared.env"], "environment_ref": "scenario-environment.json"},
+}
 unsafe_definitions = copy.deepcopy(cir["definitions"])
 unsafe_definitions[1]["value"]["value"] = "unique-test-secret-7104"
 checks = [
@@ -28,6 +34,12 @@ checks = [
         ("compose_files", ["intermediate/NuL.txt"]),
         ("compose_files", ["config/a. /bad.yml"]),
         ("limits", {"depth": 0, "files": 1, "bytes_per_file": 1}),
+    ]),
+    ("scenario-draft", draft, [
+        ("schema_version", "configwitness-scenario-draft/99"),
+        ("draft", {**draft["draft"], "env_files": ["../outside.env"]}),
+        ("draft", {**draft["draft"], "profiles": ["debug\n"]}),
+        ("draft", {**draft["draft"], "root": "../outside"}),
     ]),
     ("rules", read("fixtures/demo/witness.rules.json"), [
         ("schema_version", "configwitness-rules/99"),
@@ -48,10 +60,13 @@ checks = [
         ("expected", ["same","same"]),
     ]),
 ]
+scenario_registry = Registry().with_resource(
+    "urn:configwitness:scenario:1", Resource.from_contents(read("schemas/scenario/v1.json"))
+)
 for schema_kind, valid, malformed in checks:
     schema = read(f"schemas/{schema_kind}/v1.json")
     Draft202012Validator.check_schema(schema)
-    validator = Draft202012Validator(schema)
+    validator = Draft202012Validator(schema, registry=scenario_registry)
     validator.validate(valid)
     for key, bad in malformed:
         document = copy.deepcopy(valid)
