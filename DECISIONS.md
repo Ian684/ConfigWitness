@@ -161,3 +161,7 @@ For literal unions of a supported scalar with `None`, apply the same environment
 ## ADR-033 · 2026-11-28 · Keep integer wire values exact in Studio
 
 The v1 schemas use decimal representations of the exact Rust i64 and u64 endpoints. In Studio, source-aware JSON parsing converts large integer tokens to BigInt, and JSON serialization emits the same integer token for the Rust API. A browser without exact JSON support reports the limit when it encounters such an integer. Report downloads use the server's JSON bytes. [ECMAScript JSON specification](https://tc39.es/ecma262/multipage/structured-data.html#sec-json-object)
+
+## ADR-034 · 2026-11-28 · Migrate Studio panels through typed view boundaries
+
+Use React and TypeScript for migrated panels while keeping the session and analysis requests shared during the transition. Commit updated props before a panel is attached and unmount analysis panels when the view or analysis leaves. Pass source evidence to the shared inspector through selection callbacks. Use the lossless JSON formatter in migrated value displays.

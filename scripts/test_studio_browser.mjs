@@ -203,6 +203,22 @@ try {
   await page("Overview");
   await contains("#main", "Scanned files");
   await page("Config Explorer");
+  await accessible("combobox", "Scope");
+  await accessible("combobox", "Value state");
+  await field("#config-scope", "host_interpolation");
+  await waitFor(() => evaluate(() => {
+    const rows = [...document.querySelectorAll("#main tbody tr")];
+    return rows.length && rows.every((row) => row.cells[1].textContent.startsWith("host_interpolation:"))
+      && document.activeElement.id === "config-scope";
+  }), "scope filter rows and focus");
+  await field("#config-value-state", "known");
+  await waitFor(() => evaluate(() => {
+    const rows = [...document.querySelectorAll("#main tbody tr")];
+    return rows.length && rows.every((row) => row.cells[2].textContent === "known")
+      && document.activeElement.id === "config-value-state";
+  }), "value state filter rows and focus");
+  await field("#config-scope", "");
+  await field("#config-value-state", "");
   await field("#global-search", "HOST_PORT", "input");
   await click("#main button", "HOST_PORT");
   await contains("#inspector", ".env.example:");
@@ -218,6 +234,11 @@ try {
   await contains("#inspector", "nested/keep.toml");
   assert(!(await evaluate(() => document.querySelector("#source-files").textContent.includes("omit.toml"))));
   await click("#main button", "Clear file filter");
+  assert(await evaluate(() => document.activeElement.matches("#source-files > summary")
+    && document.querySelector("#inspector").hidden));
+  await field("#global-search", "upper_limit", "input");
+  await contains("#main tbody", "9223372036854775807");
+  await field("#global-search", "HOST_PORT", "input");
   await page("Dependency Graph");
   await click("#main button", "host_interpolation:workspace HOST_PORT");
   await contains("#inspector", "Dependency evidence");

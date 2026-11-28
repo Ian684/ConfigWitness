@@ -19,6 +19,8 @@ The latest [local Windows archive](benchmarks/raw/archive-quickstart-docs-window
 
 The dependency notice draft under `dist/notice-review-verified-20261128` maps 126 Rust dependencies to 83 distinct original license and notice files and includes the generated Studio license text. Two runs produced identical indexes, and all referenced Rust file digests were verified. The project license and final notice review remain pending.
 
+Config Explorer now uses React and TypeScript for scoped settings, state filters and the source file tree. Windows Edge verified selected-file evidence and redaction, filter focus, mobile reflow and exact rendering of the maximum signed 64-bit integer. The complete Windows workspace gate and all four Studio API tests passed. The source evidence inspector still uses its shared DOM renderer.
+
 ## Verified evidence history
 
 Last verified acceptance slice: CW-P6-01 synthetic repair and runtime replay. A throwaway Git repository produced a new CW006, the verified witness and patch both had cost 2, Git validated the patch, the preview preserved the workspace, and apply preserved an identical backup. Docker Engine 29.1.3 independently reproduced the failure and accepted the repaired case. See `benchmarks/raw/repair-replay-windows-wsl-20261128.json`.

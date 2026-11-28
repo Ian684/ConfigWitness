@@ -4,6 +4,7 @@
 import {renderNavigation} from "./navigation.tsx";
 import {clearOverviewMetrics, renderOverviewMetrics} from "./overview-metrics.tsx";
 import {clearFindingsPanel, renderFindingsPanel} from "./findings-panel.tsx";
+import {clearConfigExplorer, renderConfigExplorer} from "./config-explorer.tsx";
 import {parseExactJson, stringifyWireJson} from "./wire-json.ts";
 
 const byId = (id) => document.getElementById(id);
@@ -145,6 +146,8 @@ async function analyze(profiles) {
   if (target!==S.target) {
     S.witness=null;
     S.repair=null;
+    S.scope="";
+    S.type="";
   }
   S.target = target;
   S.scan = null;
@@ -172,6 +175,7 @@ function go(view) {
 function render() {
   if (S.view !== "overview" || !S.scan) clearOverviewMetrics();
   if (S.view !== "findings" || !S.scan) clearFindingsPanel();
+  if (S.view !== "config" || !S.scan) clearConfigExplorer();
   document.documentElement.lang = S.language === "zh" ? "zh-Hant" : "en";
   byId("workspace-label").textContent = tr("Workspace","工作區");
   byId("analyze").textContent = tr("Analyze","分析");
@@ -207,63 +211,25 @@ function overview() {
 }
 function config() {
   if (!S.scan) return root.append(empty(tr("Analyze a workspace first.","請先分析工作區。")));
-  const scopes = [...new Set(S.scan.values.map(({key}) => key.scope))].sort();
-  const scope = select(tr("Scope","範圍"),S.scope,[["",tr("All scopes","所有範圍")],...scopes.map((name)=>[name,name])],(name)=>{ S.scope=name;render(); });
-  const valueStates = [...new Set(S.scan.values.map(({value})=>value.state))].sort();
-  const filter = select(tr("Value state","設定狀態"),S.type,[["",tr("All value states","所有設定狀態")],...valueStates.map((name)=>[name,name])],(name)=>{S.type=name;render();});
-  const query = S.query.toLowerCase().trim();
-  const filtered = S.scan.values.filter(({key,value,candidates}) =>
-    (!S.scope || key.scope===S.scope) && (!S.type || value.state===S.type) &&
-    (!S.filePath || candidates.some(({definition}) => definition.source.path === S.filePath)) &&
-    (!query || [label(key),...candidates.map(({definition})=>definition.source.path)].join(" ").toLowerCase().includes(query)));
-  const rows = filtered.slice(0,300).map((record) => [
-    button(record.key.name, () => showValue(record)), record.key.scope + ":" + record.key.owner,
-    badge(record.value.state), valueText(record.value), source((S.filePath
-      ? record.candidates.find(({definition}) => definition.source.path === S.filePath)
-      : record.candidates[0])?.definition.source)
-  ]);
-  const clear = S.filePath ? button(tr("Clear file filter", "清除檔案篩選"), () => {
-    S.filePath = "";
-    side.hidden = true;
-    render();
-    root.querySelector("#source-files > summary")?.focus();
-  }) : null;
-  root.append(element("div",{class:"filters"},scope,filter,clear), sourceFiles(S.scan.files), card(tr("Scoped settings","設定清單"),
-    rows.length ? table(["Key","Scope","State","Value","Source"],rows) : empty(tr("No matching settings.","找不到符合條件的設定。")),
-    filtered.length>rows.length ? muted(tr("Showing the first 300 settings.","顯示前 300 筆設定。")) : null));
-}
-
-function sourceFiles(files) {
-  const tree = {folders: new Map(), files: []};
-  for (const file of files) {
-    const parts = file.path.split("/");
-    const name = parts.pop();
-    let node = tree;
-    for (const folder of parts) {
-      if (!node.folders.has(folder)) node.folders.set(folder, {folders: new Map(), files: []});
-      node = node.folders.get(folder);
-    }
-    node.files.push([name, file]);
-  }
-
-  function branch(node, path) {
-    return element("ul", {class:"file-tree"},
-      node.files.map(([name, file]) => element("li", {}, button(name, () => {
-        S.filePath = file.path;
-        render();
-        showFileEvidence(file);
-        root.querySelector('#source-files [aria-pressed="true"]')?.focus();
-      }, {"aria-pressed": String(file.path === S.filePath)}))),
-      Array.from(node.folders, ([name, child]) => {
-        const directory = path + name + "/";
-        return element("li", {}, element("details", S.filePath.startsWith(directory) ? {open:""} : {},
-          element("summary", {}, name), branch(child, directory)));
-      }));
-  }
-
-  return element("details", S.filePath ? {id:"source-files", class:"card", open:""} : {id:"source-files", class:"card"},
-    element("summary", {}, tr("Source files", "來源檔案")),
-    files.length ? branch(tree, "") : muted(tr("No source files in this scan.", "這次掃描沒有來源檔案。")));
+  root.append(renderConfigExplorer({
+    values: S.scan.values, files: S.scan.files, language: S.language,
+    query: S.query, scope: S.scope, valueState: S.type, filePath: S.filePath,
+    onScope: (scope) => { S.scope = scope; render(); byId("config-scope").focus(); },
+    onValueState: (state) => { S.type = state; render(); byId("config-value-state").focus(); },
+    onFile: (file) => {
+      S.filePath = file.path;
+      render();
+      showFileEvidence(file);
+      root.querySelector('#source-files [aria-pressed="true"]')?.focus();
+    },
+    onClearFile: () => {
+      S.filePath = "";
+      side.hidden = true;
+      render();
+      root.querySelector("#source-files > summary")?.focus();
+    },
+    onSetting: showValue,
+  }));
 }
 
 function showFileEvidence(file) {
