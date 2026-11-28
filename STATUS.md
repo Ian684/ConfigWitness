@@ -73,4 +73,6 @@ CW-P10-11 ran `benchmarks/scripts/repair_baseline.py` with the native Windows CL
 
 CW-P10-12 ran `benchmarks/scripts/control_input_robustness.py` against the native archives. Both Windows and Ubuntu-D exited 0 with 39 matching outcomes each. Invalid version, unknown field, wrong type, malformed UTF-8, an oversized valid document and 32 seeded truncations exited 2 with empty stdout. Valid scanning redacted the synthetic secret. Strict scanning retained a Compose issue and exited 3. The receipts record zero timeouts.
 
-Next local task: verify the current VSIX archive and expand independent conformance coverage. V1 release also requires a native macOS dry-run and publication approval.
+The current `dist/rechecked-20261128/configwitness-0.1.0-dev.vsix` was built with VSCE 4.1.1, installed into a fresh Windows VS Code 1.148.0 profile, and listed as `configwitness-dev.configwitness@0.1.0`. The installed extension code matched the source bytes. All editor workflows passed again using the installed package and the Windows CLI archive. All three hashes in the local `SHA256SUMS` matched their artifacts.
+
+Next local task: expand independent conformance coverage. V1 release also requires a native macOS dry-run and publication approval.

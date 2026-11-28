@@ -11,16 +11,19 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+SOURCE_EXTENSION = ROOT / "extensions" / "vscode"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--code", type=Path, required=True, help="VS Code executable")
     parser.add_argument("--binary", type=Path, required=True, help="Native ConfigWitness CLI")
+    parser.add_argument("--extension", type=Path, default=SOURCE_EXTENSION,
+                        help="Extension directory, including one installed from a VSIX")
     args = parser.parse_args()
     code = args.code.resolve(strict=True)
     binary = args.binary.resolve(strict=True)
-    extension = ROOT / "extensions" / "vscode"
+    extension = args.extension.resolve(strict=True)
 
     with tempfile.TemporaryDirectory(prefix="configwitness-vscode-") as directory:
         temporary = Path(directory)
@@ -56,7 +59,7 @@ def main():
             "--disable-extensions", "--disable-workspace-trust",
             "--skip-welcome", "--disable-telemetry", f"--user-data-dir={profile}",
             f"--extensions-dir={temporary / 'extensions'}", f"--extensionDevelopmentPath={extension}",
-            f"--extensionTestsPath={extension / 'test' / 'smoke.js'}", str(workspace),
+            f"--extensionTestsPath={SOURCE_EXTENSION / 'test' / 'smoke.js'}", str(workspace),
         ], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90,
             encoding="utf-8", errors="replace", check=False)
         messages = ("ConfigWitness save refresh passed.", "ConfigWitness editor commands passed.",
