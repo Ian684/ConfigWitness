@@ -7,6 +7,7 @@ const path = require("node:path");
 const {setTimeout: delay} = require("node:timers/promises");
 const {promisify} = require("node:util");
 const vscode = require("vscode");
+const runCommand = promisify(execFile);
 
 async function waitFor(read, description) {
   const deadline = Date.now() + 8000;
@@ -177,21 +178,26 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
 }
 
 async function answerNativeFile(label, value, key) {
-  const xdo = (...args) => promisify(execFile)("xdotool", args, {timeout: 2500});
+  const xdo = (...args) => runCommand("xdotool", args, {timeout: 2500});
   const title = label === "Save As" ? "^(Save As|Save File|Save)$" : `^(Open File|Open|Select File|${label})$`;
+  const windows = async () => (await xdo("search", "--onlyvisible", "--name", title)
+    .catch(() => ({stdout: ""}))).stdout.trim().split(/\s+/);
   const id = await waitFor(async () => {
-    const result = await xdo("search", "--onlyvisible", "--name", title).catch(() => null);
-    return result?.stdout.trim().split("\n").at(-1);
+    return (await windows()).at(-1);
   }, `native X11 file dialog for ${label}`);
   await xdo("windowfocus", id);
   if (value) {
-    await xdo("key", "--clearmodifiers", "ctrl+l");
+    await xdo("key", "--clearmodifiers", "--delay", "180", "ctrl+l", "ctrl+a");
     await xdo("type", "--clearmodifiers", "--", value);
   }
   await xdo("key", "--clearmodifiers", key === "Enter" ? "Return" : "Escape");
+  if (value) {
+    // GTK can leave the chooser open while resolving the typed location.
+    await delay(350);
+    if ((await windows()).includes(id)) await xdo("key", "--clearmodifiers", "Return");
+  }
   await waitFor(
-    async () => !(await xdo("search", "--onlyvisible", "--name", title)
-      .catch(() => ({stdout: ""}))).stdout.split("\n").includes(id),
+    async () => !(await windows()).includes(id),
     `closing native X11 file dialog for ${label}`,
   );
 }
