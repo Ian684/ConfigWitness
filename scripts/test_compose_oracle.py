@@ -76,11 +76,11 @@ def spec(environment, **other):
     return {"services": {"api": {"image": "synthetic:test", "environment": environment, **other}}}
 
 
-def scan_compose_fixture(directory, *, files=1, env_files=(), host_values=None, rules=None):
+def scan_compose_fixture(directory, *, files=1, env_files=(), profiles=(), host_values=None, rules=None):
     scenario = {
         "schema_version": "configwitness-scenario/1", "id": "reference", "platform": "linux",
         "compose_files": [f"compose-{index}.json" for index in range(files)],
-        "env_files": list(env_files), "profiles": [], "versions": {"compose": PINS["compose"]},
+        "env_files": list(env_files), "profiles": list(profiles), "versions": {"compose": PINS["compose"]},
         "assumptions": [], "secret_policy": "symbolic",
         "limits": {"files": 32, "bytes_per_file": 262144, "depth": 4},
     }
@@ -254,6 +254,28 @@ def test_selected_env_file_consumes_approved_input_without_a_coverage_gap(compos
         assert item["value"]["value"]["value"] == environment["DEPLOY_TRACK"]
         assert item["candidates"][0]["definition"]["source"]["path"] == name
     assert "synthetic-file-secret" not in json.dumps(report)
+
+
+def test_undisclosed_env_file_selection_keeps_explicit_service_values(compose, tmp_path):
+    layer = spec({"DEPLOY_MODE": "local"}, env_file=["base.env", "${CONFIG_SOURCE:-default.env}"])
+    files = {
+        "base.env": "DEPLOY_TRACK=common\n",
+        "default.env": "DEPLOY_TRACK=stable\n",
+        "alternate.env": "DEPLOY_TRACK=preview\n",
+    }
+    for host, expected in [({}, "stable"), ({"CONFIG_SOURCE": "alternate.env"}, "preview")]:
+        rendered = compose([layer], host, files)
+        assert rendered.returncode == 0, rendered.stderr
+        assert json.loads(rendered.stdout)["services"]["api"]["environment"]["DEPLOY_TRACK"] == expected
+
+    for declared, expected in [(None, None), ({}, None), ({"CONFIG_SOURCE": None}, "stable"),
+                               ({"CONFIG_SOURCE": "alternate.env"}, "preview")]:
+        report = scan_compose_fixture(tmp_path, env_files=files, host_values=declared)
+        values = {item["key"]["name"]: item["value"]["value"]["value"] for item in report["values"]
+                  if item["key"]["scope"] == "service"}
+        assert values == ({"DEPLOY_MODE": "local"} if expected is None
+                          else {"DEPLOY_MODE": "local", "DEPLOY_TRACK": expected})
+        assert any(issue["kind"] == "unsupported_source" for issue in report["issues"]) == (expected is None)
 
 
 @pytest.mark.parametrize(
@@ -593,16 +615,36 @@ def test_service_profiles_filter_the_default_project(compose):
 
 
 def test_secret_like_host_input_is_not_exposed_as_a_profile(compose, tmp_path):
-    for variable, expected_parse_issue in [("PUBLIC_PROFILE", False), ("AUTH_TOKEN", True)]:
+    for variable, redacted in [("PUBLIC_PROFILE", False), ("AUTH_TOKEN", True)]:
         layer = spec({"FEATURE": "enabled"}, profiles=["${" + variable + ":?fixture-profile}"])
         host = {variable: "synthetic-profile-canary"}
         reference = compose([layer], {**host, "COMPOSE_PROFILES": host[variable]})
         assert reference.returncode == 0, reference.stderr
         assert "api" in json.loads(reference.stdout)["services"]
         report = scan_compose_fixture(tmp_path, host_values=host)
-        assert any(issue["kind"] == "parse" for issue in report["issues"]) == expected_parse_issue
-        if expected_parse_issue:
+        assert bool(report["issues"]) == redacted
+        if redacted:
             assert "synthetic-profile-canary" not in json.dumps(report)
+
+
+def test_undisclosed_profile_selection_leaves_other_services_available(compose, tmp_path):
+    layer = spec({"DEPLOY_MODE": "local"})
+    layer["services"]["observer"] = {
+        "image": "synthetic:test",
+        "profiles": ["${PROFILE_CHOICE:-debug}"],
+        "environment": {"TRACE_MODE": "on"},
+    }
+    for host, enabled in [({}, True), ({"PROFILE_CHOICE": "release"}, False)]:
+        rendered = compose([layer], {**host, "COMPOSE_PROFILES": "debug"})
+        assert rendered.returncode == 0, rendered.stderr
+        assert ("observer" in json.loads(rendered.stdout)["services"]) == enabled
+
+    for declared, expected, incomplete in [(None, {"api"}, True), ({}, {"api"}, True),
+                                           ({"PROFILE_CHOICE": None}, {"api", "observer"}, False),
+                                           ({"PROFILE_CHOICE": "release"}, {"api"}, False)]:
+        report = scan_compose_fixture(tmp_path, profiles=["debug"], host_values=declared)
+        assert {item["key"]["owner"] for item in report["values"] if item["key"]["scope"] == "service"} == expected
+        assert any(issue["kind"] == "unsupported_source" for issue in report["issues"]) == incomplete
 
 
 def test_compose_dotenv_reference_fixture(compose):

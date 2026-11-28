@@ -673,7 +673,8 @@ impl Analysis<'_> {
         }
         for (name, service) in document.services {
             check_cancel(self.stop)?;
-            let enabled = service.enabled_by_profiles(&profiles);
+            let profile_unknown = service.coverage_gaps.contains(&"profiles");
+            let enabled = !profile_unknown && service.enabled_by_profiles(&profiles);
             for (setting, binding) in &service.environment {
                 for (reference, source) in &binding.validation_inputs {
                     if !enabled
@@ -690,11 +691,11 @@ impl Analysis<'_> {
                     }
                 }
             }
+            if profile_unknown || (enabled && !service.coverage_gaps.is_empty()) {
+                self.issue(&chosen[0], WorkspaceIssueKind::UnsupportedSource);
+            }
             if !enabled {
                 continue;
-            }
-            if !service.coverage_gaps.is_empty() {
-                self.issue(&chosen[0], WorkspaceIssueKind::UnsupportedSource);
             }
             let service_bindings = match service.resolve_environment(
                 compose_base.as_ref(),

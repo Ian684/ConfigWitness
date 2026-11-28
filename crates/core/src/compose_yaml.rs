@@ -2,7 +2,7 @@ use crate::compose::{ReferenceRole, interpolate_with_lookup};
 use crate::dotenv::{DotenvBinding, DotenvDocument, looks_sensitive, parse_compose_dotenv_lookup};
 use crate::{
     ComposeInterpolationError, ConfigValue, DockerEnv, RelativePath, Scalar, SourceSpan,
-    UnknownReason, interpolate_compose,
+    UnknownReason,
 };
 use saphyr_parser::{Event, Parser, ScalarStyle, ScanError, Span};
 use serde::Serialize;
@@ -26,12 +26,12 @@ pub enum ComposeYamlError {
     EnvFileInvalid(SourceSpan),
 }
 
-enum PortError {
+enum FieldError {
     Unavailable,
     Compose(ComposeYamlError),
 }
 
-impl From<ComposeYamlError> for PortError {
+impl From<ComposeYamlError> for FieldError {
     fn from(error: ComposeYamlError) -> Self {
         Self::Compose(error)
     }
@@ -79,7 +79,12 @@ impl ComposeService {
         let private = |name: &str| sensitive.contains(name) || looks_sensitive(name);
         let present =
             |value: &&ConfigValue| !matches!(value, ConfigValue::Missing {} | ConfigValue::Null {});
-        for declaration in &self.env_files {
+        // An unresolved file may change the final values supplied by any env file.
+        for declaration in self
+            .env_files
+            .iter()
+            .filter(|_| !self.coverage_gaps.contains(&"env_file"))
+        {
             let path = match base {
                 Some(base) => RelativePath::new(format!("{base}/{}", declaration.path))
                     .map_err(|_| ComposeYamlError::Unsupported)?,
@@ -547,10 +552,10 @@ fn lower_compose(
             ctx.ports(ports, &mut lowered)?;
         }
         if let Some(env_files) = service.get("env_file") {
-            merge_env_files(&mut lowered.env_files, ctx.env_files(env_files)?);
+            ctx.env_files(env_files, &mut lowered)?;
         }
         if let Some(profiles) = service.get("profiles") {
-            lowered.profiles = ctx.profiles(profiles)?;
+            ctx.profiles(profiles, &mut lowered)?;
         }
         for gap in ["build", "configs", "secrets"] {
             if service.contains_key(gap) {
@@ -790,17 +795,7 @@ impl Lower<'_> {
             return Err(ComposeYamlError::Unsupported);
         };
         let mut positions = BTreeMap::new();
-        for item in items {
-            let port = match self.port(item) {
-                Ok(port) => port,
-                Err(PortError::Unavailable) => {
-                    if !service.coverage_gaps.contains(&"ports") {
-                        service.coverage_gaps.push("ports");
-                    }
-                    continue;
-                }
-                Err(PortError::Compose(error)) => return Err(error),
-            };
+        for port in Self::available_fields(items, service, "ports", |item| self.port(item))? {
             let index = positions
                 .entry(port.identity())
                 .or_insert(service.ports.len());
@@ -813,7 +808,28 @@ impl Lower<'_> {
         Ok(())
     }
 
-    fn port(&self, item: &Node<'_>) -> Result<ComposePort, PortError> {
+    fn available_fields<T>(
+        items: &[Node<'_>],
+        service: &mut ComposeService,
+        field: &'static str,
+        parse: impl Fn(&Node<'_>) -> Result<T, FieldError>,
+    ) -> Result<Vec<T>, ComposeYamlError> {
+        let mut available = Vec::new();
+        for item in items {
+            match parse(item) {
+                Ok(value) => available.push(value),
+                Err(FieldError::Unavailable) => {
+                    if !service.coverage_gaps.contains(&field) {
+                        service.coverage_gaps.push(field);
+                    }
+                }
+                Err(FieldError::Compose(error)) => return Err(error),
+            }
+        }
+        Ok(available)
+    }
+
+    fn port(&self, item: &Node<'_>) -> Result<ComposePort, FieldError> {
         let source = self.source(item.span)?;
         if let Yaml::Map(map) = &item.value {
             if map.keys().any(|key| {
@@ -833,16 +849,16 @@ impl Lower<'_> {
             let mut fields = BTreeMap::new();
             let mut unavailable = false;
             for (key, node) in map {
-                match self.port_text(node) {
+                match self.field_text(node, 256) {
                     Ok(value) => {
                         fields.insert(key.as_ref(), value);
                     }
-                    Err(PortError::Unavailable) => unavailable = true,
+                    Err(FieldError::Unavailable) => unavailable = true,
                     Err(error) => return Err(error),
                 }
             }
             if unavailable {
-                return Err(PortError::Unavailable);
+                return Err(FieldError::Unavailable);
             }
             let mut field = |key: &str| fields.remove(key);
             let target = field("target").ok_or(ComposeYamlError::Unsupported)?;
@@ -866,7 +882,7 @@ impl Lower<'_> {
                 source,
             });
         }
-        let value = self.port_text(item)?;
+        let value = self.field_text(item, 256)?;
         let (binding, protocol) = value.split_once('/').unwrap_or((&value, "tcp"));
         let (host, published, target) = match binding.rsplit_once(':') {
             Some((binding, target)) => match binding.rsplit_once(':') {
@@ -893,12 +909,12 @@ impl Lower<'_> {
         })
     }
 
-    fn port_text(&self, node: &Node<'_>) -> Result<String, PortError> {
+    fn field_text(&self, node: &Node<'_>, max_bytes: usize) -> Result<String, FieldError> {
         let text = node.text()?.ok_or(ComposeYamlError::Unsupported)?;
         match interpolate_with_lookup(
             text,
             &|name, role, _| self.host_value(name, role),
-            self.limit.min(256),
+            self.limit.min(max_bytes),
         )
         .map_err(|error| self.interpolation_error(error, node.span))?
         {
@@ -911,7 +927,7 @@ impl Lower<'_> {
             | ConfigValue::Redacted {}
                 if self.partial_host =>
             {
-                Err(PortError::Unavailable)
+                Err(FieldError::Unavailable)
             }
             _ => Err(ComposeYamlError::Unsupported.into()),
         }
@@ -931,100 +947,89 @@ impl Lower<'_> {
         }
     }
 
-    fn env_files(&self, node: &Node<'_>) -> Result<Vec<ComposeEnvFile>, ComposeYamlError> {
+    fn env_files(
+        &self,
+        node: &Node<'_>,
+        service: &mut ComposeService,
+    ) -> Result<(), ComposeYamlError> {
         let items = match &node.value {
             Yaml::List(items) => items.as_slice(),
             Yaml::Scalar(..) => std::slice::from_ref(node),
             _ => return Err(ComposeYamlError::Unsupported),
         };
-        items
-            .iter()
-            .map(|item| {
-                let (path_node, required, raw) = if let Yaml::Map(map) = &item.value {
-                    if map
-                        .keys()
-                        .any(|key| !matches!(key.as_ref(), "path" | "required" | "format"))
+        let declarations = Self::available_fields(items, service, "env_file", |item| {
+            let (path_node, required, raw) = if let Yaml::Map(map) = &item.value {
+                if map
+                    .keys()
+                    .any(|key| !matches!(key.as_ref(), "path" | "required" | "format"))
+                {
+                    return Err(ComposeYamlError::Unsupported.into());
+                }
+                let required = match map.get("required").map(|node| &node.value) {
+                    None => true,
+                    Some(Yaml::Scalar(text, ScalarStyle::Plain))
+                        if text.eq_ignore_ascii_case("true") =>
                     {
-                        return Err(ComposeYamlError::Unsupported);
+                        true
                     }
-                    let required = match map.get("required").map(|node| &node.value) {
-                        None => true,
-                        Some(Yaml::Scalar(text, ScalarStyle::Plain))
-                            if text.eq_ignore_ascii_case("true") =>
-                        {
-                            true
-                        }
-                        Some(Yaml::Scalar(text, ScalarStyle::Plain))
-                            if text.eq_ignore_ascii_case("false") =>
-                        {
-                            false
-                        }
-                        _ => return Err(ComposeYamlError::Unsupported),
-                    };
-                    let raw = match map.get("format").map(Node::text).transpose()? {
-                        None => false,
-                        Some(Some("raw")) => true,
-                        _ => return Err(ComposeYamlError::Unsupported),
-                    };
-                    (
-                        map.get("path").ok_or(ComposeYamlError::Unsupported)?,
-                        required,
-                        raw,
-                    )
-                } else {
-                    (item, true, false)
+                    Some(Yaml::Scalar(text, ScalarStyle::Plain))
+                        if text.eq_ignore_ascii_case("false") =>
+                    {
+                        false
+                    }
+                    _ => return Err(ComposeYamlError::Unsupported.into()),
                 };
-                let text = path_node.text()?.ok_or(ComposeYamlError::Unsupported)?;
-                let value = interpolate_compose(text, self.host, self.limit.min(4096))
-                    .map_err(|error| self.interpolation_error(error, path_node.span))?;
-                let ConfigValue::Known {
-                    value: Scalar::String(text),
-                } = value
-                else {
-                    return Err(ComposeYamlError::Unsupported);
+                let raw = match map.get("format").map(Node::text).transpose()? {
+                    None => false,
+                    Some(Some("raw")) => true,
+                    _ => return Err(ComposeYamlError::Unsupported.into()),
                 };
-                let path = RelativePath::new(text.strip_prefix("./").unwrap_or(&text))
-                    .map_err(|_| ComposeYamlError::Unsupported)?;
-                Ok(ComposeEnvFile {
-                    path,
+                (
+                    map.get("path").ok_or(ComposeYamlError::Unsupported)?,
                     required,
                     raw,
-                    source: self.source(path_node.span)?,
-                })
+                )
+            } else {
+                (item, true, false)
+            };
+            let text = self.field_text(path_node, 4096)?;
+            let path = RelativePath::new(text.strip_prefix("./").unwrap_or(&text))
+                .map_err(|_| ComposeYamlError::Unsupported)?;
+            Ok(ComposeEnvFile {
+                path,
+                required,
+                raw,
+                source: self.source(path_node.span)?,
             })
-            .collect()
+        })?;
+        merge_env_files(&mut service.env_files, declarations);
+        Ok(())
     }
 
-    fn profiles(&self, node: &Node<'_>) -> Result<BTreeSet<String>, ComposeYamlError> {
+    fn profiles(
+        &self,
+        node: &Node<'_>,
+        service: &mut ComposeService,
+    ) -> Result<(), ComposeYamlError> {
         let Yaml::List(items) = &node.value else {
             return Err(ComposeYamlError::Unsupported);
         };
-        items
-            .iter()
-            .map(|item| {
-                let profile = item.text()?.ok_or(ComposeYamlError::Unsupported)?;
-                let value = interpolate_compose(profile, self.host, self.limit.min(256))
-                    .map_err(|error| self.interpolation_error(error, item.span))?;
-                let ConfigValue::Known {
-                    value: Scalar::String(profile),
-                } = value
-                else {
-                    return Err(ComposeYamlError::Unsupported);
-                };
-                let mut bytes = profile.bytes();
-                if profile.len() < 2
-                    || !bytes
-                        .next()
-                        .is_some_and(|byte| byte.is_ascii_alphanumeric())
-                    || !bytes.all(|byte| {
-                        byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.' | b'-')
-                    })
-                {
-                    return Err(ComposeYamlError::Unsupported);
-                }
-                Ok(profile)
-            })
-            .collect()
+        let profiles = Self::available_fields(items, service, "profiles", |item| {
+            let profile = self.field_text(item, 256)?;
+            let mut bytes = profile.bytes();
+            if profile.len() < 2
+                || !bytes
+                    .next()
+                    .is_some_and(|byte| byte.is_ascii_alphanumeric())
+                || !bytes
+                    .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.' | b'-'))
+            {
+                return Err(ComposeYamlError::Unsupported.into());
+            }
+            Ok(profile)
+        })?;
+        service.profiles.extend(profiles);
+        Ok(())
     }
 }
 
