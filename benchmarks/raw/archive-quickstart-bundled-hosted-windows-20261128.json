@@ -1,0 +1,133 @@
+{
+  "schema_version": "configwitness-archive-quickstart/1",
+  "timestamp_utc": "2026-11-28T13:00:43+00:00",
+  "source_commit": "12982532474363b548152437edcc91ba63c3f212",
+  "platform": {
+    "os": "Windows",
+    "release": "2025Server",
+    "architecture": "AMD64",
+    "processor": "Intel64 Family 6 Model 106 Stepping 6, GenuineIntel",
+    "logical_cpus": 4,
+    "physical_memory_bytes": 17179869184
+  },
+  "python": "3.12.10",
+  "network_interfaces": null,
+  "isolated_network_verified": false,
+  "scope": "Archive extraction through first source-backed diagnostic in the bundled fixture",
+  "summary": {
+    "count": 5,
+    "failed": 0,
+    "median_s": 0.17918859999997494,
+    "p95_nearest_rank_s": 0.18948939999995673,
+    "peak_rss_bytes": null
+  },
+  "goal_s": 60,
+  "passed": true,
+  "raw": [
+    {
+      "archive": "configwitness-0.1.0-dev-windows-x64.zip",
+      "sha256": "8bc6cffab9dd9680c3cd0e941bdccd9d90a19b0bd7ce434a1902f4fd51c9d156",
+      "binary_sha256": "7496c8fb3450f1063e669e57785309eadc40b4b8a49c723aebd60af517c8d5d1",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-windows)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.09956589999995913,
+        "doctor": 0.030629900000008092,
+        "demo": 0.01020979999998417,
+        "scan": 0.013627499999984138,
+        "explain": 0.012285300000030475,
+        "witness": 0.010349200000007386
+      },
+      "first_diagnostic_seconds": 0.18948939999995673,
+      "fixture": "bundled",
+      "repeat": 0,
+      "ok": true,
+      "elapsed_s": 0.18948939999995673,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-windows-x64.zip",
+      "sha256": "8bc6cffab9dd9680c3cd0e941bdccd9d90a19b0bd7ce434a1902f4fd51c9d156",
+      "binary_sha256": "7496c8fb3450f1063e669e57785309eadc40b4b8a49c723aebd60af517c8d5d1",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-windows)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.08609630000000834,
+        "doctor": 0.031236100000000988,
+        "demo": 0.010261399999990317,
+        "scan": 0.013318000000026586,
+        "explain": 0.012833599999964918,
+        "witness": 0.0103478999999993
+      },
+      "first_diagnostic_seconds": 0.17918859999997494,
+      "fixture": "bundled",
+      "repeat": 1,
+      "ok": true,
+      "elapsed_s": 0.17918859999997494,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-windows-x64.zip",
+      "sha256": "8bc6cffab9dd9680c3cd0e941bdccd9d90a19b0bd7ce434a1902f4fd51c9d156",
+      "binary_sha256": "7496c8fb3450f1063e669e57785309eadc40b4b8a49c723aebd60af517c8d5d1",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-windows)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.086309300000039,
+        "doctor": 0.030501199999946493,
+        "demo": 0.009638800000004721,
+        "scan": 0.012991300000010142,
+        "explain": 0.011727600000028815,
+        "witness": 0.009804300000041621
+      },
+      "first_diagnostic_seconds": 0.17266630000000305,
+      "fixture": "bundled",
+      "repeat": 2,
+      "ok": true,
+      "elapsed_s": 0.17266630000000305,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-windows-x64.zip",
+      "sha256": "8bc6cffab9dd9680c3cd0e941bdccd9d90a19b0bd7ce434a1902f4fd51c9d156",
+      "binary_sha256": "7496c8fb3450f1063e669e57785309eadc40b4b8a49c723aebd60af517c8d5d1",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-windows)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.08530080000002727,
+        "doctor": 0.034241599999973005,
+        "demo": 0.01063410000000431,
+        "scan": 0.01375830000000633,
+        "explain": 0.012489599999980783,
+        "witness": 0.010574399999995876
+      },
+      "first_diagnostic_seconds": 0.18055820000000722,
+      "fixture": "bundled",
+      "repeat": 3,
+      "ok": true,
+      "elapsed_s": 0.18055820000000722,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-windows-x64.zip",
+      "sha256": "8bc6cffab9dd9680c3cd0e941bdccd9d90a19b0bd7ce434a1902f4fd51c9d156",
+      "binary_sha256": "7496c8fb3450f1063e669e57785309eadc40b4b8a49c723aebd60af517c8d5d1",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-windows)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.08653329999998505,
+        "doctor": 0.030218300000001364,
+        "demo": 0.009662799999944127,
+        "scan": 0.01320370000001958,
+        "explain": 0.012212400000009893,
+        "witness": 0.010005100000000766
+      },
+      "first_diagnostic_seconds": 0.1733876000000123,
+      "fixture": "bundled",
+      "repeat": 4,
+      "ok": true,
+      "elapsed_s": 0.1733876000000123,
+      "peak_rss_bytes": null
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "properties": {
+        "coverageIssues": 39
+      },
+      "results": [
+        {
+          "kind": "open",
+          "level": "none",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/workspace/app.py"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Available evidence cannot establish whether the rule holds."
+          },
+          "partialFingerprints": {
+            "configwitness/v1": "1b7393d2292761e4f18cd71de9ee33f0b85eb7a717b64b0f1c8a796e00289168"
+          },
+          "properties": {
+            "diagnosticStatus": "inconclusive"
+          },
+          "ruleId": "CW001"
+        },
+        {
+          "kind": "review",
+          "level": "none",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/workspace/app.py"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Review this setting within the supported scan scope."
+          },
+          "partialFingerprints": {
+            "configwitness/v1": "7b24e0906c6b866470da2b6ea945f86f1a45ff749e270eaae4ecac0c9c982d13"
+          },
+          "properties": {
+            "diagnosticStatus": "candidate"
+          },
+          "ruleId": "CW003"
+        },
+        {
+          "kind": "review",
+          "level": "none",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/workspace/app.py"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Review this setting within the supported scan scope."
+          },
+          "partialFingerprints": {
+            "configwitness/v1": "7dc34a917cccbdea5197d2648c095424259a38e24ff61af103612ca392062582"
+          },
+          "properties": {
+            "diagnosticStatus": "candidate"
+          },
+          "ruleId": "CW003"
+        },
+        {
+          "kind": "fail",
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "fixtures/workspace/settings%20example.py"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Configuration violates the selected rule."
+          },
+          "partialFingerprints": {
+            "configwitness/v1": "8046cf2b9e8b25cf16069a072457f45f2102a121d81e45b0698a87f76b2551a4"
+          },
+          "properties": {
+            "diagnosticStatus": "proven_in_model"
+          },
+          "ruleId": "CW002"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "ConfigWitness",
+          "rules": [
+            {
+              "id": "CW001",
+              "shortDescription": {
+                "text": "Required setting"
+              }
+            },
+            {
+              "id": "CW002",
+              "shortDescription": {
+                "text": "Setting type or format"
+              }
+            },
+            {
+              "id": "CW003",
+              "shortDescription": {
+                "text": "Overridden setting"
+              }
+            }
+          ],
+          "version": "0.1.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

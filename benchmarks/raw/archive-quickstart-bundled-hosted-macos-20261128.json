@@ -1,0 +1,133 @@
+{
+  "schema_version": "configwitness-archive-quickstart/1",
+  "timestamp_utc": "2026-11-28T12:59:42+00:00",
+  "source_commit": "12982532474363b548152437edcc91ba63c3f212",
+  "platform": {
+    "os": "Darwin",
+    "release": "25.6.0",
+    "architecture": "arm64",
+    "processor": "arm",
+    "logical_cpus": 3,
+    "physical_memory_bytes": 7516192768
+  },
+  "python": "3.12.10",
+  "network_interfaces": null,
+  "isolated_network_verified": false,
+  "scope": "Archive extraction through first source-backed diagnostic in the bundled fixture",
+  "summary": {
+    "count": 5,
+    "failed": 0,
+    "median_s": 0.0708319579999852,
+    "p95_nearest_rank_s": 0.08750795800000333,
+    "peak_rss_bytes": null
+  },
+  "goal_s": 60,
+  "passed": true,
+  "raw": [
+    {
+      "archive": "configwitness-0.1.0-dev-macos-arm64.tar.gz",
+      "sha256": "ccf10da21bf32b04c01ddd99884c23a91a9684d6b625d152673cc1ffc976023c",
+      "binary_sha256": "0a6f061fd29a6d84f22871851e9bd5184c4176a26f50faf6db3ab883df336d7c",
+      "doctor": "ConfigWitness 0.1.0 (aarch64-macos)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.04714020799997343,
+        "doctor": 0.007075457999974333,
+        "demo": 0.005504583999993429,
+        "scan": 0.010520999999982905,
+        "explain": 0.006709624999984953,
+        "witness": 0.005462792000002992
+      },
+      "first_diagnostic_seconds": 0.0708319579999852,
+      "fixture": "bundled",
+      "repeat": 0,
+      "ok": true,
+      "elapsed_s": 0.0708319579999852,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-macos-arm64.tar.gz",
+      "sha256": "ccf10da21bf32b04c01ddd99884c23a91a9684d6b625d152673cc1ffc976023c",
+      "binary_sha256": "0a6f061fd29a6d84f22871851e9bd5184c4176a26f50faf6db3ab883df336d7c",
+      "doctor": "ConfigWitness 0.1.0 (aarch64-macos)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.04663987499998257,
+        "doctor": 0.00841333399995392,
+        "demo": 0.007584707999967577,
+        "scan": 0.009262166999974397,
+        "explain": 0.00655274999996891,
+        "witness": 0.005130084000029456
+      },
+      "first_diagnostic_seconds": 0.07232458300001099,
+      "fixture": "bundled",
+      "repeat": 1,
+      "ok": true,
+      "elapsed_s": 0.07232458300001099,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-macos-arm64.tar.gz",
+      "sha256": "ccf10da21bf32b04c01ddd99884c23a91a9684d6b625d152673cc1ffc976023c",
+      "binary_sha256": "0a6f061fd29a6d84f22871851e9bd5184c4176a26f50faf6db3ab883df336d7c",
+      "doctor": "ConfigWitness 0.1.0 (aarch64-macos)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.03988579200000686,
+        "doctor": 0.011088959000005616,
+        "demo": 0.004786750000050688,
+        "scan": 0.00656291699999656,
+        "explain": 0.005637750000005326,
+        "witness": 0.004421167000032256
+      },
+      "first_diagnostic_seconds": 0.06273129200002359,
+      "fixture": "bundled",
+      "repeat": 2,
+      "ok": true,
+      "elapsed_s": 0.06273129200002359,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-macos-arm64.tar.gz",
+      "sha256": "ccf10da21bf32b04c01ddd99884c23a91a9684d6b625d152673cc1ffc976023c",
+      "binary_sha256": "0a6f061fd29a6d84f22871851e9bd5184c4176a26f50faf6db3ab883df336d7c",
+      "doctor": "ConfigWitness 0.1.0 (aarch64-macos)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.03591983299997992,
+        "doctor": 0.0063672919999930855,
+        "demo": 0.008436875000029431,
+        "scan": 0.007852874999969117,
+        "explain": 0.006903082999997423,
+        "witness": 0.00523924999998826
+      },
+      "first_diagnostic_seconds": 0.058973541000000296,
+      "fixture": "bundled",
+      "repeat": 3,
+      "ok": true,
+      "elapsed_s": 0.058973541000000296,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-macos-arm64.tar.gz",
+      "sha256": "ccf10da21bf32b04c01ddd99884c23a91a9684d6b625d152673cc1ffc976023c",
+      "binary_sha256": "0a6f061fd29a6d84f22871851e9bd5184c4176a26f50faf6db3ab883df336d7c",
+      "doctor": "ConfigWitness 0.1.0 (aarch64-macos)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.05693050000002131,
+        "doctor": 0.012202624999986256,
+        "demo": 0.008083584000019073,
+        "scan": 0.009842708999997285,
+        "explain": 0.010283874999970521,
+        "witness": 0.007852207999974326
+      },
+      "first_diagnostic_seconds": 0.08750795800000333,
+      "fixture": "bundled",
+      "repeat": 4,
+      "ok": true,
+      "elapsed_s": 0.08750795800000333,
+      "peak_rss_bytes": null
+    }
+  ]
+}

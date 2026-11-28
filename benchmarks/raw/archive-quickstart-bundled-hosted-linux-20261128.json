@@ -1,0 +1,138 @@
+{
+  "schema_version": "configwitness-archive-quickstart/1",
+  "timestamp_utc": "2026-11-28T12:58:48+00:00",
+  "source_commit": "12982532474363b548152437edcc91ba63c3f212",
+  "platform": {
+    "os": "Linux",
+    "release": "7.0.0-1020-azure",
+    "architecture": "x86_64",
+    "processor": "x86_64",
+    "logical_cpus": 4,
+    "physical_memory_bytes": 16760311808
+  },
+  "python": "3.12.10",
+  "network_interfaces": [
+    "docker0",
+    "enP741s1",
+    "eth0",
+    "lo"
+  ],
+  "isolated_network_verified": false,
+  "scope": "Archive extraction through first source-backed diagnostic in the bundled fixture",
+  "summary": {
+    "count": 5,
+    "failed": 0,
+    "median_s": 0.08522384200000488,
+    "p95_nearest_rank_s": 0.08595724200006316,
+    "peak_rss_bytes": null
+  },
+  "goal_s": 60,
+  "passed": true,
+  "raw": [
+    {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "sha256": "addc64ca302ee6b46cbc7d3be97ad277d12cacfba1718e5c6e3e97208ad0caba",
+      "binary_sha256": "22a2a6db945c149e52bfaca8ba31caf9fa77c9e30014efb3dae5458b52da8a76",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-linux)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.08080115000007027,
+        "doctor": 0.0016663659999949232,
+        "demo": 0.0012605219999386463,
+        "scan": 0.001991336999935811,
+        "explain": 0.001813561999938429,
+        "witness": 0.001273135999895203
+      },
+      "first_diagnostic_seconds": 0.08595724200006316,
+      "fixture": "bundled",
+      "repeat": 0,
+      "ok": true,
+      "elapsed_s": 0.08595724200006316,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "sha256": "addc64ca302ee6b46cbc7d3be97ad277d12cacfba1718e5c6e3e97208ad0caba",
+      "binary_sha256": "22a2a6db945c149e52bfaca8ba31caf9fa77c9e30014efb3dae5458b52da8a76",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-linux)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.0803143140000202,
+        "doctor": 0.001690681000013683,
+        "demo": 0.001240595000012945,
+        "scan": 0.001917327999990448,
+        "explain": 0.0017699910000601449,
+        "witness": 0.0012183430000050066
+      },
+      "first_diagnostic_seconds": 0.08543238499999006,
+      "fixture": "bundled",
+      "repeat": 1,
+      "ok": true,
+      "elapsed_s": 0.08543238499999006,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "sha256": "addc64ca302ee6b46cbc7d3be97ad277d12cacfba1718e5c6e3e97208ad0caba",
+      "binary_sha256": "22a2a6db945c149e52bfaca8ba31caf9fa77c9e30014efb3dae5458b52da8a76",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-linux)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.08022993600002337,
+        "doctor": 0.001502988999959598,
+        "demo": 0.0012313370000356372,
+        "scan": 0.001889374999905158,
+        "explain": 0.001768126999991182,
+        "witness": 0.0012861600000633189
+      },
+      "first_diagnostic_seconds": 0.08517391899999893,
+      "fixture": "bundled",
+      "repeat": 2,
+      "ok": true,
+      "elapsed_s": 0.08517391899999893,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "sha256": "addc64ca302ee6b46cbc7d3be97ad277d12cacfba1718e5c6e3e97208ad0caba",
+      "binary_sha256": "22a2a6db945c149e52bfaca8ba31caf9fa77c9e30014efb3dae5458b52da8a76",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-linux)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.0801403069999651,
+        "doctor": 0.0016544830000384536,
+        "demo": 0.0012601409999888347,
+        "scan": 0.0018987729999935254,
+        "explain": 0.0018324079999274545,
+        "witness": 0.001251635000016904
+      },
+      "first_diagnostic_seconds": 0.08522384200000488,
+      "fixture": "bundled",
+      "repeat": 3,
+      "ok": true,
+      "elapsed_s": 0.08522384200000488,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "sha256": "addc64ca302ee6b46cbc7d3be97ad277d12cacfba1718e5c6e3e97208ad0caba",
+      "binary_sha256": "22a2a6db945c149e52bfaca8ba31caf9fa77c9e30014efb3dae5458b52da8a76",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-linux)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.08030494699994506,
+        "doctor": 0.0014823989999968035,
+        "demo": 0.0011767540000846566,
+        "scan": 0.0018567439999515045,
+        "explain": 0.001768769000022985,
+        "witness": 0.0011984760000132155
+      },
+      "first_diagnostic_seconds": 0.08508394000000408,
+      "fixture": "bundled",
+      "repeat": 4,
+      "ok": true,
+      "elapsed_s": 0.08508394000000408,
+      "peak_rss_bytes": null
+    }
+  ]
+}

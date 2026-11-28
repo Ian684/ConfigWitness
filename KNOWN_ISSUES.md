@@ -22,5 +22,5 @@
 - Custom finite domains in the Counterexample Lab use the versioned JSON model and the Studio API's 4 KB request limit. The editor currently has no structured field controls. Local witness search uses the resolved scenario values as its baseline. Repair preview separately reanalyzes each patch.
 - Repair apply covers one user-allowed plain sample dotenv literal. It compares bytes before replacement and serializes ConfigWitness writers. Editors and other filesystem writers can still race a CLI apply; the VS Code extension exposes preview only.
 - The VS Code Development Host smoke uses a copied fixture to exercise Problems, hover, definition, save refresh, Git diff, witness selection and read-only repair preview. It ran against the current installed VSIX and selects files through the editor's simple dialog. Native OS file pickers and hosted IDE checks remain open.
-- Hosted macOS verification covers ARM64. No macOS Intel archive or native Intel Mac receipt is recorded.
+- Hosted macOS packaging and offline-ready CLI quickstarts passed on ARM64 and Intel. Hosted Chrome smoke and native Compose differential coverage have receipts for ARM64. Intel browser and Docker runtime checks remain open.
 - Full E01–E10 evaluation and release publication approval remain open.
