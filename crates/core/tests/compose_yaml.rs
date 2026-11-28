@@ -313,7 +313,8 @@ fn compose_interpolates_each_document_before_merging_environment() {
             &host,
             4096
         ),
-        Err(ComposeYamlError::Interpolation(_))
+        Err(ComposeYamlError::RequiredHostInput { name, source })
+            if name == "REQUIRED" && source.path == base
     ));
     let base_yaml =
         "services: {api: {environment: {PORT: '8080', KEEP: 'yes'}, ports: ['9090:8080']}}";

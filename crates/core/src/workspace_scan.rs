@@ -1,13 +1,13 @@
 use crate::dockerfile::parse_dockerfile_env_selected;
 use crate::workspace::{Inventory, WorkspaceFile, check_cancel, inventory};
 use crate::{
-    ConfigValue, Definition, DependencyEdge, DependencyGraph, DependencyKind, EvidenceKind,
-    Finding, KeyId, LinkGuard, Platform, PrecedenceRules, PythonCast, PythonReadKind, RelativePath,
-    Resolution, Rule, RuleCode, RuleExpr, RuleValue, Scalar, ScalarType, ScanLimits, Scenario,
-    ScenarioVersion, ScopeKind, SecretPolicy, Severity, SourceSpan, StructuralFormat,
-    UnknownReason, WorkspaceError, WorkspaceFileKind, WorkspaceIssue, WorkspaceIssueKind,
-    evaluate_rules, parse_compose_dotenv, parse_compose_files, parse_python_env, parse_structure,
-    resolve_definitions,
+    ComposeYamlError, ConfigValue, Definition, DependencyEdge, DependencyGraph, DependencyKind,
+    DiagnosticStatus, EvidenceKind, Finding, KeyId, LinkGuard, Platform, PrecedenceRules,
+    PythonCast, PythonReadKind, RelativePath, Resolution, Rule, RuleCode, RuleExpr, RuleValue,
+    Scalar, ScalarType, ScanLimits, Scenario, ScenarioVersion, ScopeKind, SecretPolicy, Severity,
+    SourceSpan, StructuralFormat, UnknownReason, WorkspaceError, WorkspaceFileKind, WorkspaceIssue,
+    WorkspaceIssueKind, evaluate_rules, parse_compose_dotenv, parse_compose_files,
+    parse_python_env, parse_structure, resolve_definitions,
 };
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -221,6 +221,7 @@ pub(crate) fn scan_inventory_until(
         definitions: Vec::new(),
         rules: PrecedenceRules::new(),
         dependencies: Vec::new(),
+        findings: Vec::new(),
         rules_to_check: Vec::new(),
         processes: BTreeMap::new(),
         inputs: BTreeMap::new(),
@@ -296,13 +297,14 @@ pub(crate) fn scan_inventory_until(
         files: analysis.files.into_values().collect(),
         values,
         dependencies: analysis.dependencies,
-        findings: Vec::new(),
+        findings: analysis.findings,
         issues: analysis.issues,
         example_environment: example_environment.filter(|_| host.is_some()),
         checked_rules: Vec::new(),
     };
     check_cancel(stop)?;
-    output.findings = crate::workspace_findings::findings(&output)?;
+    let findings = crate::workspace_findings::findings(&output)?;
+    output.findings.extend(findings);
     check_cancel(stop)?;
     output.add_rules(&analysis.rules_to_check)?;
     check_cancel(stop)?;
@@ -315,6 +317,7 @@ struct Analysis<'a> {
     definitions: Vec<Definition>,
     rules: PrecedenceRules,
     dependencies: Vec<DependencyEdge>,
+    findings: Vec<Finding>,
     rules_to_check: Vec<Rule>,
     processes: BTreeMap<RelativePath, (String, SourceSpan)>,
     inputs: BTreeMap<KeyId, ConfigValue>,
@@ -568,9 +571,33 @@ impl Analysis<'_> {
         if layers.len() != chosen.len() {
             return Ok(());
         }
-        let Ok(document) = parse_compose_files(&layers, host, 1024 * 1024) else {
-            self.issue(&chosen[0], WorkspaceIssueKind::Parse);
-            return Ok(());
+        let document = match parse_compose_files(&layers, host, 1024 * 1024) {
+            Ok(document) => document,
+            Err(ComposeYamlError::RequiredHostInput { name, mut source }) => {
+                self.issue(&source.path, WorkspaceIssueKind::Parse);
+                source.revision.clone_from(&self.scenario.revision);
+                let (status, severity) = if host.contains_key(&name) {
+                    (DiagnosticStatus::ProvenInModel, Severity::Error)
+                } else {
+                    (DiagnosticStatus::Inconclusive, Severity::Note)
+                };
+                let key = self.host_key(&name);
+                if crate::rules::validate_key(&key).is_ok() {
+                    self.findings.push(Finding::new(
+                        RuleCode::CW004,
+                        "compose-required-input",
+                        status,
+                        severity,
+                        vec![key],
+                        vec![source],
+                    ));
+                }
+                return Ok(());
+            }
+            Err(_) => {
+                self.issue(&chosen[0], WorkspaceIssueKind::Parse);
+                return Ok(());
+            }
         };
         let profiles = self.scenario.profiles.iter().cloned().collect();
         let compose_base = chosen[0]

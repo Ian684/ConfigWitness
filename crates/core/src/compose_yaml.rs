@@ -21,6 +21,7 @@ pub enum ComposeYamlError {
     Unsupported,
     DuplicateKey,
     Interpolation(ComposeInterpolationError),
+    RequiredHostInput { name: String, source: SourceSpan },
     EnvFileUnavailable(RelativePath),
     EnvFileInvalid(SourceSpan),
 }
@@ -689,7 +690,7 @@ impl Lower<'_> {
         };
         let interpolated = match declaration {
             Some(text) => interpolate_with_lookup(text, &lookup, *remaining)
-                .map_err(ComposeYamlError::Interpolation)?,
+                .map_err(|error| self.interpolation_error(error, span))?,
             None => self
                 .host
                 .get(name)
@@ -815,12 +816,26 @@ impl Lower<'_> {
     fn port_text(&self, node: &Node<'_>) -> Result<String, ComposeYamlError> {
         let text = node.text()?.ok_or(ComposeYamlError::Unsupported)?;
         match interpolate_compose(text, self.host, self.limit.min(256))
-            .map_err(ComposeYamlError::Interpolation)?
+            .map_err(|error| self.interpolation_error(error, node.span))?
         {
             ConfigValue::Known {
                 value: Scalar::String(value),
             } => Ok(value),
             _ => Err(ComposeYamlError::Unsupported),
+        }
+    }
+
+    fn interpolation_error(
+        &self,
+        error: ComposeInterpolationError,
+        span: Span,
+    ) -> ComposeYamlError {
+        match error {
+            ComposeInterpolationError::Required(name) => match self.source(span) {
+                Ok(source) => ComposeYamlError::RequiredHostInput { name, source },
+                Err(error) => error,
+            },
+            error => ComposeYamlError::Interpolation(error),
         }
     }
 
@@ -869,7 +884,7 @@ impl Lower<'_> {
                 };
                 let text = path_node.text()?.ok_or(ComposeYamlError::Unsupported)?;
                 let value = interpolate_compose(text, self.host, self.limit.min(4096))
-                    .map_err(ComposeYamlError::Interpolation)?;
+                    .map_err(|error| self.interpolation_error(error, path_node.span))?;
                 let ConfigValue::Known {
                     value: Scalar::String(text),
                 } = value
@@ -897,7 +912,7 @@ impl Lower<'_> {
             .map(|item| {
                 let profile = item.text()?.ok_or(ComposeYamlError::Unsupported)?;
                 let value = interpolate_compose(profile, self.host, self.limit.min(256))
-                    .map_err(ComposeYamlError::Interpolation)?;
+                    .map_err(|error| self.interpolation_error(error, item.span))?;
                 let ConfigValue::Known {
                     value: Scalar::String(profile),
                 } = value

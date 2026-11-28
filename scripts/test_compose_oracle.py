@@ -226,6 +226,37 @@ def test_cw003_keeps_an_unavailable_env_file_inconclusive(compose, tmp_path):
                for issue in report["issues"]), report["issues"]
 
 
+@pytest.mark.parametrize(
+    "suffix,host,declared,expected",
+    [
+        ("?", None, True, "proven_in_model"),
+        (":?", "", True, "proven_in_model"),
+        ("?", "", True, None),
+        (":?", None, False, "inconclusive"),
+    ],
+    ids=["missing", "empty-nonempty-required", "empty-allowed", "undeclared"],
+)
+def test_cw004_required_compose_input_retains_its_source(compose, tmp_path, suffix, host, declared, expected):
+    marker = "synthetic-required-message-canary"
+    expression = "${CW_INPUT" + suffix + marker + "}"
+    rendered = compose([spec({"BASE": "synthetic"}), spec({"VALUE": expression})],
+                       {} if host is None else {"CW_INPUT": host})
+    assert (rendered.returncode != 0) == bool(expected)
+    if expected:
+        assert marker in rendered.stderr
+    report = scan_compose_fixture(tmp_path, files=2, host_values={"CW_INPUT": host} if declared else {})
+    findings = [finding for finding in report["findings"] if finding["rule"] == "CW004"]
+    assert [finding["status"] for finding in findings] == ([expected] if expected else [])
+    if expected:
+        finding = findings[0]
+        assert finding["keys"] == [{"scope": "host_interpolation", "owner": "reference", "name": "CW_INPUT"}]
+        assert finding["sources"][0]["path"] == "compose-1.json"
+        assert finding["sources"][0]["start_byte"] < finding["sources"][0]["end_byte"]
+        assert any(issue["kind"] == "parse" and issue["path"] == "compose-1.json"
+                   for issue in report["issues"])
+        assert marker not in json.dumps(report)
+
+
 def test_port_scope_and_separate_host_environment(compose):
     result = compose([spec({"PORT": "8080"}, ports=["9090:8080"])], {"HOST_ONLY": "synthetic"})
     assert result.returncode == 0, result.stderr

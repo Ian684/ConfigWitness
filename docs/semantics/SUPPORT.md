@@ -14,7 +14,7 @@ This is the P0 target matrix. Release support requires P2 conformance receipts.
 
 Compose host input and service runtime bindings are separate namespaces. The default operators with and without a colon differ on empty values. Host port bindings and internal container ports retain distinct roles. [Compose interpolation](https://docs.docker.com/reference/compose-file/interpolation/) · [Compose precedence](https://docs.docker.com/compose/how-tos/environment-variables/envvars-precedence/)
 
-When an interpolation operator supplies a default or alternative, its host input remains a guard dependency in the graph. CW004 reports missing direct substitutions and keeps undeclared direct inputs inconclusive. Nested references are recorded for the branch evaluated in the selected scenario.
+When an interpolation operator supplies a default or alternative, its host input remains a guard dependency in the graph. CW004 reports missing direct substitutions and keeps undeclared direct inputs inconclusive. Nested references are recorded for the branch evaluated in the selected scenario. Failed required interpolation reports the first rejected scalar's location before the Compose project model is built.
 
 Pydantic settings source priority includes init, environment, dotenv, secrets and defaults. Custom source ordering, validators and dynamic Python remain Unknown where their effects cannot be established. [Pinned upstream source](https://github.com/pydantic/pydantic-settings/tree/v2.10.1)
 

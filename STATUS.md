@@ -29,4 +29,6 @@ CW004 now keeps Compose fallback and alternative inputs in the graph without rep
 
 Five CW003 cases matched the pinned Compose oracle for an explicit empty override, ordered environment files, Compose layers, independent services and an unavailable file. Comparable overrides are informational candidates with source spans.
 
-Next local task: retain source evidence for failed required Compose interpolation and validate the remaining rule families. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.
+Failed required Compose interpolation now produces a source-backed CW004. Explicit missing or invalid empty inputs are proven in the model. An undeclared input stays inconclusive. The fourth case verifies that the non-colon operator accepts an empty value. The Compose and Pydantic rule suites passed 37 tests together, and the Windows gate and ten-view Edge smoke passed.
+
+Next local task: validate CW009 candidates and declared cross-scope rules against independent inputs. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.
