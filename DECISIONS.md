@@ -99,3 +99,5 @@ Config Explorer builds its file tree from the scan's bounded file inventory. The
 The settings adapter uses explicit process metadata for case-sensitive string settings in modeled POSIX scenarios. It chooses the first eligible alias and retains the field default as a lower-priority candidate. The selected definition points to the original metadata span. An undisclosed alias or a redacted alias that may be empty keeps downstream selection uncertain. The adapter reports a coverage gap when an explicit binding reaches a field outside this modeled subset.
 
 Case-insensitive string settings use a per-process index of ASCII-folded metadata names. A unique spelling keeps its original key and source. Multiple spellings that fold to the same name produce an uncertain selection.
+
+Typed overrides share alias selection and retain the same provenance. The scanner coerces only the bounded decimal and Boolean forms it can model. Inclusive integer bounds evaluate the resulting setting and retain both the rule and metadata sources. Other representations yield an explicit coverage issue.

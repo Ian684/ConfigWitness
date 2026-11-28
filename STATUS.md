@@ -91,4 +91,6 @@ For case-sensitive POSIX scenarios, Pydantic string settings now apply explicit 
 
 The Pydantic adapter also matches case-insensitive ASCII aliases while preserving the original declaration spelling and metadata span. A folded alias with multiple declared spellings stays Unknown. The Windows gate, 93 selected Python and Studio API tests, and the full Edge smoke exited 0.
 
-Next local task: extend explicit Pydantic overrides to supported typed integers and booleans. The native macOS run requires an authorized GitHub repository, and publication requires approval.
+Explicit Pydantic environment overrides now coerce supported decimal integers and Boolean strings. A bounded integer override can trigger CW002 at the declaring field and its metadata source, including a required field with no default. Eleven pinned differential cases reproduced the previous gap and passed after correction. Inputs outside the modeled conversion subset keep a coverage issue and Unknown value. The Windows gate, 104 selected Python and Studio API tests, and the full Edge smoke exited 0.
+
+Next local task: verify the updated development archives and stage the remaining release evidence. The native macOS run requires an authorized GitHub repository, and publication requires approval.

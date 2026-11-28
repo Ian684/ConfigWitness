@@ -21,6 +21,13 @@ The tested workflow connects source evidence, effective Git changes, verified co
 
 The README presents a real terminal trace. Local packages, checksums, an English quickstart and a Traditional Chinese guide are available. There is no measured public adoption. Availability and coverage are summarized in the support and task ledgers.
 
+| V1 objective | Verified local evidence | Open evidence |
+|---|---|---|
+| Innovation | In the controlled scope ablation, merging host and service scopes produced one miss and one false positive. The full evidence chain supports a scoped diff, a verified witness, a patch and independent replay. | The frozen Compose profile and namespace uncertainty cases remain open. |
+| Technical depth | Typed rules and source coordinates, reproducible semantic Git diffs, bounded solver checking and native package verification. The independent integer and predicate solver suites matched 96 and 48 queries respectively. | Complete independent defect coverage, additional adapter semantics and native macOS verification. |
+| Single-agent development | One shared core powers all four interfaces. The task ledger records commands and outcomes, and raw receipts retain failed as well as successful runs. | Finish the open gates using the same test entry points. |
+| Open-source usability | Windows and Linux development archives reach an offline fixture diagnosis, and the installed VSIX executes the verified editor workflows. | Hosted checks and license and publication approval are pending. Public adoption is unmeasured. |
+
 To rerun the browser smoke, build the debug CLI with `cargo build --locked -p configwitness` and set `CW_TEST_BROWSER` to the full Chromium, Chrome or Edge executable path. Run `node scripts/test_studio_browser.mjs` using Node.js 22 or later. The script creates a temporary Git repository and browser profile. Use `CW_TEST_BIN` to select an existing CLI binary.
 
 To rerun the VS Code smoke, run `python scripts/test_vscode.py --code <editor executable> --binary <ConfigWitness CLI>`. Put Git on PATH. The runner opens a separate editor window with a temporary profile and fixture repository, then drives the editor's inputs and file picker through a loopback debugging connection.

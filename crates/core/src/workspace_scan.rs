@@ -1018,24 +1018,6 @@ impl Analysis<'_> {
                             },
                         );
                     }
-                    if let ConfigValue::Known {
-                        value: Scalar::Integer(_),
-                    } = &field.default
-                        && (field.integer_minimum.is_some() || field.integer_maximum.is_some())
-                    {
-                        self.check(
-                            (RuleCode::CW002, "pydantic-declared-default-range"),
-                            field.source.clone(),
-                            None,
-                            RuleExpr::Range {
-                                value: RuleValue::Key {
-                                    key: settings.clone(),
-                                },
-                                minimum: field.integer_minimum.unwrap_or(i64::MIN),
-                                maximum: field.integer_maximum.unwrap_or(i64::MAX),
-                            },
-                        );
-                    }
                     if field.kind == Some("string")
                         && matches!(
                             field.default,
@@ -1068,20 +1050,63 @@ impl Analysis<'_> {
                 };
                 let environment = if explicit_environment
                     && class.coverage_gaps.is_empty()
-                    && field.kind == Some("string")
+                    && field.kind.is_some()
                     && supported_case
                 {
-                    self.pydantic_string_environment(
+                    self.pydantic_environment(
                         &process_keys,
                         &ambiguous,
                         class.env_ignore_empty == Some(true),
                     )
+                    .map(|(index, raw, source)| {
+                        let value = coerce_pydantic_environment(raw, field.kind);
+                        if source.is_some() && matches!(value, ConfigValue::Unknown { .. }) {
+                            self.issue(path, WorkspaceIssueKind::UnsupportedSource);
+                        }
+                        (index, value, source)
+                    })
                 } else {
                     if explicit_environment {
                         self.issue(path, WorkspaceIssueKind::UnsupportedSource);
                     }
                     None
                 };
+                let integer_environment = environment.as_ref().is_some_and(|(_, value, _)| {
+                    matches!(
+                        value,
+                        ConfigValue::Known {
+                            value: Scalar::Integer(_)
+                        }
+                    )
+                });
+                if class.coverage_gaps.is_empty()
+                    && (field.integer_minimum.is_some() || field.integer_maximum.is_some())
+                    && (integer_environment
+                        || matches!(
+                            field.default,
+                            ConfigValue::Known {
+                                value: Scalar::Integer(_)
+                            }
+                        ))
+                {
+                    let rule_id = if integer_environment {
+                        "pydantic-declared-environment-range"
+                    } else {
+                        "pydantic-declared-default-range"
+                    };
+                    self.check(
+                        (RuleCode::CW002, rule_id),
+                        field.source.clone(),
+                        None,
+                        RuleExpr::Range {
+                            value: RuleValue::Key {
+                                key: settings.clone(),
+                            },
+                            minimum: field.integer_minimum.unwrap_or(i64::MIN),
+                            maximum: field.integer_maximum.unwrap_or(i64::MAX),
+                        },
+                    );
+                }
                 for (index, input) in process_keys.into_iter().enumerate() {
                     self.process_value(path, &input)?;
                     self.edge(
@@ -1128,7 +1153,7 @@ impl Analysis<'_> {
         Ok(count)
     }
 
-    fn pydantic_string_environment(
+    fn pydantic_environment(
         &self,
         names: &[KeyId],
         ambiguous: &BTreeSet<usize>,
@@ -1254,7 +1279,7 @@ fn unknown() -> ConfigValue {
     }
 }
 
-fn parse_python_integer(text: &str) -> Option<i64> {
+fn parse_ascii_decimal(text: &str) -> Option<i64> {
     let text = text.trim();
     if !text.contains('_') {
         return text.parse().ok();
@@ -1269,6 +1294,30 @@ fn parse_python_integer(text: &str) -> Option<i64> {
         return None;
     }
     text.replace('_', "").parse().ok()
+}
+
+fn coerce_pydantic_environment(value: ConfigValue, kind: Option<&str>) -> ConfigValue {
+    let ConfigValue::Known {
+        value: Scalar::String(text),
+    } = &value
+    else {
+        return value;
+    };
+    let scalar = match kind {
+        Some("integer") => parse_ascii_decimal(text).map(Scalar::Integer),
+        Some("boolean") => match text.to_ascii_lowercase().as_str() {
+            "1" | "on" | "t" | "true" | "y" | "yes" => Some(Scalar::Boolean(true)),
+            "0" | "off" | "f" | "false" | "n" | "no" => Some(Scalar::Boolean(false)),
+            _ => None,
+        },
+        _ => return value,
+    };
+    scalar.map_or(
+        ConfigValue::Unknown {
+            reason: UnknownReason::Unsupported,
+        },
+        |value| ConfigValue::Known { value },
+    )
 }
 
 fn cast_python(value: ConfigValue, cast: Option<PythonCast>) -> ConfigValue {
@@ -1305,7 +1354,7 @@ fn cast_python(value: ConfigValue, cast: Option<PythonCast>) -> ConfigValue {
             ConfigValue::Known {
                 value: Scalar::String(value),
             },
-        ) => parse_python_integer(&value).map_or_else(unknown, |value| ConfigValue::Known {
+        ) => parse_ascii_decimal(&value).map_or_else(unknown, |value| ConfigValue::Known {
             value: Scalar::Integer(value),
         }),
         (

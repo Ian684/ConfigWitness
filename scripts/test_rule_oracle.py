@@ -7,7 +7,7 @@ import runpy
 import subprocess
 from unittest.mock import patch
 
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 import pytest
 
 
@@ -20,6 +20,15 @@ def binary():
     executable = "configwitness.exe" if os.name == "nt" else "configwitness"
     target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
     return Path(os.environ.get("CW_TEST_BIN", target / "debug" / executable)).resolve(strict=True)
+
+
+def write_declared_settings_scenario(folder):
+    scenario = json.loads((WORKSPACE / "scenario-testing.json").read_bytes())
+    scenario.update(id="pydantic-env-oracle", compose_files=[], env_files=[], environment_ref="environment.json",
+                    image_metadata_ref=None, versions={"pydantic-settings": "2.10.1"})
+    scenario_path = folder / "scenario.json"
+    scenario_path.write_text(json.dumps(scenario), encoding="utf-8")
+    return scenario_path
 
 
 @pytest.mark.parametrize(
@@ -114,11 +123,7 @@ def test_pydantic_declared_string_environment_precedence(binary, tmp_path, prima
             os.environ["NEW_FLAVOR"] = "another-possible-input"
             assert settings().flavor != expected
 
-    scenario = json.loads((WORKSPACE / "scenario-testing.json").read_bytes())
-    scenario.update(id="pydantic-env-oracle", compose_files=[], env_files=[], environment_ref="environment.json",
-                    image_metadata_ref=None, versions={"pydantic-settings": "2.10.1"})
-    scenario_path = tmp_path / "scenario.json"
-    scenario_path.write_text(json.dumps(scenario), encoding="utf-8")
+    scenario_path = write_declared_settings_scenario(tmp_path)
     metadata = {
         "schema_version": "configwitness-environment/1", "bindings": [{
             "key": {"scope": "process", "owner": "settings.py", "name": name},
@@ -168,6 +173,63 @@ def test_pydantic_declared_string_environment_precedence(binary, tmp_path, prima
         assert field["value"]["state"] == "unknown"
         assert not any(edge["to"] == field["key"] and edge["guard"] == "true_in_model"
                        for edge in ambiguous["dependencies"])
+
+
+@pytest.mark.parametrize("declaration,raw,error,supported", [
+    ("int = Field(8080, ge=1, le=65535)", " +1_080 ", None, True),
+    ("int = Field(8080, ge=1, le=65535)", "0", "greater_than_equal", True),
+    ("int = Field(ge=1, le=65535)", "65536", "less_than_equal", True),
+    ("int = Field(ge=1, le=65535)", "65535", None, True),
+    ("int = 8080", "12.0", None, False),
+    ("int = 8080", "0x10", "int_parsing", False),
+    ("int = 8080", "9223372036854775808", None, False),
+    ("bool = False", "YES", None, True),
+    ("bool = True", "0", None, True),
+    ("bool = True", "Off", None, True),
+    ("bool = False", "maybe", "bool_parsing", False),
+])
+def test_pydantic_declared_typed_environment(binary, tmp_path, declaration, raw, error, supported):
+    assert version("pydantic") == "2.11.7"
+    assert version("pydantic-settings") == "2.10.1"
+    source = tmp_path / "settings.py"
+    source.write_text("from pydantic import Field\nfrom pydantic_settings import BaseSettings\n"
+                      f"class Settings(BaseSettings):\n    sample: {declaration}\n", encoding="utf-8")
+    kind = bool if declaration.startswith("bool") else int
+    with patch.dict(os.environ, {"SAMPLE": raw}, clear=True):
+        settings = runpy.run_path(str(source))["Settings"]
+        if error:
+            with pytest.raises(ValidationError) as failure:
+                settings()
+            assert [(item["loc"], item["type"]) for item in failure.value.errors()] == [(('sample',), error)]
+            expected = TypeAdapter(kind).validate_python(raw) if supported else None
+        else:
+            expected = settings().sample
+    scenario = write_declared_settings_scenario(tmp_path)
+    (tmp_path / "environment.json").write_text(json.dumps({
+        "schema_version": "configwitness-environment/1", "bindings": [{
+            "key": {"scope": "process", "owner": "settings.py", "name": "SAMPLE"},
+            "value": {"state": "known", "value": {"type": "string", "value": raw}},
+        }],
+    }), encoding="utf-8")
+    report = json.loads(subprocess.check_output([
+        binary, "scan", tmp_path, "--scenario", scenario, "--format", "json", "--fail-on", "never",
+    ], cwd=ROOT, timeout=10))
+    field = next(item for item in report["values"] if item["key"]["scope"] == "app_settings"
+                 and item["key"]["name"] == "sample")
+    proven = [finding for finding in report["findings"] if finding["rule"] == "CW002"
+              and finding["status"] == "proven_in_model"]
+    if supported:
+        assert field["value"] == {"state": "known", "value": {
+            "type": "boolean" if kind is bool else "integer", "value": expected,
+        }}
+        assert len(proven) == (1 if error else 0)
+        if error:
+            assert {span["path"] for span in proven[0]["sources"]} == {"settings.py", "environment.json"}
+    else:
+        assert field["value"]["state"] == "unknown"
+        assert any(issue["path"] == "settings.py" and issue["kind"] == "unsupported_source"
+                   for issue in report["issues"])
+        assert not proven
 
 
 def test_cw008_declared_drift_preserves_redacted_uncertainty(binary):
