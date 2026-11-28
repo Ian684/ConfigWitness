@@ -33,6 +33,8 @@ To rerun the browser smoke, build the debug CLI with `cargo build --locked -p co
 
 To rerun the VS Code smoke, run `python scripts/test_vscode.py --code <editor executable> --binary <ConfigWitness CLI>`. Put Git on PATH. The runner opens a separate editor window with a temporary profile and fixture repository, then drives the editor's inputs and file picker through a loopback debugging connection.
 
+The VS Code smoke workflow runs the same test with pinned VS Code 1.148.0 archives on Windows x64, Ubuntu x64, macOS ARM64 and macOS Intel. The workflow checks each Microsoft download's SHA-256 before launching the editor. It uses the editor's built-in picker. [Microsoft release downloads](https://code.visualstudio.com/updates/v1_148)
+
 To verify a development VSIX, run `vsce package --no-dependencies --allow-missing-repository --skip-license --out <archive>` from `extensions/vscode`. Install the archive with `code --user-data-dir <sandbox profile> --extensions-dir <sandbox extensions> --install-extension <archive>`. Pass its installed folder as `--extension` to the smoke runner. VSCE 4.1.1 built the local archive without publishing. The development packaging flag permits an archive before the license is approved.
 
 - [Experiment ledger](../benchmarks/README.md)

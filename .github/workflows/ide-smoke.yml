@@ -1,0 +1,96 @@
+name: VS Code smoke
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  editor:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win32-x64-archive
+            sha256: 56ee0e1f9bd36c55c84bfc435971c9a95802a80197f7cc13c009bf686187abc7
+          - os: ubuntu-24.04
+            platform: linux-x64
+            sha256: 7acdaf01a1d7a27c55828156ec3fdbe75b8e0809070fecd10de022c4982a0f16
+          - os: macos-latest
+            platform: darwin-arm64
+            sha256: 5a6d11ecf8bed45860f81379bc55d1551e561c37076cb4ab8e2c562b3017e183
+          - os: macos-15-intel
+            platform: darwin
+            sha256: 6fbb0b8ef92530b28c8eb944fc47f129e40305b1913987af2b0e1553ca14ad6b
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - run: rustup toolchain install 1.100.0 --profile minimal
+      - run: cargo +1.100.0 build --locked -p configwitness
+      - name: Verify the pinned editor and run extension tests
+        env:
+          CW_EDITOR_VERSION: '1.148.0'
+          CW_EDITOR_PLATFORM: ${{ matrix.platform }}
+          CW_EDITOR_SHA256: ${{ matrix.sha256 }}
+        shell: python
+        run: |
+          import hashlib
+          import os
+          from pathlib import Path
+          import platform
+          import shutil
+          import subprocess
+          import sys
+          from urllib.request import urlopen
+          import zipfile
+
+          temp = Path(os.environ["RUNNER_TEMP"])
+          payload = temp / "vscode-download"
+          editor = temp / "vscode"
+          editor.mkdir()
+          slug = os.environ["CW_EDITOR_PLATFORM"]
+          version = os.environ["CW_EDITOR_VERSION"]
+          with urlopen(f"https://update.code.visualstudio.com/{version}/{slug}/stable", timeout=45) as incoming:
+              with payload.open("xb") as stream:
+                  shutil.copyfileobj(incoming, stream)
+          with payload.open("rb") as stream:
+              digest = hashlib.file_digest(stream, "sha256").hexdigest()
+          if digest != os.environ["CW_EDITOR_SHA256"]:
+              raise SystemExit("The Microsoft editor archive SHA-256 differs from the pinned release")
+          print(f"VS Code {version} {slug} archive SHA-256 {digest}", flush=True)
+          host = platform.system()
+          if host == "Windows":
+              with zipfile.ZipFile(payload) as archive:
+                  archive.extractall(editor)
+              code = editor / "Code.exe"
+              headless = []
+              executable = "configwitness.exe"
+          elif host == "Darwin":
+              subprocess.check_call(["ditto", "-x", "-k", str(payload), str(editor)])
+              code = editor / "Visual Studio Code.app" / "Contents" / "MacOS" / "Electron"
+              headless = []
+              executable = "configwitness"
+          else:
+              subprocess.check_call(["tar", "-xzf", str(payload), "-C", str(editor), "--no-same-owner"])
+              code = editor / "VSCode-linux-x64" / "code"
+              headless = ["xvfb-run", "-a"]
+              executable = "configwitness"
+          binary = Path(os.environ.get("CARGO_TARGET_DIR", "target")) / "debug" / executable
+          with (temp / "ide-smoke.log").open("w", encoding="utf-8") as log:
+              result = subprocess.run(
+                  [*headless, sys.executable, "scripts/test_vscode.py", "--code", str(code), "--binary", str(binary)],
+                  stdout=log, stderr=subprocess.STDOUT, timeout=130,
+              )
+          print((temp / "ide-smoke.log").read_text(encoding="utf-8", errors="replace"))
+          raise SystemExit(result.returncode)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vscode-smoke-${{ runner.os }}-${{ runner.arch }}
+          path: ${{ runner.temp }}/ide-smoke.log
+          if-no-files-found: ignore
