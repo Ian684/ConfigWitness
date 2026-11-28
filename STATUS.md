@@ -69,4 +69,6 @@ CW-P10-09 ran `benchmarks/scripts/semantic_diff.py` with the verified native dev
 
 CW-P10-10 reran `benchmarks/scripts/solver_predicate_oracle.py` on Windows with `--comparison-out`. Exit 0. All 48 queries matched an independent enumerator. Cost-aware search lowered cost and changed fewer keys in five of the eight satisfiable cases compared with the first independently validated violating assignment in the declared domain order. Runtime replay is outside this comparison.
 
-Next local task: compare E06 repair with a predeclared naive edit baseline. V1 release also requires a native macOS dry-run and publication approval.
+CW-P10-11 ran `benchmarks/scripts/repair_baseline.py` with the native Windows CLI and pinned Ubuntu-D Compose. Final exit 0. Two Git-applied preview patches satisfied both declared conditions and one prohibited edit was refused. The first-literal baseline broke a protected condition twice and left the original target unresolved once. Two failed setup receipts record the incomplete scenario and mismatched repair-domain owner. The experiment did not start containers.
+
+Next local task: extend E09 adversarial-path and malformed-input controls. V1 release also requires a native macOS dry-run and publication approval.
