@@ -48,6 +48,8 @@ p{margin:.5rem 0 1rem}
 .metric strong{display:block;font-size:1.8rem;line-height:1.15;font-weight:650;margin:.22rem 0 .25rem}
 .metric span{color:var(--muted)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:.85rem;padding:1rem;margin-bottom:.9rem;min-width:0}
+dialog.card{color:var(--ink);margin:auto;width:min(28rem,calc(100% - 2rem))}
+dialog::backdrop{background:#050914aa}
 .columns{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:1rem}
 .filters{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin:0 0 .85rem}
 .filters input{min-width:10rem;flex:1}

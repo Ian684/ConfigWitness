@@ -24,6 +24,7 @@ use std::{
 };
 
 const JOB_DEADLINE: Duration = Duration::from_secs(25);
+const MAX_ACTIVE_JOBS: usize = 2;
 const DEMO_DOMAIN: &[u8] = include_bytes!("../../../fixtures/demo/witness.domain.json");
 
 macro_rules! benchmark {
@@ -269,7 +270,7 @@ struct ApplyInput {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct ReplayInput {
+struct Confirmation {
     confirmed: bool,
 }
 
@@ -466,6 +467,9 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
                 "comparison_head":studio.comparison.as_ref().map(|(_, policy)| policy.scenario_ids().1),
                 "repair_apply":studio.allow_repair_apply,
                 "demo_replay":studio.allow_demo_replay,
+                "launch_scan_limits":studio.scenario.limits,
+                "active_job_limit":MAX_ACTIVE_JOBS,
+                "job_deadline_seconds":JOB_DEADLINE.as_secs(),
             }),
         ),
         ("GET", "benchmarks") => match serde_json::from_str(include_str!(
@@ -603,7 +607,8 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
             })
         }
         ("POST", "repairs/apply") => apply_candidate(studio, &request.body),
-        ("POST", "replay") if studio.allow_demo_replay => submit_limit::<ReplayInput>(
+        ("POST", "session-cache/clear") => clear_cache(studio, &request.body),
+        ("POST", "replay") if studio.allow_demo_replay => submit_limit::<Confirmation>(
             studio,
             &request.body,
             Duration::from_secs(140),
@@ -625,6 +630,28 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
         ("GET", path) if path.starts_with("analyses/") => get_analysis(studio, path),
         _ => missing(),
     }
+}
+
+fn clear_cache(studio: &Studio, body: &[u8]) -> (u16, Value) {
+    let Ok(input) = serde_json::from_slice::<Confirmation>(body) else {
+        return (400, json!({"error":"Invalid cache clear request"}));
+    };
+    if !input.confirmed {
+        return (403, json!({"error":"Explicit confirmation is required"}));
+    }
+    let Ok(mut store) = studio.store.lock() else {
+        return unavailable();
+    };
+    if store.running > 0 {
+        return (
+            409,
+            json!({"error":"Wait for active jobs before clearing the session cache"}),
+        );
+    }
+    let cleared = json!({"analyses":store.analyses.len(),"jobs":store.jobs.len()});
+    store.analyses.clear();
+    store.jobs.clear();
+    (200, cleared)
 }
 
 fn apply_candidate(studio: &Studio, body: &[u8]) -> (u16, Value) {
@@ -769,7 +796,7 @@ fn submit_limit<T: for<'de> Deserialize<'de> + Send + 'static>(
     let Ok(mut store) = studio.store.lock() else {
         return unavailable();
     };
-    if store.running >= 2 {
+    if store.running >= MAX_ACTIVE_JOBS {
         return (409, json!({"error":"Two analyses are already running"}));
     }
     if store.jobs.len() >= 12 {
@@ -980,6 +1007,7 @@ mod tests {
         acknowledged.recv_timeout(limit).unwrap();
         assert_eq!(job_status(&studio, "GET", id).1["status"], "cancelling");
         assert_eq!(studio.store.lock().unwrap().running, 1);
+        assert_eq!(clear_cache(&studio, br#"{"confirmed":true}"#).0, 409);
         release.send(()).unwrap();
         let start = Instant::now();
         loop {

@@ -153,6 +153,24 @@ def test_studio_session_guard_and_real_analysis():
             assert response == source.read_bytes()
             assert json.loads(response)["schema_version"].startswith("configwitness-")
         assert call("/api/v1/benchmark-receipts/not-a-receipt")[0] == 404
+        capabilities = json.loads(call("/api/v1/capabilities")[1])
+        assert capabilities["launch_scan_limits"]["files"] == 4096
+        assert capabilities["active_job_limit"] == 2
+        assert capabilities["job_deadline_seconds"] == 25
+        before_clear = job("analyses", {"workspace": "local"})["analysis_id"]
+        cache = "/api/v1/session-cache/clear"
+        assert call(cache, "POST", {"confirmed": True}, authorized=False)[0] == 401
+        assert call(cache, "POST", {"confirmed": False})[0] == 403
+        assert call(f"/api/v1/analyses/{before_clear}")[0] == 200
+        assert call(f"/api/v1/jobs/{before_clear}")[0] == 200
+        status, response = call(cache, "POST", {"confirmed": True})
+        assert status == 200
+        assert all(json.loads(response)[name] > 0 for name in ("analyses", "jobs"))
+        assert call(f"/api/v1/analyses/{before_clear}")[0] == 404
+        assert call(f"/api/v1/jobs/{before_clear}")[0] == 404
+        after_clear = job("analyses", {"workspace": "local"})["analysis_id"]
+        assert after_clear != before_clear
+        assert json.loads(call(f"/api/v1/analyses/{after_clear}")[1]) == evaluated
 
     with serve(binary, FIXTURE, "--rules", FIXTURE/"repair.rules.json") as (call, job):
         capabilities = json.loads(call("/api/v1/capabilities")[1])

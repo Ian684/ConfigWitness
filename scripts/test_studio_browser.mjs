@@ -292,6 +292,21 @@ try {
   const cliSarif = execFileSync(binary, ["scan", project, "--rules", join(fixtures, "repair.rules.json"), "--format", "sarif"], {encoding:"utf8"});
   assert.deepEqual(JSON.parse(sarif), JSON.parse(cliSarif));
   assert(!sarif.includes("workspace-example-canary"));
+  await contains("#main", "Concurrent jobs");
+  await click("#main button", "Clear session cache");
+  await contains("dialog[open]", "Clear session cache?");
+  assert.equal(await evaluate(() => document.activeElement.textContent), "Cancel");
+  await click("dialog[open] button", "Cancel");
+  assert(await evaluate(() => Array.from(document.querySelectorAll("#main button"))
+    .some((button) => button.textContent === "SARIF")));
+  await click("#main button", "Clear session cache");
+  await click("dialog[open] button", "Clear cached results");
+  await contains("#status", "Session cache cleared.");
+  await contains("#main", "Analyze a workspace first.");
+  await click("#analyze", "Analyze");
+  await contains("#status", "Analysis complete");
+  assert(await evaluate(() => Array.from(document.querySelectorAll("#main button"))
+    .some((button) => button.textContent === "SARIF")));
   console.log("Studio browser smoke passed across all ten views.");
 
   for (const width of [390, 320]) {

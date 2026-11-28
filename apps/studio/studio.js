@@ -749,6 +749,28 @@ function download(name, data, type) {
   document.body.append(link);link.click();link.remove();
   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+
+async function clearSessionCache() {
+  if (S.job || S.requesting) return;
+  S.requesting = true;
+  try {
+    await api("session-cache/clear", "POST", {confirmed:true});
+    Object.assign(S, {
+      analysis:null, scan:null, graph:null, diff:null, witness:null, repair:null,
+      coverage:null, comparison:null, draftResult:null, draftComparison:null,
+      receipt:null, finding:"", filePath:"",
+    });
+    side.hidden = true;
+    side.replaceChildren();
+    status(tr("Session cache cleared.","已清除工作階段快取。"));
+  } catch (error) {
+    status(error.message, true);
+  } finally {
+    S.requesting = false;
+    render();
+  }
+}
+
 function reports() {
   const exportReport=async(format)=>{
     try{
@@ -765,10 +787,32 @@ function reports() {
     [["dark",tr("Dark","深色")],["light",tr("Light","淺色")]],(value)=>{
       document.documentElement.dataset.theme=value;localStorage.setItem("cw-theme",value);render();
     });
+  const limits = S.capabilities.launch_scan_limits;
+  const cachePrompt = element("dialog", {class:"card", "aria-labelledby":"cache-clear-heading"});
+  cachePrompt.append(
+    element("h2", {id:"cache-clear-heading"}, tr("Clear session cache?","要清除工作階段快取嗎？")),
+    muted(tr("This removes cached analyses and job results for this session.","這會清除目前工作階段快取的分析與工作結果。")),
+    element("div", {class:"filters"},
+      button(tr("Cancel","取消"), () => cachePrompt.close(), {autofocus:""}),
+      button(tr("Clear cached results","清除快取結果"), () => {
+        cachePrompt.close();
+        clearSessionCache();
+      }, {class:"primary"})));
   root.append(card(tr("Export","匯出"),S.analysis?element("div",{class:"filters"},
     ...["json","html","sarif"].map((format)=>button(format.toUpperCase(),()=>exportReport(format)))):
     empty(tr("Analyze a workspace first.","請先分析工作區。"))),
     card(tr("Display","顯示設定"),element("div",{class:"filters"},language,theme)),
+    limits ? card(tr("Resource limits","資源上限"),details([
+      [tr("Launch scenario file limit","啟動情境檔案數"),String(limits.files)],
+      [tr("Bytes per file","每檔案位元組數"),String(limits.bytes_per_file)],
+      [tr("Directory depth","目錄深度"),String(limits.depth)],
+      [tr("Concurrent jobs","同時執行工作數"),String(S.capabilities.active_job_limit)],
+      [tr("Standard job timeout (s)","一般工作逾時（秒）"),String(S.capabilities.job_deadline_seconds)],
+    ])) : null,
+    card(tr("Session cache","工作階段快取"),
+      button(tr("Clear session cache","清除工作階段快取"), () => {
+        if (!S.job && !S.requesting && !cachePrompt.open) cachePrompt.showModal();
+      }), cachePrompt),
     card(tr("Privacy","隱私"),muted(tr("The selected project is analyzed locally. The browser receives redacted analysis data.",
       "分析在本機執行。瀏覽器取得的是已遮蔽的分析資料。"))));
 }
