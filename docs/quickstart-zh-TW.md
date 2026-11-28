@@ -3,6 +3,15 @@
 
 ConfigWitness 在本機分析設定來源、覆蓋順序和下游依賴。執行靜態分析、語意比較、反例搜尋和 Studio 時，無須設定 AI API 金鑰。
 
+## 從開發版封存檔開始
+
+解壓縮後，在解壓目錄執行下列指令。Windows PowerShell 請把 `./configwitness` 改成 `.\configwitness.exe`。
+
+```console
+./configwitness demo
+./configwitness scan fixtures/workspace
+```
+
 ## 從原始碼開始
 
 使用 Rust 1.100.0 並備妥 Cargo 依賴，在專案根目錄執行以下指令。

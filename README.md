@@ -4,6 +4,15 @@ Trace where a configuration value came from, compare what a Git change actually 
 
 ![ConfigWitness demo drawn from CLI output and a recorded Docker replay](docs/demo.gif)
 
+From the extracted development archive, run the included synthetic project without installing dependencies.
+
+```console
+./configwitness demo
+./configwitness scan fixtures/workspace
+```
+
+On Windows PowerShell, use `.\configwitness.exe` in place of `./configwitness`.
+
 Build from source with Rust 1.100.0 and the locked dependencies available locally.
 
 ```console

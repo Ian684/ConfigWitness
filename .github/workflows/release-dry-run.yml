@@ -49,7 +49,7 @@ jobs:
                                               '--platform', op+'-'+arch, '--out', str(output)], text=True).strip()
           digest, filename = checksum.split('  ', 1)
           archive = output / filename
-          subprocess.check_call([sys.executable, 'benchmarks/scripts/archive_quickstart.py',
+          subprocess.check_call([sys.executable, 'benchmarks/scripts/archive_quickstart.py', '--verify-bundled-fixture',
                                  '--archive', str(archive), '--out', str(output / 'archive-quickstart.json')])
           if hashlib.sha256(archive.read_bytes()).hexdigest() != digest:
               raise SystemExit('Archive checksum differs after verification')

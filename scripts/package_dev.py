@@ -9,12 +9,17 @@ import tarfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
+QUICKSTART_FIXTURE = tuple(f"fixtures/workspace/{name}" for name in (
+    ".env.example", "app.py", "compose.yaml", "settings example.py",
+    "repair.rules.json", "repair.domain.json", "declared.env", "drift-policy.json",
+    "scenario-environment.json", "scenario-image.json", "scenario-testing.json", "with-declared-env.yaml",
+))
 
 
 def make_archive(binary: Path, destination: Path, platform: str):
     names = ["README.md", "docs/quickstart-zh-TW.md", "docs/semantics/SUPPORT.md", "docs/demo.gif",
              "docs/demo.cast", "STATUS.md", "SECURITY.md", "CHANGELOG.md"]
-    filenames = [(name, ROOT / name) for name in names]
+    filenames = [(name, ROOT / name) for name in (*names, *QUICKSTART_FIXTURE)]
     files = [("configwitness.exe" if platform == "windows-x64" else "configwitness", binary), *filenames]
     if platform == "windows-x64":
         with zipfile.ZipFile(destination, "x", zipfile.ZIP_DEFLATED, compresslevel=9) as package:
