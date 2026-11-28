@@ -23,4 +23,6 @@ With a launch drift policy, Studio can compare an edited draft against the launc
 
 The Counterexample Lab accepts editable finite-domain JSON for demo and local searches. The Edge smoke constrained the demo domain and obtained UNSAT. The API checked the original demo still produced SAT and used a custom domain against a local rule without a launch domain. The current gate passed 68 Rust tests on Windows and 69 on Ubuntu-D, strict Clippy and schema validation on Windows, and both loopback API tests with Docker replay.
 
-Next local task: expand the independent CW001–CW010 rule fixtures. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.
+The CW002 differential suite passed ten cases against pinned Pydantic Settings on Windows. Eight supported cases cover type errors and inclusive bounds. Two unsupported behaviors produce an explicit coverage gap.
+
+Next local task: expand the CW001–CW010 rule fixture matrix and evaluate independent case families. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.

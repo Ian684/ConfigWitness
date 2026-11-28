@@ -22,6 +22,6 @@ jobs:
       - run: python -m pytest -q scripts/test_studio.py
         env:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
-      - run: python -m pytest -q scripts/test_python_oracle.py scripts/test_dotenv_oracle.py scripts/test_settings_oracle.py
+      - run: python -m pytest -q scripts/test_python_oracle.py scripts/test_dotenv_oracle.py scripts/test_settings_oracle.py scripts/test_rule_oracle.py
         env:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'

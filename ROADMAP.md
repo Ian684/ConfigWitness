@@ -8,7 +8,7 @@ The phase gates and acceptance thresholds are defined in AGENTS.md §§10–13.
 | P1 ✓ | Typed configuration IR and offline CLI foundation verified locally on Windows |
 | P2 ✓ | Documented static subset, structural spans, pinned reference checks and isolated Docker fixture |
 | P3 ✓ | Precedence, provenance, impact, incremental core and CLI verified for the supported subset |
-| P4 partial | Git comparison, typed diagnostics and SARIF verified. Rule-family and coverage acceptance remain open |
+| P4 partial | Git comparison, typed diagnostics, SARIF and the pinned CW002 default checks verified. Remaining rule families and coverage gates are open. |
 | P5 partial | Finite-domain search, verification and CLI fixtures passed. Broader oracle and benchmark remain open |
 | P6 ✓ | Supported sample patch, stale check, backup and independent replay before/after repair |
 | P7 ✓ | Windows and Ubuntu-D offline install, CLI quickstart and redacted reports |
