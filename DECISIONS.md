@@ -113,3 +113,7 @@ The workspace scanner treats omitted host inputs as Unknown when evaluating Comp
 ## ADR-023 · 2026-11-28 · Distinguish Compose operand validation from value selection
 
 The pinned Compose reference validates nested operands even when the outer operator discards their values. The evaluator preserves these required inputs as graph constraints without treating them as flows to the selected value. Dockerfile substitutions keep their conditional operand evaluation. The frozen CW004 assessment retains the original profile label and records the reference disagreement alongside independent conformance results.
+
+## ADR-024 · 2026-11-28 · Derive Compose env file coverage from resolution
+
+Explicitly approved standard and raw env files can supply bindings with source locations. Unavailable, invalid and over-budget files produce coverage issues. Successfully resolved files have the same coverage status as the other supported service sources.
