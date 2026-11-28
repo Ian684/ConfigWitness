@@ -10,7 +10,7 @@ This ledger records the local ConfigWitness 0.1.0 development build on 2026-11-2
 | Finite-domain witness | VERIFIED | Independent enumeration matched 96 queries, including 48 SAT, 16 UNSAT and 32 unknown outcomes. |
 | Sample repair and replay | VERIFIED | A real Git comparison found a new CW006. The preview patch passed Git's check. An isolated Docker fixture reproduced the failure and accepted the verified repair. |
 | CLI packaging | VERIFIED | Windows x64 ZIP and Linux x64 tarball. Extracted binaries ran doctor, demo and witness search. The Linux test used an isolated network namespace. |
-| Studio | PARTIAL | Real loopback API and browser checks for demo, source, graph, committed diff, witness, scenario drift, repair preview, recorded benchmarks and reports. API fixtures also verified opt-in apply and replay. Full ten-page visual QA and physical worker cancellation remain open. |
+| Studio | PARTIAL | The automated Edge smoke exercises all ten views against a real loopback server, including a failed Git revision query, a replay receipt import and a SARIF download that matches the CLI. API fixtures verify opt-in apply and replay. Rust tests verify cooperative worker cancellation. Complete scenario authoring and visual layout QA remain open. |
 | VS Code and MCP | PARTIAL | Local VSIX ran in VS Code 1.148.0 and showed a real CLI finding. MCP stdio handshake, allowlist and selected tools passed. Additional IDE flows and hosted Actions remain unverified. |
 | Full experimental evaluation | PARTIAL | Focused CW001 comparison, finite-domain oracle, 1k and 10k scan timings, and synthetic repair replay. See the experiment ledger. |
 | macOS and publication | BLOCKED | A native macOS runner and publication/license approval are unavailable in this development session. |
@@ -20,6 +20,8 @@ This ledger records the local ConfigWitness 0.1.0 development build on 2026-11-2
 The tested workflow connects source evidence, effective Git changes, verified counterexamples and repair. A selected scenario declares container-to-process links so identically named settings can remain independent. A single Rust core powers CLI, browser API, MCP and editor integration. The work in this session used one development agent and no external AI API.
 
 The README presents a real terminal trace. Local packages, checksums, an English quickstart and a Traditional Chinese guide are available. There is no measured public adoption. Availability and coverage are summarized in the support and task ledgers.
+
+To rerun the browser smoke, build the debug CLI with `cargo build --locked -p configwitness` and set `CW_TEST_BROWSER` to the full Chromium, Chrome or Edge executable path. Run `node scripts/test_studio_browser.mjs` using Node.js 22 or later. The script creates a temporary Git repository and browser profile. Use `CW_TEST_BIN` to select an existing CLI binary.
 
 - [Experiment ledger](../benchmarks/README.md)
 - [Related tools and research](research/RELATED_WORK.md)

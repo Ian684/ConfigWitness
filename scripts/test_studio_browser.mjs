@@ -1,0 +1,214 @@
+// Run against Chromium or Edge with Node.js 22+ and a built ConfigWitness binary.
+import assert from "node:assert/strict";
+import {execFileSync, spawn} from "node:child_process";
+import {once} from "node:events";
+import {cp, mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join, resolve} from "node:path";
+import {createInterface} from "node:readline";
+import {setTimeout as delay} from "node:timers/promises";
+import {fileURLToPath} from "node:url";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const executable = process.platform === "win32" ? "configwitness.exe" : "configwitness";
+const binary = resolve(process.env.CW_TEST_BIN ?? join(process.env.CARGO_TARGET_DIR ?? join(root, "target"), "debug", executable));
+const browser = process.env.CW_TEST_BROWSER;
+assert(browser, "Set CW_TEST_BROWSER to the path to Chromium, Chrome or Edge");
+
+async function waitFor(task, description) {
+  const deadline = performance.now() + 15_000;
+  do {
+    const result = await task();
+    if (result) return result;
+    await delay(50);
+  } while (performance.now() < deadline);
+  throw new Error("Timed out waiting for " + description);
+}
+
+async function connect(endpoint) {
+  const socket = new WebSocket(endpoint);
+  await new Promise((resolve, reject) => {
+    socket.addEventListener("open", resolve, {once: true});
+    socket.addEventListener("error", reject, {once: true});
+  });
+  const pending = new Map();
+  let sequence = 0;
+  socket.addEventListener("message", ({data}) => {
+    const message = JSON.parse(data);
+    const response = pending.get(message.id);
+    if (!response) return;
+    pending.delete(message.id);
+    response(message);
+  });
+  socket.addEventListener("close", () => {
+    for (const respond of pending.values()) respond({error:{message:"Browser disconnected"}});
+    pending.clear();
+  });
+  return {
+    close: () => socket.close(),
+    async command(method, params) {
+      const id = ++sequence;
+      let timer;
+      try {
+        const {result, error} = await new Promise((resolve, reject) => {
+          timer = setTimeout(() => reject(new Error("Browser command timed out: " + method)), 10_000);
+          pending.set(id, resolve);
+          socket.send(JSON.stringify({id, method, params}));
+        });
+        if (error) throw new Error(error.message);
+        return result;
+      } finally {
+        clearTimeout(timer);
+        pending.delete(id);
+      }
+    }
+  };
+}
+
+const scratch = await mkdtemp(join(tmpdir(), "cw-studio-browser-"));
+const children = [];
+let cdp;
+try {
+  const project = join(scratch, "fixture");
+  const fixtures = join(root, "fixtures", "workspace");
+  await cp(fixtures, project, {recursive: true});
+  const git = (...args) => execFileSync("git", [
+    "-c", "user.name=ConfigWitness fixture", "-c", "user.email=fixture@example.invalid",
+    "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", ...args
+  ], {cwd: project, stdio: "ignore"});
+  git("init", "-q");
+  const sample = join(project, ".env.example");
+  const expected = await readFile(sample, "utf8");
+  await writeFile(sample, expected.replace("HOST_PORT=8080", "HOST_PORT=8081"));
+  git("add", ".");
+  git("commit", "-qm", "base");
+  await writeFile(sample, expected);
+  git("add", ".");
+  git("commit", "-qm", "head");
+
+  const studio = spawn(binary, ["studio", "--root", project, "--rules", join(fixtures, "repair.rules.json"),
+    "--domain", join(fixtures, "repair.domain.json"), "--observations", join(fixtures, "coverage-observations.json"),
+    "--compare-scenario", join(fixtures, "scenario-testing.json"), "--drift-policy", join(fixtures, "drift-policy.json")],
+    {windowsHide:true, stdio:["ignore", "pipe", "inherit"]});
+  children.push(studio);
+  const lines = createInterface({input: studio.stdout});
+  const endpoint = await Promise.race([
+    once(lines, "line").then(([line]) => line),
+    once(studio, "exit").then(([code]) => { throw new Error("Studio exited with " + code); }),
+    delay(10_000, null, {ref:false}).then(() => { throw new Error("Studio did not announce a session"); })
+  ]);
+  const profile = join(scratch, "browser");
+  const chromium = spawn(browser, [
+    "--headless", "--no-first-run", "--no-default-browser-check", "--disable-background-networking",
+    "--remote-debugging-port=0", "--user-data-dir=" + profile, "--window-size=1280,900", "about:blank"
+  ], {windowsHide:true, stdio:"ignore"});
+  children.push(chromium);
+  // Fail immediately on a missing executable instead of emitting an unhandled child-process error.
+  await once(chromium, "spawn");
+  const port = await waitFor(async () => {
+    if (chromium.exitCode !== null) throw new Error("Browser exited with " + chromium.exitCode);
+    try { return (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0].trim(); }
+    catch (error) { if (error.code !== "ENOENT") throw error; }
+  }, "the browser debug port");
+  const targets = await fetch("http://127.0.0.1:" + port + "/json/list", {signal:AbortSignal.timeout(5_000)}).then((r) => r.json());
+  cdp = await connect(targets.find((target) => target.type === "page").webSocketDebuggerUrl);
+  await cdp.command("Page.navigate", {url:endpoint});
+
+  async function evaluate(fn, ...args) {
+    const response = await cdp.command("Runtime.evaluate", {
+      expression: "(" + fn + ")(..." + JSON.stringify(args) + ")", returnByValue:true
+    });
+    if (response.exceptionDetails) throw new Error(response.exceptionDetails.exception?.description ?? "Browser evaluation failed");
+    return response.result.value;
+  }
+  const contains = (selector, value) => waitFor(
+    () => evaluate((selector, value) => document.querySelector(selector)?.textContent.includes(value), selector, value),
+    selector + " to contain " + value
+  );
+  const click = (selector, label) => waitFor(
+    () => evaluate((selector, label) => {
+      const node = [...document.querySelectorAll(selector)].find((node) => node.textContent.trim() === label);
+      if (node && node.getClientRects().length) { node.click(); return true; }
+    }, selector, label), "button " + label
+  );
+  const field = (selector, value, event = "change") => evaluate((selector, value, event) => {
+    const input = document.querySelector(selector);
+    input.value = value;
+    input.dispatchEvent(new Event(event, {bubbles:true}));
+  }, selector, value, event);
+  const page = async (name) => {
+    await click("#navigation button", name);
+    await contains("h1", name);
+  };
+
+  await contains("#status", "Analysis complete");
+  await contains("#main", "synthetic-demo");
+  await page("Counterexample Lab");
+  await click("#main button", "Search finite domain");
+  await contains("#main", "Verified assignment");
+  await field("#workspace", "local");
+  await click("#analyze", "Analyze");
+  await contains("#status", "Analysis complete");
+  await page("Overview");
+  await contains("#main", "Scanned files");
+  await page("Config Explorer");
+  await field("#global-search", "HOST_PORT", "input");
+  await click("#main button", "HOST_PORT");
+  await contains("#inspector", ".env.example:");
+  await page("Dependency Graph");
+  await click("#main button", "host_interpolation:workspace HOST_PORT");
+  await contains("#inspector", "Dependency evidence");
+  await page("Semantic Diff");
+  await field('input[aria-label="Base revision"]', "missing-revision");
+  await click("#main button", "Compare");
+  await contains("#status", "could not be analyzed");
+  await field('input[aria-label="Base revision"]', "HEAD~1");
+  await click("#main button", "Compare");
+  await contains("#main", "8081");
+  await contains("#main", "8080");
+  await page("Findings Inspector");
+  await click("#main button", "CW005 · published-port");
+  await contains("#inspector", "published-port");
+  await page("Repair Lab");
+  await click("#main button", "Preview");
+  await contains("#main", "+HOST_PORT=9080");
+  assert.equal(await readFile(sample, "utf8"), expected);
+  await page("Scenario & Coverage");
+  await contains("#main", "Executed combinations");
+  await click("#main button", "Compare configured scenarios");
+  await contains("#main", "CW008");
+  await page("Benchmark & Replay");
+  await contains("#main", "No replay receipt in this session.");
+  const evidence = JSON.parse(await readFile(join(root, "benchmarks", "raw", "repair-replay-windows-wsl-20261128.json"), "utf8"));
+  const receipt = join(scratch, "replay.json");
+  await writeFile(receipt, JSON.stringify(evidence.replay));
+  const {root: documentNode} = await cdp.command("DOM.getDocument");
+  const {nodeId} = await cdp.command("DOM.querySelector", {nodeId:documentNode.nodeId, selector:'input[type="file"]'});
+  await cdp.command("DOM.setFileInputFiles", {nodeId, files:[receipt]});
+  await contains("#main", "replay_confirmed");
+  await click("#main button", "Load recorded benchmark");
+  await contains("#main", "scan_1000");
+  await page("Reports & Settings");
+  await field('select[aria-label="Theme"]', "light");
+  assert.equal(await evaluate(() => document.documentElement.dataset.theme), "light");
+  await cdp.command("Browser.setDownloadBehavior", {behavior:"allow", downloadPath:scratch});
+  await click("#main button", "SARIF");
+  const sarif = await waitFor(async () => {
+    try { return await readFile(join(scratch, "configwitness.sarif"), "utf8"); }
+    catch (error) { if (error.code !== "ENOENT") throw error; }
+  }, "SARIF download");
+  const cliSarif = execFileSync(binary, ["scan", project, "--rules", join(fixtures, "repair.rules.json"), "--format", "sarif"], {encoding:"utf8"});
+  assert.deepEqual(JSON.parse(sarif), JSON.parse(cliSarif));
+  assert(!sarif.includes("workspace-example-canary"));
+  console.log("Studio browser smoke passed across all ten views.");
+} finally {
+  cdp?.close();
+  for (const child of children.reverse()) {
+    if (child.exitCode === null && child.pid) {
+      const exited = once(child, "exit");
+      child.kill();
+      await Promise.race([exited, delay(2_000)]);
+    }
+  }
+  await rm(scratch, {recursive:true, force:true, maxRetries:5, retryDelay:200});
+}

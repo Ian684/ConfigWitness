@@ -13,4 +13,6 @@ Development archives are in `dist/` beside `SHA256SUMS`. Both extracted executab
 
 Studio now uses cooperative cancellation for workspace scans, scenario comparisons, Git comparisons, finite-domain search and repair preview. On Windows, the current gate passed 68 Rust tests, strict Clippy and schema validation. Both loopback Studio tests passed with the pinned Docker replay enabled after the engine became available.
 
-Next local task: automate Studio browser acceptance and cover the remaining scenario editing flows. V1 release also requires a native macOS dry-run, broader independent rule fixtures and the remaining research gates. Publication approval remains open.
+The automated Edge smoke passed across all ten Studio views. It exercised an invalid Git revision, a real Git diff, evidence navigation, a read-only repair preview, replay receipt import, and SARIF download. The downloaded SARIF matched the CLI on the same fixture.
+
+Next local task: implement Studio scenario authoring. V1 release also requires a native macOS dry-run, broader independent rule fixtures and the remaining research gates. Publication approval remains open.
