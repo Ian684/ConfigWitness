@@ -9,6 +9,8 @@ The separate [CW009 candidate holdout](fixtures/UNUSED_SOURCE_HOLDOUT.md) uses p
 
 The same CW009 cases were rerun after the missing Compose graph edges were corrected at `cf179ab`. Both runs retain all four expected candidates and report zero false candidates across seven scored rows. The new receipts measure regression coverage on previously seen cases. The original receipts above retain their blind evaluation result. [Windows regression](raw/unused-source-regression-cf179ab-windows-native-20261129.json) · [Ubuntu-D regression](raw/unused-source-regression-cf179ab-windows-wsl-20261129.json)
 
+The [service env-file content protocol](fixtures/COMPOSE_CW004_ENV_FILE_CONTENT.md) froze a new CW004 family before observing results. Both references agreed on three defects and four legal controls. The original [Windows](raw/cw004-env-file-content-949f268-native-20261129.json) and [Ubuntu-D](raw/cw004-env-file-content-949f268-wsl-20261129.json) blind receipts retain all three missing findings. The [post-fix cross-reference receipt](raw/v1-acceptance-prep-bc0315e-20261129.json) records three exact findings and four clear controls, with the same reference labels. Both earlier CW004 suites still exit 2.
+
 | Experiment | Status | Evidence or remaining comparison |
 |---|---|---|
 | E01 | VERIFIED for documented cases | [Windows reference recheck](raw/e01-oracle-matrix-cf179ab-windows-20261129.json) with 286 passing tests and no skips, spanning fixed CPython, python-dotenv, Pydantic Settings, Windows Compose and the isolated Ubuntu-D Docker Engine fixture. |

@@ -1,0 +1,293 @@
+{
+  "schema_version": "configwitness-acceptance-prep/1",
+  "packaged_source": "bc0315e986450682c054d8c6e62b755321cb4560",
+  "compose_env_file_regression": {
+    "native": {
+      "original_missing_spans": 3,
+      "current_missing_spans": 0,
+      "metrics": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "tn": 4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unknown_rate": 0.0
+      },
+      "locked_fixture_sha256": "5af305b41de78e685a8e867b5757c96a4b424f1dd9203fa99a19eeb617a99d08",
+      "reference_build": "2.40.3",
+      "runner_source": "8fddc397d499ce4538ef53e7460593dd426635cf",
+      "binary_sha256": "5186a4076c68b3b608cd9da00df8496b83480d55c50e6142890aa7e4326f753b"
+    },
+    "wsl": {
+      "original_missing_spans": 3,
+      "current_missing_spans": 0,
+      "metrics": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "tn": 4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unknown_rate": 0.0
+      },
+      "locked_fixture_sha256": "5af305b41de78e685a8e867b5757c96a4b424f1dd9203fa99a19eeb617a99d08",
+      "reference_build": "2.40.3+ds1-0ubuntu1~24.04.1",
+      "runner_source": "8fddc397d499ce4538ef53e7460593dd426635cf",
+      "binary_sha256": "5186a4076c68b3b608cd9da00df8496b83480d55c50e6142890aa7e4326f753b"
+    }
+  },
+  "historical_cw004_exit_codes": [
+    2,
+    2
+  ],
+  "historical_case_identifiers": 106,
+  "historical_suite_inventories_match": true,
+  "reference_pytest": {
+    "passed": 287,
+    "failed": 0,
+    "skipped": 0,
+    "reports": {
+      "test_python_oracle": 93,
+      "test_dotenv_oracle": 32,
+      "test_settings_oracle": 5,
+      "test_rule_oracle": 82,
+      "test_compose_oracle": 74,
+      "test_docker_oracle": 1
+    },
+    "junit_sha256": "14d1aff5502fa58391b3bbc0b4f9f47b05971a3e84bf1885936272a868b46565"
+  },
+  "robustness": {
+    "passed": 39,
+    "cases": 39,
+    "data_sha256": "24e49f55d9ccaccfe17f2ac64d167ee4d7663ada498be7454b783fbdfe7b7416"
+  },
+  "repair_baseline": {
+    "passed": true,
+    "cases": [
+      "cache-protection",
+      "unhelpful-port",
+      "no-safe-cache-edit"
+    ],
+    "data_sha256": "852b7422260e4193d582f35c9bc70c3a796b585533222abb56acdf31297f062a"
+  },
+  "isolated_linux": {
+    "archive_sha256": "096efab958c049f8e7091de531c671664e48bdb81d7fcaf32c0bf765c5a15d2b",
+    "network_interfaces": [
+      "lo"
+    ],
+    "quickstart_runs": 5,
+    "repair": {
+      "schema_version": "configwitness-repair-evaluation/1",
+      "binary_sha256": "5c7cf57fe2ae90dfacf853db0b512a824a112900c183fc79237b89a41c897df0",
+      "fixture": "synthetic-cache-or-fallback",
+      "diff_new_finding": "CW006",
+      "baseline_analysis": "ee8fa6d3b867ba9c3029768ee5155cb2e3bd04450eeea0e9d9ea7ef38f7c6624",
+      "workspace_witness_cost": 2,
+      "workspace_witness_optimal": true,
+      "workspace_matches_replay_flags": true,
+      "redacted_exports": [
+        "json",
+        "html",
+        "sarif"
+      ],
+      "witness_cost": 2,
+      "repair_weight": 2,
+      "protected_rule": "protect-fallback",
+      "git_patch_check": true,
+      "workspace_preserved_in_preview": true,
+      "backup_identical": true,
+      "removed_finding_after_apply": true,
+      "interface_parity": {
+        "analysis_id": "2bc0a25a64bfdc33cea5988541c41437e3ca9346e51db804055486b45e9e8a5d",
+        "studio": [
+          "scan",
+          "git_diff",
+          "repair_preview",
+          "json",
+          "html",
+          "sarif"
+        ],
+        "mcp": [
+          "scan",
+          "scoped_explain",
+          "findings",
+          "repair_preview"
+        ]
+      },
+      "replay": {
+        "schema_version": "configwitness-replay/1",
+        "status": "replay_confirmed",
+        "reason": null,
+        "runtime": "29.1.3",
+        "oracle": "cache-or-fallback-unavailable",
+        "repair_status": "replay_confirmed"
+      }
+    }
+  },
+  "windows_vsix_repair": {
+    "schema_version": "configwitness-repair-evaluation/1",
+    "binary_sha256": "78a928b62328df5a32288884e988a4ff3c0ba96e151bad8dae9764866e3600dc",
+    "fixture": "synthetic-cache-or-fallback",
+    "diff_new_finding": "CW006",
+    "baseline_analysis": "08e1f02a963bda1cac62fce01567fbf09b7bf679370c750eb623d50e984f8b01",
+    "workspace_witness_cost": 2,
+    "workspace_witness_optimal": true,
+    "workspace_matches_replay_flags": true,
+    "redacted_exports": [
+      "json",
+      "html",
+      "sarif"
+    ],
+    "witness_cost": 2,
+    "repair_weight": 2,
+    "protected_rule": "protect-fallback",
+    "git_patch_check": true,
+    "workspace_preserved_in_preview": true,
+    "backup_identical": true,
+    "removed_finding_after_apply": true,
+    "interface_parity": {
+      "analysis_id": "d4a99b015d24e0056b96550beec07e702cf1985f5a15f14f7f0e229cdbc6918a",
+      "studio": [
+        "scan",
+        "git_diff",
+        "repair_preview",
+        "json",
+        "html",
+        "sarif"
+      ],
+      "mcp": [
+        "scan",
+        "scoped_explain",
+        "findings",
+        "repair_preview"
+      ],
+      "vscode": [
+        "problems",
+        "scoped_hover",
+        "definition",
+        "git_diff",
+        "repair_preview"
+      ]
+    },
+    "replay": {
+      "schema_version": "configwitness-replay/1",
+      "status": "replay_confirmed",
+      "reason": null,
+      "runtime": "29.1.3",
+      "oracle": "cache-or-fallback-unavailable",
+      "repair_status": "replay_confirmed"
+    }
+  },
+  "manual_fixture": {
+    "archive": "configwitness-manual-fixture.zip",
+    "sha256": "c2977cf8b47100c70215251f0b684c4484e4c6610f8daabe4f8ffb11dbabd10e",
+    "rule": "published-port",
+    "status": "sat",
+    "cost": 2,
+    "witness": "8180"
+  },
+  "windows_experiments": {
+    "semantic_diff": {
+      "summary": {
+        "cases": 6,
+        "exact_semantic_observations": 30,
+        "observations": 30,
+        "text_diff_change_classification_matches": 4
+      },
+      "raw_sha256": "e9cd8c769eca82fde9483d866f2af90594c98bc663254434dfca0a9457b8170c"
+    },
+    "finite_solver": {
+      "matched": 96,
+      "raw_sha256": "905ec6b10b7e2121f9c9b5064180e86d7db4dce95ad949cdbefe2a8bb50bceee"
+    },
+    "predicate_solver": {
+      "matched": 48,
+      "raw_sha256": "56208e9cac854a2a4f283be6c970331c04c5db1099344dbe3ff13b0d86a353fc"
+    },
+    "witness_comparison": {
+      "summary": {
+        "cases": 8,
+        "verified": 8,
+        "lower_cost_count": 5,
+        "fewer_changed_keys_count": 5,
+        "more_changed_keys_count": 0
+      },
+      "raw_sha256": "724669ab372b3430ba63c0a7cd936e6bd3ad10d32c67915a2f9fab4cbded1497"
+    },
+    "scope_ablation": {
+      "cases": 90,
+      "full_correct": 6,
+      "raw_sha256": "785f655a84334d660654c66a732d8ffb5f4c7accfe08d31dc86a3e4fbbc166f0"
+    },
+    "full_scans": {
+      "cases": 30,
+      "dense_10000": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.152058,
+        "p95_nearest_rank_s": 0.173244,
+        "peak_rss_bytes": 43454464,
+        "deterministic": true,
+        "time_goal_s": 15,
+        "time_goal_met": true,
+        "memory_goal_bytes": 536870912,
+        "memory_goal_met": true
+      },
+      "raw_sha256": "b3ecd6bd8bcdb2caa71c3a8ebdf04eddbf5bef63fd74d31dbfb0ab3a85308b34"
+    },
+    "incremental": {
+      "paired_cases": 60,
+      "raw_sha256": "360a4d4e7b7e519891aa9762ed95afde5195e2249f98de8c36ae83df1145861b"
+    }
+  },
+  "parser_mutations": {
+    "Windows-X64": {
+      "parsers": 7,
+      "mutations": 700000,
+      "source": "bc0315e986450682c054d8c6e62b755321cb4560",
+      "receipt_sha256": "f1e8fa6ec0d83d1d3c426c0a9cea2fad1aa5d6e62f11cfd26ac19805e8f055f8"
+    },
+    "Linux-X64": {
+      "parsers": 7,
+      "mutations": 700000,
+      "source": "bc0315e986450682c054d8c6e62b755321cb4560",
+      "receipt_sha256": "4804fd35b675922ce847f254074d2baf4bf492a9f938e434d46d91085288b711"
+    },
+    "macOS-ARM64": {
+      "parsers": 7,
+      "mutations": 700000,
+      "source": "bc0315e986450682c054d8c6e62b755321cb4560",
+      "receipt_sha256": "1a6b053b98595b763b47c2ff937e29ada4b9f743609483fda00a0a770f523f41"
+    },
+    "macOS-X64": {
+      "parsers": 7,
+      "mutations": 700000,
+      "source": "bc0315e986450682c054d8c6e62b755321cb4560",
+      "receipt_sha256": "165e62d1684beac6557fcf8e05b2bdf8989cd0e24f59517e84b1f387e9d03744"
+    }
+  },
+  "linux_native_vscode": {
+    "source_commit": "b1bab59fe3742108888add1315e129462a0d5ef9",
+    "run": 46170815383,
+    "job": 141058611473,
+    "artifact": 15273905091,
+    "editor": "1.148.0",
+    "platform": "Ubuntu 24.04 x64",
+    "completion_log": "2026-11-28T17:31:51.8328296Z ConfigWitness native Linux file dialogs passed.",
+    "coverage": [
+      "cancel rules dialog",
+      "select rules",
+      "select finite domain",
+      "save witness and compare JSON",
+      "read-only repair"
+    ]
+  },
+  "macos_manual_bundle": {
+    "archive": "configwitness-macos-manual-review.zip",
+    "sha256": "41b3cbca0e8958ad94dcb17c890f7abee42c1697486526b5534482b0bcae45a1",
+    "native_dialog_review": "pending"
+  }
+}

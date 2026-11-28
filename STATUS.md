@@ -4,6 +4,9 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 
 ## Latest verified results
 
+- The [V1.0 preparation receipt](benchmarks/raw/v1-acceptance-prep-bc0315e-20261129.json) records 287 passing reference tests, 39 robustness checks, three repair controls and package-based repair replay on Windows and loopback-only Linux. The [operator handoff](docs/release-handoff-zh-TW.md) documents the staged synthetic fixture, expected witness and review steps.
+- [Four native archive jobs](https://github.com/Ian684/ConfigWitness/actions/runs/46169577489) passed at `bc0315e`. Their [checked archive manifest](benchmarks/raw/package-license-verification-bc0315e-20261129.json) and installed-verified VSIX match `dist/v1-acceptance-prep-20261129/archives/SHA256SUMS`.
+
 - Ian684 approved MIT for the project. The [four native archives](https://github.com/Ian684/ConfigWitness/actions/runs/46167652625) and the freshly installed VSIX contain the approved text. Each CLI archive contains 83 verified Rust notice files covering 126 dependencies and the Studio bundle notice, and passed five quickstarts, 19 document links and an authenticated Studio run. The Linux archive also passed with only loopback enabled. The [license receipt](benchmarks/raw/package-license-verification-4220d94-20261129.json) matches the artifacts staged in `dist/mit-ian684-20261129-hosted`.
 
 - CW-P2-20 records host dependencies on effective bare Compose environment entries and resolved port declarations. Four graph tests failed before the change. The Windows offline release build, [286 pinned reference tests](benchmarks/raw/e01-oracle-matrix-cf179ab-windows-20261129.json) and the full Rust and schema gate passed afterward.
@@ -17,7 +20,8 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 ## Open gates
 
 - The original and follow-up CW004 evaluations still fail their frozen gates. The [original CW009 holdout](benchmarks/raw/unused-source-holdout-windows-native-20261129.json) recorded two false candidates in seven scored rows. Both fixed Compose builds reproduced four expected candidates and zero false candidates in the [Windows](benchmarks/raw/unused-source-regression-cf179ab-windows-native-20261129.json) and [Ubuntu-D](benchmarks/raw/unused-source-regression-cf179ab-windows-wsl-20261129.json) post-fix runs. A new independent split remains open.
-- Manual assistive-technology review, native macOS/Linux file pickers, and broader independently split evaluation remain open. See [known issues](KNOWN_ISSUES.md) and the [experiment ledger](benchmarks/README.md).
+- The newly frozen service env-file content family initially missed three required-input diagnostics. The corrected adapter retains the exact dotenv span and omits the error text. Both [Windows](benchmarks/raw/cw004-env-file-content-recheck-8fddc39-native-20261129.json) and [Ubuntu-D](benchmarks/raw/cw004-env-file-content-recheck-8fddc39-wsl-20261129.json) post-fix runs found all three defects and cleared all four legal cases. Independent evidence for additional families remains open.
+- The [Ubuntu native VS Code job](https://github.com/Ian684/ConfigWitness/actions/runs/46170815383/job/141058611473) verified cancellation, rules and domain selection, and saving the witness JSON through GTK. Manual assistive-technology review, native macOS dialogs and broader independently split evaluation remain open. See [known issues](KNOWN_ISSUES.md) and the [experiment ledger](benchmarks/README.md).
 - Formal publication requires separate owner approval under AGENTS.md §13 after release acceptance.
 
 Run `python scripts/check.py` for the core gate. Follow the commands in [TASKS.md](TASKS.md) to rerun the browser, editor and package checks. Keep the exact binary and reference versions with each new receipt.

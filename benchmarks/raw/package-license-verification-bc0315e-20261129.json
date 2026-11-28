@@ -1,0 +1,72 @@
+{
+  "linux_isolated": {
+    "network_interfaces": [
+      "lo"
+    ],
+    "quickstarts": 5,
+    "studio_verified": true
+  },
+  "schema_version": "configwitness-package-license-verification/1",
+  "source_commit": "bc0315e986450682c054d8c6e62b755321cb4560",
+  "github_release_dry_run": 46169577489,
+  "project_license_sha256_lf": "f76aaed2e027c543b7936308ed99e5b9968b09563f60b2077b5dbf94f9e27985",
+  "packages": {
+    "Linux-X64": {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "archive_sha256": "096efab958c049f8e7091de531c671664e48bdb81d7fcaf32c0bf765c5a15d2b",
+      "binary_sha256": "5c7cf57fe2ae90dfacf853db0b512a824a112900c183fc79237b89a41c897df0",
+      "license": "MIT",
+      "copyright_holder": "Ian684",
+      "rust_dependencies": 126,
+      "rust_notice_files": 83,
+      "studio_notice_sha256": "6d611f7d7b9132a605776ff9799884f601eb0a289b15fcedee03fffb5b83b4b7",
+      "quickstarts": 5,
+      "document_links_per_quickstart": 19,
+      "studio_verified": true
+    },
+    "macOS-ARM64": {
+      "archive": "configwitness-0.1.0-dev-macos-arm64.tar.gz",
+      "archive_sha256": "7babc24ffb1ddc5a0ea90bd8181636070660da412e659e8ecd5ef654821b82c0",
+      "binary_sha256": "f33a958ffb7bbcac070ee4b8a03a09786984413df0b4c019400918c92acc7b16",
+      "license": "MIT",
+      "copyright_holder": "Ian684",
+      "rust_dependencies": 126,
+      "rust_notice_files": 83,
+      "studio_notice_sha256": "6d611f7d7b9132a605776ff9799884f601eb0a289b15fcedee03fffb5b83b4b7",
+      "quickstarts": 5,
+      "document_links_per_quickstart": 19,
+      "studio_verified": true
+    },
+    "macOS-X64": {
+      "archive": "configwitness-0.1.0-dev-macos-x64.tar.gz",
+      "archive_sha256": "11b21566494df6174b03866caea2c8c4f19c3ec712d218a1de86fbca71f0c5e7",
+      "binary_sha256": "5c2e9fea4ef691204bb4cd04489470b14cd687ae43bc57a8f95d5e8304529327",
+      "license": "MIT",
+      "copyright_holder": "Ian684",
+      "rust_dependencies": 126,
+      "rust_notice_files": 83,
+      "studio_notice_sha256": "6d611f7d7b9132a605776ff9799884f601eb0a289b15fcedee03fffb5b83b4b7",
+      "quickstarts": 5,
+      "document_links_per_quickstart": 19,
+      "studio_verified": true
+    },
+    "Windows-X64": {
+      "archive": "configwitness-0.1.0-dev-windows-x64.zip",
+      "archive_sha256": "0eea579119ec49f4f70d319e6d34a5873f0c9f887a02962bd7510a0711447328",
+      "binary_sha256": "78a928b62328df5a32288884e988a4ff3c0ba96e151bad8dae9764866e3600dc",
+      "license": "MIT",
+      "copyright_holder": "Ian684",
+      "rust_dependencies": 126,
+      "rust_notice_files": 83,
+      "studio_notice_sha256": "3145f19276118cb51fa8183353f7552f27a6dc65d805fa8230bca5fd71d8fdf0",
+      "quickstarts": 5,
+      "document_links_per_quickstart": 19,
+      "studio_verified": true
+    }
+  },
+  "locally_installed_vsix": {
+    "file": "configwitness-0.1.0-dev.vsix",
+    "archive_sha256": "330521889aa6e57d9055c0b3511fcad47c49e095861b57388ed18d535efb18ec",
+    "license": "MIT"
+  }
+}
