@@ -101,3 +101,7 @@ The settings adapter uses explicit process metadata for case-sensitive string se
 Case-insensitive string settings use a per-process index of ASCII-folded metadata names. A unique spelling keeps its original key and source. Multiple spellings that fold to the same name produce an uncertain selection.
 
 Typed overrides share alias selection and retain the same provenance. The scanner coerces only the bounded decimal and Boolean forms it can model. Inclusive integer bounds evaluate the resulting setting and retain both the rule and metadata sources. Other representations yield an explicit coverage issue.
+
+## ADR-021 · 2026-11-28 · Keep the hosted Python reference version
+
+Both GitHub Actions matrices use Ubuntu 24.04. The first release dry run reached Ubuntu 26.04 through `ubuntu-latest`, where Setup Python could not install the pinned Python 3.12.10. The official Python build manifest contains the pinned Linux x64 build for 24.04. Pinning the runner preserves the reference version used by the semantic oracles. Disable matrix fail-fast so a runner failure leaves independent results for the other platforms.

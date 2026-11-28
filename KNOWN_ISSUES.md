@@ -20,5 +20,5 @@
 - Custom finite domains in the Counterexample Lab use the versioned JSON model and the Studio API's 4 KB request limit. The editor currently has no structured field controls. Local witness search uses the resolved scenario values as its baseline. Repair preview separately reanalyzes each patch.
 - Repair apply covers one user-allowed plain sample dotenv literal. It compares bytes before replacement and serializes ConfigWitness writers. Editors and other filesystem writers can still race a CLI apply; the VS Code extension exposes preview only.
 - The VS Code Development Host smoke uses a copied fixture to exercise Problems, hover, definition, save refresh, Git diff, witness selection and read-only repair preview. It ran against the current installed VSIX and selects files through the editor's simple dialog. Native OS file pickers and hosted IDE checks remain open.
-- No native macOS receipt, hosted GitHub Actions run, validated full E01–E10 holdout report, or publication approval is recorded.
-- The authorized private GitHub destination `Ian684/ConfigWitness` is inaccessible from the current session. Windows Git and the in-app browser reported DNS failures, Ubuntu-D timed out on HTTPS, and the connected account's repository queries returned no accessible match. A local Git bundle can carry the committed `main` history to a Git client with a working connection.
+- Hosted macOS verification covers ARM64. No macOS Intel archive or native Intel Mac receipt is recorded.
+- Full E01–E10 evaluation and release publication approval remain open.
