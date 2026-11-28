@@ -51,21 +51,26 @@ fn parser_source_spans_slice_the_original_utf8_input() {
         );
     };
 
-    vary_seed("TITLE='測試🧪'\r\nOTHER=\"${TITLE}\"\r\n", |input| {
-        let Ok(document) = parse_compose_dotenv(input, &path, &empty, &secrets, 4096) else {
-            return 0;
-        };
-        for span in document
-            .bindings
-            .iter()
-            .map(|binding| &binding.source)
-            .chain(&document.issues)
-        {
-            check(input, span);
-        }
-        document.bindings.len()
-    });
     vary_seed(
+        "compose-dotenv",
+        "TITLE='測試🧪'\r\nOTHER=\"${TITLE}\"\r\n",
+        |input| {
+            let Ok(document) = parse_compose_dotenv(input, &path, &empty, &secrets, 4096) else {
+                return 0;
+            };
+            for span in document
+                .bindings
+                .iter()
+                .map(|binding| &binding.source)
+                .chain(&document.issues)
+            {
+                check(input, span);
+            }
+            document.bindings.len()
+        },
+    );
+    vary_seed(
+        "compose-yaml",
         "services:\r\n  app:\r\n    environment:\r\n      TITLE: '測試🧪'\r\n    ports: ['8080:80']\r\n    env_file: sample.env\r\n",
         |input| {
             let Ok(document) = parse_compose_yaml(input, &path, &empty, 4096) else {
@@ -94,6 +99,7 @@ fn parser_source_spans_slice_the_original_utf8_input() {
         },
     );
     vary_seed(
+        "dockerfile",
         "FROM scratch AS final\r\nENV TITLE='測試🧪' \\\r\n  PORT=80\r\n",
         |input| {
             let Ok(document) = parse_dockerfile_env(input, &path, "final", &empty, 4096) else {
@@ -106,6 +112,7 @@ fn parser_source_spans_slice_the_original_utf8_input() {
         },
     );
     vary_seed(
+        "python-env",
         "import os\r\ntitle = os.getenv('TITLE', '測試🧪')\r\n",
         |input| {
             let Ok(document) = parse_python_env(input, &path, 4096) else {
@@ -131,15 +138,20 @@ fn parser_source_spans_slice_the_original_utf8_input() {
             document.reads.len()
         },
     );
-    for (format, seed) in [
+    for (name, format, seed) in [
         (
+            "json",
             StructuralFormat::Json,
             "{\r\n  \"測試\": [\"🧪\", true]\r\n}\r\n",
         ),
-        (StructuralFormat::Yaml, "測試: ['🧪', true]\r\n"),
-        (StructuralFormat::Toml, "[settings]\r\ntitle = '測試🧪'\r\n"),
+        ("yaml", StructuralFormat::Yaml, "測試: ['🧪', true]\r\n"),
+        (
+            "toml",
+            StructuralFormat::Toml,
+            "[settings]\r\ntitle = '測試🧪'\r\n",
+        ),
     ] {
-        vary_seed(seed, |input| {
+        vary_seed(name, seed, |input| {
             let Ok(document) = parse_structure(format, input, &path, 4096) else {
                 return 0;
             };
@@ -157,7 +169,7 @@ fn parser_source_spans_slice_the_original_utf8_input() {
     }
 }
 
-fn vary_seed(seed: &str, check_spans: impl Fn(&str) -> usize) {
+fn vary_seed(name: &str, seed: &str, check_spans: impl Fn(&str) -> usize) {
     assert!(check_spans(seed) > 0, "seed produced no spans: {seed:?}");
     for (start, character) in seed.char_indices() {
         let end = start + character.len_utf8();
@@ -167,6 +179,40 @@ fn vary_seed(seed: &str, check_spans: impl Fn(&str) -> usize) {
             check_spans(&input);
         }
     }
+
+    let Ok(rounds) = std::env::var("CW_PARSER_MUTATION_ROUNDS") else {
+        return;
+    };
+    let rounds: usize = rounds.parse().expect("round count must be an integer");
+    assert!(
+        (1..=100_000).contains(&rounds),
+        "round count outside test budget"
+    );
+    let seed_state = 0x19f4_1a07_c10d_0927u64;
+    let mut state = seed_state;
+    let mut select = |limit: usize| {
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1);
+        (state >> 32) as usize % limit
+    };
+    let replacements = [
+        "", "\n", "\r\n", "'", "\"", ":", "=", "_", "é", "🧪", "{}", "[]",
+    ];
+    let mut with_spans = 0;
+    for _ in 0..rounds {
+        let mut input = seed.to_owned();
+        for _ in 0..1 + select(4) {
+            let mut offsets: Vec<_> = input.char_indices().map(|(offset, _)| offset).collect();
+            offsets.push(input.len());
+            let start = select(offsets.len());
+            let end = (start + select(2)).min(offsets.len() - 1);
+            input.replace_range(
+                offsets[start]..offsets[end],
+                replacements[select(replacements.len())],
+            );
+        }
+        with_spans += usize::from(check_spans(&input) > 0);
+    }
+    println!("parser_mutation {name} {seed_state:016x} {rounds} {with_spans}");
 }
 
 #[cfg(unix)]
