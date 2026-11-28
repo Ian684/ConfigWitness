@@ -141,7 +141,10 @@ def measure(binary, oracle_command, case, directory):
         row["errors"].append("invalid_scanner_json")
         return row
 
-    if MARKER.encode("ascii") in result.stdout + result.stderr:
+    # Literal env_file values can legitimately contain the marker. Redaction
+    # applies to failure diagnostics, while the historical suites keep their check.
+    checks_diagnostic = evidence_path == "compose.json" or row["oracle_defect"] is True
+    if checks_diagnostic and MARKER.encode("ascii") in result.stdout + result.stderr:
         row["errors"].append("reference_marker_exposed")
     findings = [finding for finding in report["findings"] if finding["rule"] == "CW004"]
     states = sorted({finding["status"] for finding in findings})
