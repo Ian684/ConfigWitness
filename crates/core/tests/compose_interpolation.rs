@@ -1,4 +1,6 @@
-use configwitness_core::{ComposeInterpolationError, ConfigValue, Scalar, interpolate_compose};
+use configwitness_core::{
+    ComposeInterpolationError, ConfigValue, Scalar, UnknownReason, interpolate_compose,
+};
 use std::collections::BTreeMap;
 
 fn string(value: &str) -> ConfigValue {
@@ -66,5 +68,23 @@ fn compose_errors_and_secret_taint_are_explicit() {
     assert_eq!(
         interpolate_compose("12345", &host, 4),
         Err(ComposeInterpolationError::Limit),
+    );
+}
+
+#[test]
+fn unresolved_input_does_not_hide_an_invalid_or_required_suffix() {
+    let host = BTreeMap::from([(
+        "UNOBSERVED".into(),
+        ConfigValue::Unknown {
+            reason: UnknownReason::Unavailable,
+        },
+    )]);
+    assert_eq!(
+        interpolate_compose("${UNOBSERVED}${MALFORMED!", &host, 100),
+        Err(ComposeInterpolationError::Syntax),
+    );
+    assert_eq!(
+        interpolate_compose("${UNOBSERVED}${REQUIRED:?check}", &host, 100),
+        Err(ComposeInterpolationError::Required("REQUIRED".into())),
     );
 }

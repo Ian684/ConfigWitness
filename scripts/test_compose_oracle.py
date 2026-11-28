@@ -343,16 +343,47 @@ def test_cw005_declared_service_contract_has_scoped_evidence(compose, tmp_path, 
         assert {span["path"] for span in moved["sources"]} == {"metadata.json", "compose-1.json"}
 
 
+@pytest.mark.parametrize("expression", ["worker-${DEPLOY_ZONE}", "${DEPLOY_ZONE:-worker-test}"])
+def test_cw005_keeps_unobserved_host_substitutions_inconclusive(compose, tmp_path, expression):
+    layer = spec({"WORKER_ID": expression})
+    rule = {"id": "worker-routing", "code": "CW005", "severity": "error", "requires": {
+        "op": "compare", "operation": "equal",
+        "left": {"kind": "key", "key": {"scope": "service", "owner": "api", "name": "WORKER_ID"}},
+        "right": {"kind": "literal", "value": {"type": "string", "value": "worker-east"}},
+    }}
+    matching_host = "east" if expression.startswith("worker-") else "worker-east"
+    for actual_host, matches in [({}, False), ({"DEPLOY_ZONE": matching_host}, True)]:
+        rendered = compose([layer], actual_host)
+        assert rendered.returncode == 0, rendered.stderr
+        worker = json.loads(rendered.stdout)["services"]["api"]["environment"]["WORKER_ID"]
+        assert (worker == "worker-east") == matches
+
+    for declared, expected in [
+        (None, "inconclusive"),
+        ({}, "inconclusive"),
+        ({"DEPLOY_ZONE": None}, "proven_in_model"),
+        ({"DEPLOY_ZONE": matching_host}, None),
+    ]:
+        report = scan_compose_fixture(tmp_path, host_values=declared, rules=[rule])
+        findings = [finding for finding in report["findings"] if finding["rule_id"] == rule["id"]]
+        assert [finding["status"] for finding in findings] == ([expected] if expected else [])
+        if expected == "inconclusive":
+            values = {value["key"]["scope"]: value["value"]["state"] for value in report["values"]
+                      if value["key"]["name"] == "WORKER_ID"}
+            assert values == {"service": "unknown", "container_runtime": "unknown"}
+
+
 @pytest.mark.parametrize(
-    "flag,backend,expected",
-    [("on", {"BACKEND": "cache"}, None),
-     ("on", {"BACKEND": None}, "proven_in_model"),
-     ("off", {"BACKEND": None}, None),
-     (None, {"BACKEND": None}, "inconclusive"),
-     ("on", {}, "inconclusive")],
-    ids=["satisfied", "reachable-missing", "inactive", "unknown-guard", "undisclosed-backend"],
+    "flag,backend,host_values,expected",
+    [("on", {"BACKEND": "cache"}, None, None),
+     ("on", {"BACKEND": None}, {"BACKEND": None}, "proven_in_model"),
+     ("on", {"BACKEND": None}, None, "inconclusive"),
+     ("off", {"BACKEND": None}, None, None),
+     (None, {"BACKEND": None}, None, "inconclusive"),
+     ("on", {}, None, "inconclusive")],
+    ids=["satisfied", "reachable-missing", "unobserved-inheritance", "inactive", "unknown-guard", "undisclosed-backend"],
 )
-def test_cw006_feature_requirement_follows_the_compose_guard(compose, tmp_path, flag, backend, expected):
+def test_cw006_feature_requirement_follows_the_compose_guard(compose, tmp_path, flag, backend, host_values, expected):
     environment = {**backend}
     if flag is not None:
         environment["FEATURE"] = flag
@@ -368,7 +399,7 @@ def test_cw006_feature_requirement_follows_the_compose_guard(compose, tmp_path, 
         "op": "compare", "operation": "equal", "left": {"kind": "key", "key": feature},
         "right": {"kind": "literal", "value": {"type": "string", "value": "on"}},
     }, "requires": {"op": "exists", "key": dependency}}
-    report = scan_compose_fixture(tmp_path, rules=[rule])
+    report = scan_compose_fixture(tmp_path, host_values=host_values, rules=[rule])
     findings = [finding for finding in report["findings"] if finding["rule"] == "CW006"]
     assert [finding["status"] for finding in findings] == ([expected] if expected else [])
     if expected:

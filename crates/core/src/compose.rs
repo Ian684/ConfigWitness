@@ -50,6 +50,7 @@ fn expand<'v>(
         return Err(ComposeInterpolationError::Limit);
     }
     let mut output = String::new();
+    let mut unresolved = None;
     while let Some((plain, after_dollar)) = text.split_once('$') {
         append(&mut output, plain, max)?;
         if let Some(tail) = after_dollar.strip_prefix('$') {
@@ -74,12 +75,15 @@ fn expand<'v>(
             ConfigValue::Known {
                 value: Scalar::String(value),
             } => append(&mut output, &value, max)?,
-            other => return Ok(other),
+            other => {
+                // An unknown value does not bypass validation of the rest of the scalar.
+                unresolved.get_or_insert(other);
+            }
         }
         text = tail;
     }
     append(&mut output, text, max)?;
-    Ok(string(output))
+    Ok(unresolved.unwrap_or_else(|| string(output)))
 }
 
 fn evaluate<'v>(

@@ -348,6 +348,15 @@ pub fn parse_compose_files(
     host: &BTreeMap<String, ConfigValue>,
     max_bytes: usize,
 ) -> Result<ComposeDocument, ComposeYamlError> {
+    parse_compose_files_with_host_policy(files, host, false, max_bytes)
+}
+
+pub(crate) fn parse_compose_files_with_host_policy(
+    files: &[(&RelativePath, &str)],
+    host: &BTreeMap<String, ConfigValue>,
+    partial_host: bool,
+    max_bytes: usize,
+) -> Result<ComposeDocument, ComposeYamlError> {
     let limit = max_bytes.min(1024 * 1024);
     if files.is_empty() || files.len() > 32 {
         return Err(ComposeYamlError::Limit);
@@ -359,7 +368,7 @@ pub fn parse_compose_files(
         input_remaining = input_remaining
             .checked_sub(input.len())
             .ok_or(ComposeYamlError::Limit)?;
-        let layer = parse_compose_yaml(input, path, host, limit)?;
+        let layer = lower_compose(read_yaml(input)?, input, path, host, partial_host, limit)?;
         for (name, declarations) in layer.services {
             let aggregate = services.entry(name).or_default();
             for (key, next) in declarations.environment {
@@ -458,7 +467,7 @@ pub fn parse_compose_yaml(
         return Err(ComposeYamlError::Limit);
     }
     let root = read_yaml(input)?;
-    lower_compose(root, input, path, host, limit)
+    lower_compose(root, input, path, host, false, limit)
 }
 
 pub(crate) fn read_yaml(input: &str) -> Result<Node<'_>, ComposeYamlError> {
@@ -482,6 +491,7 @@ fn lower_compose(
     input: &str,
     path: &RelativePath,
     host: &BTreeMap<String, ConfigValue>,
+    partial_host: bool,
     limit: usize,
 ) -> Result<ComposeDocument, ComposeYamlError> {
     let positions: Vec<_> = input
@@ -492,6 +502,7 @@ fn lower_compose(
     let ctx = Lower {
         path,
         host,
+        partial_host,
         positions,
         limit,
     };
@@ -624,6 +635,7 @@ impl<'a> Node<'a> {
 struct Lower<'a> {
     path: &'a RelativePath,
     host: &'a BTreeMap<String, ConfigValue>,
+    partial_host: bool,
     positions: Vec<usize>,
     limit: usize,
 }
@@ -688,13 +700,19 @@ impl Lower<'_> {
             return Err(ComposeYamlError::Unsupported);
         }
         let references = RefCell::new(BTreeMap::new());
+        let undisclosed = ConfigValue::Unknown {
+            reason: UnknownReason::Unavailable,
+        };
         let lookup = |key: &str, role: ReferenceRole| {
             references
                 .borrow_mut()
                 .entry(key.to_owned())
                 .and_modify(|current| *current = role.max(*current))
                 .or_insert(role);
-            self.host.get(key)
+            // A required expression keeps its existing project-level diagnostic.
+            self.host
+                .get(key)
+                .or((self.partial_host && role != ReferenceRole::Required).then_some(&undisclosed))
         };
         let interpolated = match declaration {
             Some(text) => interpolate_with_lookup(text, &lookup, *remaining)
@@ -703,7 +721,11 @@ impl Lower<'_> {
                 .host
                 .get(name)
                 .cloned()
-                .unwrap_or(ConfigValue::Missing {}),
+                .unwrap_or(if self.partial_host {
+                    undisclosed
+                } else {
+                    ConfigValue::Missing {}
+                }),
         };
         let value = if looks_sensitive(name)
             && !matches!(interpolated, ConfigValue::Missing {} | ConfigValue::Null {})

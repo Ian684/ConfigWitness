@@ -7,7 +7,7 @@ use crate::{
     RuleExpr, RuleValue, Scalar, ScalarType, ScanLimits, Scenario, ScenarioVersion, ScopeKind,
     SecretPolicy, Severity, SourceSpan, StructuralFormat, UnknownReason, WorkspaceError,
     WorkspaceFileKind, WorkspaceIssue, WorkspaceIssueKind, evaluate_rules, parse_compose_dotenv,
-    parse_compose_files, parse_python_env, parse_structure, resolve_definitions,
+    parse_python_env, parse_structure, resolve_definitions,
 };
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -282,7 +282,7 @@ pub(crate) fn scan_inventory_until(
     }
     if let Some(host) = &host {
         check_cancel(stop)?;
-        analysis.compose(&input.files, host)?;
+        analysis.compose(&input.files, host, example_environment.is_none())?;
     }
     check_cancel(stop)?;
     analysis.collect_runtime_inputs()?;
@@ -577,6 +577,7 @@ impl Analysis<'_> {
         &mut self,
         files: &BTreeMap<RelativePath, crate::workspace::WorkspaceFile>,
         host: &BTreeMap<String, ConfigValue>,
+        partial_host: bool,
     ) -> Result<(), WorkspaceError> {
         let chosen = if self.scenario.compose_files.is_empty() {
             self.choose_compose(files)?
@@ -609,7 +610,12 @@ impl Analysis<'_> {
         if layers.len() != chosen.len() {
             return Ok(());
         }
-        let document = match parse_compose_files(&layers, host, 1024 * 1024) {
+        let document = match crate::compose_yaml::parse_compose_files_with_host_policy(
+            &layers,
+            host,
+            partial_host,
+            1024 * 1024,
+        ) {
             Ok(document) => document,
             Err(ComposeYamlError::RequiredHostInput { name, mut source }) => {
                 self.issue(&source.path, WorkspaceIssueKind::Parse);
