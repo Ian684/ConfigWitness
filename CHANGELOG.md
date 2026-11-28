@@ -10,4 +10,5 @@
 - Improved Python decimal-string conversion and modeled Pydantic process overrides for supported strings, integers, and booleans. Diagnostics retain the selected metadata source.
 - Preserved unknown Compose service inputs and validated required variables in nested Compose operands.
 - Report env file coverage from the read and expansion result, including expansion limit failures.
+- Preserve uncertainty about published ports when the host input has not been declared.
 - Verified development binaries on Windows x64, Ubuntu x64, and macOS ARM64. Full V1 acceptance remains open.

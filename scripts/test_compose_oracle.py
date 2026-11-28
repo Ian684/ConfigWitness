@@ -517,6 +517,46 @@ def test_port_scope_and_separate_host_environment(compose):
     assert api["ports"][0]["target"] == 8080
 
 
+@pytest.mark.parametrize("long_form", [False, True], ids=["short", "long"])
+def test_undisclosed_published_port_keeps_independent_bindings(compose, tmp_path, long_form):
+    expression = "${PUBLISH_OVERRIDE:-9200}"
+    variable_port = {"target": 8080, "published": expression} if long_form else f"{expression}:8080"
+    layer = spec({"DEPLOY_MODE": "local"}, ports=[variable_port, "9400:8081"])
+    for host, published in [({}, "9200"), ({"PUBLISH_OVERRIDE": "9300"}, "9300")]:
+        rendered = compose([layer], host)
+        assert rendered.returncode == 0, rendered.stderr
+        ports = json.loads(rendered.stdout)["services"]["api"]["ports"]
+        assert {port["published"] for port in ports} == {published, "9400"}
+
+    for declared, selected in [(None, None), ({}, None),
+                               ({"PUBLISH_OVERRIDE": None}, 9200), ({"PUBLISH_OVERRIDE": "9300"}, 9300)]:
+        report = scan_compose_fixture(tmp_path, host_values=declared)
+        actual = {item["value"]["value"]["value"] for item in report["values"]
+                  if item["key"]["scope"] == "host_interpolation" and item["key"]["name"].startswith("published/")}
+        assert actual == ({9400} if selected is None else {selected, 9400})
+        assert any(item["key"]["scope"] == "service" and item["key"]["name"] == "DEPLOY_MODE"
+                   for item in report["values"])
+        assert any(issue["kind"] == "unsupported_source" and issue["path"] == "compose-0.json"
+                   for issue in report["issues"]) == (selected is None)
+
+
+def test_undisclosed_long_port_does_not_hide_required_input(compose, tmp_path):
+    layer = spec({}, ports=[{
+        "published": "${PUBLISH_OVERRIDE:-9200}",
+        "target": "${SERVICE_TARGET:?fixture-target-required}",
+    }])
+    rendered = compose([layer])
+    assert rendered.returncode != 0
+    assert "fixture-target-required" in rendered.stderr
+
+    report = scan_compose_fixture(tmp_path, host_values={"SERVICE_TARGET": None})
+    finding = next(item for item in report["findings"] if item["rule"] == "CW004")
+    assert finding["status"] == "proven_in_model"
+    assert finding["keys"][0]["name"] == "SERVICE_TARGET"
+    assert finding["sources"][0]["path"] == "compose-0.json"
+    assert "fixture-target-required" not in json.dumps(report)
+
+
 def test_each_file_is_interpolated_before_merge(compose):
     result = compose([
         spec({"PORT": "${UNSET:?base-must-be-valid}"}),

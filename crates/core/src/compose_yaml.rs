@@ -26,6 +26,21 @@ pub enum ComposeYamlError {
     EnvFileInvalid(SourceSpan),
 }
 
+enum PortError {
+    Unavailable,
+    Compose(ComposeYamlError),
+}
+
+impl From<ComposeYamlError> for PortError {
+    fn from(error: ComposeYamlError) -> Self {
+        Self::Compose(error)
+    }
+}
+
+const UNDISCLOSED_HOST: ConfigValue = ConfigValue::Unknown {
+    reason: UnknownReason::Unavailable,
+};
+
 #[derive(Debug, Serialize)]
 pub struct ComposeDocument {
     pub services: BTreeMap<String, ComposeService>,
@@ -529,7 +544,7 @@ fn lower_compose(
             lowered.environment = ctx.environment(environment, &mut remaining)?;
         }
         if let Some(ports) = service.get("ports") {
-            lowered.ports = ctx.ports(ports)?;
+            ctx.ports(ports, &mut lowered)?;
         }
         if let Some(env_files) = service.get("env_file") {
             merge_env_files(&mut lowered.env_files, ctx.env_files(env_files)?);
@@ -644,6 +659,13 @@ struct Lower<'a> {
 }
 
 impl Lower<'_> {
+    fn host_value(&self, name: &str, role: ReferenceRole) -> Option<&ConfigValue> {
+        // A required expression keeps its existing project-level diagnostic.
+        self.host
+            .get(name)
+            .or((self.partial_host && role != ReferenceRole::Required).then_some(&UNDISCLOSED_HOST))
+    }
+
     fn source(&self, span: Span) -> Result<SourceSpan, ComposeYamlError> {
         let position = |index| {
             self.positions
@@ -704,9 +726,6 @@ impl Lower<'_> {
         }
         let references = RefCell::new(BTreeMap::new());
         let required = RefCell::new(BTreeSet::new());
-        let undisclosed = ConfigValue::Unknown {
-            reason: UnknownReason::Unavailable,
-        };
         let lookup = |key: &str, role: ReferenceRole, contributes_value| {
             if contributes_value {
                 references
@@ -718,23 +737,15 @@ impl Lower<'_> {
             if role == ReferenceRole::Required {
                 required.borrow_mut().insert(key.to_owned());
             }
-            // A required expression keeps its existing project-level diagnostic.
-            self.host
-                .get(key)
-                .or((self.partial_host && role != ReferenceRole::Required).then_some(&undisclosed))
+            self.host_value(key, role)
         };
         let interpolated = match declaration {
             Some(text) => interpolate_with_lookup(text, &lookup, *remaining)
                 .map_err(|error| self.interpolation_error(error, span))?,
             None => self
-                .host
-                .get(name)
+                .host_value(name, ReferenceRole::Value)
                 .cloned()
-                .unwrap_or(if self.partial_host {
-                    undisclosed
-                } else {
-                    ConfigValue::Missing {}
-                }),
+                .unwrap_or(ConfigValue::Missing {}),
         };
         let value = if looks_sensitive(name)
             && !matches!(interpolated, ConfigValue::Missing {} | ConfigValue::Null {})
@@ -774,25 +785,35 @@ impl Lower<'_> {
         Ok(())
     }
 
-    fn ports(&self, node: &Node<'_>) -> Result<Vec<ComposePort>, ComposeYamlError> {
+    fn ports(&self, node: &Node<'_>, service: &mut ComposeService) -> Result<(), ComposeYamlError> {
         let Yaml::List(items) = &node.value else {
             return Err(ComposeYamlError::Unsupported);
         };
-        let mut ports = Vec::new();
         let mut positions = BTreeMap::new();
         for item in items {
-            let port = self.port(item)?;
-            let index = positions.entry(port.identity()).or_insert(ports.len());
-            if *index == ports.len() {
-                ports.push(port);
+            let port = match self.port(item) {
+                Ok(port) => port,
+                Err(PortError::Unavailable) => {
+                    if !service.coverage_gaps.contains(&"ports") {
+                        service.coverage_gaps.push("ports");
+                    }
+                    continue;
+                }
+                Err(PortError::Compose(error)) => return Err(error),
+            };
+            let index = positions
+                .entry(port.identity())
+                .or_insert(service.ports.len());
+            if *index == service.ports.len() {
+                service.ports.push(port);
             } else {
-                ports[*index] = port;
+                service.ports[*index] = port;
             }
         }
-        Ok(ports)
+        Ok(())
     }
 
-    fn port(&self, item: &Node<'_>) -> Result<ComposePort, ComposeYamlError> {
+    fn port(&self, item: &Node<'_>) -> Result<ComposePort, PortError> {
         let source = self.source(item.span)?;
         if let Yaml::Map(map) = &item.value {
             if map.keys().any(|key| {
@@ -807,27 +828,41 @@ impl Lower<'_> {
                         | "app_protocol"
                 )
             }) {
-                return Err(ComposeYamlError::Unsupported);
+                return Err(ComposeYamlError::Unsupported.into());
             }
-            let field = |key| map.get(key).map(|value| self.port_text(value)).transpose();
-            let target = field("target")?.ok_or(ComposeYamlError::Unsupported)?;
-            let (published, published_end) = published_range(field("published")?.as_deref())?;
-            let mode = field("mode")?;
+            let mut fields = BTreeMap::new();
+            let mut unavailable = false;
+            for (key, node) in map {
+                match self.port_text(node) {
+                    Ok(value) => {
+                        fields.insert(key.as_ref(), value);
+                    }
+                    Err(PortError::Unavailable) => unavailable = true,
+                    Err(error) => return Err(error),
+                }
+            }
+            if unavailable {
+                return Err(PortError::Unavailable);
+            }
+            let mut field = |key: &str| fields.remove(key);
+            let target = field("target").ok_or(ComposeYamlError::Unsupported)?;
+            let (published, published_end) = published_range(field("published").as_deref())?;
+            let mode = field("mode");
             if mode
                 .as_deref()
                 .is_some_and(|mode| !matches!(mode, "ingress" | "host"))
             {
-                return Err(ComposeYamlError::Unsupported);
+                return Err(ComposeYamlError::Unsupported.into());
             }
             return Ok(ComposePort {
                 target: port_number(&target, false)?,
                 published,
                 published_end,
-                host_ip: field("host_ip")?.as_deref().map(port_ip).transpose()?,
-                protocol: port_protocol(field("protocol")?.as_deref().unwrap_or("tcp"))?,
+                host_ip: field("host_ip").as_deref().map(port_ip).transpose()?,
+                protocol: port_protocol(field("protocol").as_deref().unwrap_or("tcp"))?,
                 mode,
-                name: field("name")?,
-                app_protocol: field("app_protocol")?,
+                name: field("name"),
+                app_protocol: field("app_protocol"),
                 source,
             });
         }
@@ -843,7 +878,7 @@ impl Lower<'_> {
         let (published, published_end) =
             published_range(published.filter(|value| !value.is_empty()))?;
         if published_end.is_some() {
-            return Err(ComposeYamlError::Unsupported);
+            return Err(ComposeYamlError::Unsupported.into());
         }
         Ok(ComposePort {
             target: port_number(target, false)?,
@@ -858,15 +893,27 @@ impl Lower<'_> {
         })
     }
 
-    fn port_text(&self, node: &Node<'_>) -> Result<String, ComposeYamlError> {
+    fn port_text(&self, node: &Node<'_>) -> Result<String, PortError> {
         let text = node.text()?.ok_or(ComposeYamlError::Unsupported)?;
-        match interpolate_compose(text, self.host, self.limit.min(256))
-            .map_err(|error| self.interpolation_error(error, node.span))?
+        match interpolate_with_lookup(
+            text,
+            &|name, role, _| self.host_value(name, role),
+            self.limit.min(256),
+        )
+        .map_err(|error| self.interpolation_error(error, node.span))?
         {
             ConfigValue::Known {
                 value: Scalar::String(value),
             } => Ok(value),
-            _ => Err(ComposeYamlError::Unsupported),
+            ConfigValue::Unknown {
+                reason: UnknownReason::Unavailable,
+            }
+            | ConfigValue::Redacted {}
+                if self.partial_host =>
+            {
+                Err(PortError::Unavailable)
+            }
+            _ => Err(ComposeYamlError::Unsupported.into()),
         }
     }
 
