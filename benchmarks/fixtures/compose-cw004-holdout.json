@@ -1,0 +1,28 @@
+{
+  "schema_version": "configwitness-compose-holdout/1",
+  "split": "holdout",
+  "rule": "CW004",
+  "source": "Repository-authored synthetic configurations",
+  "license": "Repository evaluation data; public release license pending",
+  "oracle": "Pinned Docker Compose static config command",
+  "compose_version": "2.40.3+ds1-0ubuntu1~24.04.1",
+  "thresholds": {"precision": 0.90, "recall": 0.80},
+  "cases": [
+    {"id":"port-explicit-absent","family":"published-port-selection","expression":"${PUBLISH_PORT:?cw-reference-required}","host":{},"undeclared":[],"supported":true,"oracle_defect":true},
+    {"id":"port-explicit-empty","family":"published-port-selection","expression":"${PUBLISH_PORT:?cw-reference-required}","host":{"PUBLISH_PORT":""},"undeclared":[],"supported":true,"oracle_defect":true},
+    {"id":"port-explicit-present","family":"published-port-selection","expression":"${PUBLISH_PORT:?cw-reference-required}","host":{"PUBLISH_PORT":"9080"},"undeclared":[],"supported":true,"oracle_defect":false},
+    {"id":"port-default","family":"published-port-selection","expression":"${PUBLISH_PORT:-9180}","host":{},"undeclared":[],"supported":true,"oracle_defect":false},
+    {"id":"port-shadow-service-input","family":"published-port-selection","expression":"${PUBLISH_PORT:?cw-reference-required}","host":{},"undeclared":[],"supported":true,"oracle_defect":true,"service_value":"9080"},
+    {"id":"port-undisclosed","family":"published-port-selection","expression":"${PUBLISH_PORT:?cw-reference-required}","host":{},"undeclared":["PUBLISH_PORT"],"supported":false,"oracle_defect":true},
+    {"id":"file-explicit-absent","family":"environment-file-selection","expression":"${ENV_CHOICE?cw-reference-required}","host":{},"undeclared":[],"supported":true,"oracle_defect":true},
+    {"id":"file-explicit-empty","family":"environment-file-selection","expression":"${ENV_CHOICE:?cw-reference-required}","host":{"ENV_CHOICE":""},"undeclared":[],"supported":true,"oracle_defect":true},
+    {"id":"file-explicit-present","family":"environment-file-selection","expression":"${ENV_CHOICE:?cw-reference-required}","host":{"ENV_CHOICE":"blue.env"},"undeclared":[],"supported":true,"oracle_defect":false},
+    {"id":"file-default","family":"environment-file-selection","expression":"${ENV_CHOICE:-blue.env}","host":{},"undeclared":[],"supported":true,"oracle_defect":false},
+    {"id":"file-undisclosed","family":"environment-file-selection","expression":"${ENV_CHOICE:?cw-reference-required}","host":{},"undeclared":["ENV_CHOICE"],"supported":false,"oracle_defect":true},
+    {"id":"profile-nested-absent","family":"profile-name-selection","expression":"${PROFILE_ALIAS:-${PROFILE_MAIN:?cw-reference-required}}","host":{},"undeclared":[],"supported":true,"oracle_defect":true},
+    {"id":"profile-nested-empty","family":"profile-name-selection","expression":"${PROFILE_ALIAS:-${PROFILE_MAIN:?cw-reference-required}}","host":{"PROFILE_ALIAS":"","PROFILE_MAIN":""},"undeclared":[],"supported":true,"oracle_defect":true},
+    {"id":"profile-alias-short-circuits","family":"profile-name-selection","expression":"${PROFILE_ALIAS:-${PROFILE_MAIN:?cw-reference-required}}","host":{"PROFILE_ALIAS":"blue"},"undeclared":[],"supported":true,"oracle_defect":false},
+    {"id":"profile-nested-present","family":"profile-name-selection","expression":"${PROFILE_ALIAS:-${PROFILE_MAIN:?cw-reference-required}}","host":{"PROFILE_MAIN":"blue"},"undeclared":[],"supported":true,"oracle_defect":false},
+    {"id":"profile-undisclosed","family":"profile-name-selection","expression":"${PROFILE_ALIAS:-${PROFILE_MAIN:?cw-reference-required}}","host":{},"undeclared":["PROFILE_MAIN"],"supported":false,"oracle_defect":true}
+  ]
+}
