@@ -1,6 +1,6 @@
 use configwitness_core::{
-    RelativePath, StructuralFormat, parse_compose_dotenv, parse_compose_yaml, parse_dockerfile_env,
-    parse_python_env, parse_structure,
+    RelativePath, SourceSpan, StructuralFormat, parse_compose_dotenv, parse_compose_yaml,
+    parse_dockerfile_env, parse_python_env, parse_structure,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -30,6 +30,141 @@ fn bounded_parsers_survive_seeded_malformed_unicode_and_boundary_inputs() {
             StructuralFormat::Toml,
         ] {
             let _ = parse_structure(format, &input, &path, 4096);
+        }
+    }
+}
+
+#[test]
+fn parser_source_spans_slice_the_original_utf8_input() {
+    let path = RelativePath::new("synthetic.txt").unwrap();
+    let empty = BTreeMap::new();
+    let secrets = BTreeSet::new();
+
+    let check = |input: &str, span: &SourceSpan| {
+        let bytes = span.bytes();
+        assert_eq!(span.path, path);
+        assert!(
+            input
+                .get(bytes.start as usize..bytes.end as usize)
+                .is_some(),
+            "invalid source range {bytes:?} in {input:?}"
+        );
+    };
+
+    vary_seed("TITLE='測試🧪'\r\nOTHER=\"${TITLE}\"\r\n", |input| {
+        let Ok(document) = parse_compose_dotenv(input, &path, &empty, &secrets, 4096) else {
+            return 0;
+        };
+        for span in document
+            .bindings
+            .iter()
+            .map(|binding| &binding.source)
+            .chain(&document.issues)
+        {
+            check(input, span);
+        }
+        document.bindings.len()
+    });
+    vary_seed(
+        "services:\r\n  app:\r\n    environment:\r\n      TITLE: '測試🧪'\r\n    ports: ['8080:80']\r\n    env_file: sample.env\r\n",
+        |input| {
+            let Ok(document) = parse_compose_yaml(input, &path, &empty, 4096) else {
+                return 0;
+            };
+            let mut count = 0;
+            for service in document.services.values() {
+                for binding in service.environment.values() {
+                    check(input, &binding.source);
+                    for span in &binding.shadowed {
+                        check(input, span);
+                    }
+                    for (_, span) in &binding.validation_inputs {
+                        check(input, span);
+                    }
+                }
+                for port in &service.ports {
+                    check(input, &port.source);
+                }
+                for file in &service.env_files {
+                    check(input, &file.source);
+                }
+                count += service.environment.len() + service.ports.len() + service.env_files.len();
+            }
+            count
+        },
+    );
+    vary_seed(
+        "FROM scratch AS final\r\nENV TITLE='測試🧪' \\\r\n  PORT=80\r\n",
+        |input| {
+            let Ok(document) = parse_dockerfile_env(input, &path, "final", &empty, 4096) else {
+                return 0;
+            };
+            for binding in document.environment.values() {
+                check(input, &binding.source);
+            }
+            document.environment.len()
+        },
+    );
+    vary_seed(
+        "import os\r\ntitle = os.getenv('TITLE', '測試🧪')\r\n",
+        |input| {
+            let Ok(document) = parse_python_env(input, &path, 4096) else {
+                return 0;
+            };
+            for read in &document.reads {
+                check(input, &read.source);
+                if let Some(guard) = &read.guard {
+                    check(input, &guard.condition_source);
+                }
+            }
+            for span in &document.coverage_gaps {
+                check(input, span);
+            }
+            for class in &document.settings {
+                for field in &class.fields {
+                    check(input, &field.source);
+                }
+                for span in &class.coverage_gaps {
+                    check(input, span);
+                }
+            }
+            document.reads.len()
+        },
+    );
+    for (format, seed) in [
+        (
+            StructuralFormat::Json,
+            "{\r\n  \"測試\": [\"🧪\", true]\r\n}\r\n",
+        ),
+        (StructuralFormat::Yaml, "測試: ['🧪', true]\r\n"),
+        (StructuralFormat::Toml, "[settings]\r\ntitle = '測試🧪'\r\n"),
+    ] {
+        vary_seed(seed, |input| {
+            let Ok(document) = parse_structure(format, input, &path, 4096) else {
+                return 0;
+            };
+            let mut count = 0;
+            for span in document
+                .nodes
+                .iter()
+                .filter_map(|node| node.source.as_ref())
+            {
+                check(input, span);
+                count += 1;
+            }
+            count
+        });
+    }
+}
+
+fn vary_seed(seed: &str, check_spans: impl Fn(&str) -> usize) {
+    assert!(check_spans(seed) > 0, "seed produced no spans: {seed:?}");
+    for (start, character) in seed.char_indices() {
+        let end = start + character.len_utf8();
+        for replacement in ["", "\n", "'", "é", "🧪"] {
+            let mut input = seed.to_owned();
+            input.replace_range(start..end, replacement);
+            check_spans(&input);
         }
     }
 }
