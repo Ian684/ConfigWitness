@@ -98,6 +98,10 @@ def measure(binary, distro, case, directory):
             row["oracle_defect"] = False
         elif MARKER.encode("ascii") in oracle.stderr:
             row["oracle_defect"] = True
+            if "required_input" in case:
+                required = f"required variable {case['required_input']} is missing a value"
+                if required.encode("ascii") not in oracle.stderr:
+                    row["errors"].append("unexpected_reference_required_input")
         else:
             row["errors"].append("unexpected_reference_exit")
     except subprocess.TimeoutExpired:
@@ -138,6 +142,13 @@ def measure(binary, distro, case, directory):
         and case["expression"].encode("ascii") in compose[span["start_byte"]:span["end_byte"]]
         for finding in findings for span in finding["sources"]
     )
+    if "scanner_outcome" in case and row["cir"] != case["scanner_outcome"]:
+        row["errors"].append("unexpected_scanner_outcome")
+    if "required_input" in case and not any(
+        key["scope"] == "host_interpolation" and key["name"] == case["required_input"]
+        for finding in findings for key in finding["keys"]
+    ):
+        row["errors"].append("unexpected_scanner_required_input")
     return row
 
 
@@ -150,17 +161,19 @@ def summarize(rows):
     }
 
 
-def report_for(binary, distro):
-    for path in (FIXTURE, PROTOCOL):
+def report_for(binary, distro, fixture_path=FIXTURE, protocol_path=PROTOCOL):
+    for path in (fixture_path, protocol_path):
+        subprocess.run(["git", "ls-files", "--error-unmatch", "--", path],
+                       cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
         subprocess.run(["git", "diff", "--quiet", "HEAD", "--", path], cwd=ROOT, check=True)
     fixture_commit = subprocess.check_output(
-        ["git", "log", "-1", "--format=%H", "--", FIXTURE], cwd=ROOT, text=True,
+        ["git", "log", "-1", "--format=%H", "--", fixture_path], cwd=ROOT, text=True,
     ).strip()
     if not fixture_commit:
         raise SystemExit("The fixture must have been committed before measurement")
     project_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT).strip())
-    data = FIXTURE.read_bytes()
+    data = fixture_path.read_bytes()
     fixture = json.loads(data)
     with tempfile.TemporaryDirectory(prefix="cw-compose-oracle-") as directory:
         version = reference(distro, Path(directory), ["version", "--short"], {})
@@ -206,11 +219,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--fixture", type=Path, default=FIXTURE)
+    parser.add_argument("--protocol", type=Path, default=PROTOCOL)
     parser.add_argument("--wsl-distro", default=os.environ.get("CW_COMPOSE_WSL_DISTRO"))
     args = parser.parse_args()
     if not args.wsl_distro:
         parser.error("--wsl-distro or CW_COMPOSE_WSL_DISTRO is required")
-    report = report_for(args.binary.resolve(strict=True), args.wsl_distro)
+    report = report_for(
+        args.binary.resolve(strict=True), args.wsl_distro,
+        args.fixture.resolve(strict=True), args.protocol.resolve(strict=True),
+    )
     with args.out.open("x", encoding="utf-8") as output:
         json.dump(report, output, indent=2)
         output.write("\n")

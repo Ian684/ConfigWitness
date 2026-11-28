@@ -1,0 +1,26 @@
+{
+  "schema_version": "configwitness-compose-holdout/1",
+  "split": "preregistered-followup",
+  "rule": "CW004",
+  "source": "Repository-authored synthetic controls for Compose operand validation",
+  "license": "Repository evaluation data; public release license pending",
+  "oracle": "Pinned Docker Compose static config command",
+  "compose_version": "2.40.3+ds1-0ubuntu1~24.04.1",
+  "thresholds": {"precision": 0.90, "recall": 0.80},
+  "cases": [
+    {"id":"loopback-port-unused-hard-default-requires-input","family":"published-port-selection","expression":"127.0.0.1:${FRONTEND_PORT-${EDGE_PORT?cw-reference-required}}","host":{"FRONTEND_PORT":"9100"},"undeclared":[],"supported":true,"oracle_defect":true,"required_input":"EDGE_PORT","scanner_outcome":"defect"},
+    {"id":"loopback-port-unused-hard-default-input-may-be-empty","family":"published-port-selection","expression":"127.0.0.1:${FRONTEND_PORT-${EDGE_PORT?cw-reference-required}}","host":{"FRONTEND_PORT":"9100","EDGE_PORT":""},"undeclared":[],"supported":true,"oracle_defect":false,"scanner_outcome":"clear"},
+    {"id":"loopback-port-nested-default-supplies-value","family":"published-port-selection","expression":"127.0.0.1:${FRONTEND_PORT-${EDGE_PORT?cw-reference-required}}","host":{"EDGE_PORT":"9200"},"undeclared":[],"supported":true,"oracle_defect":false,"scanner_outcome":"clear"},
+    {"id":"port-required-message-resolves-before-outer-rejection","family":"published-port-selection","expression":"${FRONTEND_PORT:?cw-reference-required-${DETAIL?cw-reference-required}}","host":{"DETAIL":"local"},"undeclared":[],"supported":true,"oracle_defect":true,"required_input":"FRONTEND_PORT","scanner_outcome":"defect"},
+    {"id":"loopback-port-operand-input-not-disclosed","family":"published-port-selection","expression":"127.0.0.1:${FRONTEND_PORT-${EDGE_PORT?cw-reference-required}}","host":{"FRONTEND_PORT":"9100"},"undeclared":["EDGE_PORT"],"supported":false,"oracle_defect":true,"required_input":"EDGE_PORT","scanner_outcome":"unknown"},
+    {"id":"profile-disabled-alternative-validates-operand","family":"profile-name-selection","expression":"${FEATURE_MODE:+${PROFILE_TOKEN:?cw-reference-required}}","host":{"FEATURE_MODE":""},"undeclared":[],"supported":true,"oracle_defect":true,"required_input":"PROFILE_TOKEN","scanner_outcome":"defect"},
+    {"id":"profile-active-alternative-selects-operand","family":"profile-name-selection","expression":"${FEATURE_MODE:+${PROFILE_TOKEN:?cw-reference-required}}","host":{"FEATURE_MODE":"active","PROFILE_TOKEN":"blue"},"undeclared":[],"supported":true,"oracle_defect":false,"scanner_outcome":"clear"},
+    {"id":"profile-present-still-validates-required-message","family":"profile-name-selection","expression":"${ACTIVE_PROFILE?cw-reference-required-${DIAGNOSTIC_TAG:?cw-reference-required}}","host":{"ACTIVE_PROFILE":"blue"},"undeclared":[],"supported":true,"oracle_defect":true,"required_input":"DIAGNOSTIC_TAG","scanner_outcome":"defect"},
+    {"id":"profile-required-message-is-valid","family":"profile-name-selection","expression":"${ACTIVE_PROFILE?cw-reference-required-${DIAGNOSTIC_TAG:?cw-reference-required}}","host":{"ACTIVE_PROFILE":"blue","DIAGNOSTIC_TAG":"local"},"undeclared":[],"supported":true,"oracle_defect":false,"scanner_outcome":"clear"},
+    {"id":"profile-alternative-token-not-disclosed","family":"profile-name-selection","expression":"${FEATURE_MODE:+${PROFILE_TOKEN:?cw-reference-required}}","host":{"FEATURE_MODE":"active"},"undeclared":["PROFILE_TOKEN"],"supported":false,"oracle_defect":true,"required_input":"PROFILE_TOKEN","scanner_outcome":"unknown"},
+    {"id":"file-selected-override-validates-unused-default","family":"environment-file-selection","expression":"${ENV_OVERRIDE:-${SELECTED_FILE:?cw-reference-required}}","host":{"ENV_OVERRIDE":"blue.env"},"undeclared":[],"supported":true,"oracle_defect":true,"required_input":"SELECTED_FILE","scanner_outcome":"defect"},
+    {"id":"file-valid-nested-selection-with-limited-coverage","family":"environment-file-selection","expression":"${ENV_OVERRIDE:-${SELECTED_FILE:?cw-reference-required}}","host":{"SELECTED_FILE":"blue.env"},"undeclared":[],"supported":false,"oracle_defect":false,"scanner_outcome":"unknown"},
+    {"id":"file-required-message-rejects-explicit-empty","family":"environment-file-selection","expression":"${ACTIVE_FILE:?cw-reference-required-${EXPLANATION:?cw-reference-required}}","host":{"ACTIVE_FILE":"blue.env","EXPLANATION":""},"undeclared":[],"supported":true,"oracle_defect":true,"required_input":"EXPLANATION","scanner_outcome":"defect"},
+    {"id":"file-discarded-default-input-not-disclosed","family":"environment-file-selection","expression":"${ENV_OVERRIDE:-${SELECTED_FILE:?cw-reference-required}}","host":{"ENV_OVERRIDE":"blue.env"},"undeclared":["SELECTED_FILE"],"supported":false,"oracle_defect":true,"required_input":"SELECTED_FILE","scanner_outcome":"unknown"}
+  ]
+}
