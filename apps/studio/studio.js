@@ -8,7 +8,7 @@ const S = {language: localStorage.getItem("cw-language") || "en", view: "overvie
   job: null, scan: null, analysis: null, graph: null, capabilities: {}, query: "", scope: "",
   diff: null, witness: null, repair: null, coverage: null, comparison: null, receipt: null, benchmark: null, finding: "",
   graphFilter: "", graphDirection: "forward", resultStatus: "", type: "",
-  scenarioDraft: null, draftResult: null};
+  scenarioDraft: null, draftResult: null, draftComparison: null};
 const tr = (english, chinese) => S.language === "zh" ? chinese : english;
 const pages = [
   ["overview","Overview","總覽"], ["config","Config Explorer","設定探索"],
@@ -336,23 +336,29 @@ function diff() {
     ])):empty(tr("No effective or evidence changes in this subset.","這個分析範圍內沒有有效設定或證據變動。"))),
     card(tr("File changes","檔案變動"),table(["Status","Previous path","Path"],report.syntax.slice(0,300).map((item)=>[item.status,item.previous_path||"—",item.path]))));
 }
-function findingRow(finding) {
-  return [button(finding.rule+" · "+finding.rule_id,()=>showFinding(finding)),badge(finding.status),finding.severity,source(finding.sources[0])];
+function findingRow(finding, onSelect = () => showFinding(finding)) {
+  return [button(finding.rule+" · "+finding.rule_id,onSelect),badge(finding.status),finding.severity,source(finding.sources[0])];
 }
 function findingTable(rows) { return table(["Rule","Status","Severity","Source"],rows); }
-function showFinding(finding) {
-  S.finding=finding.rule_id;
+function showFinding(finding, activeAnalysis = true) {
+  if (activeAnalysis) S.finding=finding.rule_id;
+  const keys = finding.keys.map((key) => activeAnalysis
+    ? button(label(key),()=>{S.query=key.name;byId("global-search").value=key.name;go("config");})
+    : element("p",{},element("code",{},label(key))));
   inspect(finding.rule,element("div",{},element("p",{},finding.message),
     details([["Status",badge(finding.status)],["Severity",finding.severity],["Rule",finding.rule_id]]),
     element("h3",{},"Evidence"),...finding.sources.map((item)=>element("p",{},element("code",{},source(item)))),
-    ...finding.keys.map((key)=>button(label(key),()=>{S.query=key.name;byId("global-search").value=key.name;go("config");}))));
+    ...keys));
+}
+function comparisonTable(findings) {
+  return findingTable(findings.map((finding) => findingRow(finding, () => showFinding(finding,false))));
 }
 function findings() {
   if (!S.scan) return root.append(empty(tr("Analyze a workspace first.","請先分析工作區。")));
   const values=[...new Set(S.scan.findings.map((finding)=>finding.status))];
   const choices=[["",tr("All statuses","所有狀態")],...values.map((state)=>[state,state])];
   const control=select(tr("Finding status","診斷狀態"),S.resultStatus,choices,(value)=>{S.resultStatus=value;render();});
-  const rows=S.scan.findings.filter((finding)=>!S.resultStatus||finding.status===S.resultStatus).map(findingRow);
+  const rows=S.scan.findings.filter((finding)=>!S.resultStatus||finding.status===S.resultStatus).map((finding)=>findingRow(finding));
   root.append(element("div",{class:"filters"},control),card(tr("Findings","診斷結果"),rows.length?findingTable(rows):empty(tr("No matching findings.","沒有符合條件的診斷。"))));
 }
 function witness() {
@@ -408,7 +414,7 @@ function coverage() {
         : details([[tr("Executed combinations","已執行組合"),String(S.coverage.observed_test_coverage)],
           [tr("Expected combinations","預期組合"),String(S.coverage.observations.expected_combinations)]])));
   if (S.coverage.observations?.findings.length) {
-    root.append(card(tr("Coverage findings","涵蓋範圍診斷"),findingTable(S.coverage.observations.findings.map(findingRow))));
+    root.append(card(tr("Coverage findings","涵蓋範圍診斷"),findingTable(S.coverage.observations.findings.map((finding)=>findingRow(finding)))));
   }
   if (S.target==="local") {
     const profiles=input(tr("Comma-separated Compose profiles","Compose profiles（以逗號分隔）"));
@@ -421,7 +427,7 @@ function coverage() {
     root.append(card(tr("Scenario drift","情境差異"),
       button(tr("Compare configured scenarios","比較指定的情境"),()=>runJob("scenario-comparison",{},(result)=>{S.comparison=result;})),
       S.comparison ? details([[tr("Base","基準"),S.comparison.base_scenario],[tr("Head","目標"),S.comparison.head_scenario]]) : null,
-      S.comparison ? findingTable(S.comparison.findings.map(findingRow)) : null));
+      S.comparison ? comparisonTable(S.comparison.findings) : null));
   }
 }
 
@@ -477,12 +483,23 @@ function scenarioDraft() {
     "Enter one profile or file per line. File paths are relative to the selected workspace. If metadata declares host settings, use the scenario ID recorded in that file.",
     "每行填寫一個 profile 或檔案。檔案路徑相對於選定的工作區。若中繼資料宣告主機設定，請使用該檔案中的情境識別碼。");
   const result = S.draftResult;
+  const comparison = S.draftComparison;
+  const head = S.capabilities.comparison_head;
   return card(title, muted(fieldsHelp), element("div",{class:"draft-fields"},fields),
     element("div",{class:"filters"},
       button(tr("Analyze draft","分析草稿"), () => runJob("scenario-drafts",draft,async ({analysis_id:id}) => {
         const report = await api("analyses/" + id);
         if (S.scenarioDraft === draft) S.draftResult = report;
       }), {class:"primary"}),
+      head ? button(tr("Compare draft with launch","比較草稿與啟動情境"), () => {
+        if (draft.id !== head) {
+          status(tr("The drift policy expects draft ID","差異政策要求草稿識別碼為") + " " + head, true);
+          return;
+        }
+        runJob("scenario-comparison",{draft},(report) => {
+          if (S.scenarioDraft === draft) S.draftComparison = report;
+        });
+      }) : null,
       button(tr("Download draft","下載草稿"), async () => {
         try {
           const document = await api("scenario-drafts/document","POST",{schema_version:version,draft});
@@ -492,6 +509,7 @@ function scenarioDraft() {
       button(tr("Discard draft","捨棄草稿"), () => {
         S.scenarioDraft = null;
         S.draftResult = null;
+        S.draftComparison = null;
         render();
       })),
     result && element("section",{},
@@ -501,7 +519,13 @@ function scenarioDraft() {
         [tr("Findings","診斷"),String(result.findings.length)]]),
       result.issues.length ? table(
         [tr("Coverage gap","涵蓋缺口"),tr("Path","路徑")],
-        result.issues.slice(0, 40).map((issue) => [issue.kind, issue.path || "—"])) : null));
+        result.issues.slice(0, 40).map((issue) => [issue.kind, issue.path || "—"])) : null),
+    comparison && element("section",{id:"draft-comparison"},
+      element("h3",{},tr("Draft drift","草稿差異")),
+      details([[tr("Base","基準"),comparison.base_scenario],[tr("Head","目標"),comparison.head_scenario],
+        [tr("Declared pairs","已宣告的比較項目"),String(comparison.declared_pairs)]]),
+      comparison.findings.length ? comparisonTable(comparison.findings)
+        : empty(tr("No drift findings for these pairs.","這些比較項目沒有回報差異。"))));
 }
 
 function replay() {

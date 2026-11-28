@@ -203,6 +203,14 @@ try {
   });
   await cdp.command("DOM.setFileInputFiles", {nodeId:draftInput, files:[draftPath]});
   await waitFor(() => evaluate(() => document.querySelector('input[aria-label="Scenario ID"]')?.value === "review-draft"), "restored draft");
+  await field('input[aria-label="Scenario ID"]', "testing", "input");
+  await field('textarea[aria-label="Compose files"]', "with-declared-env.yaml", "input");
+  await field('textarea[aria-label="Compose environment files"]', "declared.env", "input");
+  await field('input[aria-label="Host and process metadata path"]', "scenario-environment.json", "input");
+  await click("#main button", "Compare draft with launch");
+  await contains("#draft-comparison", "CW008 · service-port");
+  await click("#draft-comparison button", "CW008 · service-port");
+  await contains("#inspector", "with-declared-env.yaml:");
   await page("Benchmark & Replay");
   await contains("#main", "No replay receipt in this session.");
   const evidence = JSON.parse(await readFile(join(root, "benchmarks", "raw", "repair-replay-windows-wsl-20261128.json"), "utf8"));

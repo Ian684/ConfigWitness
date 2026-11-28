@@ -121,6 +121,11 @@ def test_studio_session_guard_and_real_analysis():
         assert json.loads(data) == document
         assert call("/api/v1/scenario-drafts/document", "POST", {**document, "schema_version":"unsupported"})[0] == 400
         assert call("/api/v1/scenario-drafts/document", "POST", {**document, "draft":{**draft, "environment_ref":"../secret"}})[0] == 400
+        comparison = job("scenario-comparison", {"draft":draft})
+        assert comparison["head_scenario"] == "testing"
+        assert any(item["rule_id"] == "service-port" and item["status"] == "proven_in_model"
+                   for item in comparison["findings"])
+        assert all(item["rule_id"] != "intentional-difference" for item in comparison["findings"])
         assert json.loads(call(root_endpoint)[1]) == evaluated
         assert call("/api/v1/repairs/apply","POST",{})[0]==403
         assert json.loads(call("/api/v1/benchmarks")[1])["summary"]["scan_1000"]["count"] == 5

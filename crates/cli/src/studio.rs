@@ -188,7 +188,9 @@ fn valid_profiles(profiles: &[String]) -> bool {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct CompareInput {}
+struct CompareInput {
+    draft: Option<ScenarioDraft>,
+}
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -403,6 +405,7 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
                 "demo":true,"workspace":studio.root.is_some(),"diff":studio.root.is_some(),
                 "witnesses":studio.domain.is_some(),"repairs":studio.domain.is_some(),
                 "scenario_comparison":studio.comparison.is_some(),
+                "comparison_head":studio.comparison.as_ref().map(|(scenario, _)| &scenario.id),
                 "repair_apply":studio.allow_repair_apply,
                 "demo_replay":studio.allow_demo_replay,
             }),
@@ -456,10 +459,18 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
             })
         }
         ("POST", "scenario-comparison") => {
-            submit::<CompareInput>(studio, &request.body, |studio, _, stop| {
+            submit::<CompareInput>(studio, &request.body, |studio, input, stop| {
                 let (scenario, policy) = studio.comparison.as_ref().ok_or(())?;
+                let draft = if let Some(draft) = input.draft {
+                    if draft.id != scenario.id || !valid_profiles(&draft.profiles) {
+                        return Err(());
+                    }
+                    Some(draft.into_scenario(&studio.scenario))
+                } else {
+                    None
+                };
                 let before = studio.analyze_local(&studio.scenario, stop)?;
-                let after = studio.analyze_local(scenario, stop)?;
+                let after = studio.analyze_local(draft.as_ref().unwrap_or(scenario), stop)?;
                 let compared = policy.evaluate(&before, &after).map_err(|_| ())?;
                 serde_json::to_value(compared)
                     .map(Completed::Json)

@@ -49,3 +49,5 @@ The job controller shares a cancellation signal and deadline with read-only work
 Studio copies the editable source selectors from the launch scenario. Preview runs inside the launch workspace with its scan limits and secret policy. It creates a separate analysis and holds the draft in the browser session. Only a scan of the launch scenario can receive the attached runtime observations. Drafts and profile overrides may share the same scenario ID while using different inputs.
 
 Studio's downloadable draft contains the editable selectors. Reimport validates the version and paths before accepting the fields. Each preview uses the workspace and settings of its launch session.
+
+Draft comparison uses the configured launch drift policy and requires its head scenario ID. The browser displays both sides' evidence from that comparison. The active analysis continues to drive source navigation for its own findings.

@@ -19,4 +19,6 @@ Studio scenario drafts can now copy the launch scenario and preview edits to pro
 
 Studio can download and reimport the editable draft as versioned JSON. The Edge round trip and API checks passed, including unknown version and out-of-workspace path rejection.
 
-Next local task: compare saved drafts and add finite-domain authoring. V1 release also requires a native macOS dry-run, broader independent rule fixtures and the remaining research gates. Publication approval remains open.
+With a launch drift policy, Studio can compare an edited draft against the launch scenario. The browser opened a CW008 finding and displayed the source span. The API confirmed that an explicitly allowed override produced no finding.
+
+Next local task: add finite-domain authoring and expand the independent CW001–CW010 rule fixtures. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.

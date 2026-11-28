@@ -12,7 +12,7 @@ The phase gates and acceptance thresholds are defined in AGENTS.md §§10–13.
 | P5 partial | Finite-domain search, verification and CLI fixtures passed. Broader oracle and benchmark remain open |
 | P6 ✓ | Supported sample patch, stale check, backup and independent replay before/after repair |
 | P7 ✓ | Windows and Ubuntu-D offline install, CLI quickstart and redacted reports |
-| P8 partial | Loopback Studio, ten-view browser smoke, cooperative cancellation and reusable scenario drafts verified. Draft comparison, finite domains, layout and accessibility QA remain open. |
+| P8 partial | Loopback Studio, ten-view browser smoke, cooperative cancellation, reusable scenario drafts and policy-based draft comparison verified. Finite-domain authoring, layout and accessibility QA remain open. |
 | P9 partial | VSIX, MCP and SDK smoke verified; hosted Actions and complete integration acceptance open |
 | P10 partial | Raw Windows timings and solver projection comparison; holdout and macOS open |
 | P11 partial | Verified Windows, Linux and VSIX development archives; macOS and full release acceptance open |
