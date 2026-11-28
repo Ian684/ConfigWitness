@@ -25,3 +25,4 @@
 - Studio now uses Axum for its local API. Navigation, overview metrics, Findings, Config Explorer and Dependency Graph use React and TypeScript. The lossless JSON layer is typed and the offline client bundle is built with Vite. The graph uses its existing canvas drawing code. The graph-library selection, inspector and remaining view migration are open.
 - Hosted macOS packaging, offline-ready CLI quickstarts, Chrome browser smoke and native static Compose comparisons passed on ARM64 and Intel. macOS Docker runtime checks remain open.
 - Full E01–E10 evaluation and release publication approval remain open.
+- The 106 frozen synthetic rows group into 43 recorded families. The original and follow-up CW004 sets share all three field families. The retrospective grouping does not establish isolation from earlier development and tuning.

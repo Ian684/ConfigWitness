@@ -3,6 +3,8 @@
 
 All fixtures are synthetic. The raw files retain the matched binary hashes and available environment details. Results describe these runs.
 
+The [frozen family audit](raw/frozen-family-audit-9047a20-20261128.json) reconciles 106 authored rows with their original Git documents and groups them into 43 recorded families. Defects appear in 21 families and legal cases in 22, with overlap. Both CW004 manifests reuse the same three families. The audit assigns families retrospectively to the coverage cases that lack that field. It leaves independence from training or tuning unresolved. Run `python benchmarks/scripts/audit_frozen_families.py --receipts benchmarks/raw/detection-9047a20 --out <new-receipt.json>` from a full Git checkout.
+
 | Experiment | Status | Evidence or remaining comparison |
 |---|---|---|
 | E01 | VERIFIED for documented cases | 49 initial static reference cases, 17 additional CPython integer-cast comparisons and an isolated Docker Engine fixture. Additional unsupported cases retain explicit limits. |

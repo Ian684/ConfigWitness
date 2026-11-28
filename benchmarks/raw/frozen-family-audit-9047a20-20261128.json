@@ -1,0 +1,847 @@
+{
+  "schema_version": "configwitness-frozen-family-audit/1",
+  "detection_binary_sha256": "e4ce068148b1af494a4b9d7c538dda9bc74d275016d5ce3e9485eb3b0c57e90c",
+  "frozen_cases": 106,
+  "family_groups": 43,
+  "groups_with_role": {
+    "reference_defect": 21,
+    "reference_legal": 22,
+    "unqualified": 11,
+    "source_conformance": 8
+  },
+  "groups_spanning_multiple_manifests": [
+    "environment-file-selection",
+    "profile-name-selection",
+    "published-port-selection"
+  ],
+  "scenario_family_independence_verified": false,
+  "scope": "Retrospective groups of authored synthetic cases. This does not validate isolation from tuning.",
+  "origins": {
+    "cw001-holdout": {
+      "freeze_commit": "eaf29b130534d9072806c8fbadac577f584e95eb",
+      "git_blob": "858614227c8dbf3b5cefb099a561fc513d52b036"
+    },
+    "compose-cw004-holdout": {
+      "freeze_commit": "e9eb415f7f83ce0cd5ba1575004f07a6ac7dd72a",
+      "git_blob": "89ffe75d812c2eb4e77f311f0b418e1be029f966"
+    },
+    "compose-cw004-followup": {
+      "freeze_commit": "9ffe5ebded0cbf3e78930dfa831f326ad6e2ecf0",
+      "git_blob": "e1a6d80b3301cf0f800dd8cb5886802f5058a2be"
+    },
+    "multi-rule-holdout": {
+      "freeze_commit": "3a5c17f1bc103346e627a9a5e92afc38ac2e9d0a",
+      "git_blob": "79f933e4dcb1251e092b21d29c2d8a0ae06f8db1"
+    },
+    "drift-holdout": {
+      "freeze_commit": "aec6c8ee0ee9c6637c58a83dd7d23f5a06897d68",
+      "git_blob": "baa33b0d72e2483b19cde4190e04b60f260933f5"
+    },
+    "coverage-holdout": {
+      "freeze_commit": "91e8e6fade12857246734decf21f0f1a723138dc",
+      "git_blob": "ce788f81e40fd9de9399a09e9d23ed489badcf4c"
+    },
+    "settings-source-holdout": {
+      "freeze_commit": "bf132ecdac68ee07ca81b30545e04700e8b2fc3c",
+      "git_blob": "6bf6f7c7438aae37079eaa43224499913bdc90fe"
+    },
+    "socket-transport-holdout": {
+      "freeze_commit": "2f3cb615d714bcd4254c20cca1fb221a5c5b484d",
+      "git_blob": "dc9e6c01941c55845aba89c440fa65fbd5094fef"
+    },
+    "precedence-holdout": {
+      "freeze_commit": "4eba3d7b2c1e1bf684ca0241ebcbc580c0b9a12a",
+      "git_blob": "d145edfb5708c7eb08dbdbb7adbd94c25a52da18"
+    }
+  },
+  "groups": [
+    {
+      "domain": "compose-cw004",
+      "family": "environment-file-selection",
+      "rows": [
+        {
+          "manifest": "compose-cw004-holdout",
+          "case": "file-explicit-absent",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "compose-cw004-holdout",
+          "case": "file-explicit-empty",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "compose-cw004-holdout",
+          "case": "file-explicit-present",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "compose-cw004-holdout",
+          "case": "file-default",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "compose-cw004-holdout",
+          "case": "file-undisclosed",
+          "role": "unqualified"
+        },
+        {
+          "manifest": "compose-cw004-followup",
+          "case": "file-selected-override-validates-unused-default",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "compose-cw004-followup",
+          "case": "file-valid-nested-selection-with-limited-coverage",
+          "role": "unqualified"
+        },
+        {
+          "manifest": "compose-cw004-followup",
+          "case": "file-required-message-rejects-explicit-empty",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "compose-cw004-followup",
+          "case": "file-discarded-default-input-not-disclosed",
+          "role": "unqualified"
+        }
+      ]
+    },
+    {
+      "domain": "compose-cw004",
+      "family": "profile-name-selection",
+      "rows": [
+        {
+          "manifest": "compose-cw004-holdout",
+          "case": "profile-nested-absent",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "compose-cw004-holdout",
+          "case": "profile-nested-empty",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "compose-cw004-holdout",
+          "case": "profile-alias-short-circuits",
+          "role": "unqualified"
+        },
+        {
+          "manifest": "compose-cw004-holdout",
+          "case": "profile-nested-present",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "compose-cw004-holdout",
+          "case": "profile-undisclosed",
+          "role": "unqualified"
+        },
+        {
+          "manifest": "compose-cw004-followup",
+          "case": "profile-disabled-alternative-validates-operand",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "compose-cw004-followup",
+          "case": "profile-active-alternative-selects-operand",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "compose-cw004-followup",
+          "case": "profile-present-still-validates-required-message",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "compose-cw004-followup",
+          "case": "profile-required-message-is-valid",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "compose-cw004-followup",
+          "case": "profile-alternative-token-not-disclosed",
+          "role": "unqualified"
+        }
+      ]
+    },
+    {
+      "domain": "compose-cw004",
+      "family": "published-port-selection",
+      "rows": [
+        {
+          "manifest": "compose-cw004-holdout",
+          "case": "port-explicit-absent",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "compose-cw004-holdout",
+          "case": "port-explicit-empty",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "compose-cw004-holdout",
+          "case": "port-explicit-present",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "compose-cw004-holdout",
+          "case": "port-default",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "compose-cw004-holdout",
+          "case": "port-shadow-service-input",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "compose-cw004-holdout",
+          "case": "port-undisclosed",
+          "role": "unqualified"
+        },
+        {
+          "manifest": "compose-cw004-followup",
+          "case": "loopback-port-unused-hard-default-requires-input",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "compose-cw004-followup",
+          "case": "loopback-port-unused-hard-default-input-may-be-empty",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "compose-cw004-followup",
+          "case": "loopback-port-nested-default-supplies-value",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "compose-cw004-followup",
+          "case": "port-required-message-resolves-before-outer-rejection",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "compose-cw004-followup",
+          "case": "loopback-port-operand-input-not-disclosed",
+          "role": "unqualified"
+        }
+      ]
+    },
+    {
+      "domain": "coverage-holdout",
+      "family": "absent-receipt",
+      "rows": [
+        {
+          "manifest": "coverage-holdout",
+          "case": "lost-receipt",
+          "role": "unqualified"
+        }
+      ]
+    },
+    {
+      "domain": "coverage-holdout",
+      "family": "complete-selection",
+      "rows": [
+        {
+          "manifest": "coverage-holdout",
+          "case": "filtered-store",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "coverage-holdout",
+          "case": "empty-shard",
+          "role": "reference_defect"
+        }
+      ]
+    },
+    {
+      "domain": "coverage-holdout",
+      "family": "complete-skip",
+      "rows": [
+        {
+          "manifest": "coverage-holdout",
+          "case": "sandbox-precondition",
+          "role": "reference_defect"
+        }
+      ]
+    },
+    {
+      "domain": "coverage-holdout",
+      "family": "exact-declaration-identity",
+      "rows": [
+        {
+          "manifest": "coverage-holdout",
+          "case": "qualified-id",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "coverage-holdout",
+          "case": "unplanned-smoke",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "coverage-holdout",
+          "case": "removed-combination",
+          "role": "reference_defect"
+        }
+      ]
+    },
+    {
+      "domain": "coverage-holdout",
+      "family": "partial-receipt",
+      "rows": [
+        {
+          "manifest": "coverage-holdout",
+          "case": "partial-worker",
+          "role": "unqualified"
+        },
+        {
+          "manifest": "coverage-holdout",
+          "case": "partial-all-required",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "coverage-holdout",
+          "case": "partial-skip",
+          "role": "unqualified"
+        }
+      ]
+    },
+    {
+      "domain": "coverage-holdout",
+      "family": "started-with-test-error",
+      "rows": [
+        {
+          "manifest": "coverage-holdout",
+          "case": "assertion-after-start",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "coverage-holdout",
+          "case": "error-after-start",
+          "role": "reference_legal"
+        }
+      ]
+    },
+    {
+      "domain": "cw001-holdout",
+      "family": "guard",
+      "rows": [
+        {
+          "manifest": "cw001-holdout",
+          "case": "guard-disabled",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "cw001-holdout",
+          "case": "guard-string-false",
+          "role": "reference_defect"
+        }
+      ]
+    },
+    {
+      "domain": "cw001-holdout",
+      "family": "optional-read",
+      "rows": [
+        {
+          "manifest": "cw001-holdout",
+          "case": "declared-default",
+          "role": "reference_legal"
+        }
+      ]
+    },
+    {
+      "domain": "cw001-holdout",
+      "family": "required-read",
+      "rows": [
+        {
+          "manifest": "cw001-holdout",
+          "case": "direct-present",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "cw001-holdout",
+          "case": "direct-absent",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "cw001-holdout",
+          "case": "empty-but-present",
+          "role": "reference_legal"
+        }
+      ]
+    },
+    {
+      "domain": "cw001-holdout",
+      "family": "scope",
+      "rows": [
+        {
+          "manifest": "cw001-holdout",
+          "case": "service-linked",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "cw001-holdout",
+          "case": "other-service",
+          "role": "reference_defect"
+        }
+      ]
+    },
+    {
+      "domain": "cw001-holdout",
+      "family": "unknown-adapter",
+      "rows": [
+        {
+          "manifest": "cw001-holdout",
+          "case": "unsupported-version",
+          "role": "unqualified"
+        }
+      ]
+    },
+    {
+      "domain": "cw001-holdout",
+      "family": "unknown-input",
+      "rows": [
+        {
+          "manifest": "cw001-holdout",
+          "case": "undeclared-input",
+          "role": "unqualified"
+        },
+        {
+          "manifest": "cw001-holdout",
+          "case": "unknown-guard",
+          "role": "unqualified"
+        }
+      ]
+    },
+    {
+      "domain": "drift-holdout",
+      "family": "directional-policy",
+      "rows": [
+        {
+          "manifest": "drift-holdout",
+          "case": "migration-allowed",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "drift-holdout",
+          "case": "migration-reversed",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "drift-holdout",
+          "case": "allowance-for-different-target-value",
+          "role": "reference_defect"
+        }
+      ]
+    },
+    {
+      "domain": "drift-holdout",
+      "family": "literal-identity",
+      "rows": [
+        {
+          "manifest": "drift-holdout",
+          "case": "blank-namespace",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "drift-holdout",
+          "case": "preserve-empty-marker",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "drift-holdout",
+          "case": "fixed-width-protocol-code",
+          "role": "reference_defect"
+        }
+      ]
+    },
+    {
+      "domain": "drift-holdout",
+      "family": "scope-mapping",
+      "rows": [
+        {
+          "manifest": "drift-holdout",
+          "case": "service-move",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "drift-holdout",
+          "case": "runtime-region-drift",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "drift-holdout",
+          "case": "runtime-region-equivalence",
+          "role": "reference_legal"
+        }
+      ]
+    },
+    {
+      "domain": "drift-holdout",
+      "family": "unavailable-evidence",
+      "rows": [
+        {
+          "manifest": "drift-holdout",
+          "case": "profile-removed-mapping",
+          "role": "unqualified"
+        },
+        {
+          "manifest": "drift-holdout",
+          "case": "mapped-key-missing",
+          "role": "unqualified"
+        },
+        {
+          "manifest": "drift-holdout",
+          "case": "classified-rotation",
+          "role": "unqualified"
+        }
+      ]
+    },
+    {
+      "domain": "multi-rule-holdout",
+      "family": "cache-namespace",
+      "rows": [
+        {
+          "manifest": "multi-rule-holdout",
+          "case": "namespace-exact",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "multi-rule-holdout",
+          "case": "namespace-different",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "multi-rule-holdout",
+          "case": "namespace-case-distinct",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "multi-rule-holdout",
+          "case": "namespace-empty-pair",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "multi-rule-holdout",
+          "case": "namespace-one-empty",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "multi-rule-holdout",
+          "case": "namespace-hidden-host",
+          "role": "unqualified"
+        }
+      ]
+    },
+    {
+      "domain": "multi-rule-holdout",
+      "family": "queue-format",
+      "rows": [
+        {
+          "manifest": "multi-rule-holdout",
+          "case": "queue-dormant",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "multi-rule-holdout",
+          "case": "queue-json",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "multi-rule-holdout",
+          "case": "queue-msgpack",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "multi-rule-holdout",
+          "case": "queue-bridge",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "multi-rule-holdout",
+          "case": "queue-unsupported-format",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "multi-rule-holdout",
+          "case": "queue-no-fallback",
+          "role": "reference_defect"
+        }
+      ]
+    },
+    {
+      "domain": "multi-rule-holdout",
+      "family": "transport-encoding",
+      "rows": [
+        {
+          "manifest": "multi-rule-holdout",
+          "case": "encoding-match",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "multi-rule-holdout",
+          "case": "encoding-mismatch",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "multi-rule-holdout",
+          "case": "framing-mismatch",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "multi-rule-holdout",
+          "case": "framing-length-encoding-alternative",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "multi-rule-holdout",
+          "case": "encoding-and-framing-mismatch",
+          "role": "reference_defect"
+        }
+      ]
+    },
+    {
+      "domain": "precedence-holdout",
+      "family": "concatenated-file-lists",
+      "rows": [
+        {
+          "manifest": "precedence-holdout",
+          "case": "file-list-merged-between-layers",
+          "role": "source_conformance"
+        }
+      ]
+    },
+    {
+      "domain": "precedence-holdout",
+      "family": "explicit-host-absence",
+      "rows": [
+        {
+          "manifest": "precedence-holdout",
+          "case": "interpolated-overlay-fallback",
+          "role": "source_conformance"
+        }
+      ]
+    },
+    {
+      "domain": "precedence-holdout",
+      "family": "explicit-host-passthrough",
+      "rows": [
+        {
+          "manifest": "precedence-holdout",
+          "case": "list-pass-through-over-file",
+          "role": "source_conformance"
+        }
+      ]
+    },
+    {
+      "domain": "precedence-holdout",
+      "family": "layer-form-normalization",
+      "rows": [
+        {
+          "manifest": "precedence-holdout",
+          "case": "map-overlay-on-list",
+          "role": "source_conformance"
+        }
+      ]
+    },
+    {
+      "domain": "precedence-holdout",
+      "family": "mixed-file-formats",
+      "rows": [
+        {
+          "manifest": "precedence-holdout",
+          "case": "raw-file-before-standard-file",
+          "role": "source_conformance"
+        }
+      ]
+    },
+    {
+      "domain": "precedence-holdout",
+      "family": "optional-file-selection",
+      "rows": [
+        {
+          "manifest": "precedence-holdout",
+          "case": "optional-absent-then-present",
+          "role": "source_conformance"
+        }
+      ]
+    },
+    {
+      "domain": "precedence-holdout",
+      "family": "repeated-identical-literal",
+      "rows": [
+        {
+          "manifest": "precedence-holdout",
+          "case": "equal-values-still-ordered",
+          "role": "source_conformance"
+        }
+      ]
+    },
+    {
+      "domain": "precedence-holdout",
+      "family": "scalar-normalization",
+      "rows": [
+        {
+          "manifest": "precedence-holdout",
+          "case": "numeric-map-over-file",
+          "role": "source_conformance"
+        }
+      ]
+    },
+    {
+      "domain": "settings-source-holdout",
+      "family": "alias-fallback",
+      "rows": [
+        {
+          "manifest": "settings-source-holdout",
+          "case": "absent-primary-uses-typed-legacy-alias",
+          "role": "reference_legal"
+        }
+      ]
+    },
+    {
+      "domain": "settings-source-holdout",
+      "family": "alias-name-isolation",
+      "rows": [
+        {
+          "manifest": "settings-source-holdout",
+          "case": "explicit-alias-excludes-field-name",
+          "role": "reference_legal"
+        }
+      ]
+    },
+    {
+      "domain": "settings-source-holdout",
+      "family": "boolean-value-validation",
+      "rows": [
+        {
+          "manifest": "settings-source-holdout",
+          "case": "boolean-numeric-domain",
+          "role": "reference_defect"
+        }
+      ]
+    },
+    {
+      "domain": "settings-source-holdout",
+      "family": "bounds-after-coercion",
+      "rows": [
+        {
+          "manifest": "settings-source-holdout",
+          "case": "upper-bound-after-decimal-coercion",
+          "role": "reference_defect"
+        }
+      ]
+    },
+    {
+      "domain": "settings-source-holdout",
+      "family": "default-coercion",
+      "rows": [
+        {
+          "manifest": "settings-source-holdout",
+          "case": "string-default-coerces-with-ignored-empty",
+          "role": "reference_legal"
+        }
+      ]
+    },
+    {
+      "domain": "settings-source-holdout",
+      "family": "empty-source-filter",
+      "rows": [
+        {
+          "manifest": "settings-source-holdout",
+          "case": "ignored-empty-allows-default",
+          "role": "reference_legal"
+        }
+      ]
+    },
+    {
+      "domain": "settings-source-holdout",
+      "family": "empty-source-selected",
+      "rows": [
+        {
+          "manifest": "settings-source-holdout",
+          "case": "present-empty-alias-wins",
+          "role": "reference_defect"
+        }
+      ]
+    },
+    {
+      "domain": "settings-source-holdout",
+      "family": "nullable-text-input",
+      "rows": [
+        {
+          "manifest": "settings-source-holdout",
+          "case": "nullable-type-keeps-textual-none-invalid",
+          "role": "reference_defect"
+        }
+      ]
+    },
+    {
+      "domain": "settings-source-holdout",
+      "family": "ordered-alias-validation",
+      "rows": [
+        {
+          "manifest": "settings-source-holdout",
+          "case": "invalid-primary-blocks-valid-legacy-alias",
+          "role": "reference_defect"
+        }
+      ]
+    },
+    {
+      "domain": "settings-source-holdout",
+      "family": "representational-uncertainty",
+      "rows": [
+        {
+          "manifest": "settings-source-holdout",
+          "case": "reference-int-exceeds-ir-range",
+          "role": "unqualified"
+        }
+      ]
+    },
+    {
+      "domain": "settings-source-holdout",
+      "family": "source-before-default-validation",
+      "rows": [
+        {
+          "manifest": "settings-source-holdout",
+          "case": "selected-env-replaces-invalid-default",
+          "role": "reference_legal"
+        }
+      ]
+    },
+    {
+      "domain": "settings-source-holdout",
+      "family": "unknown-higher-priority-source",
+      "rows": [
+        {
+          "manifest": "settings-source-holdout",
+          "case": "hidden-primary-makes-selected-alias-uncertain",
+          "role": "unqualified"
+        }
+      ]
+    },
+    {
+      "domain": "socket-transport-holdout",
+      "family": "loopback-listener-client-transport",
+      "rows": [
+        {
+          "manifest": "socket-transport-holdout",
+          "case": "tcp-listener-tcp-client",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "socket-transport-holdout",
+          "case": "udp-listener-udp-client",
+          "role": "reference_legal"
+        },
+        {
+          "manifest": "socket-transport-holdout",
+          "case": "udp-listener-tcp-client",
+          "role": "reference_defect"
+        },
+        {
+          "manifest": "socket-transport-holdout",
+          "case": "tcp-listener-udp-client",
+          "role": "reference_defect"
+        }
+      ]
+    }
+  ]
+}
