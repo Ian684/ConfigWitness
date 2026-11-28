@@ -61,4 +61,6 @@ The VS Code 1.148.0 Extension Development Host passed with the current Windows C
 
 The frozen CW004 profile case reproduced its discrepancy at `e98d6fa` with the pinned Compose build. The upstream compose-go source confirms that v2.9.1 expands an operator's operand before looking up the outer variable. The project retains the frozen labels and records the conformance gap in `docs/semantics/SUPPORT.md`.
 
-Next local task: expand the IDE command and release dry-run acceptance. V1 release also requires a native macOS dry-run and related research gates. Publication approval remains open.
+The local release dry-run packaging step passed with the native Windows and Ubuntu-D binaries. It verifies the newly generated archive, confirms its digest after the smoke test, and includes `SHA256SUMS` in the hosted workflow's artifact paths. A GitHub-hosted run still requires a configured repository.
+
+Next local task: expand interactive IDE command acceptance and the independent evaluation. V1 release also requires a native macOS dry-run and publication approval.

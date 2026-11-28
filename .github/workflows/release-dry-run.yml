@@ -23,6 +23,7 @@ jobs:
       - name: Package and smoke
         shell: python
         run: |
+          import hashlib
           import os
           import pathlib
           import platform
@@ -30,13 +31,22 @@ jobs:
           import sys
           op = {'Darwin':'macos','Linux':'linux','Windows':'windows'}[platform.system()]
           arch = {'x86_64':'x64','amd64':'x64','arm64':'arm64','aarch64':'arm64'}[platform.machine().lower()]
-          binary = pathlib.Path('target/release') / ('configwitness.exe' if os.name == 'nt' else 'configwitness')
-          subprocess.check_call([sys.executable, 'scripts/package_dev.py', '--binary', str(binary),
-                                 '--platform', op+'-'+arch, '--out', 'dist'])
-          archive = next(pathlib.Path('dist').glob('configwitness-*'))
+          build_dir = pathlib.Path(os.environ.get('CARGO_TARGET_DIR', 'target')) / 'release'
+          binary = build_dir / ('configwitness.exe' if os.name == 'nt' else 'configwitness')
+          output = pathlib.Path(os.environ.get('CW_DRY_RUN_OUT', 'dist'))
+          checksum = subprocess.check_output([sys.executable, 'scripts/package_dev.py', '--binary', str(binary),
+                                              '--platform', op+'-'+arch, '--out', str(output)], text=True).strip()
+          digest, filename = checksum.split('  ', 1)
+          archive = output / filename
           subprocess.check_call([sys.executable, 'scripts/verify_archive.py', '--archive', str(archive)])
+          if hashlib.sha256(archive.read_bytes()).hexdigest() != digest:
+              raise SystemExit('Archive checksum differs after verification')
+          with (output / 'SHA256SUMS').open('x', encoding='ascii', newline='\n') as manifest:
+              manifest.write(checksum + '\n')
       - uses: actions/upload-artifact@v4
         with:
           name: configwitness-${{ runner.os }}-${{ runner.arch }}
-          path: dist/configwitness-*
+          path: |
+            dist/configwitness-*
+            dist/SHA256SUMS
           if-no-files-found: error
