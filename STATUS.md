@@ -83,4 +83,8 @@ The CPython 3.12.10 suite added 17 integer-cast cases for separators, whitespace
 
 Studio Config Explorer now groups the scanned source inventory by directory. Selecting a file filters the setting list and opens an evidence preview with source coordinates, scoped values, and coverage issues. Edge verified root and nested selection, redaction, omitted files, restored keyboard focus, and open-preview reflow at 320 px. The test harness retries temporary Windows locks on Edge's startup port file.
 
-Next local task: score the frozen multi-rule holdout and refresh the native archives. V1 release also requires a native macOS dry-run and publication approval.
+The new frozen CW005–CW007 holdout ran 17 cases against pinned Ubuntu Compose. The reference matched all frozen labels. The scanner found all eight defects and no false positives in 16 supported cases, with exact source lines. The gate exited 1 because the out-of-scope namespace case expected Unknown and the default host model produced a proven finding. The frozen case and raw receipt are retained.
+
+Refreshed Windows and Ubuntu-D archives are available in `dist/studio-source-refresh-20261128/` with the previously verified VSIX. Five fresh extractions per platform reached a source-backed diagnostic, with medians of 289 ms on Windows and 95 ms on Linux. Linux ran in a loopback-only namespace. The extracted Windows CLI passed the full Edge smoke. The newly built native Ubuntu-D release passed paired draft and CLI interchange checks, and the three archive hashes matched `SHA256SUMS`.
+
+Next local task: extend explicit Pydantic environment precedence within the supported scalar subset. V1 release also requires a native macOS dry-run and publication approval.

@@ -1,0 +1,125 @@
+{
+  "schema_version": "configwitness-archive-quickstart/1",
+  "timestamp_utc": "2026-11-28T08:19:01+00:00",
+  "source_commit": "3a5c17f1bc103346e627a9a5e92afc38ac2e9d0a",
+  "platform": {
+    "os": "Linux",
+    "release": "6.6.87.2-microsoft-standard-WSL2",
+    "architecture": "x86_64",
+    "processor": "x86_64",
+    "logical_cpus": 16,
+    "physical_memory_bytes": 16292966400
+  },
+  "python": "3.12.3",
+  "network_interfaces": [
+    "lo"
+  ],
+  "isolated_network_verified": true,
+  "scope": "Archive extraction through first source-backed diagnostic in a generated fixture",
+  "summary": {
+    "count": 5,
+    "failed": 0,
+    "median_s": 0.09544912700000197,
+    "p95_nearest_rank_s": 0.09977089499999892,
+    "peak_rss_bytes": null
+  },
+  "goal_s": 60,
+  "passed": true,
+  "raw": [
+    {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "sha256": "cbe2feb26973784c16d680037ae80f13a6d6d7354c1cd56cfced3c5ff74e1d91",
+      "binary_sha256": "e3ec6a1d59cabc16d66ab1b72844d2a235cf8f7f38951d3f84b005a490e24b1e",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-linux)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.09205114200000253,
+        "doctor": 0.002223320000005913,
+        "demo": 0.0020306449999978327,
+        "scan": 0.0018884720000045263,
+        "witness": 0.001714708999998038
+      },
+      "first_diagnostic_seconds": 0.09882087399999762,
+      "repeat": 0,
+      "ok": true,
+      "elapsed_s": 0.09882087399999762,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "sha256": "cbe2feb26973784c16d680037ae80f13a6d6d7354c1cd56cfced3c5ff74e1d91",
+      "binary_sha256": "e3ec6a1d59cabc16d66ab1b72844d2a235cf8f7f38951d3f84b005a490e24b1e",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-linux)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.0895572809999976,
+        "doctor": 0.0016028259999956163,
+        "demo": 0.0016511699999952612,
+        "scan": 0.0020809769999985406,
+        "witness": 0.001547354999999584
+      },
+      "first_diagnostic_seconds": 0.09544912700000197,
+      "repeat": 1,
+      "ok": true,
+      "elapsed_s": 0.09544912700000197,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "sha256": "cbe2feb26973784c16d680037ae80f13a6d6d7354c1cd56cfced3c5ff74e1d91",
+      "binary_sha256": "e3ec6a1d59cabc16d66ab1b72844d2a235cf8f7f38951d3f84b005a490e24b1e",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-linux)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.08828858599999734,
+        "doctor": 0.0015153239999960988,
+        "demo": 0.0016735080000032099,
+        "scan": 0.0018298119999968776,
+        "witness": 0.0016354779999971925
+      },
+      "first_diagnostic_seconds": 0.09389497200000108,
+      "repeat": 2,
+      "ok": true,
+      "elapsed_s": 0.09389497200000108,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "sha256": "cbe2feb26973784c16d680037ae80f13a6d6d7354c1cd56cfced3c5ff74e1d91",
+      "binary_sha256": "e3ec6a1d59cabc16d66ab1b72844d2a235cf8f7f38951d3f84b005a490e24b1e",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-linux)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.08929195700000037,
+        "doctor": 0.0018171099999975127,
+        "demo": 0.0017446500000062315,
+        "scan": 0.0018608829999990917,
+        "witness": 0.0016491670000036152
+      },
+      "first_diagnostic_seconds": 0.09528165399999722,
+      "repeat": 3,
+      "ok": true,
+      "elapsed_s": 0.09528165399999722,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "sha256": "cbe2feb26973784c16d680037ae80f13a6d6d7354c1cd56cfced3c5ff74e1d91",
+      "binary_sha256": "e3ec6a1d59cabc16d66ab1b72844d2a235cf8f7f38951d3f84b005a490e24b1e",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-linux)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.09359706600000095,
+        "doctor": 0.0019367040000020097,
+        "demo": 0.0016207569999977522,
+        "scan": 0.0018618209999985424,
+        "witness": 0.001665968000004625
+      },
+      "first_diagnostic_seconds": 0.09977089499999892,
+      "repeat": 4,
+      "ok": true,
+      "elapsed_s": 0.09977089499999892,
+      "peak_rss_bytes": null
+    }
+  ]
+}
