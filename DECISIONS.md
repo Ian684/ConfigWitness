@@ -133,3 +133,7 @@ Evaluate single-name global arguments in declaration order and keep them separat
 ## ADR-028 · 2026-11-28 · Match exact Windows Pydantic aliases to canonical keys
 
 CPython exposes uppercase Windows process keys. The pinned Pydantic Settings release looks up exact aliases against that snapshot when case sensitivity is enabled. Ignore unreachable lowercase and mixed-case ASCII aliases in that setting. Match reachable aliases to the original metadata spelling for provenance. Treat colliding metadata spellings as ambiguous.
+
+## ADR-029 · 2026-11-28 · Pin Python decimal conversion to CPython's Unicode database
+
+Normalize decimal digits from Unicode 15.0 and keep the CPython 3.12 default decimal digit limit. The IR uses signed 64-bit integers and represents out-of-range and invalid conversions as Unknown. Keep the decimal table in the Rust adapter so scans stay offline without a Python runtime. The Python differential suite discovers every non-ASCII decimal block from the pinned interpreter, exercises all its digits, and checks source evidence. Pydantic coercion keeps its separately verified grammar.

@@ -14,4 +14,5 @@
 - Keep profile activation and env-file selection uncertain when their host inputs are undisclosed.
 - Resolve global Dockerfile ARG defaults when a stage redeclares the argument.
 - Resolve Pydantic exact-case ASCII aliases against the Windows environment snapshot while retaining the original metadata source.
+- Recognize Unicode 15.0 decimal digits and enforce CPython's default digit limit for bare Python integer casts.
 - Verified development binaries on Windows x64, Ubuntu x64, and macOS ARM64. Full V1 acceptance remains open.
