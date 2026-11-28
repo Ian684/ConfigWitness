@@ -109,3 +109,7 @@ Both GitHub Actions matrices use Ubuntu 24.04. The first release dry run reached
 ## ADR-022 · 2026-11-28 · Keep unobserved Compose service inputs unknown
 
 The workspace scanner treats omitted host inputs as Unknown when evaluating Compose service `environment` values and the scenario does not use a sample dotenv snapshot. An explicit missing input still evaluates as unset. This preserves evidence for both outcomes demonstrated by the pinned Compose oracle while giving callers with complete snapshots the same standalone parser semantics. The scanner still reports an undisclosed required input at its source. Ports, profiles and env files require separate coverage for host uncertainty.
+
+## ADR-023 · 2026-11-28 · Distinguish Compose operand validation from value selection
+
+The pinned Compose reference validates nested operands even when the outer operator discards their values. The evaluator preserves these required inputs as graph constraints without treating them as flows to the selected value. Dockerfile substitutions keep their conditional operand evaluation. The frozen CW004 assessment retains the original profile label and records the reference disagreement alongside independent conformance results.
