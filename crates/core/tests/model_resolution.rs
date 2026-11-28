@@ -57,6 +57,37 @@ fn incremental_resolution_matches_full_rebuild_after_edits_removal_and_new_cycle
     );
 }
 
+#[test]
+fn incremental_resolution_rechecks_the_budget_when_the_graph_is_unchanged() {
+    use configwitness_core::IncrementalResolver;
+    let a = record("A", "base", string("input"));
+    let mut b = record("B", "base", ConfigValue::Missing {});
+    b.expression = Some(Expression::Ref(key("A")));
+    let rules = PrecedenceRules::new();
+    let sensitive = BTreeSet::new();
+    let budget = 3;
+    let mut index = IncrementalResolver::new(
+        vec![a.clone(), b.clone()],
+        rules.clone(),
+        sensitive.clone(),
+        budget,
+    )
+    .unwrap();
+    assert!(!index.result().exhausted);
+    b.expression = Some(Expression::Concat(vec![
+        Expression::Ref(key("A")),
+        Expression::Literal(string("suffix")),
+    ]));
+    let changed = vec![a, b];
+    let stats = index.update(changed.clone()).unwrap();
+    assert!(stats.full_rebuild && index.result().exhausted);
+    let expected = resolve_model(&changed, &rules, &sensitive, budget).unwrap();
+    assert_eq!(
+        serde_json::to_vec(index.result()).unwrap(),
+        serde_json::to_vec(&expected).unwrap()
+    );
+}
+
 fn key(name: &str) -> KeyId {
     KeyId {
         scope: ScopeKind::Service,

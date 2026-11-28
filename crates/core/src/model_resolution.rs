@@ -77,7 +77,7 @@ pub struct IncrementalResolver {
     precedence: PrecedenceRules,
     sensitive: BTreeSet<KeyId>,
     max_work: usize,
-    ordered: bool,
+    order: Option<Vec<KeyId>>,
     downstream: Users,
     result: ModelResolution,
 }
@@ -114,7 +114,7 @@ impl IncrementalResolver {
             precedence,
             sensitive,
             max_work,
-            ordered: order.is_some(),
+            order,
             downstream,
             result,
         })
@@ -129,9 +129,28 @@ impl IncrementalResolver {
         definitions: Vec<ModelDefinition>,
     ) -> Result<UpdateStats, ResolverError> {
         let prepared = prepare(&definitions)?;
-        let order = prepared.complete_order(self.max_work);
-        let (result, stats) = if let Some(order) = &order
-            && self.ordered
+        // The same vertex set and dependency relation admit the same order.
+        let reuse_order = self.order.is_some()
+            && prepared.within_work_budget(self.max_work)
+            && prepared.downstream == self.downstream
+            && self
+                .result
+                .values
+                .iter()
+                .map(|entry| &entry.key)
+                .eq(prepared.groups.keys());
+        let new_order = if reuse_order {
+            None
+        } else {
+            prepared.complete_order(self.max_work)
+        };
+        let order = if reuse_order {
+            self.order.as_deref()
+        } else {
+            new_order.as_deref()
+        };
+        let (result, stats) = if let Some(order) = order
+            && self.order.is_some()
         {
             let affected = changed_closure(
                 &self.definitions,
@@ -162,7 +181,7 @@ impl IncrementalResolver {
                 },
             )
         } else {
-            let result = if let Some(order) = &order {
+            let result = if let Some(order) = order {
                 ordered_resolution(
                     &prepared.groups,
                     order,
@@ -186,7 +205,9 @@ impl IncrementalResolver {
                 },
             )
         };
-        self.ordered = order.is_some();
+        if !reuse_order {
+            self.order = new_order;
+        }
         self.downstream = prepared.downstream;
         self.definitions = definitions;
         self.result = result;
@@ -292,8 +313,12 @@ fn prepare(definitions: &[ModelDefinition]) -> Result<Prepared<'_>, ResolverErro
 }
 
 impl Prepared<'_> {
+    fn within_work_budget(&self, max_work: usize) -> bool {
+        self.total_cost <= max_work.min(1_000_000)
+    }
+
     fn complete_order(&self, max_work: usize) -> Option<Vec<KeyId>> {
-        if self.total_cost > max_work.min(1_000_000) {
+        if !self.within_work_budget(max_work) {
             return None;
         }
         let mut dependency_counts = self
