@@ -1301,7 +1301,6 @@ fn unknown() -> ConfigValue {
 }
 
 fn parse_ascii_decimal(text: &str) -> Option<i64> {
-    let text = text.trim();
     if !text.contains('_') {
         return text.parse().ok();
     }
@@ -1358,6 +1357,19 @@ fn python_decimal_as_ascii(character: char) -> Option<char> {
     char::from_digit(codepoint - ZEROES[block], 10)
 }
 
+fn parse_pydantic_decimal(text: &str) -> Option<i64> {
+    let text = text.trim();
+    match text.split_once('.') {
+        Some((integer, fraction))
+            if !fraction.is_empty() && fraction.bytes().all(|byte| byte == b'0') =>
+        {
+            parse_ascii_decimal(integer)
+        }
+        Some(_) => None,
+        None => parse_ascii_decimal(text),
+    }
+}
+
 fn coerce_pydantic_environment(value: ConfigValue, kind: Option<&str>) -> ConfigValue {
     let ConfigValue::Known {
         value: Scalar::String(text),
@@ -1366,7 +1378,7 @@ fn coerce_pydantic_environment(value: ConfigValue, kind: Option<&str>) -> Config
         return value;
     };
     let scalar = match kind {
-        Some("integer") => parse_ascii_decimal(text).map(Scalar::Integer),
+        Some("integer") => parse_pydantic_decimal(text).map(Scalar::Integer),
         Some("boolean") => match text.to_ascii_lowercase().as_str() {
             "1" | "on" | "t" | "true" | "y" | "yes" => Some(Scalar::Boolean(true)),
             "0" | "off" | "f" | "false" | "n" | "no" => Some(Scalar::Boolean(false)),

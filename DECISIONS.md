@@ -137,3 +137,7 @@ CPython exposes uppercase Windows process keys. The pinned Pydantic Settings rel
 ## ADR-029 · 2026-11-28 · Pin Python decimal conversion to CPython's Unicode database
 
 Normalize decimal digits from Unicode 15.0 and keep the CPython 3.12 default decimal digit limit. The IR uses signed 64-bit integers and represents out-of-range and invalid conversions as Unknown. Keep the decimal table in the Rust adapter so scans stay offline without a Python runtime. The Python differential suite discovers every non-ASCII decimal block from the pinned interpreter, exercises all its digits, and checks source evidence. Pydantic coercion keeps its separately verified grammar.
+
+## ADR-030 · 2026-11-28 · Preserve exact Pydantic integer conversion
+
+Trim outer whitespace and accept a decimal point followed by one or more ASCII zeros for the supported integer field subset. Convert the integer part directly so signed 64-bit boundaries do not lose precision. Bare Python integer casts keep the CPython grammar. Nonzero fractions, incomplete decimals and values outside the IR range remain Unknown.

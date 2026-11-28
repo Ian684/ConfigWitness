@@ -146,3 +146,5 @@ The E08 harness at `d451319` evaluated the Windows and Linux release binaries fr
 The Windows junction commit `c306943` passed [Checks](https://github.com/Ian684/ConfigWitness/actions/runs/46143638213) on Windows, Ubuntu and macOS.
 
 The Python adapter resolves all 67 non-ASCII decimal blocks in the pinned CPython 3.12.10 Unicode database. The model preserves the original read span and enforces the reference default 4,300-digit limit and the IR's signed 64-bit range. Three focused comparisons reproduced the old behavior before the correction. The Windows Rust and schema gate, offline release build, and 240 selected Python, Compose, Docker and Studio tests passed.
+
+Pinned Pydantic accepts integer strings with an all-zero fractional suffix. Six control cases reproduced Unknown results before the scanner modeled these strings. The model strips the suffix before bounded integer parsing, retains metadata evidence, and preserves inclusive-bound findings at both ends. All 23 typed Pydantic cases and 252 selected Python tests passed with the Windows Rust and schema gate and offline release build.

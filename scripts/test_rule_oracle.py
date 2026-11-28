@@ -235,7 +235,19 @@ def test_pydantic_windows_exact_aliases_use_canonical_environment_keys(
     ("int = Field(8080, ge=1, le=65535)", "0", "greater_than_equal", True),
     ("int = Field(ge=1, le=65535)", "65536", "less_than_equal", True),
     ("int = Field(ge=1, le=65535)", "65535", None, True),
-    ("int = 8080", "12.0", None, False),
+    ("int = 8080", "12.0", None, True),
+    ("int = Field(8080, ge=1, le=65535)", " +1_080.000 ", None, True),
+    ("int = Field(8080, ge=1, le=65535)", "0.00", "greater_than_equal", True),
+    ("int = Field(8080, ge=1, le=65535)", "65536.0", "less_than_equal", True),
+    ("int = 8080", "9223372036854775807.00", None, True),
+    ("int = 8080", "-9223372036854775808.0", None, True),
+    ("int = 8080", "9223372036854775808.0", None, False),
+    ("int = 8080", "12.01", "int_parsing", False),
+    ("int = 8080", "12.", "int_parsing", False),
+    ("int = 8080", ".0", "int_parsing", False),
+    ("int = 8080", "12 .0", "int_parsing", False),
+    ("int = 8080", "12.０", "int_parsing", False),
+    ("int = 8080", "1e2", "int_parsing", False),
     ("int = 8080", "0x10", "int_parsing", False),
     ("int = 8080", "9223372036854775808", None, False),
     ("bool = False", "YES", None, True),
@@ -277,6 +289,9 @@ def test_pydantic_declared_typed_environment(binary, tmp_path, declaration, raw,
         assert field["value"] == {"state": "known", "value": {
             "type": "boolean" if kind is bool else "integer", "value": expected,
         }}
+        selected = next(candidate["definition"] for candidate in field["candidates"]
+                        if candidate["status"] == "selected")
+        assert selected["source"]["path"] == "environment.json"
         assert len(proven) == (1 if error else 0)
         if error:
             assert {span["path"] for span in proven[0]["sources"]} == {"settings.py", "environment.json"}
