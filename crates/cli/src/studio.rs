@@ -1,5 +1,11 @@
 use crate::scenario::{ScenarioDraft, ScenarioDraftDocument, valid_profiles};
 use crate::{CommandResult, load_rules, load_scenario, read_input, studio_http};
+use axum::{
+    Router,
+    body::Bytes,
+    extract::{Request, State},
+    response::Response,
+};
 use clap::Args;
 use configwitness_core::{
     AnalysisReport, CoverageEvidence, DomainBook, DriftPolicy, RelativePath, RepairRequest, Rule,
@@ -13,11 +19,11 @@ use std::{
     collections::BTreeMap,
     fmt::Write as _,
     io::Write,
-    net::{Ipv4Addr, TcpListener, TcpStream},
+    net::{Ipv4Addr, TcpListener},
     path::PathBuf,
     sync::{
         Arc, Mutex,
-        atomic::{AtomicBool, AtomicUsize, Ordering},
+        atomic::{AtomicBool, Ordering},
     },
     thread,
     time::{Duration, Instant},
@@ -196,7 +202,6 @@ struct Studio {
     allow_demo_replay: bool,
     wsl_distro: Option<String>,
     store: Mutex<Store>,
-    connections: AtomicUsize,
 }
 
 #[derive(Default)]
@@ -365,38 +370,20 @@ pub(crate) fn run(args: StudioArgs, output: &mut impl Write) -> CommandResult {
         allow_demo_replay: args.allow_demo_replay,
         wsl_distro: args.wsl_distro,
         store: Mutex::new(Store::default()),
-        connections: AtomicUsize::new(0),
     });
     writeln!(output, "{}/#session={}", studio.origin, studio.token)
         .map_err(|_| "Cannot print the Studio address.")?;
     output
         .flush()
         .map_err(|_| "Cannot flush the Studio address.")?;
-    for socket in listener.incoming() {
-        let Ok(mut socket) = socket else { continue };
-        if studio.connections.fetch_add(1, Ordering::AcqRel) >= 8 {
-            studio.connections.fetch_sub(1, Ordering::Release);
-            let _ = studio_http::reply(&mut socket, 503, "text/plain", b"Studio is busy.");
-            continue;
-        }
-        let worker = Arc::clone(&studio);
-        if thread::Builder::new()
-            .spawn(move || {
-                serve(&worker, &mut socket);
-                worker.connections.fetch_sub(1, Ordering::Release);
-            })
-            .is_err()
-        {
-            studio.connections.fetch_sub(1, Ordering::Release);
-        }
-    }
+    let router = Router::new().fallback(serve).with_state(studio);
+    studio_http::run(listener, router).map_err(|_| "Studio's HTTP listener stopped.")?;
     Ok(0)
 }
 
-fn serve(studio: &Arc<Studio>, socket: &mut TcpStream) {
-    let Ok(request) = studio_http::read(socket) else {
-        let _ = studio_http::reply(socket, 400, "text/plain", b"Invalid request.");
-        return;
+async fn serve(State(studio): State<Arc<Studio>>, request: Request) -> Response {
+    let Ok(request) = studio_http::read(request).await else {
+        return studio_http::reply(400, "text/plain", "Invalid request.");
     };
     if request.header("host") != Some(&studio.host)
         || request
@@ -404,8 +391,7 @@ fn serve(studio: &Arc<Studio>, socket: &mut TcpStream) {
             .is_some_and(|origin| origin != studio.origin)
         || request.header("sec-fetch-site") == Some("cross-site")
     {
-        let _ = studio_http::reply(socket, 403, "text/plain", b"Origin refused.");
-        return;
+        return studio_http::reply(403, "text/plain", "Origin refused.");
     }
     if request.method == "GET" {
         let content = match request.route.as_str() {
@@ -424,17 +410,14 @@ fn serve(studio: &Arc<Studio>, socket: &mut TcpStream) {
             _ => None,
         };
         if let Some((kind, content)) = content {
-            let _ = studio_http::reply(socket, 200, kind, content);
-            return;
+            return studio_http::reply(200, kind, content);
         }
     }
     if !authorized(request.header("authorization"), &studio.token) {
-        respond(socket, 401, &json!({"error":"Session required"}));
-        return;
+        return respond(401, &json!({"error":"Session required"}));
     }
     if request.method == "POST" && request.header("content-type") != Some("application/json") {
-        respond(socket, 400, &json!({"error":"JSON body required"}));
-        return;
+        return respond(400, &json!({"error":"JSON body required"}));
     }
     if request.method == "GET"
         && let Some(id) = request.route.strip_prefix("/api/v1/benchmark-receipts/")
@@ -442,11 +425,10 @@ fn serve(studio: &Arc<Studio>, socket: &mut TcpStream) {
             .iter()
             .find(|(candidate, _, _, _)| *candidate == id)
     {
-        respond_json(socket, 200, record);
-        return;
+        return respond_json(200, Bytes::from_static(record));
     }
-    let (status, result) = route(studio, &request);
-    respond(socket, status, &result);
+    let (status, result) = route(&studio, &request);
+    respond(status, &result)
 }
 
 fn authorized(header: Option<&str>, token: &str) -> bool {
@@ -461,22 +443,22 @@ fn authorized(header: Option<&str>, token: &str) -> bool {
             == 0
 }
 
-fn respond(socket: &mut TcpStream, status: u16, result: &Value) {
-    if let Ok(bytes) = serde_json::to_vec(result) {
-        respond_json(socket, status, &bytes);
+fn respond(status: u16, result: &Value) -> Response {
+    match serde_json::to_vec(result) {
+        Ok(bytes) => respond_json(status, bytes.into()),
+        Err(_) => studio_http::reply(500, "application/json", r#"{"error":"Output unavailable"}"#),
     }
 }
 
-fn respond_json(socket: &mut TcpStream, status: u16, bytes: &[u8]) {
+fn respond_json(status: u16, bytes: Bytes) -> Response {
     if bytes.len() <= 8 * 1024 * 1024 {
-        let _ = studio_http::reply(socket, status, "application/json", bytes);
+        studio_http::reply(status, "application/json", bytes)
     } else {
-        let _ = studio_http::reply(
-            socket,
+        studio_http::reply(
             413,
             "application/json",
-            br#"{"error":"Output exceeds limit"}"#,
-        );
+            r#"{"error":"Output exceeds limit"}"#,
+        )
     }
 }
 
@@ -1018,7 +1000,6 @@ mod tests {
             allow_demo_replay: false,
             wsl_distro: None,
             store: Mutex::default(),
-            connections: AtomicUsize::new(0),
         });
         let limit = Duration::from_secs(5);
         let (ready, started) = mpsc::channel();

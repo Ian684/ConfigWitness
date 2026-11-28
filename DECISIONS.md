@@ -76,6 +76,8 @@ VS Code applies a rule book explicitly configured for each trusted workspace fol
 
 Only confirmed absence skips an allowlisted optional Compose env file. The working-tree check uses bounded no-follow metadata inside the workspace. Git checks the tracked tree and its ancestor entries. Blocked, ignored, oversized and unallowlisted files remain unavailable to the model.
 
+Axum handles Studio routing on the loopback listener. The HTTP/1 connection layer preserves bounded concurrency, header deadlines and size limits. The application enforces same-origin and session-token checks, a bounded JSON body, and no-store responses independently of the transport.
+
 ## ADR-015 · 2026-11-28 · Reuse the previous downstream dependency index
 
 Incremental updates visit downstream users in both the previous and current indices. The cache publishes the new index only after successful resolution. Comparing records in their existing order avoids grouping when the key sequence matches. The grouped comparison remains available for changes to the sequence. Paired benchmark receipts verify exact results and show the workload-dependent timing tradeoff.

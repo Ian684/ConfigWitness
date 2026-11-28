@@ -1,162 +1,155 @@
-use std::{
-    io::{self, Read, Write},
-    net::TcpStream,
-    time::{Duration, Instant},
+use axum::{
+    Extension, Router,
+    body::{Body, to_bytes},
+    extract::Request as AxumRequest,
+    http::{
+        HeaderMap, HeaderValue, Method, StatusCode, Version,
+        header::{CONTENT_LENGTH, CONTENT_TYPE, EXPECT, TRANSFER_ENCODING},
+    },
+    response::Response,
+};
+use hyper::server::conn::http1;
+use hyper_util::{
+    rt::{TokioIo, TokioTimer},
+    service::TowerToHyperService,
+};
+use std::{io, net::TcpListener, sync::Arc, time::Duration};
+use tokio::{
+    io::AsyncWriteExt,
+    sync::Semaphore,
+    time::{Instant, timeout, timeout_at},
 };
 
 const HEAD_LIMIT: usize = 8192;
 const BODY_LIMIT: usize = 4096;
 const DEADLINE: Duration = Duration::from_secs(4);
+const MAX_CONNECTIONS: usize = 8;
+
+#[derive(Clone, Copy)]
+struct AcceptedAt(Instant);
 
 pub(crate) struct Request {
     pub method: String,
     pub route: String,
-    headers: Vec<(String, String)>,
+    headers: HeaderMap,
     pub body: Vec<u8>,
 }
 
 impl Request {
     pub fn header(&self, name: &str) -> Option<&str> {
         self.headers
-            .iter()
-            .find(|(header, _)| header.eq_ignore_ascii_case(name))
-            .map(|(_, value)| value.as_str())
+            .get(name)
+            .and_then(|value| std::str::from_utf8(value.as_bytes()).ok())
+            .map(str::trim)
     }
 }
 
-struct Head {
-    method: String,
-    route: String,
-    headers: Vec<(String, String)>,
-    end: usize,
-    content_length: usize,
+pub(crate) fn run(listener: TcpListener, router: Router) -> io::Result<()> {
+    listener.set_nonblocking(true)?;
+    tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .enable_all()
+        .build()?
+        .block_on(async move {
+            let listener = tokio::net::TcpListener::from_std(listener)?;
+            let connections = Arc::new(Semaphore::new(MAX_CONNECTIONS));
+            let mut http = http1::Builder::new();
+            http.keep_alive(false)
+                .auto_date_header(false)
+                .max_buf_size(HEAD_LIMIT)
+                .max_headers(40)
+                .timer(TokioTimer::new())
+                .header_read_timeout(DEADLINE);
+            loop {
+                let (mut socket, _) = listener.accept().await?;
+                let Ok(slot) = Arc::clone(&connections).try_acquire_owned() else {
+                    let _ = timeout(
+                        DEADLINE,
+                        socket.write_all(b"HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nCache-Control: no-store\r\nContent-Type: text/plain\r\nContent-Length: 15\r\n\r\nStudio is busy."),
+                    ).await;
+                    continue;
+                };
+                let router = router.clone().layer(Extension(AcceptedAt(Instant::now())));
+                let connection = http.serve_connection(TokioIo::new(socket), TowerToHyperService::new(router));
+                tokio::spawn(async move {
+                    let _slot = slot;
+                    let _ = timeout(DEADLINE * 2, connection).await;
+                });
+            }
+        })
 }
 
-pub(crate) fn read(stream: &mut TcpStream) -> io::Result<Request> {
-    let invalid = || io::Error::new(io::ErrorKind::InvalidData, "invalid HTTP request");
-    let deadline = Instant::now() + DEADLINE;
-    let mut bytes = Vec::with_capacity(HEAD_LIMIT + BODY_LIMIT);
-    let head = loop {
-        if let Some(head) = head(&bytes)? {
-            break head;
-        }
-        if bytes.len() >= HEAD_LIMIT {
-            return Err(invalid());
-        }
-        receive(stream, &mut bytes, HEAD_LIMIT, deadline)?;
-    };
-    let end = head.end + head.content_length;
-    if bytes.len() > end {
-        return Err(invalid());
-    }
-    while bytes.len() < end {
-        receive(stream, &mut bytes, end, deadline)?;
-    }
-    Ok(Request {
-        method: head.method,
-        route: head.route,
-        headers: head.headers,
-        body: bytes.split_off(head.end),
-    })
-}
-
-fn head(bytes: &[u8]) -> io::Result<Option<Head>> {
-    let invalid = || io::Error::new(io::ErrorKind::InvalidData, "invalid HTTP header");
-    let mut parsed_headers = [httparse::EMPTY_HEADER; 40];
-    let mut request = httparse::Request::new(&mut parsed_headers);
-    let httparse::Status::Complete(end) = request.parse(bytes).map_err(|_| invalid())? else {
-        return Ok(None);
-    };
-    let method = request.method.ok_or_else(invalid)?;
-    let route = request.path.ok_or_else(invalid)?;
-    if request.version != Some(1)
-        || end > HEAD_LIMIT
+pub(crate) async fn read(request: AxumRequest) -> Result<Request, ()> {
+    let started = request
+        .extensions()
+        .get::<AcceptedAt>()
+        .map_or_else(Instant::now, |time| time.0);
+    let (head, body) = request.into_parts();
+    let route = head.uri.path();
+    if head.version != Version::HTTP_11
+        || head.uri.authority().is_some()
+        || head.uri.query().is_some()
         || route.len() > 512
         || !route.starts_with('/')
         || route.starts_with("//")
-        || route.contains(['?', '#', '\\'])
+        || route.contains(['#', '\\'])
+        || head.headers.contains_key(TRANSFER_ENCODING)
+        || head.headers.contains_key(EXPECT)
+        || head
+            .headers
+            .keys()
+            .any(|name| head.headers.get_all(name).iter().count() != 1)
+        || head
+            .headers
+            .values()
+            .any(|value| std::str::from_utf8(value.as_bytes()).is_err())
     {
-        return Err(invalid());
+        return Err(());
     }
-    let mut headers = Vec::<(String, String)>::new();
-    for field in request.headers.iter() {
-        let field_value = std::str::from_utf8(field.value)
-            .map_err(|_| invalid())?
-            .trim();
-        if field.name.eq_ignore_ascii_case("transfer-encoding")
-            || field.name.eq_ignore_ascii_case("expect")
-            || headers
-                .iter()
-                .any(|(name, _)| name.eq_ignore_ascii_case(field.name))
-        {
-            return Err(invalid());
-        }
-        headers.push((field.name.into(), field_value.into()));
-    }
-    let size = headers
-        .iter()
-        .find(|(name, _)| name.eq_ignore_ascii_case("content-length"))
-        .map(|(_, size)| size.parse::<usize>().map_err(|_| invalid()))
+    let length = head
+        .headers
+        .get(CONTENT_LENGTH)
+        .map(|value| {
+            value
+                .to_str()
+                .ok()
+                .and_then(|value| value.trim().parse::<usize>().ok())
+                .ok_or(())
+        })
         .transpose()?
         .unwrap_or(0);
-    if size > BODY_LIMIT || (method != "POST" && size != 0) {
-        return Err(invalid());
+    if length > BODY_LIMIT || (head.method != Method::POST && length != 0) {
+        return Err(());
     }
-    Ok(Some(Head {
-        method: method.into(),
-        route: route.into(),
-        headers,
-        end,
-        content_length: size,
-    }))
+    let body = timeout_at(started + DEADLINE, to_bytes(body, BODY_LIMIT))
+        .await
+        .map_err(|_| ())?
+        .map_err(|_| ())?;
+    if body.len() != length {
+        return Err(());
+    }
+    Ok(Request {
+        method: head.method.to_string(),
+        route: route.to_owned(),
+        headers: head.headers,
+        body: body.to_vec(),
+    })
 }
 
-fn receive(
-    stream: &mut TcpStream,
-    bytes: &mut Vec<u8>,
-    limit: usize,
-    deadline: Instant,
-) -> io::Result<()> {
-    let remaining = deadline.saturating_duration_since(Instant::now());
-    if remaining.is_zero() {
-        return Err(io::ErrorKind::TimedOut.into());
-    }
-    stream.set_read_timeout(Some(remaining))?;
-    let mut buffer = [0; 4096];
-    let maximum = (limit - bytes.len()).min(buffer.len());
-    let count = stream.read(&mut buffer[..maximum])?;
-    if count == 0 {
-        return Err(io::ErrorKind::UnexpectedEof.into());
-    }
-    bytes.extend_from_slice(&buffer[..count]);
-    Ok(())
-}
-
-pub(crate) fn reply(
-    stream: &mut TcpStream,
-    status: u16,
-    content_type: &str,
-    body: &[u8],
-) -> io::Result<()> {
-    let reason = match status {
-        200 => "OK",
-        202 => "Accepted",
-        400 => "Bad Request",
-        401 => "Unauthorized",
-        403 => "Forbidden",
-        404 => "Not Found",
-        409 => "Conflict",
-        413 => "Content Too Large",
-        503 => "Service Unavailable",
-        _ => "Internal Server Error",
-    };
-    stream.set_write_timeout(Some(DEADLINE))?;
-    write!(
-        stream,
-        "HTTP/1.1 {status} {reason}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\nCache-Control: no-store\r\n\
-         Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'\r\n\
-         Referrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\n\r\n",
-        body.len()
-    )?;
-    stream.write_all(body)
+pub(crate) fn reply(status: u16, content_type: &'static str, body: impl Into<Body>) -> Response {
+    let mut response = Response::new(body.into());
+    *response.status_mut() =
+        StatusCode::from_u16(status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
+    let headers = response.headers_mut();
+    headers.insert(CONTENT_TYPE, HeaderValue::from_static(content_type));
+    headers.insert("cache-control", HeaderValue::from_static("no-store"));
+    headers.insert("content-security-policy", HeaderValue::from_static(
+        "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'",
+    ));
+    headers.insert("referrer-policy", HeaderValue::from_static("no-referrer"));
+    headers.insert(
+        "x-content-type-options",
+        HeaderValue::from_static("nosniff"),
+    );
+    response
 }

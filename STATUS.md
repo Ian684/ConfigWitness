@@ -11,7 +11,7 @@ The [native checks](https://github.com/Ian684/ConfigWitness/actions/runs/4615463
 
 The [single-build evaluation](benchmarks/raw/detection-9047a20/dataset-inventory.json) reconciles 106 frozen rows. On the 78 supported binary cases with an agreed reference, the scanner found all 41 defects, left 36 legal cases clear and kept one legal case inconclusive. Scenario-family independence, the CW004 discrepancies, manual accessibility and native-dialog checks, and release approvals remain open. Use TASKS.md and KNOWN_ISSUES.md for the exact gates.
 
-Studio's loopback tests now lock the observable HTTP request limits, same-origin protection and no-cache response headers before the framework migration. The current development build still uses the original plain JavaScript and Rust HTTP layers. The prescribed React, TypeScript, Vite and Axum stack remains open in the V1 contract.
+Studio now uses Axum and a bounded HTTP/1 connection layer. The Windows gate verified the full Rust and schema suite, four loopback API tests and all ten Edge views. The lockfile's [126 native dependency packages](benchmarks/raw/dependency-license-inventory-axum-20261128.json) have verified registry archives and declared license metadata. The updated [OSV query](benchmarks/raw/dependency-audit-axum-20261128.json) returned no matches for 142 registry entries. The staged `9047a20` archives predate this backend change. The frontend migration to React, TypeScript and Vite remains open.
 
 ## Verified evidence history
 
