@@ -676,7 +676,10 @@ impl Analysis<'_> {
             let enabled = service.enabled_by_profiles(&profiles);
             for (setting, binding) in &service.environment {
                 for (reference, source) in &binding.validation_inputs {
-                    if !enabled || source != &binding.source {
+                    if !enabled
+                        || source != &binding.source
+                        || !binding.host_references.contains(reference)
+                    {
                         self.edge(
                             self.host_key(reference),
                             key(ScopeKind::Service, &name, setting),

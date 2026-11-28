@@ -18,6 +18,13 @@ pub(crate) enum ReferenceRole {
     Required,
 }
 
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum OperandEvaluation {
+    Conditional,
+    Eager,
+    Validation,
+}
+
 /// Evaluate a Compose scalar against an explicitly complete host interpolation map.
 /// Omitted names are unset. Consumers with incomplete information can supply Unknown.
 pub fn interpolate_compose(
@@ -25,26 +32,55 @@ pub fn interpolate_compose(
     host: &BTreeMap<String, ConfigValue>,
     max_output_bytes: usize,
 ) -> Interpolation {
-    interpolate_with_lookup(text, &|name, _| host.get(name), max_output_bytes)
+    interpolate_with_lookup(text, &|name, _, _| host.get(name), max_output_bytes)
 }
 
 pub(crate) fn interpolate_with_lookup<'v>(
     text: &str,
-    lookup: &impl Fn(&str, ReferenceRole) -> Option<&'v ConfigValue>,
+    lookup: &impl Fn(&str, ReferenceRole, bool) -> Option<&'v ConfigValue>,
     max_output_bytes: usize,
+) -> Interpolation {
+    interpolate(text, lookup, max_output_bytes, OperandEvaluation::Eager)
+}
+
+pub(crate) fn interpolate_dockerfile<'v>(
+    text: &str,
+    lookup: &impl Fn(&str) -> Option<&'v ConfigValue>,
+    max_output_bytes: usize,
+) -> Interpolation {
+    interpolate(
+        text,
+        &|name, _, _| lookup(name),
+        max_output_bytes,
+        OperandEvaluation::Conditional,
+    )
+}
+
+fn interpolate<'v>(
+    text: &str,
+    lookup: &impl Fn(&str, ReferenceRole, bool) -> Option<&'v ConfigValue>,
+    max_output_bytes: usize,
+    evaluation: OperandEvaluation,
 ) -> Interpolation {
     const HARD_LIMIT: usize = 1024 * 1024;
     if text.len() > HARD_LIMIT {
         return Err(ComposeInterpolationError::Limit);
     }
-    expand(text, lookup, max_output_bytes.min(HARD_LIMIT), 0)
+    expand(
+        text,
+        lookup,
+        max_output_bytes.min(HARD_LIMIT),
+        0,
+        evaluation,
+    )
 }
 
 fn expand<'v>(
     mut text: &str,
-    lookup: &impl Fn(&str, ReferenceRole) -> Option<&'v ConfigValue>,
+    lookup: &impl Fn(&str, ReferenceRole, bool) -> Option<&'v ConfigValue>,
     max: usize,
     depth: usize,
+    evaluation: OperandEvaluation,
 ) -> Interpolation {
     if depth >= 16 {
         return Err(ComposeInterpolationError::Limit);
@@ -61,11 +97,14 @@ fn expand<'v>(
         let (replacement, tail) = if let Some(inside) = after_dollar.strip_prefix('{') {
             let (expression, tail) = close_brace(inside)?;
             (
-                evaluate(expression, lookup, max - output.len(), depth)?,
+                evaluate(expression, lookup, max - output.len(), depth, evaluation)?,
                 tail,
             )
         } else if let Some((name, tail)) = variable(after_dollar) {
-            (evaluate(name, lookup, max - output.len(), depth)?, tail)
+            (
+                evaluate(name, lookup, max - output.len(), depth, evaluation)?,
+                tail,
+            )
         } else {
             append(&mut output, "$", max)?;
             text = after_dollar;
@@ -88,9 +127,10 @@ fn expand<'v>(
 
 fn evaluate<'v>(
     expression: &str,
-    lookup: &impl Fn(&str, ReferenceRole) -> Option<&'v ConfigValue>,
+    lookup: &impl Fn(&str, ReferenceRole, bool) -> Option<&'v ConfigValue>,
     max: usize,
     depth: usize,
+    evaluation: OperandEvaluation,
 ) -> Interpolation {
     let (name, operator) = variable(expression).ok_or(ComposeInterpolationError::Syntax)?;
     let (require_nonempty, operator) = operator
@@ -107,25 +147,50 @@ fn evaluate<'v>(
         Some(b'?') => ReferenceRole::Required,
         _ => ReferenceRole::Value,
     };
-    let current = match lookup(name, role) {
-        None | Some(ConfigValue::Missing {} | ConfigValue::Null {}) => None,
-        Some(_) if looks_sensitive(name) => return Ok(ConfigValue::Redacted {}),
+    let current = match lookup(name, role, evaluation != OperandEvaluation::Validation) {
+        None | Some(ConfigValue::Missing {} | ConfigValue::Null {}) => Ok(None),
+        Some(_) if looks_sensitive(name) => Err(ConfigValue::Redacted {}),
         Some(ConfigValue::Known {
             value: Scalar::String(value),
-        }) => Some(value.as_str()),
-        Some(ConfigValue::Known { .. }) => {
-            return Ok(ConfigValue::Unknown {
-                reason: UnknownReason::Unsupported,
-            });
-        }
-        Some(other) => return Ok(other.clone()),
+        }) => Ok(Some(value.as_str())),
+        Some(ConfigValue::Known { .. }) => Err(ConfigValue::Unknown {
+            reason: UnknownReason::Unsupported,
+        }),
+        Some(other) => Err(other.clone()),
     };
-    let set = current.is_some_and(|value| !require_nonempty || !value.is_empty());
+    let set = current
+        .as_ref()
+        .ok()
+        .map(|value| value.is_some_and(|value| !require_nonempty || !value.is_empty()));
+    let uses_operand = matches!(
+        (operation, set),
+        (Some(b'-'), Some(false)) | (Some(b'+'), Some(true))
+    );
+    if uses_operand {
+        return expand(&operator[1..], lookup, max, depth + 1, evaluation);
+    }
+    // Compose validates nested operands even when their values are discarded.
+    if evaluation != OperandEvaluation::Conditional
+        && let Some(operand) = operator.get(1..)
+        && operand.contains('$')
+    {
+        expand(
+            operand,
+            lookup,
+            max,
+            depth + 1,
+            OperandEvaluation::Validation,
+        )?;
+    }
+    let current = match current {
+        Ok(current) => current,
+        Err(unresolved) => return Ok(unresolved),
+    };
     match operation {
-        Some(b'-') if !set => expand(&operator[1..], lookup, max, depth + 1),
-        Some(b'+') if set => expand(&operator[1..], lookup, max, depth + 1),
         Some(b'+') => Ok(string(String::new())),
-        Some(b'?') if !set => Err(ComposeInterpolationError::Required(name.to_owned())),
+        Some(b'?') if set == Some(false) => {
+            Err(ComposeInterpolationError::Required(name.to_owned()))
+        }
         _ => {
             let value = current.unwrap_or("");
             if value.len() > max {

@@ -700,15 +700,21 @@ impl Lower<'_> {
             return Err(ComposeYamlError::Unsupported);
         }
         let references = RefCell::new(BTreeMap::new());
+        let required = RefCell::new(BTreeSet::new());
         let undisclosed = ConfigValue::Unknown {
             reason: UnknownReason::Unavailable,
         };
-        let lookup = |key: &str, role: ReferenceRole| {
-            references
-                .borrow_mut()
-                .entry(key.to_owned())
-                .and_modify(|current| *current = role.max(*current))
-                .or_insert(role);
+        let lookup = |key: &str, role: ReferenceRole, contributes_value| {
+            if contributes_value {
+                references
+                    .borrow_mut()
+                    .entry(key.to_owned())
+                    .and_modify(|current| *current = role.max(*current))
+                    .or_insert(role);
+            }
+            if role == ReferenceRole::Required {
+                required.borrow_mut().insert(key.to_owned());
+            }
             // A required expression keeps its existing project-level diagnostic.
             self.host
                 .get(key)
@@ -749,10 +755,10 @@ impl Lower<'_> {
             source: source.clone(),
             shadowed: Vec::new(),
             host_references: references.keys().cloned().collect(),
-            validation_inputs: references
-                .iter()
-                .filter(|(_, role)| **role == ReferenceRole::Required)
-                .map(|(name, _)| (name.clone(), source.clone()))
+            validation_inputs: required
+                .into_inner()
+                .into_iter()
+                .map(|name| (name, source.clone()))
                 .collect(),
             host_guards: references
                 .into_iter()

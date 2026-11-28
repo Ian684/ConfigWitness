@@ -1,4 +1,4 @@
-use crate::compose::interpolate_with_lookup;
+use crate::compose::interpolate_dockerfile;
 use crate::dotenv::looks_sensitive;
 use crate::{
     ComposeInterpolationError, ConfigValue, RelativePath, Scalar, SourceSpan, UnknownReason,
@@ -356,7 +356,7 @@ fn evaluate(raw: &str, stage: &Stage, remaining: usize) -> ConfigValue {
         }
     }
     let unknown = unavailable();
-    let lookup = |name: &str, _| {
+    let lookup = |name: &str| {
         if let Some(binding) = stage.environment.environment.get(name) {
             Some(&binding.value)
         } else if !stage.environment.base_environment_complete {
@@ -368,7 +368,7 @@ fn evaluate(raw: &str, stage: &Stage, remaining: usize) -> ConfigValue {
                 .or_else(|| matches!(name, "PATH").then_some(&unknown))
         }
     };
-    match interpolate_with_lookup(&expression, &lookup, remaining) {
+    match interpolate_dockerfile(&expression, &lookup, remaining) {
         Ok(value) => value,
         Err(ComposeInterpolationError::Limit) => ConfigValue::Unknown {
             reason: UnknownReason::Limit,

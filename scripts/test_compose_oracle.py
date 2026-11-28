@@ -260,6 +260,43 @@ def test_cw004_required_compose_input_retains_its_source(compose, tmp_path, suff
         assert marker not in json.dumps(report)
 
 
+@pytest.mark.parametrize("operator,outer,rendered", [
+    (":-", "selected", "selected"),
+    (":+", "", ""),
+    (":?", "selected", "selected"),
+])
+def test_cw004_validates_nested_operands_before_using_the_outer_value(
+    compose, tmp_path, operator, outer, rendered
+):
+    expression = "${OUTER" + operator + "${PREREQUISITE:?synthetic-required-operand}}"
+    layer = spec({"VALUE": expression})
+    failure = compose([layer], {"OUTER": outer})
+    assert failure.returncode != 0
+    assert "PREREQUISITE" in failure.stderr and "synthetic-required-operand" in failure.stderr
+    success = compose([layer], {"OUTER": outer, "PREREQUISITE": "declared"})
+    assert success.returncode == 0, success.stderr
+    assert json.loads(success.stdout)["services"]["api"]["environment"]["VALUE"] == rendered
+
+    for declared, expected in [
+        ({"OUTER": outer, "PREREQUISITE": None}, "proven_in_model"),
+        ({"OUTER": outer}, "inconclusive"),
+        ({"OUTER": outer, "PREREQUISITE": "declared"}, None),
+    ]:
+        report = scan_compose_fixture(tmp_path, host_values=declared)
+        findings = [finding for finding in report["findings"] if finding["rule"] == "CW004"]
+        assert [finding["status"] for finding in findings] == ([expected] if expected else [])
+        if expected:
+            assert findings[0]["keys"][0]["name"] == "PREREQUISITE"
+            assert findings[0]["sources"][0]["path"] == "compose-0.json"
+        else:
+            value = next(item for item in report["values"] if item["key"]["scope"] == "service")
+            assert value["value"]["value"]["value"] == rendered
+            edges = [edge["kind"] for edge in report["dependencies"]
+                     if edge["from"]["name"] == "PREREQUISITE" and edge["to"]["name"] == "VALUE"]
+            assert edges == ["constraint"]
+        assert "synthetic-required-operand" not in json.dumps(report)
+
+
 @pytest.mark.parametrize("inactive_profile", [False, True], ids=["overridden", "inactive-profile"])
 def test_cw009_retains_a_premerge_required_input(compose, tmp_path, inactive_profile):
     required = {"VALUE": "${CW_CHECK:?fixture-checked-before-merge}"}
