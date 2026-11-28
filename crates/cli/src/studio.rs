@@ -65,6 +65,11 @@ const BENCHMARKS: &[(&str, &str, &str, &[u8])] = &[
         "E02 · CW004 保留集分歧"
     ),
     benchmark!(
+        "drift-holdout-windows-20261128",
+        "E02 · CW008 scoped drift",
+        "E02 · CW008 跨作用域漂移"
+    ),
+    benchmark!(
         "semantic-diff-linux-20261128",
         "E03 · Semantic diff",
         "E03 · 語意差異"
@@ -110,19 +115,34 @@ const BENCHMARKS: &[(&str, &str, &str, &[u8])] = &[
         "E09 · 解析器變異測試"
     ),
     benchmark!(
-        "archive-quickstart-hosted-windows-20261128",
+        "parser-mutation-hosted-macos-intel-20261128",
+        "E09 · Intel Mac parser mutations",
+        "E09 · Intel Mac 解析器變異"
+    ),
+    benchmark!(
+        "archive-quickstart-sdk-hosted-windows-20261128",
         "E10 · Windows archive quickstart",
         "E10 · Windows 封存檔快速驗收"
     ),
     benchmark!(
-        "archive-quickstart-hosted-linux-20261128",
+        "archive-quickstart-sdk-hosted-linux-20261128",
         "E10 · Ubuntu archive quickstart",
         "E10 · Ubuntu 封存檔快速驗收"
     ),
     benchmark!(
-        "archive-quickstart-hosted-macos-20261128",
-        "E10 · macOS archive quickstart",
-        "E10 · macOS 封存檔快速驗收"
+        "archive-quickstart-sdk-hosted-macos-20261128",
+        "E10 · Apple Silicon archive quickstart",
+        "E10 · Apple Silicon 封存檔快速驗收"
+    ),
+    benchmark!(
+        "archive-quickstart-sdk-hosted-macos-intel-20261128",
+        "E10 · Intel Mac archive quickstart",
+        "E10 · Intel Mac 封存檔快速驗收"
+    ),
+    benchmark!(
+        "archive-quickstart-sdk-linux-isolated-20261128",
+        "E10 · Ubuntu offline SDK quickstart",
+        "E10 · Ubuntu 離線 SDK 快速驗收"
     ),
 ];
 

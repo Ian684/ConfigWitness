@@ -294,6 +294,8 @@ try {
   await contains("#main", "scan_1000");
   await field("#benchmark-selection", "compose-cw004-holdout-windows-20261128-nested-validation");
   await contains("#main", "Incomplete");
+  await field("#benchmark-selection", "drift-holdout-windows-20261128");
+  await contains("#main", "Passed");
   const mutationId = "parser-mutation-windows-20261128";
   await field("#benchmark-selection", mutationId);
   await click("#main summary", "Raw results");
