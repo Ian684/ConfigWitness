@@ -1,0 +1,12 @@
+{
+  "schema_version": "configwitness-socket-transport-holdout/1",
+  "source": "Repository-authored local TCP and UDP controls",
+  "license": "Repository evaluation data; public release license pending",
+  "split": "frozen-holdout",
+  "cases": [
+    {"id":"tcp-listener-tcp-client","listener":"tcp","client":"tcp","oracle_defect":false},
+    {"id":"udp-listener-udp-client","listener":"udp","client":"udp","oracle_defect":false},
+    {"id":"udp-listener-tcp-client","listener":"udp","client":"tcp","oracle_defect":true},
+    {"id":"tcp-listener-udp-client","listener":"tcp","client":"udp","oracle_defect":true}
+  ]
+}
