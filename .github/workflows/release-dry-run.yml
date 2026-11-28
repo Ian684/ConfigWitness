@@ -39,7 +39,8 @@ jobs:
                                               '--platform', op+'-'+arch, '--out', str(output)], text=True).strip()
           digest, filename = checksum.split('  ', 1)
           archive = output / filename
-          subprocess.check_call([sys.executable, 'scripts/verify_archive.py', '--archive', str(archive)])
+          subprocess.check_call([sys.executable, 'benchmarks/scripts/archive_quickstart.py',
+                                 '--archive', str(archive), '--out', str(output / 'archive-quickstart.json')])
           if hashlib.sha256(archive.read_bytes()).hexdigest() != digest:
               raise SystemExit('Archive checksum differs after verification')
           with (output / 'SHA256SUMS').open('x', encoding='ascii', newline='\n') as manifest:
@@ -51,3 +52,9 @@ jobs:
             dist/configwitness-*
             dist/SHA256SUMS
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quickstart-receipt-${{ runner.os }}-${{ runner.arch }}
+          path: dist/archive-quickstart.json
+          if-no-files-found: ignore

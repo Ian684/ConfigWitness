@@ -43,6 +43,8 @@ def memory_total():
         available = ctypes.c_uint64()
         if ctypes.windll.kernel32.GetPhysicallyInstalledSystemMemory(ctypes.byref(available)):
             return available.value * 1024
+    elif platform.system() == "Darwin":
+        return int(subprocess.check_output(["/usr/sbin/sysctl", "-n", "hw.memsize"], timeout=5))
     elif hasattr(os, "sysconf"):
         return os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
     return None
