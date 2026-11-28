@@ -282,6 +282,8 @@ struct DiffInput {
 struct WitnessInput {
     workspace: Target,
     rule_id: Option<String>,
+    #[serde(default)]
+    all_rules: bool,
     max_results: Option<usize>,
     timeout: Option<u64>,
     domain: Option<DomainBook>,
@@ -745,7 +747,7 @@ impl Studio {
             max_nodes: 100_000,
             timeout: Duration::from_secs(timeout),
         };
-        let (result, scenario_id, analysis_id, synthetic) = match input.workspace {
+        let (queries, scenario_id, analysis_id, synthetic) = match input.workspace {
             Target::Demo => {
                 let domain = match input.domain {
                     Some(domain) => domain,
@@ -761,7 +763,13 @@ impl Studio {
                     .filter(|rule| input.rule_id.as_ref().is_none_or(|id| &rule.id == id))
                     .ok_or(())?;
                 (
-                    find_counterexamples_until(rule, &domain, &BTreeMap::new(), budget, stop),
+                    vec![find_counterexamples_until(
+                        rule,
+                        &domain,
+                        &BTreeMap::new(),
+                        budget,
+                        stop,
+                    )],
                     "synthetic-cache".to_owned(),
                     None,
                     true,
@@ -769,28 +777,41 @@ impl Studio {
             }
             Target::Local => {
                 let domain = input.domain.as_ref().or(self.domain.as_ref()).ok_or(())?;
-                let rule = self
+                let rules = self
                     .rules
                     .iter()
-                    .find(|rule| input.rule_id.as_ref().is_none_or(|id| &rule.id == id))
-                    .ok_or(())?;
+                    .filter(|rule| input.rule_id.as_ref().is_none_or(|id| &rule.id == id))
+                    .take(if input.all_rules { self.rules.len() } else { 1 });
+                let rules: Vec<_> = rules.collect();
+                if rules.is_empty() {
+                    return Err(());
+                }
                 let report = self.analysis(Target::Local, stop)?;
                 let values = report
                     .values
                     .into_iter()
                     .map(|value| (value.key, value.value))
                     .collect();
-                (
-                    find_counterexamples_until(rule, domain, &values, budget, stop),
-                    report.scenario_id,
-                    Some(report.analysis_id),
-                    false,
-                )
+                let started = Instant::now();
+                let mut queries = Vec::with_capacity(rules.len());
+                for rule in rules {
+                    if stop() {
+                        return Err(());
+                    }
+                    let remaining = SearchBudget {
+                        timeout: budget.timeout.saturating_sub(started.elapsed()),
+                        ..budget
+                    };
+                    queries.push(find_counterexamples_until(
+                        rule, domain, &values, remaining, stop,
+                    ));
+                }
+                (queries, report.scenario_id, Some(report.analysis_id), false)
             }
         };
         Ok(
             json!({"schema_version":"configwitness-witness/1","scenario_id":scenario_id,
-            "analysis_id":analysis_id,"synthetic":synthetic,"queries":[result]}),
+            "analysis_id":analysis_id,"synthetic":synthetic,"queries":queries}),
         )
     }
 }

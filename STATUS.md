@@ -31,6 +31,8 @@ Repair Lab now uses React and TypeScript. It shows the exact patch, changed file
 
 The [Windows native picker check](benchmarks/raw/vscode-native-picker-windows-20261128.json) used the VS Code Development Host with the original operating-system file dialogs. Cancelling the rules picker returned without a report. Selecting the rules and finite domain produced a cost-2 result. Saving it through the Windows dialog yielded JSON equal to the exact packaged CLI's result. The synthetic fixture remained byte-identical.
 
+Counterexample Lab now uses React and TypeScript. A blank rule field requests all local rules and shows the status, search completeness, reason and assignments for each. The browser smoke initially exposed that the API default searched only its first rule. The opt-in batch shares a timeout and preserves the default for existing callers. Windows Edge verified SAT and UNSAT in the same result, invalid input, and exact signed 64-bit values in the view and exported JSON. The loopback API and Windows workspace gates passed.
+
 ## Verified evidence history
 
 Last verified acceptance slice: CW-P6-01 synthetic repair and runtime replay. A throwaway Git repository produced a new CW006, the verified witness and patch both had cost 2, Git validated the patch, the preview preserved the workspace, and apply preserved an identical backup. Docker Engine 29.1.3 independently reproduced the failure and accepted the repaired case. See `benchmarks/raw/repair-replay-windows-wsl-20261128.json`.

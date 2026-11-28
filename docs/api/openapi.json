@@ -291,12 +291,23 @@
     },
     "/witnesses": {
       "post": {
+        "description": "Search the selected rule or, with all_rules and no rule_id, all configured workspace rules. The search timeout is shared across the rules.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "type": "object",
+                "required": ["workspace"],
+                "properties": {
+                  "workspace": {"enum": ["demo", "local"]},
+                  "rule_id": {"type": ["string", "null"]},
+                  "all_rules": {"type": "boolean", "default": false},
+                  "max_results": {"type": "integer", "minimum": 1, "maximum": 10},
+                  "timeout": {"type": "integer", "minimum": 1, "maximum": 15},
+                  "domain": {"type": ["object", "null"]}
+                },
+                "additionalProperties": false
               }
             }
           }

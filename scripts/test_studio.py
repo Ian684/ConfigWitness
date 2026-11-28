@@ -222,6 +222,13 @@ def test_studio_session_guard_and_real_analysis():
         result = job("witnesses", {"workspace":"local", "rule_id":"published-port", "domain":local_domain})
         assert result["analysis_id"]
         assert result["queries"][0]["status"] == "unsat"
+        original_domain = json.loads((FIXTURE/"repair.domain.json").read_bytes())
+        legacy = job("witnesses", {"workspace":"local", "domain":original_domain})
+        all_rules = job("witnesses", {"workspace":"local", "all_rules":True, "domain":original_domain})
+        assert [query["rule_id"] for query in legacy["queries"]] == ["published-port"]
+        assert {query["rule_id"]: query["status"] for query in all_rules["queries"]} == {
+            "published-port": "sat", "protect-worker-port": "unsat",
+        }
 
 
 def test_studio_draft_cli_interchange(tmp_path):

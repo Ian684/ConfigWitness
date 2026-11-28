@@ -175,6 +175,9 @@ try {
   await click("#main button", "Load demo domain");
   const loadedDomain = await waitFor(() => evaluate(
     () => document.querySelector('textarea[aria-label="Finite domain JSON"]')?.value), "loaded domain");
+  await field('textarea[aria-label="Finite domain JSON"]', "{invalid", "input");
+  await click("#main button", "Search finite domain");
+  await contains("#status", "Finite domain JSON is invalid.");
   const restricted = JSON.parse(loadedDomain);
   restricted.variables[0].values = restricted.variables[0].values.slice(0, 1);
   await field('textarea[aria-label="Finite domain JSON"]', JSON.stringify(restricted), "input");
@@ -303,6 +306,13 @@ try {
   await field('select[aria-label="Finding status"]', "");
   await click("#main button", "CW005 · published-port");
   await contains("#inspector", "published-port");
+  await page("Counterexample Lab");
+  await field('input[aria-label="Rule identifier (optional)"]', "", "input");
+  await click("#main button", "Search finite domain");
+  await contains("#main", "published-port");
+  await contains("#main", "protect-worker-port");
+  await contains("#main .state.unsat", "unsat");
+  await contains("#main .state.sat", "sat");
   await page("Repair Lab");
   await click("#main button", "Preview");
   await contains("#main", "+HOST_PORT=9080");

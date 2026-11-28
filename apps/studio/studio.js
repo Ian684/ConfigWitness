@@ -8,6 +8,7 @@ import {clearConfigExplorer, renderConfigExplorer} from "./config-explorer.tsx";
 import {clearDependencyGraph, renderDependencyGraph} from "./dependency-graph.tsx";
 import {clearSemanticDiff, renderSemanticDiff} from "./semantic-diff.tsx";
 import {clearRepairPreview, renderRepairPreview} from "./repair-preview.tsx";
+import {clearCounterexampleLab, renderCounterexampleLab} from "./counterexample-lab.tsx";
 import {parseExactJson, stringifyWireJson} from "./wire-json.ts";
 
 const byId = (id) => document.getElementById(id);
@@ -181,6 +182,7 @@ function render() {
   if (S.view !== "graph" || !S.graph) clearDependencyGraph();
   if (S.view !== "diff" || !S.capabilities.diff) clearSemanticDiff();
   if (S.view !== "repair" || !S.capabilities.repairs || S.target !== "local") clearRepairPreview();
+  if (S.view !== "witness" || !canSearchWitness()) clearCounterexampleLab();
   document.documentElement.lang = S.language === "zh" ? "zh-Hant" : "en";
   byId("workspace-label").textContent = tr("Workspace","工作區");
   byId("analyze").textContent = tr("Analyze","分析");
@@ -321,64 +323,44 @@ function findings() {
   root.append(renderFindingsPanel({findings:S.scan.findings, filter:S.resultStatus, language:S.language,
     onFilter:(value)=>{S.resultStatus=value;render();}, onSelect:(finding)=>showFinding(finding)}));
 }
+function canSearchWitness() {
+  return S.target === "demo" || S.capabilities.witnesses;
+}
 function witness() {
-  const rule=input(tr("Rule identifier (optional)","規則識別碼（選填）"),S.finding);
-  const max=input(tr("Maximum results","最多反例數"),"1","number");
-  max.min=1;max.max=10;
-  const timeout=input(tr("Time limit (seconds)","時間上限（秒）"),"3","number");
-  timeout.min=1;timeout.max=15;
-  const allowed=S.target==="demo"||S.capabilities.witnesses;
-  if (!allowed) return root.append(empty(tr("Start Studio with a rule book to search a local workspace.","請在啟動 Studio 時指定規則檔，再搜尋本機工作區。")));
-  const target=S.target;
-  const caption=tr("Finite domain JSON","有限域 JSON");
-  const domain=element("textarea",{"aria-label":caption,rows:8,spellcheck:"false"});
-  domain.value=S.witnessDomains[target] || "";
-  domain.addEventListener("input",()=>{S.witnessDomains[target]=domain.value;});
-  const hasDefault=target==="demo"||S.capabilities.witness_default_domain;
-  root.append(element("div",{class:"filters"},rule,element("label",{class:"control"},tr("Results","筆數"),max),
-    element("label",{class:"control"},tr("Seconds","秒數"),timeout),button(tr("Search finite domain","搜尋有限域"),
-    ()=>{
-      const text=domain.value.trim();
-      let custom;
-      if (text) {
-        try { custom=parseWireJson(text); }
-        catch (error) {
-          return status(error instanceof SyntaxError
-            ? tr("Finite domain JSON is invalid.","有限域 JSON 格式錯誤。") : error.message,true);
-        }
-        if (!custom || typeof custom !== "object" || Array.isArray(custom)) {
-          return status(tr("Enter a finite domain JSON object.","請輸入有限域 JSON 物件。"),true);
-        }
-      } else if (!hasDefault) {
-        return status(tr("Enter a finite domain before searching.","請先輸入有限域，再開始搜尋。"),true);
-      }
-      const body={workspace:target,rule_id:rule.value||null,max_results:Number(max.value),timeout:Number(timeout.value),domain:custom};
-      if (new TextEncoder().encode(stringifyWireJson(body)).length > 4096) {
-        return status(tr("This domain exceeds the Studio request limit.","這份有限域超出 Studio 的請求大小上限。"),true);
-      }
-      runJob("witnesses",body,(result)=>{S.witness=result;});
-    },{class:"primary"})));
-  const editor=element("details",{});
-  editor.open=Boolean(domain.value.trim())||!hasDefault;
-  editor.append(element("summary",{},tr("Edit finite domain","編輯有限域")),
-    element("label",{class:"draft-field"},caption,domain),
-    hasDefault ? muted(tr("Leave blank to use the configured domain.","保留空白時使用已指定的有限域。")) : null);
-  if (target==="demo") editor.append(button(tr("Load demo domain","載入範例有限域"),async()=>{
-    try {
-      domain.value=stringifyWireJson(await api("domains/demo"),2);
-      S.witnessDomains[target]=domain.value;
-    } catch (error) { status(error.message,true); }
+  if (!canSearchWitness()) return root.append(empty(tr("Start Studio with a rule book to search a local workspace.","請在啟動 Studio 時指定規則檔，再搜尋本機工作區。")));
+  const target = S.target;
+  const hasDefault = target === "demo" || S.capabilities.witness_default_domain;
+  root.append(renderCounterexampleLab({
+    language: S.language, target, initialRule: S.finding, domain: S.witnessDomains[target] || "",
+    hasDefaultDomain: hasDefault, report: S.witness,
+    onDomain: (text) => { S.witnessDomains[target] = text; },
+    onLoadDemo: async () => {
+      try { return stringifyWireJson(await api("domains/demo"), 2); }
+      catch (error) { status(error.message, true); }
+    },
+    onSearch: (rule, maxResults, seconds, text) => searchWitness(target, hasDefault, rule, maxResults, seconds, text),
+    onExport: () => download("witness.json", stringifyWireJson(S.witness, 2), "application/json"),
   }));
-  root.append(card(tr("Finite domain","有限域"),editor));
-  if (!S.witness)return;
-  const result=S.witness.queries[0];
-  root.append(card(tr("Search result","搜尋結果"),details([["Status",badge(result.status)],["Nodes",String(result.visited_nodes)],
-    ["Optimal",String(result.optimal)],["Reason",result.reason||"—"]]),
-    button(tr("Export witness","匯出反例"),()=>download("witness.json",stringifyWireJson(S.witness,2),"application/json"))));
-  for (const row of result.witnesses) root.append(card(tr("Verified assignment","已驗證的設定組合"),
-    table(["Key","Value"],row.assignment.map((assignment)=>[label(assignment.key),valueText(assignment.value)])),
-    element("h3",{},tr("Changes from baseline","相對於基準的變更")),
-    element("pre",{},stringifyWireJson(row.delta,2))));
+}
+function searchWitness(target, hasDefault, rule, maxResults, seconds, text) {
+  let domain;
+  if (text) {
+    try { domain = parseWireJson(text); }
+    catch (error) {
+      return status(error instanceof SyntaxError
+        ? tr("Finite domain JSON is invalid.","有限域 JSON 格式錯誤。") : error.message, true);
+    }
+    if (!domain || typeof domain !== "object" || Array.isArray(domain)) {
+      return status(tr("Enter a finite domain JSON object.","請輸入有限域 JSON 物件。"), true);
+    }
+  } else if (!hasDefault) {
+    return status(tr("Enter a finite domain before searching.","請先輸入有限域，再開始搜尋。"), true);
+  }
+  const body = {workspace:target,rule_id:rule || null,all_rules:!rule,max_results:maxResults,timeout:seconds,domain};
+  if (new TextEncoder().encode(stringifyWireJson(body)).length > 4096) {
+    return status(tr("This domain exceeds the Studio request limit.","這份有限域超出 Studio 的請求大小上限。"), true);
+  }
+  return runJob("witnesses", body, (result) => { S.witness = result; });
 }
 function repair() {
   if (!S.capabilities.repairs || S.target!=="local") return root.append(empty(tr("Select a local workspace configured with rules and a repair domain.","請選擇已指定規則檔與修復有限域的本機工作區。")));
