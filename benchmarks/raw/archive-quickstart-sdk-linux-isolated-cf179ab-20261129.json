@@ -1,0 +1,145 @@
+{
+  "schema_version": "configwitness-archive-quickstart/1",
+  "timestamp_utc": "2026-11-28T16:46:54+00:00",
+  "source_commit": "cf179ab828dc09c253d1044e5ed02e40231fe22c",
+  "platform": {
+    "os": "Linux",
+    "release": "6.6.87.2-microsoft-standard-WSL2",
+    "architecture": "x86_64",
+    "processor": "x86_64",
+    "logical_cpus": 16,
+    "physical_memory_bytes": 16292974592
+  },
+  "python": "3.12.3",
+  "network_interfaces": [
+    "lo"
+  ],
+  "isolated_network_verified": true,
+  "scope": "Archive extraction through first source-backed diagnostic in the bundled fixture",
+  "summary": {
+    "count": 5,
+    "failed": 0,
+    "median_s": 0.21386740999878384,
+    "p95_nearest_rank_s": 0.220781280000665,
+    "peak_rss_bytes": null
+  },
+  "goal_s": 60,
+  "passed": true,
+  "raw": [
+    {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "sha256": "5ffd7c545715bcde0aa615e04f012cd12edcc8b622ab7abd9e72debc2ccad0db",
+      "binary_sha256": "df05d78df6bb223478c5178f2463a49040e1b1724d5f0d180e833a1b452ebd97",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-linux)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.2135103069995239,
+        "doctor": 0.0020352729989099316,
+        "demo": 0.002155057001800742,
+        "scan": 0.0028608239990717266,
+        "explain": 0.0026477610008441843,
+        "sdk": 0.033990487001574365,
+        "witness": 0.0016604110023763496
+      },
+      "first_diagnostic_seconds": 0.220781280000665,
+      "fixture": "bundled",
+      "quickstart_links": 17,
+      "repeat": 0,
+      "ok": true,
+      "elapsed_s": 0.220781280000665,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "sha256": "5ffd7c545715bcde0aa615e04f012cd12edcc8b622ab7abd9e72debc2ccad0db",
+      "binary_sha256": "df05d78df6bb223478c5178f2463a49040e1b1724d5f0d180e833a1b452ebd97",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-linux)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.20782043500003056,
+        "doctor": 0.0017193089988722932,
+        "demo": 0.0017500900030427147,
+        "scan": 0.0023700950005149934,
+        "explain": 0.0023031390010146424,
+        "sdk": 0.032849770002940204,
+        "witness": 0.0017310059993178584
+      },
+      "first_diagnostic_seconds": 0.21386740999878384,
+      "fixture": "bundled",
+      "quickstart_links": 17,
+      "repeat": 1,
+      "ok": true,
+      "elapsed_s": 0.21386740999878384,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "sha256": "5ffd7c545715bcde0aa615e04f012cd12edcc8b622ab7abd9e72debc2ccad0db",
+      "binary_sha256": "df05d78df6bb223478c5178f2463a49040e1b1724d5f0d180e833a1b452ebd97",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-linux)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.2046955009973317,
+        "doctor": 0.0019697960015037097,
+        "demo": 0.001990123997529736,
+        "scan": 0.002489531001629075,
+        "explain": 0.002290645999892149,
+        "sdk": 0.02953763400000753,
+        "witness": 0.0016783969986136071
+      },
+      "first_diagnostic_seconds": 0.21135852899897145,
+      "fixture": "bundled",
+      "quickstart_links": 17,
+      "repeat": 2,
+      "ok": true,
+      "elapsed_s": 0.21135852899897145,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "sha256": "5ffd7c545715bcde0aa615e04f012cd12edcc8b622ab7abd9e72debc2ccad0db",
+      "binary_sha256": "df05d78df6bb223478c5178f2463a49040e1b1724d5f0d180e833a1b452ebd97",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-linux)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.20979909699963173,
+        "doctor": 0.0016684310030541383,
+        "demo": 0.0017310379989794455,
+        "scan": 0.0023400919999403413,
+        "explain": 0.002265445000375621,
+        "sdk": 0.029340869001316605,
+        "witness": 0.0018967429969052318
+      },
+      "first_diagnostic_seconds": 0.21576159299729625,
+      "fixture": "bundled",
+      "quickstart_links": 17,
+      "repeat": 3,
+      "ok": true,
+      "elapsed_s": 0.21576159299729625,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "sha256": "5ffd7c545715bcde0aa615e04f012cd12edcc8b622ab7abd9e72debc2ccad0db",
+      "binary_sha256": "df05d78df6bb223478c5178f2463a49040e1b1724d5f0d180e833a1b452ebd97",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-linux)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.20520524799940176,
+        "doctor": 0.001986559000215493,
+        "demo": 0.0017295949983235914,
+        "scan": 0.0025865249990602024,
+        "explain": 0.002242803999251919,
+        "sdk": 0.02987133900023764,
+        "witness": 0.00204776400278206
+      },
+      "first_diagnostic_seconds": 0.21167580200199154,
+      "fixture": "bundled",
+      "quickstart_links": 17,
+      "repeat": 4,
+      "ok": true,
+      "elapsed_s": 0.21167580200199154,
+      "peak_rss_bytes": null
+    }
+  ]
+}

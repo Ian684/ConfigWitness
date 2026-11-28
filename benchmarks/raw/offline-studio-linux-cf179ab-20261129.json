@@ -1,0 +1,17 @@
+{
+  "schema_version": "configwitness-archive-studio-verification/1",
+  "source_commit": "cf179ab828dc09c253d1044e5ed02e40231fe22c",
+  "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+  "archive_sha256": "5ffd7c545715bcde0aa615e04f012cd12edcc8b622ab7abd9e72debc2ccad0db",
+  "binary_sha256": "df05d78df6bb223478c5178f2463a49040e1b1724d5f0d180e833a1b452ebd97",
+  "bundle_sha256": "7fc5fcc4a5829b0bdb3614d6b4d89265a361cabb6d71d43c8b168edb2080d23e",
+  "network_interfaces": [
+    "lo"
+  ],
+  "isolated_network_verified": true,
+  "scenario_id": "synthetic-demo",
+  "findings": 5,
+  "bundle_matches_git": true,
+  "session_required": true,
+  "synthetic_value_omitted": true
+}
