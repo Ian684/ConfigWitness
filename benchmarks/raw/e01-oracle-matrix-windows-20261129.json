@@ -1,0 +1,1441 @@
+{
+  "schema_version": "configwitness-reference-matrix/1",
+  "source_commit": "21997a1b2a7fbabd8347e1551abc4a5d23a59df3",
+  "source_for_binary": "7ca76648edfed88816b70edc6b6e1115fec3413b",
+  "platform": "Windows AMD64",
+  "python": "3.12.10",
+  "dependencies": {
+    "pytest": "8.4.2",
+    "pydantic": "2.11.7",
+    "pydantic-settings": "2.10.1",
+    "python-dotenv": "1.1.1"
+  },
+  "compose": "2.40.3",
+  "docker_ubuntu_d": "29.1.3",
+  "binary_sha256": "849cc5cfa835726265af8e88f51c7c6eff5440dcb375d2856f411af7d1240d91",
+  "compose_sha256": "4c864dd7f879dd40366e087e68a8a02cbcf018be0128867b13369898e67e1532",
+  "junit_sha256": "41945662527c0710497cc082932dd160367d91849c0c8e4908127ac6ab7737a6",
+  "passed": 282,
+  "failed": 0,
+  "skipped": 0,
+  "reports": {
+    "test_compose_oracle": 69,
+    "test_docker_oracle": 1,
+    "test_dotenv_oracle": 32,
+    "test_python_oracle": 93,
+    "test_rule_oracle": 82,
+    "test_settings_oracle": 5
+  },
+  "cases": [
+    {
+      "test": "scripts.test_python_oracle::test_missing_and_empty_read_paths",
+      "duration_s": 0.0,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_python_string_truthiness_and_integer_conversion",
+      "duration_s": 0.0,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[8080-True]",
+      "duration_s": 0.034,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[+0012-True]",
+      "duration_s": 0.025,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[  -12\\t-True]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[\\x0b-12\\x0c-True]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[\\u300012\\xa0-True]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[+1_024-True]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[-9_223_372_036_854_775_808-True]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[9_223_372_036_854_775_807-True]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[9223372036854775808-False]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[\\uff0b\\uff11\\uff12-True]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[+\\u0661_\\uff12\\x85-True]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[\\u3000-\\U0001d7d9\\u0660\\xa0-True]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[\\xb2-True]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[\\u2167-True]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[\\U00010d40-True]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[digit-limit-boundary]",
+      "duration_s": 0.022,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[over-digit-limit]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[-True]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[1__2-True]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[1_-True]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[+_1-True]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[1_ 2-True]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[\\x1c12-True]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[0x10-True]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+0660]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+06F0]",
+      "duration_s": 0.026,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+07C0]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+0966]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+09E6]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+0A66]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+0AE6]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+0B66]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+0BE6]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+0C66]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+0CE6]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+0D66]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+0DE6]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+0E50]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+0ED0]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+0F20]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1040]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1090]",
+      "duration_s": 0.022,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+17E0]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1810]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1946]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+19D0]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1A80]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1A90]",
+      "duration_s": 0.018,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1B50]",
+      "duration_s": 0.018,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1BB0]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1C40]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1C50]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+A620]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+A8D0]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+A900]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+A9D0]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+A9F0]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+AA50]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+ABF0]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+FF10]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+104A0]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+10D30]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+11066]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+110F0]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+11136]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+111D0]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+112F0]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+11450]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+114D0]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+11650]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+116C0]",
+      "duration_s": 0.022,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+11730]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+118E0]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+11950]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+11C50]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+11D50]",
+      "duration_s": 0.03,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+11DA0]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+11F50]",
+      "duration_s": 0.026,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+16A60]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+16AC0]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+16B50]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1D7CE]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1D7D8]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1D7E2]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1D7EC]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1D7F6]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1E140]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1E2F0]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1E4F0]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1E950]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_python_oracle::test_declared_integer_cast_matches_cpython[Nd-U+1FBF0]",
+      "duration_s": 0.02,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[plain]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[empty]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[bare]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[empty-single]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[empty-double]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[space-delimiter]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[export]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[empty-file]",
+      "duration_s": 0.001,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[comment-lines]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[literal-hash]",
+      "duration_s": 0.001,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[inline-comment]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[quoted-hash]",
+      "duration_s": 0.001,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[unicode-key]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[quoted-key]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[duplicate]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[multiple-assignments]",
+      "duration_s": 0.001,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[multiline-single]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[multiline-double]",
+      "duration_s": 0.001,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[double-escaped-control]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[single-literal-backslash]",
+      "duration_s": 0.001,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[single-escaped-quote]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[double-escaped-delimiters]",
+      "duration_s": 0.001,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[bare-dollar]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[interpolated-before]",
+      "duration_s": 0.001,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[interpolated-after]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[unset-default]",
+      "duration_s": 0.001,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[empty-default]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[bare-default]",
+      "duration_s": 0.001,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[quoted-interpolation]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[expansion-observes-prior-duplicate]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[unknown-double-escape]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_dotenv_oracle::test_python_dotenv_reference[adjacent-references]",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_settings_oracle::test_explicit_initializer_env_dotenv_and_default",
+      "duration_s": 0.033,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_settings_oracle::test_validation_alias_choices_and_prefix",
+      "duration_s": 0.003,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_settings_oracle::test_nested_delimiter_overrides_json_member",
+      "duration_s": 0.003,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_settings_oracle::test_integer_constraint_failure",
+      "duration_s": 0.002,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_settings_oracle::test_empty_value_is_input_unless_ignored",
+      "duration_s": 0.003,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_empty_vs_unset_and_literal_dollar",
+      "duration_s": 0.106,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_required_empty_vs_unset",
+      "duration_s": 0.154,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw004_follows_required_compose_references[fallback]",
+      "duration_s": 0.13,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw004_follows_required_compose_references[alternative]",
+      "duration_s": 0.118,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw004_follows_required_compose_references[empty-fallback]",
+      "duration_s": 0.115,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw004_follows_required_compose_references[present-fallback]",
+      "duration_s": 0.115,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw004_follows_required_compose_references[direct-unset]",
+      "duration_s": 0.136,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw004_follows_required_compose_references[nested-unset]",
+      "duration_s": 0.137,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw004_follows_required_compose_references[mixed-reference]",
+      "duration_s": 0.134,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw004_follows_required_compose_references[undeclared-host-input]",
+      "duration_s": 0.187,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw003_reports_only_comparable_overrides[explicit-empty]",
+      "duration_s": 0.127,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw003_reports_only_comparable_overrides[env-file-order]",
+      "duration_s": 0.122,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw003_reports_only_comparable_overrides[compose-layer-order]",
+      "duration_s": 0.14,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw003_reports_only_comparable_overrides[independent-services]",
+      "duration_s": 0.122,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw003_keeps_an_unavailable_env_file_inconclusive",
+      "duration_s": 0.121,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw003_frozen_precedence_sources[map-overlay-on-list]",
+      "duration_s": 0.145,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw003_frozen_precedence_sources[numeric-map-over-file]",
+      "duration_s": 0.13,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw003_frozen_precedence_sources[raw-file-before-standard-file]",
+      "duration_s": 0.135,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw003_frozen_precedence_sources[optional-absent-then-present]",
+      "duration_s": 0.129,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw003_frozen_precedence_sources[file-list-merged-between-layers]",
+      "duration_s": 0.148,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw003_frozen_precedence_sources[interpolated-overlay-fallback]",
+      "duration_s": 0.131,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw003_frozen_precedence_sources[list-pass-through-over-file]",
+      "duration_s": 0.127,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw003_frozen_precedence_sources[equal-values-still-ordered]",
+      "duration_s": 0.119,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_optional_compose_env_file_unavailable_is_not_absent[ignored]",
+      "duration_s": 0.031,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_optional_compose_env_file_unavailable_is_not_absent[not-allowlisted]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_optional_compose_env_file_unavailable_is_not_absent[oversized]",
+      "duration_s": 0.023,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_optional_compose_env_file_unavailable_is_not_absent[directory]",
+      "duration_s": 0.017,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_git_diff_distinguishes_absent_optional_file_from_added_file",
+      "duration_s": 0.603,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_selected_env_file_consumes_approved_input_without_a_coverage_gap[standard]",
+      "duration_s": 0.146,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_selected_env_file_consumes_approved_input_without_a_coverage_gap[raw]",
+      "duration_s": 0.135,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_undisclosed_env_file_selection_keeps_explicit_service_values",
+      "duration_s": 0.241,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw004_required_compose_input_retains_its_source[missing]",
+      "duration_s": 0.13,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw004_required_compose_input_retains_its_source[empty-nonempty-required]",
+      "duration_s": 0.127,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw004_required_compose_input_retains_its_source[empty-allowed]",
+      "duration_s": 0.115,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw004_required_compose_input_retains_its_source[undeclared]",
+      "duration_s": 0.121,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw004_validates_nested_operands_before_using_the_outer_value[:--selected-selected]",
+      "duration_s": 0.208,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw004_validates_nested_operands_before_using_the_outer_value[:+--]",
+      "duration_s": 0.208,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw004_validates_nested_operands_before_using_the_outer_value[:?-selected-selected]",
+      "duration_s": 0.203,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw009_retains_a_premerge_required_input[overridden]",
+      "duration_s": 0.238,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw009_retains_a_premerge_required_input[inactive-profile]",
+      "duration_s": 0.245,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw005_declared_service_contract_has_scoped_evidence[matching]",
+      "duration_s": 0.129,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw005_declared_service_contract_has_scoped_evidence[only-host-port-changes]",
+      "duration_s": 0.118,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw005_declared_service_contract_has_scoped_evidence[internal-setting-mismatch]",
+      "duration_s": 0.199,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw005_declared_service_contract_has_scoped_evidence[undisclosed-internal-setting]",
+      "duration_s": 0.115,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw005_keeps_unobserved_host_substitutions_inconclusive[worker-${DEPLOY_ZONE}]",
+      "duration_s": 0.249,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw005_keeps_unobserved_host_substitutions_inconclusive[${DEPLOY_ZONE:-worker-test}]",
+      "duration_s": 0.219,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw006_feature_requirement_follows_the_compose_guard[satisfied]",
+      "duration_s": 0.121,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw006_feature_requirement_follows_the_compose_guard[reachable-missing]",
+      "duration_s": 0.127,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw006_feature_requirement_follows_the_compose_guard[unobserved-inheritance]",
+      "duration_s": 0.123,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw006_feature_requirement_follows_the_compose_guard[inactive]",
+      "duration_s": 0.118,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw006_feature_requirement_follows_the_compose_guard[unknown-guard]",
+      "duration_s": 0.121,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw006_feature_requirement_follows_the_compose_guard[undisclosed-backend]",
+      "duration_s": 0.116,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw007_declared_connection_contract_uses_internal_port[same-network-port]",
+      "duration_s": 0.129,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw007_declared_connection_contract_uses_internal_port[host-port-moves]",
+      "duration_s": 0.128,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw007_declared_connection_contract_uses_internal_port[client-uses-host-port]",
+      "duration_s": 0.12,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_cw007_declared_connection_contract_uses_internal_port[undisclosed-target]",
+      "duration_s": 0.126,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_port_scope_and_separate_host_environment",
+      "duration_s": 0.11,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_undisclosed_published_port_keeps_independent_bindings[short]",
+      "duration_s": 0.215,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_undisclosed_published_port_keeps_independent_bindings[long]",
+      "duration_s": 0.214,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_undisclosed_long_port_does_not_hide_required_input",
+      "duration_s": 0.119,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_each_file_is_interpolated_before_merge",
+      "duration_s": 0.104,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_service_env_files_are_ordered_below_explicit_environment",
+      "duration_s": 0.12,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_service_profiles_filter_the_default_project",
+      "duration_s": 0.219,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_secret_like_host_input_is_not_exposed_as_a_profile",
+      "duration_s": 0.202,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_undisclosed_profile_selection_leaves_other_services_available",
+      "duration_s": 0.232,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_compose_dotenv_reference_fixture",
+      "duration_s": 0.128,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_raw_env_file_preserves_quotes_dollars_whitespace_and_comments",
+      "duration_s": 0.122,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_long_port_records_use_four_part_merge_identity",
+      "duration_s": 0.121,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_compose_oracle::test_later_env_file_metadata_replaces_a_duplicate_without_moving_it",
+      "duration_s": 0.124,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[below-lower-bound]",
+      "duration_s": 0.027,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[above-upper-bound]",
+      "duration_s": 0.022,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[inclusive-lower-bound]",
+      "duration_s": 0.023,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[inclusive-upper-bound]",
+      "duration_s": 0.027,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[upper-bound-only]",
+      "duration_s": 0.023,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[integer-to-string]",
+      "duration_s": 0.022,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[boolean-to-string]",
+      "duration_s": 0.023,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[string-default]",
+      "duration_s": 0.022,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[exclusive-bound-outside-subset]",
+      "duration_s": 0.022,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[disabled-validation-outside-subset]",
+      "duration_s": 0.027,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[negative-lower-bound]",
+      "duration_s": 0.023,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[negative-upper-bound]",
+      "duration_s": 0.022,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[int64-minimum]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[positive-sign-space]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[digit-separators]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[negative-integer-to-string]",
+      "duration_s": 0.026,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[out-of-range-literal]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[string-default-coerced-at-minimum]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw002_default_matches_reference[string-default-coerced-before-bound-error]",
+      "duration_s": 0.022,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[new-old-False-exact-case]",
+      "duration_s": 0.032,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[new-old-False-folded-case]",
+      "duration_s": 0.049,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[None-old-False-exact-case]",
+      "duration_s": 0.023,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[None-old-False-folded-case]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[None-None-False-exact-case]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[None-None-False-folded-case]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[-old-False-exact-case]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[-old-False-folded-case]",
+      "duration_s": 0.028,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[-old-True-exact-case]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[-old-True-folded-case]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[-None-True-exact-case]",
+      "duration_s": 0.023,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[-None-True-folded-case]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[primary-undisclosed-exact-case]",
+      "duration_s": 0.023,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[primary-undisclosed-folded-case]",
+      "duration_s": 0.029,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[primary-redacted-exact-case]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[primary-redacted-folded-case]",
+      "duration_s": 0.023,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[redacted-possibly-empty-exact-case]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_string_environment_precedence[redacted-possibly-empty-folded-case]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_windows_exact_aliases_use_canonical_environment_keys[uppercase-key]",
+      "duration_s": 0.05,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_windows_exact_aliases_use_canonical_environment_keys[lowercase-alias]",
+      "duration_s": 0.028,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_windows_exact_aliases_use_canonical_environment_keys[mixed-alias]",
+      "duration_s": 0.029,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_windows_exact_aliases_use_canonical_environment_keys[missing-primary]",
+      "duration_s": 0.029,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_windows_exact_aliases_use_canonical_environment_keys[ignored-empty]",
+      "duration_s": 0.028,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = Field(8080, ge=1, le=65535)- +1_080 -None-True]",
+      "duration_s": 0.029,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = Field(8080, ge=1, le=65535)-0-greater_than_equal-True]",
+      "duration_s": 0.029,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = Field(ge=1, le=65535)-65536-less_than_equal-True]",
+      "duration_s": 0.027,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = Field(ge=1, le=65535)-65535-None-True]",
+      "duration_s": 0.028,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = 8080-12.0-None-True]",
+      "duration_s": 0.027,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = Field(8080, ge=1, le=65535)- +1_080.000 -None-True]",
+      "duration_s": 0.028,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = Field(8080, ge=1, le=65535)-0.00-greater_than_equal-True]",
+      "duration_s": 0.023,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = Field(8080, ge=1, le=65535)-65536.0-less_than_equal-True]",
+      "duration_s": 0.029,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = 8080-9223372036854775807.00-None-True]",
+      "duration_s": 0.023,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = 8080--9223372036854775808.0-None-True]",
+      "duration_s": 0.023,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = 8080-9223372036854775808.0-None-False]",
+      "duration_s": 0.023,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = 8080-12.01-int_parsing-False]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = 8080-12.-int_parsing-False]",
+      "duration_s": 0.029,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = 8080-.0-int_parsing-False]",
+      "duration_s": 0.033,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = 8080-12 .0-int_parsing-False]",
+      "duration_s": 0.023,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = 8080-12.\\uff10-int_parsing-False]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = 8080-1e2-int_parsing-False]",
+      "duration_s": 0.025,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = 8080-0x10-int_parsing-False]",
+      "duration_s": 0.029,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = 8080-25ms-int_parsing-False]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = 8080--int_parsing-False]",
+      "duration_s": 0.026,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int = 8080-9223372036854775808-None-False]",
+      "duration_s": 0.023,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[bool = False-YES-None-True]",
+      "duration_s": 0.029,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[bool = True-0-None-True]",
+      "duration_s": 0.031,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[bool = True-Off-None-True]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[bool = False-maybe-bool_parsing-False]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[bool = False-Yes -bool_parsing-False]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int | None = Field(None, ge=1)-12.00-None-True]",
+      "duration_s": 0.03,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int | None = Field(None, ge=1)-0-greater_than_equal-True]",
+      "duration_s": 0.019,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[None | int = None-27-None-True]",
+      "duration_s": 0.033,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int | None = None-None-None-True]",
+      "duration_s": 0.029,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[bool | None = None-Off-None-True]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[bool | None = None-None-bool_parsing-False]",
+      "duration_s": 0.025,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[str | None = None--None-True]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_pydantic_declared_typed_environment[int | bool | None = None-Off-None-False]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw008_declared_drift_preserves_redacted_uncertainty",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw010_counts_observed_combinations[no-observation]",
+      "duration_s": 0.024,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw010_counts_observed_combinations[certified-empty]",
+      "duration_s": 0.021,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw010_counts_observed_combinations[incomplete]",
+      "duration_s": 0.022,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw010_counts_observed_combinations[mixed-outcomes]",
+      "duration_s": 0.023,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_rule_oracle::test_cw010_counts_observed_combinations[all-executed]",
+      "duration_s": 0.022,
+      "status": "passed"
+    },
+    {
+      "test": "scripts.test_docker_oracle::test_container_environment_precedence",
+      "duration_s": 2.761,
+      "status": "passed"
+    }
+  ]
+}

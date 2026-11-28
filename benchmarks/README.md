@@ -9,7 +9,7 @@ The separate [CW009 candidate holdout](fixtures/UNUSED_SOURCE_HOLDOUT.md) uses p
 
 | Experiment | Status | Evidence or remaining comparison |
 |---|---|---|
-| E01 | VERIFIED for documented cases | 49 initial static reference cases, 17 additional CPython integer-cast comparisons and an isolated Docker Engine fixture. Additional unsupported cases retain explicit limits. |
+| E01 | VERIFIED for documented cases | [Windows reference recheck](raw/e01-oracle-matrix-windows-20261129.json) with 282 passing tests and no skips, spanning fixed CPython, python-dotenv, Pydantic Settings, Windows Compose and the isolated Ubuntu-D Docker Engine fixture. |
 | E02 | PARTIAL | Frozen CW001, CW004, CW005–CW008 and CW010 comparisons include name-only and regex baselines. The 17-case three-rule evaluation and the 12-case CW008 and CW010 evaluations pass. One frozen CW004 label disagrees with the reference. The wider dataset gate remains open. |
 | E03 | PARTIAL | A six-case Git benchmark passed all 60 paired platform observations for effective changes and downstream paths. Wider repository and adapter coverage remains open. |
 | E04 | VERIFIED for the bounded oracle | 96 integer/Boolean strategy results and 48 additional predicate results matched independent Python enumeration. Z3 also agreed with both Rust strategies on 48 integer/Boolean inputs and proved the optimal cost for all 24 satisfiable inputs. Broader SMT coverage and scaling remain open. |

@@ -43,6 +43,8 @@ Scenario & Coverage now uses React and TypeScript for coverage counters, scoped 
 
 All ten Studio views and the shared evidence inspector now render with React and TypeScript. Windows Edge verified the named inspector region, unchanged redaction and focus return to the last selected source. The first focus test exposed that changing the source while the inspector was open retained the earlier focus target. The regression and complete workspace checks passed after correction.
 
+The [Windows reference matrix](benchmarks/raw/e01-oracle-matrix-windows-20261129.json) passed all 282 selected tests with no skips. It combines pinned CPython and Pydantic Settings, native Compose 2.40.3 and the separate Ubuntu-D Docker 29.1.3 fixture. The [full React inspector checks](https://github.com/Ian684/ConfigWitness/actions/runs/46163108134) passed on Windows, Ubuntu, Apple Silicon and Intel Mac.
+
 The eight new frozen CW009 rows retain both reference outcomes. Pinned [Windows Compose](benchmarks/raw/unused-source-holdout-windows-native-20261129.json) and [Ubuntu-D Compose](benchmarks/raw/unused-source-holdout-windows-wsl-20261129.json) agree on every row. In the seven scored rows, the exact packaged CLI emitted four expected candidates and two false candidates, for precision 4/6 and recall 4/4. Bare environment forwarding and published host-port interpolation both consumed the sample input in Compose. The healthcheck case remained outside the score. Both runs exited 1 with the original frozen labels.
 
 ## Verified evidence history
