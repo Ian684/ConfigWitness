@@ -61,23 +61,33 @@ jobs:
         env:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
       - name: Compare with native Compose
-        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        if: runner.os == 'macOS'
         shell: bash
         env:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
         run: |
-          compose="$RUNNER_TEMP/docker-compose-darwin-aarch64"
+          case "$RUNNER_ARCH" in
+            ARM64)
+              suffix=aarch64
+              digest=8cd7eb5f95bacb536cc407111662e2c205d67d9abfea5dcb8400be8418db60d1
+              ;;
+            X64)
+              suffix=x86_64
+              digest=53528ecff0182546d92d7cc3f50dc78f9b387c3da68b4a3fd0cf2c48dab77133
+              ;;
+            *) exit 1 ;;
+          esac
+          compose="$RUNNER_TEMP/docker-compose-darwin-$suffix"
           curl --fail --location --silent --show-error --retry 2 --max-time 120 \
-            'https://github.com/docker/compose/releases/download/v2.40.3/docker-compose-darwin-aarch64' \
+            "https://github.com/docker/compose/releases/download/v2.40.3/docker-compose-darwin-$suffix" \
             --output "$compose"
-          printf '%s  %s\n' '8cd7eb5f95bacb536cc407111662e2c205d67d9abfea5dcb8400be8418db60d1' "$compose" |
-            shasum -a 256 -c -
+          printf '%s  %s\n' "$digest" "$compose" | shasum -a 256 -c -
           chmod 700 "$compose"
           CW_COMPOSE="$compose" python -m pytest -q scripts/test_compose_oracle.py \
             --junitxml="$RUNNER_TEMP/compose-oracle.xml"
       - uses: actions/upload-artifact@v4
-        if: always() && runner.os == 'macOS' && runner.arch == 'ARM64'
+        if: always() && runner.os == 'macOS'
         with:
-          name: compose-oracle-macos-arm64
+          name: compose-oracle-${{ matrix.os }}
           path: ${{ runner.temp }}/compose-oracle.xml
           if-no-files-found: ignore
