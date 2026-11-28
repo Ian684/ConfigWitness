@@ -1,0 +1,52 @@
+{
+  "schema_version": "configwitness-detection-regression/1",
+  "tested_cli_source": "28f6dfaaf13355c28e1799e1bd177ef93d795b7a",
+  "binary_sha256": "caf98409d9294db34a098ed9bae3b90b35e25bb4b4c444da19ee8ac9ee04aa1a",
+  "frozen_case_identifiers": 106,
+  "reference_metrics_unchanged": true,
+  "all_detection_case_outcomes_match": true,
+  "baseline_inventory": "detection-9047a20/dataset-inventory.json",
+  "command_exit": 2,
+  "suites": [
+    {
+      "suite": "cw001-holdout",
+      "exit": 0,
+      "receipt_sha256": "5a16db1bb760c05ad090b9c4d55b532ffca7acc02645534c8c64ea6ca6ec3150"
+    },
+    {
+      "suite": "compose-cw004-holdout",
+      "exit": 2,
+      "receipt_sha256": "fa508c437757ea365bdbc4ba0f235de689266b3bf4fc562065931a43d75b420e"
+    },
+    {
+      "suite": "compose-cw004-followup",
+      "exit": 2,
+      "receipt_sha256": "f81ce01e49b5d528c86ef162827471012d985b0e836bd442a798d3d79c077012"
+    },
+    {
+      "suite": "multi-rule-holdout",
+      "exit": 0,
+      "receipt_sha256": "60af4043a86a7bc1034940f86c50285e0847a357e45c5c0261f857f8d22e1f77"
+    },
+    {
+      "suite": "drift-holdout",
+      "exit": 0,
+      "receipt_sha256": "5450c627c96aa0bd5e2d0b987802933614cdbd279966d71870dded8d4827a040"
+    },
+    {
+      "suite": "coverage-holdout",
+      "exit": 0,
+      "receipt_sha256": "01cdb68686d157993bc675349a8b4e73ac88f8f7e0089aa8780f39ffad32c9c6"
+    },
+    {
+      "suite": "settings-source-holdout",
+      "exit": 0,
+      "receipt_sha256": "63facb55dbf8a8aeafbae236c12d3ce7138c1e2865702fc661413560a4579f5f"
+    },
+    {
+      "suite": "socket-transport-holdout",
+      "exit": 0,
+      "receipt_sha256": "4e2c49e953163871842a7b7efe7a9a8102d94cd2d3842ca243f889b3afb806f8"
+    }
+  ]
+}
