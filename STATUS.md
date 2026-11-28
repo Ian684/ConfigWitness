@@ -11,6 +11,8 @@ The [native checks](https://github.com/Ian684/ConfigWitness/actions/runs/4615463
 
 The [single-build evaluation](benchmarks/raw/detection-9047a20/dataset-inventory.json) reconciles 106 frozen rows. On the 78 supported binary cases with an agreed reference, the scanner found all 41 defects, left 36 legal cases clear and kept one legal case inconclusive. Scenario-family independence, the CW004 discrepancies, manual accessibility and native-dialog checks, and release approvals remain open. Use TASKS.md and KNOWN_ISSUES.md for the exact gates.
 
+Studio's loopback tests now lock the observable HTTP request limits, same-origin protection and no-cache response headers before the framework migration. The current development build still uses the original plain JavaScript and Rust HTTP layers. The prescribed React, TypeScript, Vite and Axum stack remains open in the V1 contract.
+
 ## Verified evidence history
 
 Last verified acceptance slice: CW-P6-01 synthetic repair and runtime replay. A throwaway Git repository produced a new CW006, the verified witness and patch both had cost 2, Git validated the patch, the preview preserved the workspace, and apply preserved an identical backup. Docker Engine 29.1.3 independently reproduced the failure and accepted the repaired case. See `benchmarks/raw/repair-replay-windows-wsl-20261128.json`.

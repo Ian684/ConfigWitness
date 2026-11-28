@@ -36,16 +36,19 @@ def serve(binary, fixture, *arguments):
         assert url.hostname == "127.0.0.1"
         assert len(token) == 64
 
-        def call(path, method="GET", body=None, authorized=True, **headers):
+        def call(path, method="GET", body=None, authorized=True, include_headers=False, **headers):
             connection = http.client.HTTPConnection(url.hostname, url.port, timeout=4)
             if authorized:
                 headers["Authorization"] = "Bearer " + token
             if body is not None:
-                headers["Content-Type"] = "application/json"
+                headers.setdefault("Content-Type", "application/json")
             try:
                 connection.request(method, path, json.dumps(body) if body is not None else None, headers)
                 response = connection.getresponse()
-                return response.status, response.read()
+                payload = response.read()
+                if include_headers:
+                    return response.status, payload, {name.lower(): value for name, value in response.getheaders()}
+                return response.status, payload
             finally:
                 connection.close()
 
@@ -67,6 +70,35 @@ def serve(binary, fixture, *arguments):
     finally:
         process.terminate()
         process.wait(timeout=10)
+
+
+def test_studio_http_boundary_preserves_guard_headers_and_request_limits():
+    with serve(binary_path(), FIXTURE) as (call, _):
+        for endpoint in ("/", "/api/v1/health"):
+            status, _, headers = call(endpoint, include_headers=True)
+            assert status == 200
+            assert headers["cache-control"] == "no-store"
+            assert headers["referrer-policy"] == "no-referrer"
+            assert headers["x-content-type-options"] == "nosniff"
+            assert "default-src 'self'" in headers["content-security-policy"]
+            assert "frame-ancestors 'none'" in headers["content-security-policy"]
+            assert "form-action 'none'" in headers["content-security-policy"]
+            assert "access-control-allow-origin" not in headers
+        assert call("/api/v1/health", **{"Sec-Fetch-Site": "cross-site"})[0] == 403
+        assert call("/api/v1/health?view=summary")[0] == 400
+        assert call("/api/v1/health", **{"Content-Length": "2"})[0] == 400
+        assert call("/api/v1/analyses", "POST", {}, **{"Content-Type": "text/plain"})[0] == 400
+        # Reject an oversized declared body before the client needs to send it.
+        assert call("/api/v1/analyses", "POST", **{
+            "Content-Type": "application/json", "Content-Length": "4097",
+        })[0] in (400, 413)
+        try:
+            status, _ = call("/api/v1/health", **{"X-Local-Note": "x" * 8192})
+            assert status in (400, 431)
+        except (ConnectionResetError, http.client.RemoteDisconnected):
+            # Closing with unread bytes can reset the connection on Windows.
+            pass
+        assert call("/api/v1/health")[0] == 200
 
 
 def test_studio_session_guard_and_real_analysis():
