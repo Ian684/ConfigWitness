@@ -70,6 +70,11 @@ const BENCHMARKS: &[(&str, &str, &str, &[u8])] = &[
         "E02 · CW008 跨作用域漂移"
     ),
     benchmark!(
+        "coverage-holdout-windows-20261128",
+        "E02 · CW010 runtime coverage",
+        "E02 · CW010 實際測試涵蓋率"
+    ),
+    benchmark!(
         "semantic-diff-linux-20261128",
         "E03 · Semantic diff",
         "E03 · 語意差異"

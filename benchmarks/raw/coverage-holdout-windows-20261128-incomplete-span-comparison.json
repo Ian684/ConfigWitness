@@ -1,0 +1,834 @@
+{
+  "schema_version": "configwitness-coverage-holdout-receipt/1",
+  "timestamp_utc": "2026-11-28T13:36:30+00:00",
+  "platform": {
+    "os": "Windows",
+    "release": "11",
+    "architecture": "AMD64"
+  },
+  "python": "3.12.10",
+  "fixture_commit": "91e8e6fade12857246734decf21f0f1a723138dc",
+  "fixture_blob_sha256": "e0e7e66d35d1aa5e82d063fc0d97e911a3b1e194293f485de55760d86cb363d0",
+  "binary_sha256": "ac48e869a542c1ca4b6a4f2aaf38e6df3506c41b668b8ccf8d82ebc55d31fe09",
+  "scanner_command": [
+    "configwitness",
+    "coverage",
+    "--root",
+    ".",
+    "--observations",
+    "evidence.json"
+  ],
+  "cases": 12,
+  "binary_labels": 9,
+  "inconclusive": 3,
+  "metrics": {
+    "key_only": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 4,
+      "tn": 4,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.3333333333333333,
+      "unknown_rate": 0.0
+    },
+    "regex": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 1,
+      "tn": 4,
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.8888888888888888,
+      "unknown_rate": 0.0
+    },
+    "cir": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "tn": 4,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unknown_rate": 0.0
+    }
+  },
+  "passed": false,
+  "results": [
+    {
+      "case": "filtered-store",
+      "evidence": {
+        "schema_version": "configwitness-coverage-evidence/1",
+        "scenario_id": "workspace",
+        "expected": [
+          "store.live",
+          "store.preview"
+        ],
+        "complete": true,
+        "observations": [
+          {
+            "id": "store.live",
+            "outcome": "passed",
+            "source": {
+              "path": "events.log",
+              "start_byte": 0,
+              "end_byte": 18,
+              "line": 1,
+              "column": 1
+            }
+          }
+        ]
+      },
+      "runner_events": {
+        "store.live": [
+          "success",
+          true
+        ]
+      },
+      "frozen_label": {
+        "count": 1,
+        "gaps": {
+          "store.preview": "proven_in_model"
+        },
+        "skip_sources": []
+      },
+      "oracle": {
+        "count": 1,
+        "gaps": {
+          "store.preview": "proven_in_model"
+        },
+        "skip_sources": []
+      },
+      "cir": "defect",
+      "errors": [],
+      "oracle_defect": true,
+      "key_only": "clear",
+      "regex": "defect",
+      "scan_exit": 0,
+      "scanner": {
+        "complete": true,
+        "executed_combinations": 1,
+        "expected_combinations": 2,
+        "findings": [
+          {
+            "fingerprint": "3f1285a1a184104073377fa3fc440e5ea2a7c778563407e69fa23397f7135eb1",
+            "keys": [],
+            "message": "Configuration violates the selected rule.",
+            "rule": "CW010",
+            "rule_id": "store.preview",
+            "severity": "warning",
+            "sources": [],
+            "status": "proven_in_model"
+          }
+        ]
+      }
+    },
+    {
+      "case": "sandbox-precondition",
+      "evidence": {
+        "schema_version": "configwitness-coverage-evidence/1",
+        "scenario_id": "workspace",
+        "expected": [
+          "sandbox.token"
+        ],
+        "complete": true,
+        "observations": [
+          {
+            "id": "sandbox.token",
+            "outcome": "skipped",
+            "source": {
+              "path": "events.log",
+              "start_byte": 0,
+              "end_byte": 18,
+              "line": 1,
+              "column": 1
+            }
+          }
+        ]
+      },
+      "runner_events": {
+        "sandbox.token": [
+          "skip",
+          false
+        ]
+      },
+      "frozen_label": {
+        "count": 0,
+        "gaps": {
+          "sandbox.token": "proven_in_model"
+        },
+        "skip_sources": [
+          "sandbox.token"
+        ]
+      },
+      "oracle": {
+        "count": 0,
+        "gaps": {
+          "sandbox.token": "proven_in_model"
+        },
+        "skip_sources": [
+          "sandbox.token"
+        ]
+      },
+      "cir": "defect",
+      "errors": [
+        "incorrect_skip_evidence"
+      ],
+      "oracle_defect": true,
+      "key_only": "clear",
+      "regex": "clear",
+      "scan_exit": 0,
+      "scanner": {
+        "complete": true,
+        "executed_combinations": 0,
+        "expected_combinations": 1,
+        "findings": [
+          {
+            "fingerprint": "d34dc8f73ed81f9ebfbb1538fbf0cf21f97bb92c839fb458d678951f38474ccc",
+            "keys": [],
+            "message": "Configuration violates the selected rule.",
+            "rule": "CW010",
+            "rule_id": "sandbox.token",
+            "severity": "warning",
+            "sources": [
+              {
+                "column": 1,
+                "end_byte": 18,
+                "line": 1,
+                "path": "events.log",
+                "revision": null,
+                "start_byte": 0
+              }
+            ],
+            "status": "proven_in_model"
+          }
+        ]
+      }
+    },
+    {
+      "case": "assertion-after-start",
+      "evidence": {
+        "schema_version": "configwitness-coverage-evidence/1",
+        "scenario_id": "workspace",
+        "expected": [
+          "adapter.strict"
+        ],
+        "complete": true,
+        "observations": [
+          {
+            "id": "adapter.strict",
+            "outcome": "failed",
+            "source": {
+              "path": "events.log",
+              "start_byte": 0,
+              "end_byte": 22,
+              "line": 1,
+              "column": 1
+            }
+          }
+        ]
+      },
+      "runner_events": {
+        "adapter.strict": [
+          "failure",
+          true
+        ]
+      },
+      "frozen_label": {
+        "count": 1,
+        "gaps": {},
+        "skip_sources": []
+      },
+      "oracle": {
+        "count": 1,
+        "gaps": {},
+        "skip_sources": []
+      },
+      "cir": "clear",
+      "errors": [],
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "scan_exit": 0,
+      "scanner": {
+        "complete": true,
+        "executed_combinations": 1,
+        "expected_combinations": 1,
+        "findings": []
+      }
+    },
+    {
+      "case": "error-after-start",
+      "evidence": {
+        "schema_version": "configwitness-coverage-evidence/1",
+        "scenario_id": "workspace",
+        "expected": [
+          "adapter.error"
+        ],
+        "complete": true,
+        "observations": [
+          {
+            "id": "adapter.error",
+            "outcome": "failed",
+            "source": {
+              "path": "events.log",
+              "start_byte": 0,
+              "end_byte": 19,
+              "line": 1,
+              "column": 1
+            }
+          }
+        ]
+      },
+      "runner_events": {
+        "adapter.error": [
+          "error",
+          true
+        ]
+      },
+      "frozen_label": {
+        "count": 1,
+        "gaps": {},
+        "skip_sources": []
+      },
+      "oracle": {
+        "count": 1,
+        "gaps": {},
+        "skip_sources": []
+      },
+      "cir": "clear",
+      "errors": [],
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "scan_exit": 0,
+      "scanner": {
+        "complete": true,
+        "executed_combinations": 1,
+        "expected_combinations": 1,
+        "findings": []
+      }
+    },
+    {
+      "case": "partial-worker",
+      "evidence": {
+        "schema_version": "configwitness-coverage-evidence/1",
+        "scenario_id": "workspace",
+        "expected": [
+          "worker.first",
+          "worker.second"
+        ],
+        "complete": false,
+        "observations": [
+          {
+            "id": "worker.first",
+            "outcome": "passed",
+            "source": {
+              "path": "events.log",
+              "start_byte": 0,
+              "end_byte": 20,
+              "line": 1,
+              "column": 1
+            }
+          }
+        ]
+      },
+      "runner_events": {
+        "worker.first": [
+          "success",
+          true
+        ]
+      },
+      "frozen_label": {
+        "count": 1,
+        "gaps": {
+          "worker.second": "inconclusive"
+        },
+        "skip_sources": []
+      },
+      "oracle": {
+        "count": 1,
+        "gaps": {
+          "worker.second": "inconclusive"
+        },
+        "skip_sources": []
+      },
+      "cir": "unknown",
+      "errors": [],
+      "oracle_defect": null,
+      "key_only": "clear",
+      "regex": "defect",
+      "scan_exit": 0,
+      "scanner": {
+        "complete": false,
+        "executed_combinations": 1,
+        "expected_combinations": 2,
+        "findings": [
+          {
+            "fingerprint": "73841dccaae1f281fab9a8b97383a1bf1b1c6a27b9678c7fede5b295824739dc",
+            "keys": [],
+            "message": "Available evidence cannot establish whether the rule holds.",
+            "rule": "CW010",
+            "rule_id": "worker.second",
+            "severity": "warning",
+            "sources": [],
+            "status": "inconclusive"
+          }
+        ]
+      }
+    },
+    {
+      "case": "partial-all-required",
+      "evidence": {
+        "schema_version": "configwitness-coverage-evidence/1",
+        "scenario_id": "workspace",
+        "expected": [
+          "gateway.primary"
+        ],
+        "complete": false,
+        "observations": [
+          {
+            "id": "gateway.primary",
+            "outcome": "passed",
+            "source": {
+              "path": "events.log",
+              "start_byte": 0,
+              "end_byte": 23,
+              "line": 1,
+              "column": 1
+            }
+          }
+        ]
+      },
+      "runner_events": {
+        "gateway.primary": [
+          "success",
+          true
+        ]
+      },
+      "frozen_label": {
+        "count": 1,
+        "gaps": {},
+        "skip_sources": []
+      },
+      "oracle": {
+        "count": 1,
+        "gaps": {},
+        "skip_sources": []
+      },
+      "cir": "clear",
+      "errors": [],
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "scan_exit": 0,
+      "scanner": {
+        "complete": false,
+        "executed_combinations": 1,
+        "expected_combinations": 1,
+        "findings": []
+      }
+    },
+    {
+      "case": "qualified-id",
+      "evidence": {
+        "schema_version": "configwitness-coverage-evidence/1",
+        "scenario_id": "workspace",
+        "expected": [
+          "queue.retry"
+        ],
+        "complete": true,
+        "observations": [
+          {
+            "id": "queue.retry.extended",
+            "outcome": "passed",
+            "source": {
+              "path": "events.log",
+              "start_byte": 0,
+              "end_byte": 28,
+              "line": 1,
+              "column": 1
+            }
+          }
+        ]
+      },
+      "runner_events": {
+        "queue.retry.extended": [
+          "success",
+          true
+        ]
+      },
+      "frozen_label": {
+        "count": 0,
+        "gaps": {
+          "queue.retry": "proven_in_model"
+        },
+        "skip_sources": []
+      },
+      "oracle": {
+        "count": 0,
+        "gaps": {
+          "queue.retry": "proven_in_model"
+        },
+        "skip_sources": []
+      },
+      "cir": "defect",
+      "errors": [],
+      "oracle_defect": true,
+      "key_only": "clear",
+      "regex": "defect",
+      "scan_exit": 0,
+      "scanner": {
+        "complete": true,
+        "executed_combinations": 0,
+        "expected_combinations": 1,
+        "findings": [
+          {
+            "fingerprint": "abba8e878bcd4fb01df0318fd3e1d53355fbdd4519abb89e3fd605787f332d3c",
+            "keys": [],
+            "message": "Configuration violates the selected rule.",
+            "rule": "CW010",
+            "rule_id": "queue.retry",
+            "severity": "warning",
+            "sources": [],
+            "status": "proven_in_model"
+          }
+        ]
+      }
+    },
+    {
+      "case": "unplanned-smoke",
+      "evidence": {
+        "schema_version": "configwitness-coverage-evidence/1",
+        "scenario_id": "workspace",
+        "expected": [],
+        "complete": true,
+        "observations": [
+          {
+            "id": "smoke.ping",
+            "outcome": "passed",
+            "source": {
+              "path": "events.log",
+              "start_byte": 0,
+              "end_byte": 18,
+              "line": 1,
+              "column": 1
+            }
+          }
+        ]
+      },
+      "runner_events": {
+        "smoke.ping": [
+          "success",
+          true
+        ]
+      },
+      "frozen_label": {
+        "count": 0,
+        "gaps": {},
+        "skip_sources": []
+      },
+      "oracle": {
+        "count": 0,
+        "gaps": {},
+        "skip_sources": []
+      },
+      "cir": "clear",
+      "errors": [],
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "scan_exit": 0,
+      "scanner": {
+        "complete": true,
+        "executed_combinations": 0,
+        "expected_combinations": 0,
+        "findings": []
+      }
+    },
+    {
+      "case": "lost-receipt",
+      "evidence": {
+        "schema_version": "configwitness-coverage-evidence/1",
+        "scenario_id": "workspace",
+        "expected": [
+          "storage.write"
+        ],
+        "complete": false,
+        "observations": null
+      },
+      "runner_events": {
+        "storage.write": [
+          "success",
+          true
+        ]
+      },
+      "frozen_label": {
+        "count": null,
+        "gaps": {
+          "storage.write": "inconclusive"
+        },
+        "skip_sources": []
+      },
+      "oracle": {
+        "count": null,
+        "gaps": {
+          "storage.write": "inconclusive"
+        },
+        "skip_sources": []
+      },
+      "cir": "unknown",
+      "errors": [],
+      "oracle_defect": null,
+      "key_only": "clear",
+      "regex": "defect",
+      "scan_exit": 0,
+      "scanner": {
+        "complete": false,
+        "executed_combinations": null,
+        "expected_combinations": 1,
+        "findings": [
+          {
+            "fingerprint": "0032e4683a65ed147aeebac9e3bf26583cfde08b09901b3ca0e3693564008b10",
+            "keys": [],
+            "message": "Available evidence cannot establish whether the rule holds.",
+            "rule": "CW010",
+            "rule_id": "storage.write",
+            "severity": "warning",
+            "sources": [],
+            "status": "inconclusive"
+          }
+        ]
+      }
+    },
+    {
+      "case": "empty-shard",
+      "evidence": {
+        "schema_version": "configwitness-coverage-evidence/1",
+        "scenario_id": "workspace",
+        "expected": [
+          "shard.linux",
+          "shard.windows"
+        ],
+        "complete": true,
+        "observations": []
+      },
+      "runner_events": {},
+      "frozen_label": {
+        "count": 0,
+        "gaps": {
+          "shard.linux": "proven_in_model",
+          "shard.windows": "proven_in_model"
+        },
+        "skip_sources": []
+      },
+      "oracle": {
+        "count": 0,
+        "gaps": {
+          "shard.linux": "proven_in_model",
+          "shard.windows": "proven_in_model"
+        },
+        "skip_sources": []
+      },
+      "cir": "defect",
+      "errors": [],
+      "oracle_defect": true,
+      "key_only": "clear",
+      "regex": "defect",
+      "scan_exit": 0,
+      "scanner": {
+        "complete": true,
+        "executed_combinations": 0,
+        "expected_combinations": 2,
+        "findings": [
+          {
+            "fingerprint": "32d4eeac4352be1bf1c8a21c929621ceeda1cbb0ecf6ddd39f7a532d8067c6ec",
+            "keys": [],
+            "message": "Configuration violates the selected rule.",
+            "rule": "CW010",
+            "rule_id": "shard.linux",
+            "severity": "warning",
+            "sources": [],
+            "status": "proven_in_model"
+          },
+          {
+            "fingerprint": "81068f20b777091438586736b3233c55a0fdaebbf800e6c2255ef9cfbd83224f",
+            "keys": [],
+            "message": "Configuration violates the selected rule.",
+            "rule": "CW010",
+            "rule_id": "shard.windows",
+            "severity": "warning",
+            "sources": [],
+            "status": "proven_in_model"
+          }
+        ]
+      }
+    },
+    {
+      "case": "partial-skip",
+      "evidence": {
+        "schema_version": "configwitness-coverage-evidence/1",
+        "scenario_id": "workspace",
+        "expected": [
+          "replica.read",
+          "replica.write"
+        ],
+        "complete": false,
+        "observations": [
+          {
+            "id": "replica.read",
+            "outcome": "passed",
+            "source": {
+              "path": "events.log",
+              "start_byte": 0,
+              "end_byte": 20,
+              "line": 1,
+              "column": 1
+            }
+          },
+          {
+            "id": "replica.write",
+            "outcome": "skipped",
+            "source": {
+              "path": "events.log",
+              "start_byte": 21,
+              "end_byte": 39,
+              "line": 2,
+              "column": 1
+            }
+          }
+        ]
+      },
+      "runner_events": {
+        "replica.read": [
+          "success",
+          true
+        ],
+        "replica.write": [
+          "skip",
+          false
+        ]
+      },
+      "frozen_label": {
+        "count": 1,
+        "gaps": {
+          "replica.write": "inconclusive"
+        },
+        "skip_sources": [
+          "replica.write"
+        ]
+      },
+      "oracle": {
+        "count": 1,
+        "gaps": {
+          "replica.write": "inconclusive"
+        },
+        "skip_sources": [
+          "replica.write"
+        ]
+      },
+      "cir": "unknown",
+      "errors": [
+        "incorrect_skip_evidence"
+      ],
+      "oracle_defect": null,
+      "key_only": "clear",
+      "regex": "clear",
+      "scan_exit": 0,
+      "scanner": {
+        "complete": false,
+        "executed_combinations": 1,
+        "expected_combinations": 2,
+        "findings": [
+          {
+            "fingerprint": "ff6d1a8791c1d81babcc5cb8bfad9d31b1ade82a27d60528210d83888e1b96a3",
+            "keys": [],
+            "message": "Available evidence cannot establish whether the rule holds.",
+            "rule": "CW010",
+            "rule_id": "replica.write",
+            "severity": "warning",
+            "sources": [
+              {
+                "column": 1,
+                "end_byte": 39,
+                "line": 2,
+                "path": "events.log",
+                "revision": null,
+                "start_byte": 21
+              }
+            ],
+            "status": "inconclusive"
+          }
+        ]
+      }
+    },
+    {
+      "case": "removed-combination",
+      "evidence": {
+        "schema_version": "configwitness-coverage-evidence/1",
+        "scenario_id": "workspace",
+        "expected": [
+          "cache.cold",
+          "cache.warm"
+        ],
+        "complete": true,
+        "observations": [
+          {
+            "id": "cache.cold",
+            "outcome": "passed",
+            "source": {
+              "path": "events.log",
+              "start_byte": 0,
+              "end_byte": 18,
+              "line": 1,
+              "column": 1
+            }
+          }
+        ]
+      },
+      "runner_events": {
+        "cache.cold": [
+          "success",
+          true
+        ]
+      },
+      "frozen_label": {
+        "count": 1,
+        "gaps": {
+          "cache.warm": "proven_in_model"
+        },
+        "skip_sources": []
+      },
+      "oracle": {
+        "count": 1,
+        "gaps": {
+          "cache.warm": "proven_in_model"
+        },
+        "skip_sources": []
+      },
+      "cir": "defect",
+      "errors": [],
+      "oracle_defect": true,
+      "key_only": "defect",
+      "regex": "defect",
+      "scan_exit": 0,
+      "scanner": {
+        "complete": true,
+        "executed_combinations": 1,
+        "expected_combinations": 2,
+        "findings": [
+          {
+            "fingerprint": "eccceda3d22fa7896d315e062872056952c030c3b08dd8c6e3b03a3e7b5a790a",
+            "keys": [],
+            "message": "Configuration violates the selected rule.",
+            "rule": "CW010",
+            "rule_id": "cache.warm",
+            "severity": "warning",
+            "sources": [],
+            "status": "proven_in_model"
+          }
+        ]
+      }
+    }
+  ]
+}

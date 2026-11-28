@@ -70,6 +70,8 @@ Cycle analysis compares strongly connected components from established edges and
 
 The Compose CW004 holdout commits the named families and labels before execution. The evaluator retains unexpected reference results as an incomplete outcome. Scores for agreed cases remain available alongside the total case count and error IDs. Source span verification uses file bytes so native line endings do not move the evidence.
 
+The CW010 holdout uses an independent unittest run to record entry, success, assertion failure, exception and skip. Receipt completeness controls whether a missing event can support a proven gap. Synthetic log offsets are calculated from the bytes written to disk. Binary scores exclude inconclusive labels, which retain their exact diagnostic and evidence checks.
+
 ## ADR-015 · 2026-11-28 · Reuse the previous downstream dependency index
 
 Incremental updates visit downstream users in both the previous and current indices. The cache publishes the new index only after successful resolution. Comparing records in their existing order avoids grouping when the key sequence matches. The grouped comparison remains available for changes to the sequence. Paired benchmark receipts verify exact results and show the workload-dependent timing tradeoff.

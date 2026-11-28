@@ -8,7 +8,7 @@ The phase gates and acceptance thresholds are defined in AGENTS.md §§10–13.
 | P1 ✓ | Typed configuration IR and offline CLI foundation verified locally on Windows |
 | P2 ✓ | Documented static subset, structural spans, pinned reference checks and isolated Docker fixture |
 | P3 ✓ | Precedence, provenance, impact, incremental core and CLI verified for the supported subset |
-| P4 partial | Git comparison, typed diagnostics, SARIF and focused reference checks across the rule families verified. The new frozen CW008 cross-scope evaluation passed. The full fixture matrix and wider holdout remain open. |
+| P4 partial | Git comparison, typed diagnostics, SARIF and focused reference checks across the rule families verified. Frozen evaluations passed for CW008 cross-scope drift and CW010 runtime coverage. The full fixture matrix and wider holdout remain open. |
 | P5 partial | Finite-domain search, verification and CLI fixtures passed. Broader oracle and benchmark remain open |
 | P6 ✓ | Supported sample patch, stale check, backup and independent replay before/after repair |
 | P7 ✓ | Windows and Ubuntu-D offline install, CLI quickstart and redacted reports |
