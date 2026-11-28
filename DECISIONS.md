@@ -125,3 +125,7 @@ The workspace scanner uses partial host inputs for ports and service environment
 ## ADR-026 · 2026-11-28 · Bound uncertainty from structural Compose selections
 
 Apply partial host inputs to profile and env-file selection. When a profile is unresolved, skip the affected service and keep the rest of the project. When an env-file path is unresolved, the order and contents of the selected files may change the final file-derived values. Keep explicit environment values and defer file-derived values for that service. Preserve required-input checks in sibling declarations.
+
+## ADR-027 · 2026-11-28 · Keep global Dockerfile ARG defaults scoped
+
+Evaluate single-name global arguments in declaration order and keep them separate from stage environments. A stage declaration without a default can consume a global value, while an explicit build argument and an existing stage argument keep their precedence. The classic Docker builder verifies in-stage consumption and ENV inheritance. Its observed direct ARG inheritance differs from BuildKit documentation, so the differential fixture transfers the consumed value through ENV.

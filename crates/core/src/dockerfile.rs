@@ -32,7 +32,7 @@ struct Stage {
 }
 
 /// Observe static ENV for a named or zero-based stage.
-/// Supports plain FROM, stage-local ARG, and modern ENV syntax with backslash continuations.
+/// Supports plain FROM, scoped ARG, and modern ENV syntax with backslash continuations.
 /// An unsupported statement fails closed if it can change parsing of later lines.
 pub fn parse_dockerfile_env(
     input: &str,
@@ -57,6 +57,14 @@ pub(crate) fn parse_dockerfile_env_selected(
     }
     let mut remaining = limit;
     let mut stages = Vec::<Stage>::new();
+    let mut global = Stage {
+        alias: None,
+        environment: DockerEnv {
+            base_environment_complete: true,
+            environment: BTreeMap::new(),
+        },
+        arguments: BTreeMap::new(),
+    };
     let mut lines = input
         .split_inclusive('\n')
         .enumerate()
@@ -165,30 +173,33 @@ pub(crate) fn parse_dockerfile_env_selected(
                 });
             }
             "ARG" => {
-                let Some(stage) = stages.last_mut() else {
-                    continue;
-                };
                 let (name, default) = rest
                     .split_once('=')
                     .map_or((rest, None), |(key, value)| (key, Some(value)));
                 if !is_name(name) {
                     return Err(invalid());
                 }
+                let context = stages.last().unwrap_or(&global);
                 let value = if looks_sensitive(name) {
                     ConfigValue::Redacted {}
                 } else if let Some(explicit) = build_args.get(name) {
                     explicit.clone()
                 } else if let Some(default) = default {
-                    evaluate(default.trim_end(), stage, remaining)
+                    evaluate(default.trim_end(), context, remaining)
                 } else {
-                    stage
+                    context
                         .arguments
                         .get(name)
+                        .or_else(|| global.arguments.get(name))
                         .cloned()
                         .unwrap_or_else(unavailable)
                 };
                 charge(&value, &mut remaining)?;
-                stage.arguments.insert(name.to_owned(), value);
+                stages
+                    .last_mut()
+                    .unwrap_or(&mut global)
+                    .arguments
+                    .insert(name.to_owned(), value);
             }
             "ENV" => {
                 let stage = stages.last_mut().ok_or_else(invalid)?;

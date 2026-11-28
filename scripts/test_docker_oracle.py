@@ -18,6 +18,7 @@ def test_container_environment_precedence(tmp_path):
     prefix = [
         wsl, "-d", distro, "--cd", str(tmp_path), "--exec", "/usr/bin/env", "-i",
         "PATH=/usr/bin:/bin", "DOCKER_CONFIG=./empty-docker-config", "COMPOSE_DISABLE_ENV_FILE=1",
+        "DOCKER_BUILDKIT=0",
     ]
     docker = ["/usr/bin/docker", "-H", "unix:///var/run/docker.sock"]
     env = {key: os.environ[key] for key in ("PATH", "SYSTEMROOT", "WINDIR") if key in os.environ}
@@ -53,10 +54,17 @@ def test_container_environment_precedence(tmp_path):
     checked(["/usr/bin/cc", "-static", "-O2", "-o", "probe", "probe.c"])
     (tmp_path / ".dockerignore").write_text("*\n!Dockerfile\n!probe\n", encoding="ascii")
     (tmp_path / "Dockerfile").write_text(
-        'FROM scratch\nCOPY probe /probe\nUSER 65534:65534\n'
+        'ARG PROFILE=local\nARG PROFILE_TAG=${PROFILE}-default\n'
+        'FROM scratch AS foundation\nCOPY probe /probe\nUSER 65534:65534\n'
+        'ENV CW_GLOBAL_HIDDEN="${PROFILE:-stage-only}" CW_PRIOR=before\n'
+        'ARG PROFILE_TAG\n'
         'ENV CW_VALUE=image CW_EMPTY=image CW_REMOVED=image CW_FROM_IMAGE=image\n'
         'ENV CW_EXPANDED="${CW_VALUE}-${CW_UNUSED:-default}" \\\n'
         '    CW_ESCAPED="\\$CW_VALUE"\n'
+        'ENV CW_PRIOR=after CW_SAME="$CW_PRIOR"\n'
+        'ENV CW_PARENT_BUILD="$PROFILE_TAG"\n'
+        'FROM foundation AS release\n'
+        'ENV CW_CHILD="$CW_PRIOR" CW_BUILD_TAG="$CW_PARENT_BUILD"\n'
         'ENTRYPOINT ["/probe"]\n', encoding="ascii",
     )
     (tmp_path / "service.env").write_text("CW_VALUE=file\nCW_FROM_FILE=file\n", encoding="ascii")
@@ -70,11 +78,32 @@ def test_container_environment_precedence(tmp_path):
     try:
         checked([*docker, "build", "--network=none", "--pull=false", "--tag", tag, "."], timeout=90)
         metadata = checked([*docker, "image", "inspect", "--format", "{{json .Config.Env}}", tag])
-        assert set(json.loads(metadata)) == {
+        image = dict(item.split("=", 1) for item in json.loads(metadata))
+        assert {f"{key}={value}" for key, value in image.items()} == {
             "CW_VALUE=image", "CW_EMPTY=image", "CW_REMOVED=image", "CW_FROM_IMAGE=image",
             "CW_EXPANDED=image-default", "CW_ESCAPED=$CW_VALUE",
+            "CW_GLOBAL_HIDDEN=stage-only", "CW_PRIOR=after", "CW_SAME=before",
+            "CW_CHILD=after", "CW_PARENT_BUILD=local-default", "CW_BUILD_TAG=local-default",
             "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
         }
+        root = Path(__file__).resolve().parent.parent
+        executable = "configwitness.exe" if os.name == "nt" else "configwitness"
+        target = Path(os.environ.get("CARGO_TARGET_DIR", root / "target"))
+        binary = Path(os.environ.get("CW_TEST_BIN", target / "debug" / executable)).resolve(strict=True)
+        scanned = subprocess.check_output(
+            [binary, "scan", tmp_path, "--format", "json", "--fail-on", "never"],
+            cwd=root, timeout=10,
+        )
+        values = {item["key"]["name"]: item for item in json.loads(scanned)["values"]
+                  if item["key"]["scope"] == "container_runtime" and item["key"]["owner"] == "Dockerfile"}
+        assert values.keys() == {name for name in image if name.startswith("CW_")}
+        for name, item in values.items():
+            assert item["value"] == {"state": "known", "value": {"type": "string", "value": image[name]}}, name
+        source = values["CW_BUILD_TAG"]["candidates"][0]["definition"]["source"]
+        content = (tmp_path / "Dockerfile").read_bytes()
+        assert source["path"] == "Dockerfile"
+        assert content[source["start_byte"]:source["end_byte"]] == b'CW_BUILD_TAG="$CW_PARENT_BUILD"'
+
         args = [*compose, "-p", tag, "-f", "compose.json", "run", "--no-deps", "--rm",
                 "-T", "--pull", "never", "--name", container]
         baseline = checked([*args, "api"])

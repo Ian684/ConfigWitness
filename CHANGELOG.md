@@ -12,4 +12,5 @@
 - Report env file coverage from the read and expansion result, including expansion limit failures.
 - Preserve uncertainty about published ports when the host input has not been declared.
 - Keep profile activation and env-file selection uncertain when their host inputs are undisclosed.
+- Resolve global Dockerfile ARG defaults when a stage redeclares the argument.
 - Verified development binaries on Windows x64, Ubuntu x64, and macOS ARM64. Full V1 acceptance remains open.

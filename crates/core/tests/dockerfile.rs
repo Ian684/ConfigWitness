@@ -38,6 +38,33 @@ fn dockerfile_uses_named_stage_env_and_prior_instruction_state() {
 }
 
 #[test]
+fn dockerfile_redeclares_global_arguments_without_exposing_unconsumed_values() {
+    let file = RelativePath::new("Dockerfile").unwrap();
+    let input = concat!(
+        "ARG MODE=base\n",
+        "ARG LABEL=${MODE}-label\n",
+        "FROM scratch AS parent\n",
+        "ENV UNCONSUMED=${MODE:-absent}\n",
+        "ARG LABEL\n",
+        "ENV COPIED=$LABEL\n",
+        "FROM parent AS child\n",
+        "ENV INHERITED=$COPIED\n",
+        "FROM scratch AS other\n",
+        "ENV UNRELATED=${LABEL:-absent}\n",
+    );
+    let args = BTreeMap::from([("MODE".to_owned(), known("override"))]);
+    let child = parse_dockerfile_env(input, &file, "child", &args, 4096).unwrap();
+    assert_eq!(child.environment["UNCONSUMED"].value, known("absent"));
+    assert_eq!(
+        child.environment["INHERITED"].value,
+        known("override-label")
+    );
+    assert!(!child.environment.contains_key("MODE"));
+    let other = parse_dockerfile_env(input, &file, "other", &args, 4096).unwrap();
+    assert_eq!(other.environment["UNRELATED"].value, known("absent"));
+}
+
+#[test]
 fn dockerfile_preserves_unknown_image_and_masks_secrets() {
     let file = RelativePath::new("Dockerfile").unwrap();
     let input = "FROM base:tag\nENV PORT=$MISSING TOKEN=synthetic-canary COPY_TOKEN=$TOKEN";
