@@ -190,12 +190,16 @@ async function answerNativeFile(label, value, key) {
     await xdo("key", "--clearmodifiers", "slash");
     await delay(250);
     await xdo("type", "--clearmodifiers", "--", value.slice(1));
-  }
-  await xdo("key", "--clearmodifiers", key === "Enter" ? "Return" : "Escape");
-  if (value) {
-    // GTK can leave the chooser open while resolving the typed location.
-    await delay(350);
-    if ((await windows()).includes(id)) await xdo("key", "--clearmodifiers", "Return");
+    const {stdout} = await xdo("getwindowgeometry", "--shell", id);
+    const size = (name) => Number(stdout.match(new RegExp(`^${name}=(\\d+)$`, "m"))?.[1]);
+    const width = size("WIDTH");
+    const height = size("HEIGHT");
+    assert.ok(width >= 400 && height >= 240, "Expected a visible GTK chooser");
+    // In the pinned GTK chooser the affirmative button is at the bottom right.
+    // Return can leave the location entry active instead of pressing the button.
+    await xdo("mousemove", "--window", id, String(width - 48), String(height - 24), "click", "1");
+  } else {
+    await xdo("key", "--clearmodifiers", key === "Enter" ? "Return" : "Escape");
   }
   try {
     await waitFor(async () => !(await windows()).includes(id), `closing native X11 file dialog for ${label}`);
