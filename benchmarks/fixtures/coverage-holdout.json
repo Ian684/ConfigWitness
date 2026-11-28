@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "rule": "CW010",
+  "cases": [
+    {"id":"filtered-store", "expected":["store.live","store.preview"], "defined":{"store.live":"pass","store.preview":"pass"}, "selected":["store.live"], "receipt":"complete", "label":{"count":1,"gaps":{"store.preview":"proven_in_model"},"skip_sources":[]}},
+    {"id":"sandbox-precondition", "expected":["sandbox.token"], "defined":{"sandbox.token":"skip"}, "selected":["sandbox.token"], "receipt":"complete", "label":{"count":0,"gaps":{"sandbox.token":"proven_in_model"},"skip_sources":["sandbox.token"]}},
+    {"id":"assertion-after-start", "expected":["adapter.strict"], "defined":{"adapter.strict":"failure"}, "selected":["adapter.strict"], "receipt":"complete", "label":{"count":1,"gaps":{},"skip_sources":[]}},
+    {"id":"error-after-start", "expected":["adapter.error"], "defined":{"adapter.error":"error"}, "selected":["adapter.error"], "receipt":"complete", "label":{"count":1,"gaps":{},"skip_sources":[]}},
+    {"id":"partial-worker", "expected":["worker.first","worker.second"], "defined":{"worker.first":"pass","worker.second":"pass"}, "selected":["worker.first"], "receipt":"partial", "label":{"count":1,"gaps":{"worker.second":"inconclusive"},"skip_sources":[]}},
+    {"id":"partial-all-required", "expected":["gateway.primary"], "defined":{"gateway.primary":"pass","gateway.health":"pass"}, "selected":["gateway.primary"], "receipt":"partial", "label":{"count":1,"gaps":{},"skip_sources":[]}},
+    {"id":"qualified-id", "expected":["queue.retry"], "defined":{"queue.retry":"pass","queue.retry.extended":"pass"}, "selected":["queue.retry.extended"], "receipt":"complete", "label":{"count":0,"gaps":{"queue.retry":"proven_in_model"},"skip_sources":[]}},
+    {"id":"unplanned-smoke", "expected":[], "defined":{"smoke.ping":"pass"}, "selected":["smoke.ping"], "receipt":"complete", "label":{"count":0,"gaps":{},"skip_sources":[]}},
+    {"id":"lost-receipt", "expected":["storage.write"], "defined":{"storage.write":"pass"}, "selected":["storage.write"], "receipt":"absent", "label":{"count":null,"gaps":{"storage.write":"inconclusive"},"skip_sources":[]}},
+    {"id":"empty-shard", "expected":["shard.linux","shard.windows"], "defined":{"shard.linux":"pass","shard.windows":"pass"}, "selected":[], "receipt":"complete", "label":{"count":0,"gaps":{"shard.linux":"proven_in_model","shard.windows":"proven_in_model"},"skip_sources":[]}},
+    {"id":"partial-skip", "expected":["replica.read","replica.write"], "defined":{"replica.read":"pass","replica.write":"skip"}, "selected":["replica.read","replica.write"], "receipt":"partial", "label":{"count":1,"gaps":{"replica.write":"inconclusive"},"skip_sources":["replica.write"]}},
+    {"id":"removed-combination", "expected":["cache.cold","cache.warm"], "defined":{"cache.cold":"pass"}, "selected":["cache.cold"], "receipt":"complete", "label":{"count":1,"gaps":{"cache.warm":"proven_in_model"},"skip_sources":[]}}
+  ]
+}

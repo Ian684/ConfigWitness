@@ -1,0 +1,7 @@
+# CW010 runtime coverage holdout
+
+These synthetic plans describe test combinations and the execution records available to the coverage checker. Each label was assigned from the plan and receipt boundary before running ConfigWitness. The unit of evaluation is the suite scenario. Rows cover omitted tests, incomplete or lost receipts, qualified identifier collisions, skipped tests, assertions and exceptions after execution starts, and plans with or without matching declarations.
+
+A standard-library Python `unittest` run independently records success, assertion failure, error, and skip. A failure or error after entry counts as execution. A skip does not count. Each selected test is checked against the runner's actual result. The receipt is then exposed in full, marked partial, or withheld according to the fixture. A missing combination is a proven gap only when a complete receipt establishes its absence. The expected report includes the exact count, gap IDs, diagnostic statuses, and skipped-event spans into the synthetic run log.
+
+The declaration baseline checks for an exact ID in the test definitions. The text baseline extracts exact IDs from visible event rows without interpreting the event outcome or completeness. Report precision and recall for binary cases with a known result. Keep inconclusive rows in the receipt and verify their exact statuses separately. Keep independently observed outcomes and scanner results visible if they disagree with a frozen label. This suite measures behavior on declared synthetic test plans.
