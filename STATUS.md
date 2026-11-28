@@ -41,4 +41,6 @@ Six CW008 and CW010 controls passed. Declared drift includes both source locatio
 
 CW004 cycle diagnostics preserve a proven inner cycle when unresolved guards can extend it into a larger possible cycle. The proof contains only observed or derived edges with established guards. The final gate passed 70 Windows and 71 native Ubuntu-D Rust tests, 58 Compose and rule-oracle tests, and the ten-view Edge smoke.
 
-Next local task: lock additional case families for the independent holdout and extend the evaluation receipt. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.
+E02 now has a frozen 16-case CW004 holdout across published ports, environment file selection, and profile selection. The pinned Compose run agreed with 15 frozen labels. Among 12 supported agreed cases, the scanner had seven true positives, no false positives, and two inconclusive clean cases. The evaluator exited 2 because the remaining nested profile case disagreed with the frozen label. Both receipts preserve the disagreement and the second corrects span scoring against the actual file bytes. The product rules and fixture labels did not change between runs.
+
+Next local task: measure configuration dependency density and repeatable results at 1k and 10k keys. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.

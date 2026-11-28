@@ -1,0 +1,224 @@
+"""Evaluate the frozen CW004 fixtures with pinned Compose and two simple baselines."""
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import subprocess
+import tempfile
+
+from holdout import metrics
+
+
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURE = ROOT / "benchmarks/fixtures/compose-cw004-holdout.json"
+PROTOCOL = ROOT / "benchmarks/fixtures/COMPOSE_HOLDOUT.md"
+MARKER = "cw-reference-required"
+SCORES = ("key_only", "regex", "cir")
+
+
+def write_case(directory, case):
+    names = set(re.findall(r"\$\{([A-Z_][A-Z_0-9]*)", case["expression"]))
+    declared = names.difference(case["undeclared"])
+    host = case["host"]
+    service = {"image": "synthetic:test"}
+    services = {"api": service}
+    if case["family"] == "published-port-selection":
+        service["ports"] = [case["expression"] + ":8080"]
+        if "service_value" in case:
+            service["environment"] = {"PUBLISH_PORT": case["service_value"]}
+    elif case["family"] == "environment-file-selection":
+        service["env_file"] = [case["expression"]]
+        (directory / "blue.env").write_text("DETAIL=fixture\n", encoding="ascii")
+    elif case["family"] == "profile-name-selection":
+        services["auxiliary"] = {"image": "synthetic:test", "profiles": [case["expression"]]}
+    else:
+        raise ValueError("Unknown fixture family")
+    compose = json.dumps({"services": services}, indent=2)
+    compose_path = directory / "compose.json"
+    compose_path.write_text(compose, encoding="ascii")
+    bindings = [{
+        "key": {"scope": "host_interpolation", "owner": "holdout", "name": name},
+        "value": {"state": "known", "value": {"type": "string", "value": host[name]}}
+        if name in host else {"state": "missing"},
+    } for name in sorted(declared)]
+    metadata = {"schema_version": "configwitness-environment/1", "bindings": bindings}
+    (directory / "metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
+    scenario = {
+        "schema_version": "configwitness-scenario/1", "id": "holdout", "platform": "linux",
+        "compose_files": ["compose.json"], "env_files": ["blue.env"] if "env_file" in service else [],
+        "profiles": ["blue"], "environment_ref": "metadata.json", "versions": {"compose": "2.40.3"},
+        "assumptions": [], "secret_policy": "symbolic",
+        "limits": {"files": 20, "bytes_per_file": 131072, "depth": 4},
+    }
+    (directory / "scenario.json").write_text(json.dumps(scenario), encoding="utf-8")
+    flat = set(re.findall(r'"([A-Z_][A-Z_0-9]*)"\s*:', compose))
+    supplied = declared.intersection(host)
+    return (
+        compose_path.read_bytes(), "clear" if names <= supplied else "defect",
+        "clear" if names <= supplied | flat else "defect",
+    )
+
+
+def reference(distro, directory, args, host):
+    wsl = shutil.which("wsl")
+    if not wsl:
+        raise SystemExit("WSL is required for the pinned Ubuntu Compose reference build")
+    env = {key: os.environ[key] for key in ("PATH", "SYSTEMROOT", "WINDIR") if key in os.environ}
+    project = subprocess.check_output([
+        wsl, "-d", distro, "--cd", "/", "--exec", "wslpath", "-a", directory.as_posix(),
+    ], cwd=ROOT, env=env, encoding="utf-8", timeout=15).strip()
+    command = [
+        wsl, "-d", distro, "--cd", "/", "--exec", "/usr/bin/env", "-i",
+        "PATH=/usr/bin:/bin", f"DOCKER_CONFIG={project}/docker-config", "COMPOSE_DISABLE_ENV_FILE=1",
+        *(f"{key}={value}" for key, value in sorted(host.items())),
+        "/usr/bin/docker", "compose", "--project-directory", project, "-f", f"{project}/compose.json", *args,
+    ]
+    return subprocess.run(command, cwd=ROOT, env=env, capture_output=True, timeout=30)
+
+
+def measure(binary, distro, case, directory):
+    compose, key_only, regex = write_case(directory, case)
+    row = {
+        "case": case["id"], "family": case["family"], "supported": case["supported"],
+        "expected_defect": case["oracle_defect"], "oracle_defect": None,
+        "key_only": key_only, "regex": regex, "cir": "unknown", "has_expected_span": False, "errors": [],
+    }
+    try:
+        oracle = reference(distro, directory, [
+            "-p", "cw-holdout", "--profile", "blue", "config", "--format", "json",
+        ], case["host"])
+        row["oracle_exit"] = oracle.returncode
+        if oracle.returncode == 0:
+            row["oracle_defect"] = False
+        elif MARKER.encode("ascii") in oracle.stderr:
+            row["oracle_defect"] = True
+        else:
+            row["errors"].append("unexpected_reference_exit")
+    except subprocess.TimeoutExpired:
+        row["errors"].append("reference_timeout")
+    if row["oracle_defect"] is not None and row["oracle_defect"] != row["expected_defect"]:
+        row["errors"].append("reference_disagrees_with_frozen_label")
+
+    command = [
+        binary, "scan", directory, "--scenario", directory / "scenario.json", "--format", "json", "--fail-on", "never",
+    ]
+    try:
+        result = subprocess.run(command, cwd=directory, capture_output=True, timeout=15)
+        row["scanner_exit"] = result.returncode
+        if result.returncode != 0:
+            row["errors"].append("scanner_failed")
+            return row
+        report = json.loads(result.stdout)
+    except subprocess.TimeoutExpired:
+        row["errors"].append("scanner_timeout")
+        return row
+    except (UnicodeError, json.JSONDecodeError):
+        row["errors"].append("invalid_scanner_json")
+        return row
+
+    if MARKER.encode("ascii") in result.stdout + result.stderr:
+        row["errors"].append("reference_marker_exposed")
+    findings = [finding for finding in report["findings"] if finding["rule"] == "CW004"]
+    states = sorted({finding["status"] for finding in findings})
+    row["finding_statuses"] = states
+    issues = [issue["kind"] for issue in report["issues"] if issue["path"] == "compose.json"]
+    row["compose_issues"] = issues
+    if "proven_in_model" in states:
+        row["cir"] = "defect"
+    elif "inconclusive" not in states and not issues:
+        row["cir"] = "clear"
+    row["has_expected_span"] = any(
+        span["path"] == "compose.json"
+        and case["expression"].encode("ascii") in compose[span["start_byte"]:span["end_byte"]]
+        for finding in findings for span in finding["sources"]
+    )
+    return row
+
+
+def summarize(rows):
+    valid = [row for row in rows if row["oracle_defect"] is not None
+             and row["oracle_defect"] == row["expected_defect"]]
+    return {
+        "cases": len(rows), "with_oracle_label": len(valid),
+        "metrics": {key: metrics(valid, key) if valid else None for key in SCORES},
+    }
+
+
+def report_for(binary, distro):
+    for path in (FIXTURE, PROTOCOL):
+        subprocess.run(["git", "diff", "--quiet", "HEAD", "--", path], cwd=ROOT, check=True)
+    fixture_commit = subprocess.check_output(
+        ["git", "log", "-1", "--format=%H", "--", FIXTURE], cwd=ROOT, text=True,
+    ).strip()
+    if not fixture_commit:
+        raise SystemExit("The fixture must have been committed before measurement")
+    project_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT).strip())
+    data = FIXTURE.read_bytes()
+    fixture = json.loads(data)
+    with tempfile.TemporaryDirectory(prefix="cw-compose-oracle-") as directory:
+        version = reference(distro, Path(directory), ["version", "--short"], {})
+    oracle_build = version.stdout.decode("utf-8").strip().removeprefix("v")
+    if version.returncode != 0 or oracle_build != fixture["compose_version"]:
+        raise SystemExit("Cannot verify the exact Compose reference build")
+
+    rows = []
+    for case in fixture["cases"]:
+        with tempfile.TemporaryDirectory(prefix="cw-compose-case-") as directory:
+            rows.append(measure(binary, distro, case, Path(directory)))
+    families = sorted({row["family"] for row in rows})
+    summary = {
+        "all": summarize(rows),
+        "supported": summarize([row for row in rows if row["supported"]]),
+        "family": {family: summarize([row for row in rows if row["family"] == family]) for family in families},
+    }
+    supported = summary["supported"]["metrics"]["cir"]
+    score_passed = supported is not None and all(
+        supported[key] is not None and supported[key] >= threshold
+        for key, threshold in fixture["thresholds"].items()
+    )
+    evidence_misses = [row["case"] for row in rows if row["oracle_defect"] and not row["has_expected_span"]]
+    errors = [row["case"] for row in rows if row["errors"]]
+    return {
+        "schema_version": "configwitness-compose-holdout-receipt/1",
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "oracle": oracle_build, "fixture_commit": fixture_commit, "source_commit": project_commit,
+        "working_tree_dirty": dirty, "fixture_sha256": hashlib.sha256(data).hexdigest(),
+        "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+        "scope": {"rule": fixture["rule"], "split": fixture["split"], "source": fixture["source"]},
+        "host": {"platform": platform.platform(), "architecture": platform.machine(),
+                 "logical_cpus": os.cpu_count(), "python": platform.python_version()},
+        "commands": {"reference": "docker compose --profile blue -f compose.json config --format json",
+                     "scanner": "configwitness scan --scenario scenario.json --format json --fail-on never"},
+        "summary": summary, "thresholds": fixture["thresholds"], "supported_metrics_passed": score_passed,
+        "evaluation_complete": not errors,
+        "evidence_misses": evidence_misses, "execution_errors": errors, "cases": rows,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--binary", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--wsl-distro", default=os.environ.get("CW_COMPOSE_WSL_DISTRO"))
+    args = parser.parse_args()
+    if not args.wsl_distro:
+        parser.error("--wsl-distro or CW_COMPOSE_WSL_DISTRO is required")
+    report = report_for(args.binary.resolve(strict=True), args.wsl_distro)
+    with args.out.open("x", encoding="utf-8") as output:
+        json.dump(report, output, indent=2)
+        output.write("\n")
+    print(json.dumps({key: report[key] for key in (
+        "summary", "supported_metrics_passed", "evidence_misses", "execution_errors",
+    )}, indent=2))
+    return 2 if report["execution_errors"] else int(not report["supported_metrics_passed"] or bool(report["evidence_misses"]))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

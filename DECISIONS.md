@@ -65,3 +65,7 @@ Typed rule findings keep the fingerprint derived from the rule and scoped keys. 
 ## ADR-013 · 2026-11-28 · Keep proven cycles when guards may extend them
 
 Cycle analysis compares strongly connected components from established edges and from all potentially active edges. A proven component retains its own finding and proof when unresolved edges extend it into a larger component. Evidence is grouped by outgoing key and stays in scan order.
+
+## ADR-014 · 2026-11-28 · Preserve frozen-label disagreements in evaluation
+
+The Compose CW004 holdout commits the named families and labels before execution. The evaluator retains unexpected reference results as an incomplete outcome. Scores for agreed cases remain available alongside the total case count and error IDs. Source span verification uses file bytes so native line endings do not move the evidence.
