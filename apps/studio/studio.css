@@ -5,6 +5,7 @@
 body{margin:0;background:var(--surface);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
 button,select,input,textarea{font:inherit;color:inherit}
 button,input,select,textarea{border:1px solid var(--line);border-radius:.55rem;background:var(--card);padding:.55rem .8rem}
+input[type=file]{max-width:100%}
 button,a,select{cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 button:hover:not(:disabled){border-color:var(--blue)}

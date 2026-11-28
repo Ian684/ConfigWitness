@@ -244,6 +244,50 @@ try {
   assert.deepEqual(JSON.parse(sarif), JSON.parse(cliSarif));
   assert(!sarif.includes("workspace-example-canary"));
   console.log("Studio browser smoke passed across all ten views.");
+
+  for (const width of [390, 320]) {
+    await cdp.command("Emulation.setDeviceMetricsOverride", {
+      width, height: 844, deviceScaleFactor: 1, mobile: true,
+    });
+    const nav = await evaluate(() =>
+      Array.from(document.querySelectorAll("#navigation button"), (button) => button.textContent)
+    );
+    for (const name of nav) {
+      await page(name);
+      const metrics = await evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        page: document.documentElement.scrollWidth,
+      }));
+      assert.equal(metrics.viewport, width);
+      assert(metrics.page <= width + 1, name + " overflows at " + width + " px: " + metrics.page);
+    }
+  }
+  const {root: mobileDocument} = await cdp.command("DOM.getDocument");
+  const {nodeId: workspaceNode} = await cdp.command("DOM.querySelector", {
+    nodeId: mobileDocument.nodeId, selector: "#workspace",
+  });
+  const accessibleName = async () => {
+    const {nodes} = await cdp.command("Accessibility.getPartialAXTree", {
+      nodeId: workspaceNode, fetchRelatives: false,
+    });
+    return nodes[0].name?.value;
+  };
+  assert.equal(await accessibleName(), "Workspace");
+  await field('select[aria-label="Language"]', "zh");
+  assert.equal(await accessibleName(), "工作區");
+  await field('select[aria-label="語言"]', "en");
+
+  const focused = await evaluate(() => {
+    document.querySelector("#navigation button").focus();
+    return document.activeElement.textContent;
+  });
+  assert.equal(focused, "Overview");
+  const space = {key: " ", code: "Space", windowsVirtualKeyCode: 32};
+  await cdp.command("Input.dispatchKeyEvent", {type: "keyDown", text: " ", ...space});
+  await cdp.command("Input.dispatchKeyEvent", {type: "keyUp", ...space});
+  await contains("h1", "Overview");
+  assert.equal(await evaluate(() => document.activeElement.id), "main");
+  console.log("Studio mobile reflow and keyboard controls passed.");
 } finally {
   cdp?.close();
   for (const child of children.reverse()) {

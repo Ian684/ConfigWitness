@@ -53,4 +53,6 @@ The independent predicate solver oracle matched all 48 new queries, including mi
 
 E07 controlled fixtures verified four ablations. Scope removal caused one false positive and one miss among six scenarios. Suppressing report sources preserved statuses and removed exact attribution. Satisfied-subtree pruning reduced one guarded UNSAT fixture from 16,385 to 29 visited nodes. The full verifier rejected every deliberately incomplete projected witness, while the corresponding experiment without verification emitted them as SAT.
 
-Next local task: verify narrow-screen and keyboard behavior in Studio as part of P8 and E10. V1 release also requires a native macOS dry-run and other research gates. Publication approval remains open.
+Studio passed all ten views at 390 px and 320 px without page-width overflow. The fix constrains file inputs and preserves the workspace selector's accessible name in English and Traditional Chinese. The browser smoke also activates navigation by keyboard and checks that focus enters the main view. Both Studio API tests passed after the pinned Ubuntu-D Docker engine became available.
+
+Next local task: measure the offline quickstart from fresh native archives. V1 release also requires a native macOS dry-run and related research gates. Publication approval remains open.
