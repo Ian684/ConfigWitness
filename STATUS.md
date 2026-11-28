@@ -19,7 +19,9 @@ The latest [local Windows archive](benchmarks/raw/archive-quickstart-docs-window
 
 The dependency notice draft under `dist/notice-review-verified-20261128` maps 126 Rust dependencies to 83 distinct original license and notice files and includes the generated Studio license text. Two runs produced identical indexes, and all referenced Rust file digests were verified. The project license and final notice review remain pending.
 
-Config Explorer now uses React and TypeScript for scoped settings, state filters and the source file tree. Windows Edge verified selected-file evidence and redaction, filter focus, mobile reflow and exact rendering of the maximum signed 64-bit integer. The complete Windows workspace gate and all four Studio API tests passed. The source evidence inspector still uses its shared DOM renderer.
+Config Explorer now uses React and TypeScript for scoped settings, state filters and the source file tree. Windows Edge verified selected-file evidence and redaction, filter focus, mobile reflow and exact rendering of the maximum signed 64-bit integer. The [native checks](https://github.com/Ian684/ConfigWitness/actions/runs/46158973051) at `aa62992` passed across all four targets. The source evidence inspector still uses its shared DOM renderer.
+
+The React Dependency Graph panel preserves the edge evidence table, directional slices and canvas pan and zoom. Windows Edge verified that the attached canvas draws graph pixels, responds to zoom and renders the expected empty and populated views for a directional query. The canvas redraws when its size changes and releases its listeners when the panel unmounts.
 
 ## Verified evidence history
 

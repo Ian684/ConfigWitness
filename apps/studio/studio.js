@@ -5,6 +5,7 @@ import {renderNavigation} from "./navigation.tsx";
 import {clearOverviewMetrics, renderOverviewMetrics} from "./overview-metrics.tsx";
 import {clearFindingsPanel, renderFindingsPanel} from "./findings-panel.tsx";
 import {clearConfigExplorer, renderConfigExplorer} from "./config-explorer.tsx";
+import {clearDependencyGraph, renderDependencyGraph} from "./dependency-graph.tsx";
 import {parseExactJson, stringifyWireJson} from "./wire-json.ts";
 
 const byId = (id) => document.getElementById(id);
@@ -34,7 +35,6 @@ if (provided) {
 const session = sessionStorage.getItem("cw-session");
 document.documentElement.dataset.theme = localStorage.getItem("cw-theme") || "dark";
 const label = (key) => key ? key.scope + ":" + key.owner + " " + key.name : "—";
-const identity = (key) => JSON.stringify([key.scope,key.owner,key.name]);
 const valueText = (value) => value?.state === "known" ? stringifyWireJson(value.value.value) : value?.state || "—";
 
 function parseWireJson(text) {
@@ -176,6 +176,7 @@ function render() {
   if (S.view !== "overview" || !S.scan) clearOverviewMetrics();
   if (S.view !== "findings" || !S.scan) clearFindingsPanel();
   if (S.view !== "config" || !S.scan) clearConfigExplorer();
+  if (S.view !== "graph" || !S.graph) clearDependencyGraph();
   document.documentElement.lang = S.language === "zh" ? "zh-Hant" : "en";
   byId("workspace-label").textContent = tr("Workspace","工作區");
   byId("analyze").textContent = tr("Analyze","分析");
@@ -266,101 +267,12 @@ function showEdge(edge) {
 }
 function graph() {
   if (!S.graph) return root.append(empty(tr("Analyze a workspace first.","請先分析工作區。")));
-  const search = input(tr("Filter graph by key","依設定鍵篩選圖形"), S.graphFilter);
-  const direction = select(tr("Slice direction","追蹤方向"),S.graphDirection,
-    [["forward",tr("Downstream","下游")],["backward",tr("Upstream","上游")]],(value)=>{S.graphDirection=value;render();});
-  const update = ()=>{S.graphFilter=search.value;render();};
-  search.addEventListener("change",update);
-  const all = S.graph.edges;
-  const enabled = all.filter((edge)=>edge.guard!=="false_in_model");
-  let filtered = all;
-  if (S.graphFilter.trim()) {
-    const text = S.graphFilter.toLowerCase();
-    const matching = new Set(enabled.flatMap((edge)=>[edge.from,edge.to]).filter((key)=>label(key).toLowerCase().includes(text)).map(identity));
-    const steps = [...matching];
-    const directionKeys = (edge)=>S.graphDirection==="forward"?[identity(edge.from),identity(edge.to)]:[identity(edge.to),identity(edge.from)];
-    const index = new Map();
-    for (const edge of enabled) {
-      const [from,to] = directionKeys(edge);
-      if (!index.has(from)) index.set(from,[]);
-      index.get(from).push(to);
-    }
-    for (let i=0;i<steps.length && i<1000;i++) for (const next of index.get(steps[i])||[]) {
-      if (!matching.has(next)) { matching.add(next); steps.push(next); }
-    }
-    filtered = enabled.filter((edge)=>directionKeys(edge).every((key)=>matching.has(key)));
-  }
-  const visible = filtered.slice(0,90);
-  const canvas = element("canvas",{tabindex:"0","aria-label":tr("Configuration dependency graph","設定依賴圖")});
-  const controls = element("div",{class:"filters"},search,button(tr("Filter","套用篩選"),update),direction);
-  root.append(controls,card(tr("Dependencies","依賴關係"),
-    visible.length ? canvas : empty(tr("No matching connections.","找不到符合條件的依賴。")),
-    muted(tr("Solid lines indicate observed or derived links. Dashed lines have a guard or uncertain evidence.","實線代表觀察或推導的關係，虛線代表受條件限制或證據未確定。")),
-    filtered.length>visible.length ? muted(tr("Showing the first 90 connections.","顯示前 90 條依賴。")) : null));
-  if (visible.length) {
-    const model = drawGraph(canvas,visible);
-    controls.append(button("+",()=>model.zoom(1.2),{"aria-label":"Zoom in"}),button("−",()=>model.zoom(1/1.2),{"aria-label":"Zoom out"}));
-    root.append(card(tr("Edge evidence","依賴證據"),table(["From","To","Guard"],visible.map((edge)=>[
-      button(label(edge.from),()=>showEdge(edge)),label(edge.to),edge.guard
-    ]))));
-  }
-}
-function drawGraph(canvas, edges) {
-  const context = canvas.getContext("2d");
-  const keys = new Map();
-  for (const edge of edges) for (const key of [edge.from,edge.to]) keys.set(identity(key),key);
-  const scopes = [...new Set([...keys.values()].map((key)=>key.scope))].sort();
-  let scale=1,dx=0,dy=0,positions=new Map(),down=null;
-  function draw() {
-    const ratio=window.devicePixelRatio||1, w=canvas.clientWidth, h=canvas.clientHeight;
-    canvas.width=w*ratio;canvas.height=h*ratio;
-    context.setTransform(ratio,0,0,ratio,0,0);
-    context.translate(dx,dy);
-    context.scale(scale,scale);
-    positions=new Map();
-    const tones=getComputedStyle(document.documentElement);
-    scopes.forEach((scope,col)=>{
-      const list=[...keys].filter(([,key])=>key.scope===scope);
-      list.forEach(([id,key],row)=>positions.set(id,{x:(col+0.5)*w/scopes.length,y:28+(row+0.5)*Math.max(21,(h-55)/list.length),key}));
-    });
-    context.lineWidth=1.3;
-    for (const edge of edges) {
-      const a=positions.get(identity(edge.from)), b=positions.get(identity(edge.to));
-      const d=Math.hypot(b.x-a.x,b.y-a.y);
-      if (d<1) continue;
-      const ux=(b.x-a.x)/d,uy=(b.y-a.y)/d;
-      context.strokeStyle=tones.getPropertyValue("--blue").trim();
-      context.globalAlpha=edge.guard==="always" ? .66 : .45;
-      context.setLineDash(edge.guard==="always" ? [] : [5,5]);
-      const x=b.x-8*ux,y=b.y-8*uy;
-      context.beginPath();context.moveTo(a.x+6*ux,a.y+6*uy);context.lineTo(x,y);
-      context.lineTo(x-6*ux+4*uy,y-6*uy-4*ux);
-      context.moveTo(x,y);context.lineTo(x-6*ux-4*uy,y-6*uy+4*ux);context.stroke();
-    }
-    context.setLineDash([]);context.globalAlpha=1;
-    context.font="12px Segoe UI, sans-serif";context.textAlign="center";
-    for (const {x,y,key} of positions.values()) {
-      context.fillStyle=tones.getPropertyValue("--blue").trim();
-      context.beginPath();context.arc(x,y,4,0,Math.PI*2);context.fill();
-      context.fillStyle=tones.getPropertyValue("--ink").trim();
-      context.fillText(key.name.slice(0,30),x,y+17);
-    }
-    scopes.forEach((scope,col)=>{context.fillStyle=tones.getPropertyValue("--muted").trim();context.fillText(scope,(col+.5)*w/scopes.length,20);});
-  }
-  const zoom=(factor)=>{scale=Math.min(3,Math.max(.45,scale*factor));draw();};
-  canvas.addEventListener("pointerdown",(event)=>{down={x:event.clientX,y:event.clientY,moved:false};canvas.setPointerCapture(event.pointerId);});
-  canvas.addEventListener("pointermove",(event)=>{if(down){dx+=event.clientX-down.x;dy+=event.clientY-down.y;down={x:event.clientX,y:event.clientY,moved:true};draw();}});
-  canvas.addEventListener("pointerup",(event)=>{if(down&&!down.moved){
-    const rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left-dx)/scale,y=(event.clientY-rect.top-dy)/scale;
-    for(const point of positions.values()) if(Math.hypot(x-point.x,y-point.y)<13){
-      const edge=edges.find((edge)=>identity(edge.from)===identity(point.key)||identity(edge.to)===identity(point.key));
-      if(edge)showEdge(edge);break;
-    }
-  }down=null;});
-  canvas.addEventListener("pointercancel",()=>{down=null;});
-  canvas.addEventListener("keydown",(event)=>{if(event.key==="+"||event.key==="=")zoom(1.2);if(event.key==="-")zoom(1/1.2);});
-  draw();
-  return {zoom};
+  root.append(renderDependencyGraph({
+    edges: S.graph.edges, language: S.language,
+    initialQuery: S.graphFilter, initialDirection: S.graphDirection,
+    onFilter: (query, direction) => { S.graphFilter = query; S.graphDirection = direction; },
+    onEdge: showEdge,
+  }));
 }
 function diff() {
   if (!S.capabilities.diff) return root.append(empty(tr("Start Studio with a Git workspace to compare revisions.","啟動 Studio 時指定 Git 工作區，即可比較提交。")));

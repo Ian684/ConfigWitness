@@ -242,6 +242,27 @@ try {
   await page("Dependency Graph");
   await click("#main button", "host_interpolation:workspace HOST_PORT");
   await contains("#inspector", "Dependency evidence");
+  await accessible("combobox", "Slice direction");
+  const graphImage = await waitFor(() => evaluate(() => {
+    const canvas = document.querySelector("#main canvas");
+    if (!canvas || canvas.width !== Math.floor(canvas.clientWidth * devicePixelRatio)) return;
+    if (canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.some((value) => value)) {
+      return canvas.toDataURL();
+    }
+  }), "rendered dependency canvas");
+  await click('#main button[aria-label="Zoom in"]', "+");
+  assert.notEqual(await evaluate(() => document.querySelector("#main canvas").toDataURL()), graphImage);
+  await field('input[aria-label="Filter graph by key"]', "no-fixture-key-matches", "input");
+  await click("#main button", "Filter");
+  await contains("#main", "No matching connections.");
+  assert.equal(await evaluate(() => document.querySelector("#main canvas")), null);
+  await field('input[aria-label="Filter graph by key"]', "HOST_PORT", "input");
+  await field('select[aria-label="Slice direction"]', "forward");
+  await click("#main button", "host_interpolation:workspace HOST_PORT");
+  await field('select[aria-label="Slice direction"]', "backward");
+  await contains("#main", "No matching connections.");
+  await field('input[aria-label="Filter graph by key"]', "", "input");
+  await click("#main button", "Filter");
   await page("Semantic Diff");
   await field('input[aria-label="Base revision"]', "missing-revision");
   await click("#main button", "Compare");
