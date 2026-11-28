@@ -1086,10 +1086,16 @@ impl Analysis<'_> {
                         }
                         (index, value, source)
                     })
+                } else if explicit_environment {
+                    self.issue(path, WorkspaceIssueKind::UnsupportedSource);
+                    Some((
+                        0,
+                        ConfigValue::Unknown {
+                            reason: UnknownReason::Unsupported,
+                        },
+                        None,
+                    ))
                 } else {
-                    if explicit_environment {
-                        self.issue(path, WorkspaceIssueKind::UnsupportedSource);
-                    }
                     None
                 };
                 let integer_environment = environment.as_ref().is_some_and(|(_, value, _)| {

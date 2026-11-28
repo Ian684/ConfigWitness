@@ -254,6 +254,14 @@ def test_pydantic_windows_exact_aliases_use_canonical_environment_keys(
     ("bool = True", "0", None, True),
     ("bool = True", "Off", None, True),
     ("bool = False", "maybe", "bool_parsing", False),
+    ("int | None = Field(None, ge=1)", "12.00", None, True),
+    ("int | None = Field(None, ge=1)", "0", "greater_than_equal", True),
+    ("None | int = None", "27", None, True),
+    ("int | None = None", None, None, True),
+    ("bool | None = None", "Off", None, True),
+    ("bool | None = None", "None", "bool_parsing", False),
+    ("str | None = None", "", None, True),
+    ("int | bool | None = None", "Off", None, False),
 ])
 def test_pydantic_declared_typed_environment(binary, tmp_path, declaration, raw, error, supported):
     assert version("pydantic") == "2.11.7"
@@ -261,8 +269,9 @@ def test_pydantic_declared_typed_environment(binary, tmp_path, declaration, raw,
     source = tmp_path / "settings.py"
     source.write_text("from pydantic import Field\nfrom pydantic_settings import BaseSettings\n"
                       f"class Settings(BaseSettings):\n    sample: {declaration}\n", encoding="utf-8")
-    kind = bool if declaration.startswith("bool") else int
-    with patch.dict(os.environ, {"SAMPLE": raw}, clear=True):
+    kind = {"bool": bool, "str": str}.get(declaration.split()[0], int)
+    env = {} if raw is None else {"SAMPLE": raw}
+    with patch.dict(os.environ, env, clear=True):
         settings = runpy.run_path(str(source))["Settings"]
         if error:
             with pytest.raises(ValidationError) as failure:
@@ -272,10 +281,13 @@ def test_pydantic_declared_typed_environment(binary, tmp_path, declaration, raw,
         else:
             expected = settings().sample
     scenario = write_declared_settings_scenario(tmp_path)
+    metadata_value = {"state": "missing"} if raw is None else {
+        "state": "known", "value": {"type": "string", "value": raw},
+    }
     (tmp_path / "environment.json").write_text(json.dumps({
         "schema_version": "configwitness-environment/1", "bindings": [{
             "key": {"scope": "process", "owner": "settings.py", "name": "SAMPLE"},
-            "value": {"state": "known", "value": {"type": "string", "value": raw}},
+            "value": metadata_value,
         }],
     }), encoding="utf-8")
     report = json.loads(subprocess.check_output([
@@ -286,12 +298,15 @@ def test_pydantic_declared_typed_environment(binary, tmp_path, declaration, raw,
     proven = [finding for finding in report["findings"] if finding["rule"] == "CW002"
               and finding["status"] == "proven_in_model"]
     if supported:
-        assert field["value"] == {"state": "known", "value": {
-            "type": "boolean" if kind is bool else "integer", "value": expected,
+        expected_value = {"state": "null"} if expected is None else {"state": "known", "value": {
+            "type": {bool: "boolean", int: "integer", str: "string"}[kind], "value": expected,
         }}
+        assert field["value"] == expected_value
         selected = next(candidate["definition"] for candidate in field["candidates"]
                         if candidate["status"] == "selected")
-        assert selected["source"]["path"] == "environment.json"
+        assert selected["source"]["path"] == ("settings.py" if raw is None else "environment.json")
+        assert not any(issue["path"] == "settings.py" and issue["kind"] == "unsupported_source"
+                       for issue in report["issues"])
         assert len(proven) == (1 if error else 0)
         if error:
             assert {span["path"] for span in proven[0]["sources"]} == {"settings.py", "environment.json"}

@@ -145,3 +145,7 @@ Trim outer whitespace and accept a decimal point followed by one or more ASCII z
 ## ADR-031 · 2026-11-28 · Serve benchmark receipts without re-encoding
 
 Embed an explicit list of public synthetic benchmark receipts in the Studio binary. Resolve receipt IDs after the loopback session check and apply the normal response limit. Return the stored JSON bytes so decimal metrics and evidence hashes can be checked against the experiment ledger. The browser uses a parsed copy for display and the original content for export.
+
+## ADR-032 · 2026-11-28 · Preserve explicit settings uncertainty above defaults
+
+For literal unions of a supported scalar with `None`, apply the same environment coercion as the scalar and retain an explicit null default. If declared process input falls outside the supported model, carry an Unknown candidate at its environment precedence so the lower-priority default cannot be reported as the effective value.

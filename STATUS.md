@@ -170,3 +170,7 @@ The [Release dry run](https://github.com/Ian684/ConfigWitness/actions/runs/46146
 Development archives now include the synthetic workspace used in the installed quickstart. The Windows release build passed five fresh extractions, scans with a source-backed CW002, and service-port explanations from the shipped fixture. The old generated-fixture verifier still accepts historical archives. The bundled-fixture check refused an older archive without those assets.
 
 The first hosted [Studio browser run](https://github.com/Ian684/ConfigWitness/actions/runs/46146800697) passed on Windows. Ubuntu and macOS passed all ten workflows, then exposed 320 px overflow in Benchmark & Replay. The benchmark selector now fits the available card width. The Windows workspace gate and local Edge smoke passed after the fix.
+
+The [hosted retest](https://github.com/Ian684/ConfigWitness/actions/runs/46147099154) at `1298253` passed all ten Studio views, both narrow widths and keyboard checks using Chrome 158 on Windows, Ubuntu and macOS.
+
+The Pydantic adapter now supports a built-in scalar union with `None` in either order and preserves the difference between an explicit null default and provided environment text. When an explicit environment input cannot be resolved within the modeled settings grammar, the effective value stays Unknown. Eight controls exposed the prior behavior. All 31 typed controls and 260 selected Python tests passed after correction, together with the Windows workspace gate and offline release build.

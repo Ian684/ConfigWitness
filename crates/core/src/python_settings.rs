@@ -83,12 +83,7 @@ impl Reader<'_> {
                 class.coverage_gaps.push(self.span(field)?);
                 continue;
             };
-            let kind = match self.text(annotation) {
-                "str" => Some("string"),
-                "int" => Some("integer"),
-                "bool" => Some("boolean"),
-                _ => None,
-            };
+            let kind = self.settings_kind(annotation, name);
             let (field_spec, incomplete) =
                 self.settings_field(field, name, kind, class.env_prefix.as_deref())?;
             if incomplete {
@@ -97,6 +92,29 @@ impl Reader<'_> {
             class.fields.push(field_spec);
         }
         Ok(Some(class))
+    }
+
+    fn settings_kind(&self, annotation: Node<'_>, field_name: &str) -> Option<&'static str> {
+        let spelling = self.text(annotation).trim();
+        let scalar = match spelling.split_once('|') {
+            Some((left, right)) => match (left.trim(), right.trim()) {
+                ("None", scalar) | (scalar, "None") => scalar,
+                _ => return None,
+            },
+            None => spelling,
+        };
+        if scalar == field_name
+            || self.shadowed.contains(scalar)
+            || self.aliases.contains_key(scalar)
+        {
+            return None;
+        }
+        match scalar {
+            "str" => Some("string"),
+            "int" => Some("integer"),
+            "bool" => Some("boolean"),
+            _ => None,
+        }
     }
 
     fn settings_config(
