@@ -45,4 +45,6 @@ E02 now has a frozen 16-case CW004 holdout across published ports, environment f
 
 E08 full-scan density measurement passed all 30 exact-result checks across 100, 1k and 10k keys. The Windows release build met the configured time and memory goals. At 10k keys, one and six references per binding had median times of 89.9 ms and 156.0 ms. Both the failed generator run and verified receipt are retained.
 
-Next local task: compare incremental core resolution with full recomputation by dependency density and edit reach. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.
+All 60 paired incremental and full core results matched. Incremental resolution evaluated fewer keys but was slower by median in the twelve tested workloads. In the densest 10k-key local-edit case, full and incremental medians were 141.8 ms and 166.5 ms.
+
+Next local task: reduce repeated work building the affected dependency set and rerun the same paired benchmark. V1 release also requires a native macOS dry-run and remaining research gates. Publication approval remains open.

@@ -22,10 +22,14 @@ The new CW004 holdout contains 16 frozen Compose cases. In the 12 supported case
 
 The density benchmark keeps host, service and runtime key counts fixed while varying references per Compose binding. It verifies every scoped value and graph edge outside the timed subprocess. Sample counts are five per workload, so nearest-rank p95 is the largest observed time. The initial generator emitted literal text instead of interpolations. The exact-match check caught all 30 failures, and the failure receipt remains available. [Initial generator run](raw/dependency-density-windows-20261128.json) · [Verified density run](raw/dependency-density-windows-20261128-verified.json)
 
+The paired incremental benchmark compares complete serialized core results after each edit. Its 60 pairs matched at three graph sizes, two dependency densities and two edit reaches. Incremental evaluation touched two keys for a local edit and 3,334 for a shared edit in the 10k-key graph. It was slower by median in all twelve measured workloads. In the densest 10k-key case, full and incremental local edit medians were 141.8 ms and 166.5 ms. This measurement excludes parsing and does not measure memory per strategy. [Paired timing receipt](raw/incremental-density-windows-20261128.json)
+
 ```console
 python benchmarks/scripts/run.py --binary <release-executable> --out <new-receipt.json>
 python benchmarks/scripts/holdout.py --binary <release-executable> --out <new-receipt.json>
 python benchmarks/scripts/compose_holdout.py --binary <release-executable> --wsl-distro Ubuntu-D --out <new-receipt.json>
 python benchmarks/scripts/dependency_density.py --binary <release-executable> --out <new-receipt.json>
+cargo build --release --locked --offline -p configwitness-core --example dependency_updates
+python benchmarks/scripts/incremental_density.py --binary <target/release/examples/dependency_updates> --out <new-receipt.json>
 python benchmarks/scripts/solver_oracle.py --binary <release-executable> --out <new-receipt.json>
 ```
