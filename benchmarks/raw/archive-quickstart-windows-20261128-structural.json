@@ -1,0 +1,123 @@
+{
+  "schema_version": "configwitness-archive-quickstart/1",
+  "timestamp_utc": "2026-11-28T10:11:49+00:00",
+  "source_commit": "eb4aa527da8b6ace19fc125d5e3119e227f37732",
+  "platform": {
+    "os": "Windows",
+    "release": "11",
+    "architecture": "AMD64",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "logical_cpus": 16,
+    "physical_memory_bytes": 34359738368
+  },
+  "python": "3.12.10",
+  "network_interfaces": null,
+  "isolated_network_verified": false,
+  "scope": "Archive extraction through first source-backed diagnostic in a generated fixture",
+  "summary": {
+    "count": 5,
+    "failed": 0,
+    "median_s": 0.27886650001164526,
+    "p95_nearest_rank_s": 0.28302060009445995,
+    "peak_rss_bytes": null
+  },
+  "goal_s": 60,
+  "passed": true,
+  "raw": [
+    {
+      "archive": "configwitness-0.1.0-dev-windows-x64.zip",
+      "sha256": "74dfdcf8759162ac1209a4a328fbac24281cb98d5bbbb254dfcaeda492d92dab",
+      "binary_sha256": "159025579ed9fdb706fd04f4b8d6febb572e2647b7297e445493d945569d68b7",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-windows)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.04171999997925013,
+        "doctor": 0.19025649991817772,
+        "demo": 0.00726280000526458,
+        "scan": 0.010024599963799119,
+        "witness": 0.006874999962747097
+      },
+      "first_diagnostic_seconds": 0.278297399985604,
+      "repeat": 0,
+      "ok": true,
+      "elapsed_s": 0.278297399985604,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-windows-x64.zip",
+      "sha256": "74dfdcf8759162ac1209a4a328fbac24281cb98d5bbbb254dfcaeda492d92dab",
+      "binary_sha256": "159025579ed9fdb706fd04f4b8d6febb572e2647b7297e445493d945569d68b7",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-windows)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.042071100091561675,
+        "doctor": 0.18918750004377216,
+        "demo": 0.006791100022383034,
+        "scan": 0.009558600024320185,
+        "witness": 0.007248500012792647
+      },
+      "first_diagnostic_seconds": 0.2755739000858739,
+      "repeat": 1,
+      "ok": true,
+      "elapsed_s": 0.2755739000858739,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-windows-x64.zip",
+      "sha256": "74dfdcf8759162ac1209a4a328fbac24281cb98d5bbbb254dfcaeda492d92dab",
+      "binary_sha256": "159025579ed9fdb706fd04f4b8d6febb572e2647b7297e445493d945569d68b7",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-windows)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.041697499924339354,
+        "doctor": 0.19353599997702986,
+        "demo": 0.0069735998986288905,
+        "scan": 0.009506599977612495,
+        "witness": 0.00708060001488775
+      },
+      "first_diagnostic_seconds": 0.28041469992604107,
+      "repeat": 2,
+      "ok": true,
+      "elapsed_s": 0.28041469992604107,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-windows-x64.zip",
+      "sha256": "74dfdcf8759162ac1209a4a328fbac24281cb98d5bbbb254dfcaeda492d92dab",
+      "binary_sha256": "159025579ed9fdb706fd04f4b8d6febb572e2647b7297e445493d945569d68b7",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-windows)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.04124309995677322,
+        "doctor": 0.19340789993293583,
+        "demo": 0.0070189000107347965,
+        "scan": 0.009266200009733438,
+        "witness": 0.007095600012689829
+      },
+      "first_diagnostic_seconds": 0.27886650001164526,
+      "repeat": 3,
+      "ok": true,
+      "elapsed_s": 0.27886650001164526,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-windows-x64.zip",
+      "sha256": "74dfdcf8759162ac1209a4a328fbac24281cb98d5bbbb254dfcaeda492d92dab",
+      "binary_sha256": "159025579ed9fdb706fd04f4b8d6febb572e2647b7297e445493d945569d68b7",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-windows)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.04213250009343028,
+        "doctor": 0.19110270007513463,
+        "demo": 0.007917799986898899,
+        "scan": 0.009197300067171454,
+        "witness": 0.0068934999871999025
+      },
+      "first_diagnostic_seconds": 0.28302060009445995,
+      "repeat": 4,
+      "ok": true,
+      "elapsed_s": 0.28302060009445995,
+      "peak_rss_bytes": null
+    }
+  ]
+}

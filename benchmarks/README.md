@@ -48,6 +48,8 @@ After adding Studio file evidence, five fresh extractions per platform passed ag
 
 The local acceptance archives also passed five fresh extractions after the typed Pydantic updates. Median time to a diagnosis was 534 ms on Windows and 99 ms in a loopback-only Linux namespace. The packaged Windows CLI passed the additional rule, browser and editor checks. [Local acceptance Windows receipt](raw/archive-quickstart-windows-20261128-local-acceptance.json) · [Local acceptance Linux receipt](raw/archive-quickstart-linux-20261128-local-acceptance.json)
 
+The Compose structural interpolation build passed five fresh extractions on Windows and five in a loopback-only Ubuntu-D namespace. The median time to the first source-backed diagnostic was 279 ms on Windows and 95 ms on Ubuntu-D. The Ubuntu-D run used the archive from GitHub Actions after checking both its ZIP digest and tarball checksum. The Windows build also matched all 30 dependency-density observations. [Windows receipt](raw/archive-quickstart-windows-20261128-structural.json) · [Ubuntu-D receipt](raw/archive-quickstart-linux-20261128-structural.json) · [Density receipt](raw/dependency-density-windows-20261128-structural.json)
+
 ```console
 python benchmarks/scripts/run.py --binary <release-executable> --out <new-receipt.json>
 python benchmarks/scripts/holdout.py --binary <release-executable> --out <new-receipt.json>
