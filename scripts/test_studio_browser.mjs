@@ -150,9 +150,19 @@ try {
     await contains("h1", name);
     await contains('#navigation button[aria-current="page"]', name);
   };
+  const accessible = (role, name) => waitFor(async () => {
+    const {nodes} = await cdp.command("Accessibility.getFullAXTree");
+    return nodes.some((node) => !node.ignored && node.role?.value === role &&
+      (name === undefined || node.name?.value === name));
+  }, name ? `accessible ${role} ${name}` : `accessible ${role}`);
 
   await contains("#status", "Analysis complete");
   await contains("#main", "synthetic-demo");
+  await accessible("navigation", "Studio");
+  await accessible("main");
+  await accessible("heading", "Overview");
+  await accessible("combobox", "Workspace");
+  await accessible("status");
   await page("Counterexample Lab");
   await click("#main button", "Search finite domain");
   await contains("#main", "Verified assignment");
@@ -220,6 +230,7 @@ try {
   await contains("#main", "8081");
   await contains("#main", "8080");
   await page("Findings Inspector");
+  await accessible("combobox", "Finding status");
   await field('select[aria-label="Finding status"]', "proven_in_model");
   await waitFor(() => evaluate(() => {
     const badges = [...document.querySelectorAll("#main table tbody .state")];

@@ -15,6 +15,8 @@ Studio now uses Axum and a bounded HTTP/1 connection layer. React and TypeScript
 
 The React Findings panel now owns status filtering and row selection. The TypeScript JSON boundary preserves the existing exact integer behavior. The initial hosted Apple Silicon job exposed stale React overview counts during the workspace switch. The corrected views commit fresh props before reattachment and unmount old data when the analysis changes or is cleared. The Windows gate and ten-view Edge smoke passed with the filter, workspace switch, session-cache clearing and exact-size PNG and integer checks.
 
+The latest [local Windows archive](benchmarks/raw/archive-quickstart-docs-windows-236255e-20261128.json) at `236255e` passed five extractions, SDK runs, quickstart link checks and frontend notice checks. Its exact CLI passed the [same-workspace guarded repair](benchmarks/raw/repair-all-interface-parity-236255e-windows-wsl-20261128.json) in Axum Studio, MCP and the installed VSIX. Edge's accessibility tree verified the navigation, main content, heading, live status and named workspace and Findings controls. Manual assistive-technology review is still pending.
+
 ## Verified evidence history
 
 Last verified acceptance slice: CW-P6-01 synthetic repair and runtime replay. A throwaway Git repository produced a new CW006, the verified witness and patch both had cost 2, Git validated the patch, the preview preserved the workspace, and apply preserved an identical backup. Docker Engine 29.1.3 independently reproduced the failure and accepted the repaired case. See `benchmarks/raw/repair-replay-windows-wsl-20261128.json`.
