@@ -8,7 +8,7 @@ const S = {language: localStorage.getItem("cw-language") || "en", view: "overvie
   job: null, scan: null, analysis: null, graph: null, capabilities: {}, query: "", scope: "",
   diff: null, witness: null, repair: null, coverage: null, comparison: null, receipt: null, benchmark: null, finding: "",
   graphFilter: "", graphDirection: "forward", resultStatus: "", type: "",
-  scenarioDraft: null, draftResult: null, draftComparison: null};
+  scenarioDraft: null, draftResult: null, draftComparison: null, witnessDomains: {}};
 const tr = (english, chinese) => S.language === "zh" ? chinese : english;
 const pages = [
   ["overview","Overview","總覽"], ["config","Config Explorer","設定探索"],
@@ -368,11 +368,45 @@ function witness() {
   const timeout=input(tr("Time limit (seconds)","時間上限（秒）"),"3","number");
   timeout.min=1;timeout.max=15;
   const allowed=S.target==="demo"||S.capabilities.witnesses;
-  if (!allowed) return root.append(empty(tr("Start Studio with a rule book and finite domain.","啟動 Studio 時請指定規則檔與有限域。")));
+  if (!allowed) return root.append(empty(tr("Start Studio with a rule book to search a local workspace.","請在啟動 Studio 時指定規則檔，再搜尋本機工作區。")));
+  const target=S.target;
+  const caption=tr("Finite domain JSON","有限域 JSON");
+  const domain=element("textarea",{"aria-label":caption,rows:8,spellcheck:"false"});
+  domain.value=S.witnessDomains[target] || "";
+  domain.addEventListener("input",()=>{S.witnessDomains[target]=domain.value;});
+  const hasDefault=target==="demo"||S.capabilities.witness_default_domain;
   root.append(element("div",{class:"filters"},rule,element("label",{class:"control"},tr("Results","筆數"),max),
     element("label",{class:"control"},tr("Seconds","秒數"),timeout),button(tr("Search finite domain","搜尋有限域"),
-    ()=>runJob("witnesses",{workspace:S.target,rule_id:rule.value||null,max_results:Number(max.value),timeout:Number(timeout.value)},
-      (result)=>{S.witness=result;}),{class:"primary"})));
+    ()=>{
+      const text=domain.value.trim();
+      let custom;
+      if (text) {
+        try { custom=JSON.parse(text); }
+        catch { return status(tr("Finite domain JSON is invalid.","有限域 JSON 格式錯誤。"),true); }
+        if (!custom || typeof custom !== "object" || Array.isArray(custom)) {
+          return status(tr("Enter a finite domain JSON object.","請輸入有限域 JSON 物件。"),true);
+        }
+      } else if (!hasDefault) {
+        return status(tr("Enter a finite domain before searching.","請先輸入有限域，再開始搜尋。"),true);
+      }
+      const body={workspace:target,rule_id:rule.value||null,max_results:Number(max.value),timeout:Number(timeout.value),domain:custom};
+      if (new TextEncoder().encode(JSON.stringify(body)).length > 4096) {
+        return status(tr("This domain exceeds the Studio request limit.","這份有限域超出 Studio 的請求大小上限。"),true);
+      }
+      runJob("witnesses",body,(result)=>{S.witness=result;});
+    },{class:"primary"})));
+  const editor=element("details",{});
+  editor.open=Boolean(domain.value.trim())||!hasDefault;
+  editor.append(element("summary",{},tr("Edit finite domain","編輯有限域")),
+    element("label",{class:"draft-field"},caption,domain),
+    hasDefault ? muted(tr("Leave blank to use the configured domain.","保留空白時使用已指定的有限域。")) : null);
+  if (target==="demo") editor.append(button(tr("Load demo domain","載入範例有限域"),async()=>{
+    try {
+      domain.value=JSON.stringify(await api("domains/demo"),null,2);
+      S.witnessDomains[target]=domain.value;
+    } catch (error) { status(error.message,true); }
+  }));
+  root.append(card(tr("Finite domain","有限域"),editor));
   if (!S.witness)return;
   const result=S.witness.queries[0];
   root.append(card(tr("Search result","搜尋結果"),details([["Status",badge(result.status)],["Nodes",String(result.visited_nodes)],

@@ -150,6 +150,15 @@ try {
   await page("Counterexample Lab");
   await click("#main button", "Search finite domain");
   await contains("#main", "Verified assignment");
+  await click("#main summary", "Edit finite domain");
+  await click("#main button", "Load demo domain");
+  const loadedDomain = await waitFor(() => evaluate(
+    () => document.querySelector('textarea[aria-label="Finite domain JSON"]')?.value), "loaded domain");
+  const restricted = JSON.parse(loadedDomain);
+  restricted.variables[0].values = restricted.variables[0].values.slice(0, 1);
+  await field('textarea[aria-label="Finite domain JSON"]', JSON.stringify(restricted), "input");
+  await click("#main button", "Search finite domain");
+  await contains("#main .state.unsat", "unsat");
   await field("#workspace", "local");
   await click("#analyze", "Analyze");
   await contains("#status", "Analysis complete");

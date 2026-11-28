@@ -94,6 +94,14 @@ def test_studio_session_guard_and_real_analysis():
         assert json.loads(call(root_endpoint+"/coverage")[1])["observed_test_coverage"] == 1
         assert json.loads(call(f"/api/v1/analyses/{demo}")[1])["scenario_id"]=="synthetic-demo"
         assert job("witnesses",{"workspace":"demo","rule_id":None})["queries"][0]["status"]=="sat"
+        code, raw_domain = call("/api/v1/domains/demo")
+        assert code == 200
+        domain = json.loads(raw_domain)
+        domain["variables"][0]["values"] = domain["variables"][0]["values"][:1]
+        custom_query = job("witnesses", {"workspace":"demo", "domain":domain})["queries"][0]
+        assert custom_query["status"] == "unsat"
+        assert custom_query["complete"]
+        assert job("witnesses", {"workspace":"demo"})["queries"][0]["status"] == "sat"
         assert job("repairs",{"rule_id":"published-port","allowed":[".env.example"]})["status"]=="verified"
         assert job("scenario-comparison",{})["findings"][0]["rule"]=="CW008"
         status, data = call("/api/v1/scenario-drafts/template")
@@ -129,6 +137,16 @@ def test_studio_session_guard_and_real_analysis():
         assert json.loads(call(root_endpoint)[1]) == evaluated
         assert call("/api/v1/repairs/apply","POST",{})[0]==403
         assert json.loads(call("/api/v1/benchmarks")[1])["summary"]["scan_1000"]["count"] == 5
+
+    with serve(binary, FIXTURE, "--rules", FIXTURE/"repair.rules.json") as (call, job):
+        capabilities = json.loads(call("/api/v1/capabilities")[1])
+        assert capabilities["witnesses"]
+        assert not capabilities["witness_default_domain"]
+        local_domain = json.loads((FIXTURE/"repair.domain.json").read_text(encoding="utf8"))
+        local_domain["variables"][0]["key"] = {"scope":"service", "owner":"api", "name":"PORT"}
+        result = job("witnesses", {"workspace":"local", "rule_id":"published-port", "domain":local_domain})
+        assert result["analysis_id"]
+        assert result["queries"][0]["status"] == "unsat"
 
 
 def test_studio_confirmed_apply_and_stale_conflict(tmp_path):

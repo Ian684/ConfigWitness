@@ -23,6 +23,7 @@ use std::{
 };
 
 const JOB_DEADLINE: Duration = Duration::from_secs(25);
+const DEMO_DOMAIN: &[u8] = include_bytes!("../../../fixtures/demo/witness.domain.json");
 
 #[derive(Args)]
 pub(crate) struct StudioArgs {
@@ -206,6 +207,7 @@ struct WitnessInput {
     rule_id: Option<String>,
     max_results: Option<usize>,
     timeout: Option<u64>,
+    domain: Option<DomainBook>,
 }
 
 #[derive(Deserialize)]
@@ -403,7 +405,8 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
             200,
             json!({
                 "demo":true,"workspace":studio.root.is_some(),"diff":studio.root.is_some(),
-                "witnesses":studio.domain.is_some(),"repairs":studio.domain.is_some(),
+                "witnesses":!studio.rules.is_empty(),"repairs":studio.domain.is_some(),
+                "witness_default_domain":studio.domain.is_some(),
                 "scenario_comparison":studio.comparison.is_some(),
                 "comparison_head":studio.comparison.as_ref().map(|(scenario, _)| &scenario.id),
                 "repair_apply":studio.allow_repair_apply,
@@ -414,6 +417,10 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
             "../../../benchmarks/raw/windows-x64-20261128.json"
         )) {
             Ok(record) => (200, record),
+            Err(_) => unavailable(),
+        },
+        ("GET", "domains/demo") => match serde_json::from_slice(DEMO_DOMAIN) {
+            Ok(document) => (200, document),
             Err(_) => unavailable(),
         },
         ("GET", "scenario-drafts/template") if studio.root.is_some() => {
@@ -624,10 +631,10 @@ impl Studio {
         };
         let (result, scenario_id, analysis_id, synthetic) = match input.workspace {
             Target::Demo => {
-                let domain = DomainBook::parse_json(include_bytes!(
-                    "../../../fixtures/demo/witness.domain.json"
-                ))
-                .map_err(|_| ())?;
+                let domain = match input.domain {
+                    Some(domain) => domain,
+                    None => DomainBook::parse_json(DEMO_DOMAIN).map_err(|_| ())?,
+                };
                 let book = RuleBook::parse_json(include_bytes!(
                     "../../../fixtures/demo/witness.rules.json"
                 ))
@@ -645,7 +652,7 @@ impl Studio {
                 )
             }
             Target::Local => {
-                let domain = self.domain.as_ref().ok_or(())?;
+                let domain = input.domain.as_ref().or(self.domain.as_ref()).ok_or(())?;
                 let rule = self
                     .rules
                     .iter()

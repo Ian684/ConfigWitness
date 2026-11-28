@@ -21,4 +21,6 @@ Studio can download and reimport the editable draft as versioned JSON. The Edge 
 
 With a launch drift policy, Studio can compare an edited draft against the launch scenario. The browser opened a CW008 finding and displayed the source span. The API confirmed that an explicitly allowed override produced no finding.
 
-Next local task: add finite-domain authoring and expand the independent CW001–CW010 rule fixtures. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.
+The Counterexample Lab accepts editable finite-domain JSON for demo and local searches. The Edge smoke constrained the demo domain and obtained UNSAT. The API checked the original demo still produced SAT and used a custom domain against a local rule without a launch domain. The current gate passed 68 Rust tests on Windows and 69 on Ubuntu-D, strict Clippy and schema validation on Windows, and both loopback API tests with Docker replay.
+
+Next local task: expand the independent CW001–CW010 rule fixtures. V1 release also requires a native macOS dry-run and the remaining research gates. Publication approval remains open.
