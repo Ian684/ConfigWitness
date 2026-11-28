@@ -165,3 +165,7 @@ The v1 schemas use decimal representations of the exact Rust i64 and u64 endpoin
 ## ADR-034 · 2026-11-28 · Migrate Studio panels through typed view boundaries
 
 Use React and TypeScript for migrated panels while keeping the session and analysis requests shared during the transition. Commit updated props before a panel is attached and unmount analysis panels when the view or analysis leaves. Pass source evidence to the shared inspector through selection callbacks. Use the lossless JSON formatter in migrated value displays.
+
+## ADR-035 · 2026-11-28 · Lay out directed graph edges with Dagre
+
+Bundle the pinned Dagre client layout with the offline Studio. Use a directed multigraph so parallel source edges can keep independent routing. Keep canvas zoom and pan and the keyboard-accessible evidence table. Dagre 3.1.3 and its pinned Graphlib release carry identical MIT license files. The package notice is included in the generated client notice and ships in the development archive. [Dagre documentation](https://github.com/dagrejs/dagre/wiki)

@@ -1,3 +1,4 @@
+import {Graph, layout, type EdgeLabel, type GraphLabel, type NodeLabel, type Point} from "@dagrejs/dagre";
 import type {GraphEdge, GraphKey} from "./dependency-graph";
 
 export const keyIdentity = (key: GraphKey) => JSON.stringify([key.scope, key.owner, key.name]);
@@ -7,19 +8,51 @@ export function drawGraph(canvas: HTMLCanvasElement, edges: readonly GraphEdge[]
   if (!context) return null;
   const keys = new Map<string, GraphKey>();
   const firstEdge = new Map<string, GraphEdge>();
+  const graph = new Graph<GraphLabel, NodeLabel, EdgeLabel>({multigraph: true});
+  graph.setGraph({rankdir: "LR", marginx: 14, marginy: 14, ranksep: 40, nodesep: 14, edgesep: 12});
+  const label = (key: GraphKey) => key.name.length > 25 ? key.name.slice(0, 24) + "…" : key.name;
   for (const edge of edges) {
     for (const key of [edge.from, edge.to]) {
       const id = keyIdentity(key);
+      if (keys.has(id)) continue;
       keys.set(id, key);
-      if (!firstEdge.has(id)) firstEdge.set(id, edge);
+      firstEdge.set(id, edge);
+      graph.setNode(id, {width: Math.max(76, Math.max(label(key).length, key.scope.length) * 8 + 18), height: 42});
     }
   }
-  const scopes = [...new Set([...keys.values()].map((key) => key.scope))].sort();
-  const positions = new Map<string, {x: number; y: number; key: GraphKey}>();
+  edges.forEach((edge, index) => graph.setEdge(keyIdentity(edge.from), keyIdentity(edge.to), {}, String(index)));
+  layout(graph);
+  const graphWidth = graph.graph().width ?? 1;
+  const graphHeight = graph.graph().height ?? 1;
+  const paths = edges.map((edge, index) => ({
+    edge, points: graph.edge(keyIdentity(edge.from), keyIdentity(edge.to), String(index)).points ?? [],
+  }));
   let scale = 1;
   let panX = 0;
   let panY = 0;
+  let displayScale = 1;
+  let offsetX = 0;
+  let offsetY = 0;
   let pointer: {x: number; y: number; moved: boolean} | null = null;
+
+  function arrowPath(points: Point[]) {
+    if (!context || points.length < 2) return;
+    const [first, ...rest] = points;
+    const tip = rest[rest.length - 1];
+    const previous = points[points.length - 2];
+    const distance = Math.hypot(tip.x - previous.x, tip.y - previous.y);
+    context.beginPath();
+    context.moveTo(first.x, first.y);
+    for (const point of rest) context.lineTo(point.x, point.y);
+    if (distance > 0) {
+      const ux = (tip.x - previous.x) / distance;
+      const uy = (tip.y - previous.y) / distance;
+      context.lineTo(tip.x - 7 * ux + 4 * uy, tip.y - 7 * uy - 4 * ux);
+      context.moveTo(tip.x, tip.y);
+      context.lineTo(tip.x - 7 * ux - 4 * uy, tip.y - 7 * uy + 4 * ux);
+    }
+    context.stroke();
+  }
 
   function draw() {
     const width = canvas.clientWidth;
@@ -28,58 +61,41 @@ export function drawGraph(canvas: HTMLCanvasElement, edges: readonly GraphEdge[]
     const ratio = window.devicePixelRatio || 1;
     canvas.width = width * ratio;
     canvas.height = height * ratio;
-    context.setTransform(ratio, 0, 0, ratio, panX * ratio, panY * ratio);
-    context.scale(scale, scale);
-    positions.clear();
+    const fit = Math.min(1, width / graphWidth, height / graphHeight);
+    displayScale = Math.max(.35, fit) * scale;
+    offsetX = Math.max(0, (width - graphWidth * fit) / 2) + panX;
+    offsetY = Math.max(0, (height - graphHeight * fit) / 2) + panY;
+    context.setTransform(ratio, 0, 0, ratio, offsetX * ratio, offsetY * ratio);
+    context.scale(displayScale, displayScale);
     const tones = getComputedStyle(document.documentElement);
     const blue = tones.getPropertyValue("--blue").trim();
     const ink = tones.getPropertyValue("--ink").trim();
     const muted = tones.getPropertyValue("--muted").trim();
-    scopes.forEach((scope, column) => {
-      const list = [...keys].filter(([, key]) => key.scope === scope);
-      list.forEach(([id, key], row) => positions.set(id, {
-        x: (column + 0.5) * width / scopes.length,
-        y: 28 + (row + 0.5) * Math.max(21, (height - 55) / list.length),
-        key,
-      }));
-    });
+    const surface = tones.getPropertyValue("--surface").trim();
     context.strokeStyle = blue;
     context.lineWidth = 1.3;
-    for (const edge of edges) {
-      const from = positions.get(keyIdentity(edge.from));
-      const to = positions.get(keyIdentity(edge.to));
-      if (!from || !to) continue;
-      const distance = Math.hypot(to.x - from.x, to.y - from.y);
-      if (distance < 1) continue;
-      const ux = (to.x - from.x) / distance;
-      const uy = (to.y - from.y) / distance;
-      const x = to.x - 8 * ux;
-      const y = to.y - 8 * uy;
+    for (const {edge, points} of paths) {
       const solid = edge.guard === "always" && edge.evidence !== "unknown" && edge.evidence !== "heuristic";
       context.globalAlpha = solid ? .66 : .45;
       context.setLineDash(solid ? [] : [5, 5]);
-      context.beginPath();
-      context.moveTo(from.x + 6 * ux, from.y + 6 * uy);
-      context.lineTo(x, y);
-      context.lineTo(x - 6 * ux + 4 * uy, y - 6 * uy - 4 * ux);
-      context.moveTo(x, y);
-      context.lineTo(x - 6 * ux - 4 * uy, y - 6 * uy + 4 * ux);
-      context.stroke();
+      arrowPath(points);
     }
     context.setLineDash([]);
     context.globalAlpha = 1;
-    context.font = "12px Segoe UI, sans-serif";
     context.textAlign = "center";
-    for (const {x, y, key} of positions.values()) {
-      context.fillStyle = blue;
-      context.beginPath();
-      context.arc(x, y, 4, 0, Math.PI * 2);
-      context.fill();
+    for (const [id, key] of keys) {
+      const {x, y, width, height} = graph.node(id);
+      if (x === undefined || y === undefined) continue;
+      context.fillStyle = surface;
+      context.fillRect(x - width / 2, y - height / 2, width, height);
+      context.strokeRect(x - width / 2, y - height / 2, width, height);
+      context.font = "12px Segoe UI, sans-serif";
       context.fillStyle = ink;
-      context.fillText(key.name.slice(0, 30), x, y + 17);
+      context.fillText(label(key), x, y - 1);
+      context.font = "10px Segoe UI, sans-serif";
+      context.fillStyle = muted;
+      context.fillText(key.scope, x, y + 13);
     }
-    context.fillStyle = muted;
-    scopes.forEach((scope, column) => context.fillText(scope, (column + .5) * width / scopes.length, 20));
   }
 
   function zoom(factor: number) {
@@ -105,12 +121,13 @@ export function drawGraph(canvas: HTMLCanvasElement, edges: readonly GraphEdge[]
     pointer = null;
     if (!select) return;
     const rect = canvas.getBoundingClientRect();
-    const x = (event.clientX - rect.left - panX) / scale;
-    const y = (event.clientY - rect.top - panY) / scale;
-    for (const [id, point] of positions) {
-      if (Math.hypot(x - point.x, y - point.y) >= 13) continue;
-      const edge = firstEdge.get(id);
-      if (edge) onEdge(edge);
+    const x = (event.clientX - rect.left - canvas.clientLeft - offsetX) / displayScale;
+    const y = (event.clientY - rect.top - canvas.clientTop - offsetY) / displayScale;
+    for (const [id, edge] of firstEdge) {
+      const node = graph.node(id);
+      if (node.x === undefined || node.y === undefined
+        || Math.abs(x - node.x) > node.width / 2 || Math.abs(y - node.y) > node.height / 2) continue;
+      onEdge(edge);
       break;
     }
   }, options);

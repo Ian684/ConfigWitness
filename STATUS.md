@@ -37,6 +37,8 @@ Reports & Settings now uses React and TypeScript for report export, display pref
 
 Benchmark & Replay now uses React and TypeScript. Studio distinguishes imported receipts from executions in the current session and validates imported state and field types. Windows Edge verified a real replay receipt, rejection of a malformed copy, the recorded benchmark statuses and byte-identical JSON export. The Windows workspace gate passed.
 
+Dagre 3.1.3 now lays out the dependency graph in the embedded browser bundle. Windows Edge verified canvas drawing, zoom, directional queries, responsive layout and no external page resources. The [npm audit](benchmarks/raw/studio-npm-audit-dagre-20261128.json) returned no matching advisories for the 51 locked entries in its report. The updated third-party notice draft is at `dist/notice-review-dagre-20261128`.
+
 ## Verified evidence history
 
 Last verified acceptance slice: CW-P6-01 synthetic repair and runtime replay. A throwaway Git repository produced a new CW006, the verified witness and patch both had cost 2, Git validated the patch, the preview preserved the workspace, and apply preserved an identical backup. Docker Engine 29.1.3 independently reproduced the failure and accepted the repaired case. See `benchmarks/raw/repair-replay-windows-wsl-20261128.json`.
