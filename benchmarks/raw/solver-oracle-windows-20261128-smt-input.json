@@ -1,0 +1,1359 @@
+{
+  "schema_version": "configwitness-solver-oracle/1",
+  "timestamp_utc": "2026-11-28T10:26:54+00:00",
+  "binary_sha256": "acc781e3ecc64bb968165a05e02d90f3b8bc59dda01ee591229a5761e8c2cf9e",
+  "cases": 96,
+  "oracle": "independent Python Cartesian enumeration",
+  "actual": {
+    "sat": 48,
+    "unsat": 16,
+    "unknown": 32
+  },
+  "matched": 96,
+  "raw": [
+    {
+      "minimum": -3,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unsat",
+      "actual": "unsat",
+      "nodes": 15,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unsat",
+      "actual": "unsat",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unsat",
+      "actual": "unsat",
+      "nodes": 10,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unsat",
+      "actual": "unsat",
+      "nodes": 8,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unsat",
+      "actual": "unsat",
+      "nodes": 15,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unsat",
+      "actual": "unsat",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unsat",
+      "actual": "unsat",
+      "nodes": 10,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unsat",
+      "actual": "unsat",
+      "nodes": 8,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unsat",
+      "actual": "unsat",
+      "nodes": 15,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unsat",
+      "actual": "unsat",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unsat",
+      "actual": "unsat",
+      "nodes": 10,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unsat",
+      "actual": "unsat",
+      "nodes": 8,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unsat",
+      "actual": "unsat",
+      "nodes": 15,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unsat",
+      "actual": "unsat",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unsat",
+      "actual": "unsat",
+      "nodes": 10,
+      "cost": null
+    },
+    {
+      "minimum": -3,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unsat",
+      "actual": "unsat",
+      "nodes": 8,
+      "cost": null
+    },
+    {
+      "minimum": -1,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -1,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -1,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -1,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -1,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -1,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -1,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -1,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": -1,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 17,
+      "cost": 1
+    },
+    {
+      "minimum": -1,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 13,
+      "cost": 1
+    },
+    {
+      "minimum": -1,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 10,
+      "cost": 0
+    },
+    {
+      "minimum": -1,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 8,
+      "cost": 0
+    },
+    {
+      "minimum": -1,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 17,
+      "cost": 4
+    },
+    {
+      "minimum": -1,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 13,
+      "cost": 4
+    },
+    {
+      "minimum": -1,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 10,
+      "cost": 3
+    },
+    {
+      "minimum": -1,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 8,
+      "cost": 3
+    },
+    {
+      "minimum": -1,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 17,
+      "cost": 1
+    },
+    {
+      "minimum": -1,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 13,
+      "cost": 1
+    },
+    {
+      "minimum": -1,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 10,
+      "cost": 0
+    },
+    {
+      "minimum": -1,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 8,
+      "cost": 0
+    },
+    {
+      "minimum": -1,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 17,
+      "cost": 4
+    },
+    {
+      "minimum": -1,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 13,
+      "cost": 4
+    },
+    {
+      "minimum": -1,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 12,
+      "cost": 3
+    },
+    {
+      "minimum": -1,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 8,
+      "cost": 3
+    },
+    {
+      "minimum": 0,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": 0,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": 0,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": 0,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": 0,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": 0,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": 0,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": 0,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": 0,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 17,
+      "cost": 1
+    },
+    {
+      "minimum": 0,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 13,
+      "cost": 1
+    },
+    {
+      "minimum": 0,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 10,
+      "cost": 0
+    },
+    {
+      "minimum": 0,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 8,
+      "cost": 0
+    },
+    {
+      "minimum": 0,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 17,
+      "cost": 4
+    },
+    {
+      "minimum": 0,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 13,
+      "cost": 4
+    },
+    {
+      "minimum": 0,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 10,
+      "cost": 3
+    },
+    {
+      "minimum": 0,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 8,
+      "cost": 3
+    },
+    {
+      "minimum": 0,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 17,
+      "cost": 1
+    },
+    {
+      "minimum": 0,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 13,
+      "cost": 1
+    },
+    {
+      "minimum": 0,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 10,
+      "cost": 0
+    },
+    {
+      "minimum": 0,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 8,
+      "cost": 0
+    },
+    {
+      "minimum": 0,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 17,
+      "cost": 4
+    },
+    {
+      "minimum": 0,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 13,
+      "cost": 4
+    },
+    {
+      "minimum": 0,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 12,
+      "cost": 3
+    },
+    {
+      "minimum": 0,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 8,
+      "cost": 3
+    },
+    {
+      "minimum": 1,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": 1,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": 1,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": 1,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": 1,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": 1,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": 1,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": 1,
+      "maximum": -3,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "unknown",
+      "actual": "unknown",
+      "nodes": 13,
+      "cost": null
+    },
+    {
+      "minimum": 1,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 17,
+      "cost": 1
+    },
+    {
+      "minimum": 1,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 13,
+      "cost": 1
+    },
+    {
+      "minimum": 1,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 10,
+      "cost": 0
+    },
+    {
+      "minimum": 1,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 8,
+      "cost": 0
+    },
+    {
+      "minimum": 1,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 17,
+      "cost": 4
+    },
+    {
+      "minimum": 1,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 13,
+      "cost": 4
+    },
+    {
+      "minimum": 1,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 10,
+      "cost": 3
+    },
+    {
+      "minimum": 1,
+      "maximum": 0,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 8,
+      "cost": 3
+    },
+    {
+      "minimum": 1,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 17,
+      "cost": 1
+    },
+    {
+      "minimum": 1,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 13,
+      "cost": 1
+    },
+    {
+      "minimum": 1,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 10,
+      "cost": 0
+    },
+    {
+      "minimum": 1,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": -2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 8,
+      "cost": 0
+    },
+    {
+      "minimum": 1,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 17,
+      "cost": 4
+    },
+    {
+      "minimum": 1,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": false,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 13,
+      "cost": 4
+    },
+    {
+      "minimum": 1,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "full",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 12,
+      "cost": 3
+    },
+    {
+      "minimum": 1,
+      "maximum": 2,
+      "baseline": {
+        "LIMIT": 2,
+        "FEATURE": true,
+        "UNRELATED": false
+      },
+      "strategy": "sliced",
+      "expected": "sat",
+      "actual": "sat",
+      "nodes": 8,
+      "cost": 3
+    }
+  ]
+}

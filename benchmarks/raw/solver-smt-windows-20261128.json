@@ -1,0 +1,1624 @@
+{
+  "schema_version": "configwitness-smt-oracle/1",
+  "timestamp_utc": "2026-11-28T10:26:55+00:00",
+  "solver": "Z3 Z3 4.15.4.0",
+  "python_package": "z3-solver==4.15.4.0",
+  "timeout_ms_per_check": 3000,
+  "oracle_receipt_sha256": "1edaa11cbce18298e41a815f60cf14d3b4b04acdc905d6e88d26455c903454b4",
+  "benchmark_sha256": "eb34d0a9d52995b8122b5b13603fcb6fc2c856fe0d9bc4277acaa24fdcd574b0",
+  "binary_sha256": "acc781e3ecc64bb968165a05e02d90f3b8bc59dda01ee591229a5761e8c2cf9e",
+  "summary": {
+    "inputs": 48,
+    "strategy_comparisons": 96,
+    "matched": 96,
+    "proved_optima": 24,
+    "status_counts": {
+      "sat": 24,
+      "unsat": 8,
+      "unknown": 16,
+      "solver_unknown": 0
+    }
+  },
+  "raw": [
+    {
+      "minimum": -3,
+      "maximum": -3,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.006922099972143769,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -3,
+      "maximum": -3,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.0014492999762296677,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -3,
+      "maximum": -3,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.001321599935181439,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -3,
+      "maximum": -3,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.0012730000307783484,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -3,
+      "maximum": 0,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unsat",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.003915400011464953,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unsat",
+          "cost": null,
+          "visited_nodes": 15,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unsat",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -3,
+      "maximum": 0,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unsat",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.003229500027373433,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unsat",
+          "cost": null,
+          "visited_nodes": 10,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unsat",
+          "cost": null,
+          "visited_nodes": 8,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -3,
+      "maximum": 0,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unsat",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.003208999987691641,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unsat",
+          "cost": null,
+          "visited_nodes": 15,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unsat",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -3,
+      "maximum": 0,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unsat",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.0030855999793857336,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unsat",
+          "cost": null,
+          "visited_nodes": 10,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unsat",
+          "cost": null,
+          "visited_nodes": 8,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -3,
+      "maximum": 2,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unsat",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.0030135000124573708,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unsat",
+          "cost": null,
+          "visited_nodes": 15,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unsat",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -3,
+      "maximum": 2,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unsat",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.003142199944704771,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unsat",
+          "cost": null,
+          "visited_nodes": 10,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unsat",
+          "cost": null,
+          "visited_nodes": 8,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -3,
+      "maximum": 2,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unsat",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.003102299990132451,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unsat",
+          "cost": null,
+          "visited_nodes": 15,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unsat",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -3,
+      "maximum": 2,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unsat",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.0030213999561965466,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unsat",
+          "cost": null,
+          "visited_nodes": 10,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unsat",
+          "cost": null,
+          "visited_nodes": 8,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -1,
+      "maximum": -3,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.0013003000058233738,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -1,
+      "maximum": -3,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.0013389000669121742,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -1,
+      "maximum": -3,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.0012610000558197498,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -1,
+      "maximum": -3,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.0012292999308556318,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -1,
+      "maximum": 0,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 1,
+        "assignment": {
+          "LIMIT": -2,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.004420600016601384,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 1,
+          "visited_nodes": 17,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 1,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -1,
+      "maximum": 0,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 0,
+        "assignment": {
+          "LIMIT": -2,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.004788500024005771,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 0,
+          "visited_nodes": 10,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 0,
+          "visited_nodes": 8,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -1,
+      "maximum": 0,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 4,
+        "assignment": {
+          "LIMIT": -2,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.004775500041432679,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 4,
+          "visited_nodes": 17,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 4,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -1,
+      "maximum": 0,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 3,
+        "assignment": {
+          "LIMIT": -2,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.004654000047594309,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 3,
+          "visited_nodes": 10,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 3,
+          "visited_nodes": 8,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -1,
+      "maximum": 2,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 1,
+        "assignment": {
+          "LIMIT": -2,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.004969500005245209,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 1,
+          "visited_nodes": 17,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 1,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -1,
+      "maximum": 2,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 0,
+        "assignment": {
+          "LIMIT": -2,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.0036643999628722668,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 0,
+          "visited_nodes": 10,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 0,
+          "visited_nodes": 8,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -1,
+      "maximum": 2,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 4,
+        "assignment": {
+          "LIMIT": -2,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.0033761999802663922,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 4,
+          "visited_nodes": 17,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 4,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": -1,
+      "maximum": 2,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 3,
+        "assignment": {
+          "LIMIT": -2,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.00382979994174093,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 3,
+          "visited_nodes": 12,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 3,
+          "visited_nodes": 8,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": -3,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.0013859999598935246,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": -3,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.0013725999742746353,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": -3,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.0016409000381827354,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": -3,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.0015532000688835979,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": 0,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 1,
+        "assignment": {
+          "LIMIT": -2,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.0035574999637901783,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 1,
+          "visited_nodes": 17,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 1,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": 0,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 0,
+        "assignment": {
+          "LIMIT": -2,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.0032782999332994223,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 0,
+          "visited_nodes": 10,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 0,
+          "visited_nodes": 8,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": 0,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 4,
+        "assignment": {
+          "LIMIT": -1,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.0043132000137120485,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 4,
+          "visited_nodes": 17,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 4,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": 0,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 3,
+        "assignment": {
+          "LIMIT": -1,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.003329700091853738,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 3,
+          "visited_nodes": 10,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 3,
+          "visited_nodes": 8,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": 2,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 1,
+        "assignment": {
+          "LIMIT": -2,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.003259000019170344,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 1,
+          "visited_nodes": 17,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 1,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": 2,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 0,
+        "assignment": {
+          "LIMIT": -2,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.003274700022302568,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 0,
+          "visited_nodes": 10,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 0,
+          "visited_nodes": 8,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": 2,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 4,
+        "assignment": {
+          "LIMIT": -1,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.0032358000753447413,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 4,
+          "visited_nodes": 17,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 4,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 0,
+      "maximum": 2,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 3,
+        "assignment": {
+          "LIMIT": -1,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.0036271000280976295,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 3,
+          "visited_nodes": 12,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 3,
+          "visited_nodes": 8,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 1,
+      "maximum": -3,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.001487499917857349,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 1,
+      "maximum": -3,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.001255700015462935,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 1,
+      "maximum": -3,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.0012298999354243279,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 1,
+      "maximum": -3,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "unknown",
+        "reason": "infeasible_assumptions",
+        "cost": null
+      },
+      "smt_in_process_seconds": 0.00121929997112602,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "unknown",
+          "cost": null,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 1,
+      "maximum": 0,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 1,
+        "assignment": {
+          "LIMIT": -2,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.003340700059197843,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 1,
+          "visited_nodes": 17,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 1,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 1,
+      "maximum": 0,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 0,
+        "assignment": {
+          "LIMIT": -2,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.0031250000465661287,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 0,
+          "visited_nodes": 10,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 0,
+          "visited_nodes": 8,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 1,
+      "maximum": 0,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 4,
+        "assignment": {
+          "LIMIT": 0,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.003239199984818697,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 4,
+          "visited_nodes": 17,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 4,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 1,
+      "maximum": 0,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 3,
+        "assignment": {
+          "LIMIT": 0,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.0030904000159353018,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 3,
+          "visited_nodes": 10,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 3,
+          "visited_nodes": 8,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 1,
+      "maximum": 2,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 1,
+        "assignment": {
+          "LIMIT": -2,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.0031542000360786915,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 1,
+          "visited_nodes": 17,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 1,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 1,
+      "maximum": 2,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": -2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 0,
+        "assignment": {
+          "LIMIT": -2,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.0031607000855728984,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 0,
+          "visited_nodes": 10,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 0,
+          "visited_nodes": 8,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 1,
+      "maximum": 2,
+      "baseline": {
+        "FEATURE": false,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 4,
+        "assignment": {
+          "LIMIT": 0,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.003210800001397729,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 4,
+          "visited_nodes": 17,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 4,
+          "visited_nodes": 13,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "minimum": 1,
+      "maximum": 2,
+      "baseline": {
+        "FEATURE": true,
+        "LIMIT": 2,
+        "UNRELATED": false
+      },
+      "smt": {
+        "status": "sat",
+        "cost": 3,
+        "assignment": {
+          "LIMIT": 0,
+          "FEATURE": true,
+          "UNRELATED": false
+        },
+        "verified_optimum": true
+      },
+      "smt_in_process_seconds": 0.003283499972894788,
+      "comparisons": [
+        {
+          "strategy": "full",
+          "status": "sat",
+          "cost": 3,
+          "visited_nodes": 12,
+          "matches": true
+        },
+        {
+          "strategy": "sliced",
+          "status": "sat",
+          "cost": 3,
+          "visited_nodes": 8,
+          "matches": true
+        }
+      ]
+    }
+  ]
+}

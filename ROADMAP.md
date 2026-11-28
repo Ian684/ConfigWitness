@@ -14,5 +14,5 @@ The phase gates and acceptance thresholds are defined in AGENTS.md §§10–13.
 | P7 ✓ | Windows and Ubuntu-D offline install, CLI quickstart and redacted reports |
 | P8 partial | Loopback Studio, ten-view browser smoke, source file tree, cooperative cancellation, paired draft comparison, CLI draft interchange and editable finite domains verified. Broader accessibility QA remains open. |
 | P9 partial | Current VSIX installation, VS Code scan and source navigation, interactive diff, witness and repair, MCP, SDK smoke and hosted Actions verified. Native OS dialogs remain open. |
-| P10 partial | Raw solver, Git semantic diff, full-scan density and incremental timing results recorded. The 17-case multi-rule holdout and independent CW004 nested-operator conformance tests pass. The original and follow-up CW004 assessments retain their separate discrepancies. |
+| P10 partial | Solver, bounded SMT, Git semantic diff, full-scan density and incremental timing results recorded. The 17-case multi-rule holdout and independent CW004 nested-operator conformance tests pass. The original and follow-up CW004 assessments retain their separate discrepancies. |
 | P11 partial | Hosted Windows x64, Ubuntu x64 and macOS ARM64 development archives passed native smoke. Local VSIX verified. Full release acceptance remains open. |

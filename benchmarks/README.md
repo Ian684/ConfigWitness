@@ -8,7 +8,7 @@ All fixtures are synthetic. The raw files retain the matched binary hashes and a
 | E01 | VERIFIED for documented cases | 49 initial static reference cases, 17 additional CPython integer-cast comparisons and an isolated Docker Engine fixture. Additional unsupported cases retain explicit limits. |
 | E02 | PARTIAL | Frozen CW001, CW004 and CW005–CW007 comparisons include name-only and regex baselines. The 17-case three-rule evaluation passes, including the unsupported case. One frozen CW004 label disagrees with the reference. The wider dataset gate remains open. |
 | E03 | PARTIAL | A six-case Git benchmark passed all 60 paired platform observations for effective changes and downstream paths. Wider repository and adapter coverage remains open. |
-| E04 | VERIFIED for the bounded oracle | 96 integer/boolean computations and 48 additional predicate computations matched independent Python enumeration. The latter covered missing, null, empty values, string membership, infeasible assumptions and equal-cost witnesses. The broader SMT and scaling comparison is open. |
+| E04 | VERIFIED for the bounded oracle | 96 integer/Boolean strategy results and 48 additional predicate results matched independent Python enumeration. Z3 also agreed with both Rust strategies on 48 integer/Boolean inputs and proved the optimal cost for all 24 satisfiable inputs. Broader SMT coverage and scaling remain open. |
 | E05 | PARTIAL | Cost-aware selection reduced cost and changed-key count in five of eight satisfiable predicate cases. One earlier cost-2 witness independently reproduced a failure. Broader runtime replay comparison remains open. |
 | E06 | PARTIAL | Pinned Compose verified two safe repairs and one refusal against a first-literal baseline. The earlier cache repair also passed independent runtime replay. Wider runtime testing remains open. |
 | E07 | VERIFIED for controlled fixtures | The resolver and report experiment measures scope and source attribution. Five isolated solver binaries measure satisfied-subtree pruning and complete-witness verification. |
@@ -17,6 +17,8 @@ All fixtures are synthetic. The raw files retain the matched binary hashes and a
 | E10 | PARTIAL | Fresh native Windows and Linux archives passed five extractions each. Median time from extraction through a verified first diagnostic was 283 ms on Windows and 94 ms on isolated Linux. A hosted macOS ARM64 archive passed an extraction and basic CLI checks. Browser parity and a real VS Code fixture also passed. Observed human usability remains open. |
 
 Raw receipts include [packaged build timing](raw/windows-x64-packaged-20261128.json), [earlier scan and solver timing](raw/windows-x64-20261128.json), [CW001 quality](raw/cw001-holdout-windows-20261128.json), [independent finite-domain oracle](raw/solver-oracle-windows-expanded-20261128.json), [repair replay](raw/repair-replay-windows-wsl-20261128.json), and [lockfile advisory lookup](raw/dependency-audit-20261128.json).
+
+The SMT comparison checks feasibility separately before optimizing the violation. Of 48 distinct inputs, 24 were SAT, eight were UNSAT and 16 had infeasible assumptions. Both Rust strategies matched all 96 comparisons, including every minimum cost. A temporary deliberately incorrect cost caused the evaluator to reject the receipt. The Z3 timing fields measure in-process work and do not provide a speed comparison to Rust CLI subprocesses. [Z3 4.15.4](https://github.com/Z3Prover/z3/releases/tag/z3-4.15.4) · [Enumeration input](raw/solver-oracle-windows-20261128-smt-input.json) · [SMT receipt](raw/solver-smt-windows-20261128.json)
 
 In the preregistered CW004 follow-up, all 14 labels matched pinned Compose and all six supported defects matched their expected source and variable. One control assumed a clear outcome for a profile sourced from a secret-like name. ConfigWitness preserved uncertainty and the assessment exited 2. [Follow-up protocol](fixtures/COMPOSE_CW004_FOLLOWUP.md) · [First follow-up receipt](raw/compose-cw004-followup-windows-20261128.json)
 
@@ -63,9 +65,12 @@ python benchmarks/scripts/dependency_density.py --binary <release-executable> --
 cargo build --release --locked --offline -p configwitness-core --example dependency_updates
 python benchmarks/scripts/incremental_density.py --binary <target/release/examples/dependency_updates> --out <new-receipt.json>
 python benchmarks/scripts/solver_oracle.py --binary <release-executable> --out <new-receipt.json>
+python benchmarks/scripts/solver_smt.py --oracle-receipt <new-receipt.json> --out <smt-receipt.json>
 python benchmarks/scripts/solver_predicate_oracle.py --binary <release-executable> --out <new-receipt.json>
 cargo build --release --locked --offline -p configwitness-core --example report_ablation
 python benchmarks/scripts/report_ablation.py --binary <example-executable> --out <new-receipt.json>
 python benchmarks/scripts/solver_ablation.py --out <new-receipt.json>
 python benchmarks/scripts/archive_quickstart.py --archive <development-archive> --out <new-receipt.json>
 ```
+
+The SMT command requires `z3-solver==4.15.4.0` in its Python environment. ConfigWitness uses its existing offline Rust solver.
