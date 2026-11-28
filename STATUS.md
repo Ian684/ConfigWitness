@@ -59,4 +59,6 @@ Fresh native Windows and Linux development archives were built in `dist/rechecke
 
 The VS Code 1.148.0 Extension Development Host passed with the current Windows CLI and a fresh profile. It showed CW002, surfaced the host interpolation value in `compose.yaml`, jumped to the declaration in `.env.example`, and refreshed the hover after saving an edit to the temporary fixture. The initial hover test failed because VS Code assigns Compose files a dedicated language ID. The providers now support that ID alongside YAML.
 
-Next local task: investigate the Compose reference discrepancy with separate regression fixtures. V1 release also requires a native macOS dry-run and related research gates. Publication approval remains open.
+The frozen CW004 profile case reproduced its discrepancy at `e98d6fa` with the pinned Compose build. The upstream compose-go source confirms that v2.9.1 expands an operator's operand before looking up the outer variable. The project retains the frozen labels and records the conformance gap in `docs/semantics/SUPPORT.md`.
+
+Next local task: expand the IDE command and release dry-run acceptance. V1 release also requires a native macOS dry-run and related research gates. Publication approval remains open.
