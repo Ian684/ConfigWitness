@@ -8,4 +8,5 @@
 - Added an opt-in synthetic replay, loopback Studio, read-only MCP, VS Code integration, and SDK examples.
 - Added a redacted source file tree in Studio, independent draft comparisons, and CLI conversion of downloaded drafts.
 - Improved Python decimal-string conversion and modeled Pydantic process overrides for supported strings, integers, and booleans. Diagnostics retain the selected metadata source.
-- Verified development binaries on Windows x64 and Linux x64 under Ubuntu-D. macOS and full V1 acceptance remain open.
+- Preserved unknown Compose service inputs and validated required variables in nested Compose operands.
+- Verified development binaries on Windows x64, Ubuntu x64, and macOS ARM64. Full V1 acceptance remains open.

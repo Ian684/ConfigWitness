@@ -1,7 +1,7 @@
 
 # Development acceptance
 
-This ledger records the local ConfigWitness 0.1.0 development build on 2026-11-28. V1.0 acceptance remains open.
+This ledger records local and hosted verification of the ConfigWitness 0.1.0 development build. V1.0 acceptance remains open.
 
 | Deliverable | Status | Evidence |
 |---|---|---|
@@ -9,11 +9,11 @@ This ledger records the local ConfigWitness 0.1.0 development build on 2026-11-2
 | Rule and evidence reports | VERIFIED | Typed rules, explicit scenario comparisons and coverage evidence. Actual CLI-generated SARIF passed the official OASIS validator. |
 | Finite-domain witness | VERIFIED | Independent enumeration matched 96 queries, including 48 SAT, 16 UNSAT and 32 unknown outcomes. |
 | Sample repair and replay | VERIFIED | A real Git comparison found a new CW006. The preview patch passed Git's check. An isolated Docker fixture reproduced the failure and accepted the verified repair. |
-| CLI packaging | VERIFIED | Fresh Windows x64 ZIP and Linux x64 tarball. Five extracts per platform verified doctor, demo, the first source-backed scan finding and witness search. Linux ran in a loopback-only namespace. |
+| CLI packaging | VERIFIED | Five local extracts each on Windows x64 and Ubuntu-D x64 verified doctor, demo, a source-backed scan finding and witness search. Linux ran in a loopback-only namespace. The [hosted dry run](https://github.com/Ian684/ConfigWitness/actions/runs/46131957269) also passed native archive checks on Windows x64, Ubuntu x64 and macOS ARM64. |
 | Studio | PARTIAL | The automated Edge smoke exercises ten workflows, verifies reflow at 390 px and 320 px, checks localized workspace labels and activates navigation by keyboard. API and browser fixtures verify the independent draft pair and its two source spans. The CLI produced the same scan from the downloaded draft. API fixtures also verify opt-in apply and replay and isolate runtime observations. Rust tests verify cooperative worker cancellation. Manual access review and broader browser QA remain open. |
-| VS Code and MCP | PARTIAL | The current VSIX installed in a fresh Windows VS Code 1.148.0 profile. The Development Host loaded the installed extension and passed Problems, Compose hover, Go to Definition, save refresh, Git diff, dialog cancellation, witness and read-only repair preview. MCP stdio handshake, allowlist and selected tools passed. Native OS dialogs and hosted Actions remain unverified. |
-| Full experimental evaluation | PARTIAL | Focused CW001 comparison, finite-domain oracle, 1k and 10k scan timings, and synthetic repair replay. See the experiment ledger. |
-| macOS and publication | BLOCKED | A native macOS runner and publication/license approval are unavailable in this development session. |
+| VS Code and MCP | PARTIAL | The current VSIX installed in a fresh Windows VS Code 1.148.0 profile. The Development Host loaded the installed extension and passed Problems, Compose hover, Go to Definition, save refresh, Git diff, dialog cancellation, witness and read-only repair preview. MCP stdio handshake, allowlist and selected tools passed. Native OS dialogs remain open. |
+| Full experimental evaluation | PARTIAL | Focused CW001 comparison, the passing 17-case multi-rule holdout, finite-domain oracles, 1k and 10k scan timings, and synthetic repair replay. The original CW004 holdout has a reference disagreement with one frozen label. See the experiment ledger. |
+| License and release publication | BLOCKED | License and release publication still need owner approval. |
 
 ## Product and engineering evidence
 
@@ -21,12 +21,12 @@ The tested workflow connects source evidence, effective Git changes, verified co
 
 The README presents a real terminal trace. Local packages, checksums, an English quickstart and a Traditional Chinese guide are available. There is no measured public adoption. Availability and coverage are summarized in the support and task ledgers.
 
-| V1 objective | Verified local evidence | Open evidence |
+| V1 objective | Verified evidence | Open evidence |
 |---|---|---|
-| Innovation | In the controlled scope ablation, merging host and service scopes produced one miss and one false positive. The full evidence chain supports a scoped diff, a verified witness, a patch and independent replay. | The frozen Compose profile and namespace uncertainty cases remain open. |
-| Technical depth | Typed rules and source coordinates, reproducible semantic Git diffs, bounded solver checking and native package verification. The independent integer and predicate solver suites matched 96 and 48 queries respectively. | Complete independent defect coverage, additional adapter semantics and native macOS verification. |
+| Innovation | In the controlled scope ablation, merging host and service scopes produced one miss and one false positive. The full evidence chain supports a scoped diff, a verified witness, a patch and independent replay. | Fresh independently labeled CW004 evaluation and wider defect coverage. |
+| Technical depth | Typed rules and source coordinates, reproducible semantic Git diffs, bounded solver checking and native package verification. The independent integer and predicate solver suites matched 96 and 48 queries respectively. | Complete independent defect coverage and additional adapter semantics. |
 | Single-agent development | One shared core powers all four interfaces. The task ledger records commands and outcomes, and raw receipts retain failed as well as successful runs. | Finish the open gates using the same test entry points. |
-| Open-source usability | Windows and Linux development archives reach an offline fixture diagnosis, and the installed VSIX executes the verified editor workflows. | Hosted checks and license and publication approval are pending. Public adoption is unmeasured. |
+| Open-source usability | Windows, Ubuntu and macOS development archives reach a source-backed fixture diagnosis. The installed VSIX executes the verified editor workflows. | License and release publication approval and observed human usability. Public adoption is unmeasured. |
 
 To rerun the browser smoke, build the debug CLI with `cargo build --locked -p configwitness` and set `CW_TEST_BROWSER` to the full Chromium, Chrome or Edge executable path. Run `node scripts/test_studio_browser.mjs` using Node.js 22 or later. The script creates a temporary Git repository and browser profile. Use `CW_TEST_BIN` to select an existing CLI binary.
 
