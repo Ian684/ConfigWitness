@@ -11,7 +11,7 @@ All fixtures are synthetic. The raw files retain the matched binary hashes and a
 | E04 | VERIFIED for the bounded oracle | 96 integer/boolean computations and 48 additional predicate computations matched independent Python enumeration. The latter covered missing, null, empty values, string membership, infeasible assumptions and equal-cost witnesses. The broader SMT and scaling comparison is open. |
 | E05 | PARTIAL | One cost-2 witness independently reproduced the failure. Multi-family witness-size and replay comparisons are open. |
 | E06 | PARTIAL | The targeted patch passed Git's check, preserved the protected setting, and passed the independent runtime check. Naive repair and multi-family comparisons are open. |
-| E07 | DEFERRED | Scope and guard behavior have fixtures. A complete controlled ablation is pending. |
+| E07 | VERIFIED for controlled fixtures | The resolver and report experiment measures scope and source attribution. Five isolated solver binaries measure satisfied-subtree pruning and complete-witness verification. |
 | E08 | PARTIAL | The Windows release build scanned 100, 1k and 10k keys at two dependency densities. All 30 runs matched the independently generated scoped values and graph. At 10k keys, median wall time was 89.9 ms at one reference per binding and 156.0 ms at six. The denser case used at most 41.3 MiB sampled peak working set. Sixty paired core resolver runs also matched before and after the affected-closure optimization. |
 | E09 | PARTIAL | Seeded bounds tests, malformed input, source secrecy, local session controls and path isolation have executable checks. The lockfile has an OSV receipt. A longer fuzz campaign remains open. |
 | E10 | PARTIAL | Isolated Windows and Linux installs, disconnected Linux smoke, browser API parity, and a real VS Code fixture passed. Full macOS and observed usability measurements remain open. |
@@ -26,6 +26,10 @@ The paired incremental benchmark compares complete serialized core results after
 
 Reusing the previous dependency index and comparing keys in order when possible reduced the median of the densest 10k-key incremental local edit from 172.0 ms in the repeated baseline to 134.3 ms. Full resolution measured 143.8 ms against the updated binary. Shared edits still took longer incrementally than with full resolution in the same updated run. All 60 pairs matched in both recorded runs. The binary hashes distinguish the baseline executable from the optimized worktree build. [Repeated baseline](raw/incremental-density-windows-20261128-baseline-repeat.json) · [Reused-index run](raw/incremental-density-windows-20261128-reused-index.json)
 
+The E07 report experiment repeats six hand-labeled scenarios five times per variant. With scope removed at resolver input, status accuracy fell from 6/6 to 4/6. One false positive and one missed defect came from host and service keys colliding. Removing source lists from the report projection preserved 6/6 statuses and reduced exact attribution from 6/6 to 0/6. This measures the report projection; precedence resolution still ran. [Scope and provenance receipt](raw/report-ablation-windows-20261128.json)
+
+The E07 solver experiment builds each variant from a temporary archive of the same commit. The guarded UNSAT fixture used 29 nodes with satisfied-subtree pruning and 16,385 with that check removed. The witness fixture independently evaluates assignments after search. The full verifier returned `verification_failed` in all five runs with a projected key deliberately omitted. Removing the verifier allowed an incomplete SAT witness in all five corresponding runs. The unmodified witness case returned valid assignments with both builds. The clock samples include CLI startup and five measurements per case, with large outliers. They do not establish a verification-time difference. [Solver receipt](raw/solver-ablation-windows-20261128-verified.json) · [First build failure](raw/solver-ablation-windows-20261128.json) · [Second build failure](raw/solver-ablation-windows-20261128-sdk.json)
+
 ```console
 python benchmarks/scripts/run.py --binary <release-executable> --out <new-receipt.json>
 python benchmarks/scripts/holdout.py --binary <release-executable> --out <new-receipt.json>
@@ -35,4 +39,7 @@ cargo build --release --locked --offline -p configwitness-core --example depende
 python benchmarks/scripts/incremental_density.py --binary <target/release/examples/dependency_updates> --out <new-receipt.json>
 python benchmarks/scripts/solver_oracle.py --binary <release-executable> --out <new-receipt.json>
 python benchmarks/scripts/solver_predicate_oracle.py --binary <release-executable> --out <new-receipt.json>
+cargo build --release --locked --offline -p configwitness-core --example report_ablation
+python benchmarks/scripts/report_ablation.py --binary <example-executable> --out <new-receipt.json>
+python benchmarks/scripts/solver_ablation.py --out <new-receipt.json>
 ```

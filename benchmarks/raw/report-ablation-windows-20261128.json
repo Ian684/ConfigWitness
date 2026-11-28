@@ -1,0 +1,1484 @@
+{
+  "schema_version": "configwitness-report-ablation/1",
+  "timestamp_utc": "2026-11-28T07:13:49+00:00",
+  "source_commit": "150bf37d71a45bd14458af60d4e807d1c8bb0b75",
+  "binary_sha256": "1519315c05caf324c2bc1fdbd5aad3fd7a90cea48b4fe1a62486aa162892041a",
+  "platform": {
+    "os": "Windows",
+    "architecture": "AMD64",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "logical_cpus": 16,
+    "physical_memory_bytes": 34359738368
+  },
+  "scope_ablation": "Host and service keys share one project identity while input ranks stay fixed.",
+  "provenance_ablation": "The resolver still runs. Only the candidate source lists in the experiment view are removed.",
+  "process": {
+    "elapsed_s": 0.052461,
+    "exit_code": 0,
+    "timeout": false,
+    "peak_rss_bytes": 5144576
+  },
+  "summary": {
+    "full": {
+      "correct_status": 6,
+      "source_exact": 6,
+      "cases": {
+        "collision-hides-defect": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 3e-06,
+          "p95_nearest_rank_s": 2.52e-05,
+          "peak_rss_bytes": null,
+          "status": "proven_in_model",
+          "correct_status": true,
+          "source_exact": true
+        },
+        "collision-reports-false-defect": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 1.7e-06,
+          "p95_nearest_rank_s": 2.1e-06,
+          "peak_rss_bytes": null,
+          "status": null,
+          "correct_status": true,
+          "source_exact": true
+        },
+        "equal-precedence-conflict": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 2.4e-06,
+          "p95_nearest_rank_s": 3.1e-06,
+          "peak_rss_bytes": null,
+          "status": "inconclusive",
+          "correct_status": true,
+          "source_exact": true
+        },
+        "equal-values": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 1.7e-06,
+          "p95_nearest_rank_s": 7.1e-06,
+          "peak_rss_bytes": null,
+          "status": null,
+          "correct_status": true,
+          "source_exact": true
+        },
+        "isolated-control": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 1.4e-06,
+          "p95_nearest_rank_s": 2.12e-05,
+          "peak_rss_bytes": null,
+          "status": null,
+          "correct_status": true,
+          "source_exact": true
+        },
+        "ordered-override": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 1.3e-06,
+          "p95_nearest_rank_s": 1.5e-06,
+          "peak_rss_bytes": null,
+          "status": null,
+          "correct_status": true,
+          "source_exact": true
+        }
+      }
+    },
+    "no_scope": {
+      "correct_status": 4,
+      "source_exact": 3,
+      "cases": {
+        "collision-hides-defect": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 1.5e-06,
+          "p95_nearest_rank_s": 1.7e-06,
+          "peak_rss_bytes": null,
+          "status": null,
+          "correct_status": false,
+          "source_exact": false
+        },
+        "collision-reports-false-defect": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 2.3e-06,
+          "p95_nearest_rank_s": 3.2e-06,
+          "peak_rss_bytes": null,
+          "status": "proven_in_model",
+          "correct_status": false,
+          "source_exact": false
+        },
+        "equal-precedence-conflict": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 2.3e-06,
+          "p95_nearest_rank_s": 2.5e-06,
+          "peak_rss_bytes": null,
+          "status": "inconclusive",
+          "correct_status": true,
+          "source_exact": true
+        },
+        "equal-values": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 1.9e-06,
+          "p95_nearest_rank_s": 1.06e-05,
+          "peak_rss_bytes": null,
+          "status": null,
+          "correct_status": true,
+          "source_exact": false
+        },
+        "isolated-control": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 1.4e-06,
+          "p95_nearest_rank_s": 1.7e-06,
+          "peak_rss_bytes": null,
+          "status": null,
+          "correct_status": true,
+          "source_exact": true
+        },
+        "ordered-override": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 1.3e-06,
+          "p95_nearest_rank_s": 1.7e-06,
+          "peak_rss_bytes": null,
+          "status": null,
+          "correct_status": true,
+          "source_exact": true
+        }
+      }
+    },
+    "no_provenance": {
+      "correct_status": 6,
+      "source_exact": 0,
+      "cases": {
+        "collision-hides-defect": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 2.7e-06,
+          "p95_nearest_rank_s": 3.4e-06,
+          "peak_rss_bytes": null,
+          "status": "proven_in_model",
+          "correct_status": true,
+          "source_exact": false
+        },
+        "collision-reports-false-defect": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 1.7e-06,
+          "p95_nearest_rank_s": 1.8e-06,
+          "peak_rss_bytes": null,
+          "status": null,
+          "correct_status": true,
+          "source_exact": false
+        },
+        "equal-precedence-conflict": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 2.3e-06,
+          "p95_nearest_rank_s": 2.4e-06,
+          "peak_rss_bytes": null,
+          "status": "inconclusive",
+          "correct_status": true,
+          "source_exact": false
+        },
+        "equal-values": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 1.9e-06,
+          "p95_nearest_rank_s": 2.3e-06,
+          "peak_rss_bytes": null,
+          "status": null,
+          "correct_status": true,
+          "source_exact": false
+        },
+        "isolated-control": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 1.3e-06,
+          "p95_nearest_rank_s": 3.1e-06,
+          "peak_rss_bytes": null,
+          "status": null,
+          "correct_status": true,
+          "source_exact": false
+        },
+        "ordered-override": {
+          "count": 5,
+          "failed": 0,
+          "median_s": 1.2e-06,
+          "p95_nearest_rank_s": 1.3e-06,
+          "peak_rss_bytes": null,
+          "status": null,
+          "correct_status": true,
+          "source_exact": false
+        }
+      }
+    }
+  },
+  "raw": [
+    {
+      "case": "isolated-control",
+      "variant": "full",
+      "repetition": 0,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 2.12e-05
+    },
+    {
+      "case": "isolated-control",
+      "variant": "no_scope",
+      "repetition": 0,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.7e-06
+    },
+    {
+      "case": "isolated-control",
+      "variant": "no_provenance",
+      "repetition": 0,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.4e-06
+    },
+    {
+      "case": "isolated-control",
+      "variant": "no_provenance",
+      "repetition": 1,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 3.1e-06
+    },
+    {
+      "case": "isolated-control",
+      "variant": "no_scope",
+      "repetition": 1,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.7e-06
+    },
+    {
+      "case": "isolated-control",
+      "variant": "full",
+      "repetition": 1,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.4e-06
+    },
+    {
+      "case": "isolated-control",
+      "variant": "full",
+      "repetition": 2,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.7e-06
+    },
+    {
+      "case": "isolated-control",
+      "variant": "no_scope",
+      "repetition": 2,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.4e-06
+    },
+    {
+      "case": "isolated-control",
+      "variant": "no_provenance",
+      "repetition": 2,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.2e-06
+    },
+    {
+      "case": "isolated-control",
+      "variant": "no_provenance",
+      "repetition": 3,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.3e-06
+    },
+    {
+      "case": "isolated-control",
+      "variant": "no_scope",
+      "repetition": 3,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.1e-06
+    },
+    {
+      "case": "isolated-control",
+      "variant": "full",
+      "repetition": 3,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.3e-06
+    },
+    {
+      "case": "isolated-control",
+      "variant": "full",
+      "repetition": 4,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.3e-06
+    },
+    {
+      "case": "isolated-control",
+      "variant": "no_scope",
+      "repetition": 4,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.4e-06
+    },
+    {
+      "case": "isolated-control",
+      "variant": "no_provenance",
+      "repetition": 4,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1e-06
+    },
+    {
+      "case": "equal-values",
+      "variant": "full",
+      "repetition": 0,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 7.1e-06
+    },
+    {
+      "case": "equal-values",
+      "variant": "no_scope",
+      "repetition": 0,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "host.json"
+      ],
+      "elapsed_s": 1.06e-05
+    },
+    {
+      "case": "equal-values",
+      "variant": "no_provenance",
+      "repetition": 0,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 2.2e-06
+    },
+    {
+      "case": "equal-values",
+      "variant": "no_provenance",
+      "repetition": 1,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 2.3e-06
+    },
+    {
+      "case": "equal-values",
+      "variant": "no_scope",
+      "repetition": 1,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "host.json"
+      ],
+      "elapsed_s": 1.9e-06
+    },
+    {
+      "case": "equal-values",
+      "variant": "full",
+      "repetition": 1,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.9e-06
+    },
+    {
+      "case": "equal-values",
+      "variant": "full",
+      "repetition": 2,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.7e-06
+    },
+    {
+      "case": "equal-values",
+      "variant": "no_scope",
+      "repetition": 2,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "host.json"
+      ],
+      "elapsed_s": 3.2e-06
+    },
+    {
+      "case": "equal-values",
+      "variant": "no_provenance",
+      "repetition": 2,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.9e-06
+    },
+    {
+      "case": "equal-values",
+      "variant": "no_provenance",
+      "repetition": 3,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.6e-06
+    },
+    {
+      "case": "equal-values",
+      "variant": "no_scope",
+      "repetition": 3,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "host.json"
+      ],
+      "elapsed_s": 1.5e-06
+    },
+    {
+      "case": "equal-values",
+      "variant": "full",
+      "repetition": 3,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.7e-06
+    },
+    {
+      "case": "equal-values",
+      "variant": "full",
+      "repetition": 4,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.7e-06
+    },
+    {
+      "case": "equal-values",
+      "variant": "no_scope",
+      "repetition": 4,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "host.json"
+      ],
+      "elapsed_s": 1.4e-06
+    },
+    {
+      "case": "equal-values",
+      "variant": "no_provenance",
+      "repetition": 4,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.6e-06
+    },
+    {
+      "case": "collision-hides-defect",
+      "variant": "full",
+      "repetition": 0,
+      "status": "proven_in_model",
+      "expected_status": "proven_in_model",
+      "source_exact": true,
+      "selected": [
+        "defaults.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 2.52e-05
+    },
+    {
+      "case": "collision-hides-defect",
+      "variant": "no_scope",
+      "repetition": 0,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [
+        "host.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 1.7e-06
+    },
+    {
+      "case": "collision-hides-defect",
+      "variant": "no_provenance",
+      "repetition": 0,
+      "status": "proven_in_model",
+      "expected_status": "proven_in_model",
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 3.4e-06
+    },
+    {
+      "case": "collision-hides-defect",
+      "variant": "no_provenance",
+      "repetition": 1,
+      "status": "proven_in_model",
+      "expected_status": "proven_in_model",
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 3.2e-06
+    },
+    {
+      "case": "collision-hides-defect",
+      "variant": "no_scope",
+      "repetition": 1,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [
+        "host.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 1.6e-06
+    },
+    {
+      "case": "collision-hides-defect",
+      "variant": "full",
+      "repetition": 1,
+      "status": "proven_in_model",
+      "expected_status": "proven_in_model",
+      "source_exact": true,
+      "selected": [
+        "defaults.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 4.3e-06
+    },
+    {
+      "case": "collision-hides-defect",
+      "variant": "full",
+      "repetition": 2,
+      "status": "proven_in_model",
+      "expected_status": "proven_in_model",
+      "source_exact": true,
+      "selected": [
+        "defaults.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 3e-06
+    },
+    {
+      "case": "collision-hides-defect",
+      "variant": "no_scope",
+      "repetition": 2,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [
+        "host.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 1.5e-06
+    },
+    {
+      "case": "collision-hides-defect",
+      "variant": "no_provenance",
+      "repetition": 2,
+      "status": "proven_in_model",
+      "expected_status": "proven_in_model",
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 2.7e-06
+    },
+    {
+      "case": "collision-hides-defect",
+      "variant": "no_provenance",
+      "repetition": 3,
+      "status": "proven_in_model",
+      "expected_status": "proven_in_model",
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 2.4e-06
+    },
+    {
+      "case": "collision-hides-defect",
+      "variant": "no_scope",
+      "repetition": 3,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [
+        "host.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 1.3e-06
+    },
+    {
+      "case": "collision-hides-defect",
+      "variant": "full",
+      "repetition": 3,
+      "status": "proven_in_model",
+      "expected_status": "proven_in_model",
+      "source_exact": true,
+      "selected": [
+        "defaults.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 2.6e-06
+    },
+    {
+      "case": "collision-hides-defect",
+      "variant": "full",
+      "repetition": 4,
+      "status": "proven_in_model",
+      "expected_status": "proven_in_model",
+      "source_exact": true,
+      "selected": [
+        "defaults.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 2.5e-06
+    },
+    {
+      "case": "collision-hides-defect",
+      "variant": "no_scope",
+      "repetition": 4,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [
+        "host.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 1.3e-06
+    },
+    {
+      "case": "collision-hides-defect",
+      "variant": "no_provenance",
+      "repetition": 4,
+      "status": "proven_in_model",
+      "expected_status": "proven_in_model",
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 2.6e-06
+    },
+    {
+      "case": "collision-reports-false-defect",
+      "variant": "full",
+      "repetition": 0,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "defaults.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 2.1e-06
+    },
+    {
+      "case": "collision-reports-false-defect",
+      "variant": "no_scope",
+      "repetition": 0,
+      "status": "proven_in_model",
+      "expected_status": "proven_in_model",
+      "source_exact": false,
+      "selected": [
+        "host.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 2.6e-06
+    },
+    {
+      "case": "collision-reports-false-defect",
+      "variant": "no_provenance",
+      "repetition": 0,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.7e-06
+    },
+    {
+      "case": "collision-reports-false-defect",
+      "variant": "no_provenance",
+      "repetition": 1,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.7e-06
+    },
+    {
+      "case": "collision-reports-false-defect",
+      "variant": "no_scope",
+      "repetition": 1,
+      "status": "proven_in_model",
+      "expected_status": "proven_in_model",
+      "source_exact": false,
+      "selected": [
+        "host.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 2.3e-06
+    },
+    {
+      "case": "collision-reports-false-defect",
+      "variant": "full",
+      "repetition": 1,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "defaults.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.7e-06
+    },
+    {
+      "case": "collision-reports-false-defect",
+      "variant": "full",
+      "repetition": 2,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "defaults.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.7e-06
+    },
+    {
+      "case": "collision-reports-false-defect",
+      "variant": "no_scope",
+      "repetition": 2,
+      "status": "proven_in_model",
+      "expected_status": "proven_in_model",
+      "source_exact": false,
+      "selected": [
+        "host.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 2.3e-06
+    },
+    {
+      "case": "collision-reports-false-defect",
+      "variant": "no_provenance",
+      "repetition": 2,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.7e-06
+    },
+    {
+      "case": "collision-reports-false-defect",
+      "variant": "no_provenance",
+      "repetition": 3,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.7e-06
+    },
+    {
+      "case": "collision-reports-false-defect",
+      "variant": "no_scope",
+      "repetition": 3,
+      "status": "proven_in_model",
+      "expected_status": "proven_in_model",
+      "source_exact": false,
+      "selected": [
+        "host.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 2.2e-06
+    },
+    {
+      "case": "collision-reports-false-defect",
+      "variant": "full",
+      "repetition": 3,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "defaults.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.7e-06
+    },
+    {
+      "case": "collision-reports-false-defect",
+      "variant": "full",
+      "repetition": 4,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "defaults.json"
+      ],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.7e-06
+    },
+    {
+      "case": "collision-reports-false-defect",
+      "variant": "no_scope",
+      "repetition": 4,
+      "status": "proven_in_model",
+      "expected_status": "proven_in_model",
+      "source_exact": false,
+      "selected": [
+        "host.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 3.2e-06
+    },
+    {
+      "case": "collision-reports-false-defect",
+      "variant": "no_provenance",
+      "repetition": 4,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.8e-06
+    },
+    {
+      "case": "ordered-override",
+      "variant": "full",
+      "repetition": 0,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 1.5e-06
+    },
+    {
+      "case": "ordered-override",
+      "variant": "no_scope",
+      "repetition": 0,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 1.4e-06
+    },
+    {
+      "case": "ordered-override",
+      "variant": "no_provenance",
+      "repetition": 0,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.2e-06
+    },
+    {
+      "case": "ordered-override",
+      "variant": "no_provenance",
+      "repetition": 1,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.3e-06
+    },
+    {
+      "case": "ordered-override",
+      "variant": "no_scope",
+      "repetition": 1,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 1.3e-06
+    },
+    {
+      "case": "ordered-override",
+      "variant": "full",
+      "repetition": 1,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 1.3e-06
+    },
+    {
+      "case": "ordered-override",
+      "variant": "full",
+      "repetition": 2,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 1.5e-06
+    },
+    {
+      "case": "ordered-override",
+      "variant": "no_scope",
+      "repetition": 2,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 1.7e-06
+    },
+    {
+      "case": "ordered-override",
+      "variant": "no_provenance",
+      "repetition": 2,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.2e-06
+    },
+    {
+      "case": "ordered-override",
+      "variant": "no_provenance",
+      "repetition": 3,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.2e-06
+    },
+    {
+      "case": "ordered-override",
+      "variant": "no_scope",
+      "repetition": 3,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 1.3e-06
+    },
+    {
+      "case": "ordered-override",
+      "variant": "full",
+      "repetition": 3,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 1.3e-06
+    },
+    {
+      "case": "ordered-override",
+      "variant": "full",
+      "repetition": 4,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 1.3e-06
+    },
+    {
+      "case": "ordered-override",
+      "variant": "no_scope",
+      "repetition": 4,
+      "status": null,
+      "expected_status": null,
+      "source_exact": true,
+      "selected": [
+        "service.json"
+      ],
+      "contending": [],
+      "overridden": [
+        "defaults.json"
+      ],
+      "elapsed_s": 1.3e-06
+    },
+    {
+      "case": "ordered-override",
+      "variant": "no_provenance",
+      "repetition": 4,
+      "status": null,
+      "expected_status": null,
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 1.2e-06
+    },
+    {
+      "case": "equal-precedence-conflict",
+      "variant": "full",
+      "repetition": 0,
+      "status": "inconclusive",
+      "expected_status": "inconclusive",
+      "source_exact": true,
+      "selected": [],
+      "contending": [
+        "alternate.json",
+        "service.json"
+      ],
+      "overridden": [],
+      "elapsed_s": 3.1e-06
+    },
+    {
+      "case": "equal-precedence-conflict",
+      "variant": "no_scope",
+      "repetition": 0,
+      "status": "inconclusive",
+      "expected_status": "inconclusive",
+      "source_exact": true,
+      "selected": [],
+      "contending": [
+        "alternate.json",
+        "service.json"
+      ],
+      "overridden": [],
+      "elapsed_s": 2.5e-06
+    },
+    {
+      "case": "equal-precedence-conflict",
+      "variant": "no_provenance",
+      "repetition": 0,
+      "status": "inconclusive",
+      "expected_status": "inconclusive",
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 2.4e-06
+    },
+    {
+      "case": "equal-precedence-conflict",
+      "variant": "no_provenance",
+      "repetition": 1,
+      "status": "inconclusive",
+      "expected_status": "inconclusive",
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 2.3e-06
+    },
+    {
+      "case": "equal-precedence-conflict",
+      "variant": "no_scope",
+      "repetition": 1,
+      "status": "inconclusive",
+      "expected_status": "inconclusive",
+      "source_exact": true,
+      "selected": [],
+      "contending": [
+        "alternate.json",
+        "service.json"
+      ],
+      "overridden": [],
+      "elapsed_s": 2.3e-06
+    },
+    {
+      "case": "equal-precedence-conflict",
+      "variant": "full",
+      "repetition": 1,
+      "status": "inconclusive",
+      "expected_status": "inconclusive",
+      "source_exact": true,
+      "selected": [],
+      "contending": [
+        "alternate.json",
+        "service.json"
+      ],
+      "overridden": [],
+      "elapsed_s": 2.4e-06
+    },
+    {
+      "case": "equal-precedence-conflict",
+      "variant": "full",
+      "repetition": 2,
+      "status": "inconclusive",
+      "expected_status": "inconclusive",
+      "source_exact": true,
+      "selected": [],
+      "contending": [
+        "alternate.json",
+        "service.json"
+      ],
+      "overridden": [],
+      "elapsed_s": 2.4e-06
+    },
+    {
+      "case": "equal-precedence-conflict",
+      "variant": "no_scope",
+      "repetition": 2,
+      "status": "inconclusive",
+      "expected_status": "inconclusive",
+      "source_exact": true,
+      "selected": [],
+      "contending": [
+        "alternate.json",
+        "service.json"
+      ],
+      "overridden": [],
+      "elapsed_s": 2.3e-06
+    },
+    {
+      "case": "equal-precedence-conflict",
+      "variant": "no_provenance",
+      "repetition": 2,
+      "status": "inconclusive",
+      "expected_status": "inconclusive",
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 2.2e-06
+    },
+    {
+      "case": "equal-precedence-conflict",
+      "variant": "no_provenance",
+      "repetition": 3,
+      "status": "inconclusive",
+      "expected_status": "inconclusive",
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 2.3e-06
+    },
+    {
+      "case": "equal-precedence-conflict",
+      "variant": "no_scope",
+      "repetition": 3,
+      "status": "inconclusive",
+      "expected_status": "inconclusive",
+      "source_exact": true,
+      "selected": [],
+      "contending": [
+        "alternate.json",
+        "service.json"
+      ],
+      "overridden": [],
+      "elapsed_s": 2.3e-06
+    },
+    {
+      "case": "equal-precedence-conflict",
+      "variant": "full",
+      "repetition": 3,
+      "status": "inconclusive",
+      "expected_status": "inconclusive",
+      "source_exact": true,
+      "selected": [],
+      "contending": [
+        "alternate.json",
+        "service.json"
+      ],
+      "overridden": [],
+      "elapsed_s": 2.3e-06
+    },
+    {
+      "case": "equal-precedence-conflict",
+      "variant": "full",
+      "repetition": 4,
+      "status": "inconclusive",
+      "expected_status": "inconclusive",
+      "source_exact": true,
+      "selected": [],
+      "contending": [
+        "alternate.json",
+        "service.json"
+      ],
+      "overridden": [],
+      "elapsed_s": 2.4e-06
+    },
+    {
+      "case": "equal-precedence-conflict",
+      "variant": "no_scope",
+      "repetition": 4,
+      "status": "inconclusive",
+      "expected_status": "inconclusive",
+      "source_exact": true,
+      "selected": [],
+      "contending": [
+        "alternate.json",
+        "service.json"
+      ],
+      "overridden": [],
+      "elapsed_s": 2.4e-06
+    },
+    {
+      "case": "equal-precedence-conflict",
+      "variant": "no_provenance",
+      "repetition": 4,
+      "status": "inconclusive",
+      "expected_status": "inconclusive",
+      "source_exact": false,
+      "selected": [],
+      "contending": [],
+      "overridden": [],
+      "elapsed_s": 2.4e-06
+    }
+  ],
+  "evaluation_passed": true
+}

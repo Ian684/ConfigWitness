@@ -73,3 +73,7 @@ The Compose CW004 holdout commits the named families and labels before execution
 ## ADR-015 · 2026-11-28 · Reuse the previous downstream dependency index
 
 Incremental updates visit downstream users in both the previous and current indices. The cache publishes the new index only after successful resolution. Comparing records in their existing order avoids grouping when the key sequence matches. The grouped comparison remains available for changes to the sequence. Paired benchmark receipts verify exact results and show the workload-dependent timing tradeoff.
+
+## ADR-016 · 2026-11-28 · Run ablations outside the production interfaces
+
+The report experiment projects synthetic model inputs or report evidence. Pruning and verifier variants compile from a temporary Git archive with exact checked substitutions. The solver experiment tests one deliberately incomplete projection against an independent witness check. The shipped CLI has no switch to skip validation.

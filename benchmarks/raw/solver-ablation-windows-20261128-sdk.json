@@ -1,0 +1,25 @@
+{
+  "schema_version": "configwitness-solver-ablation/1",
+  "timestamp_utc": "2026-11-28T07:13:20+00:00",
+  "source_commit": "150bf37d71a45bd14458af60d4e807d1c8bb0b75",
+  "repetitions": 5,
+  "platform": {
+    "os": "Windows",
+    "release": "11",
+    "architecture": "AMD64",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "logical_cpus": 16,
+    "physical_memory_bytes": 34359738368
+  },
+  "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+  "builds": {
+    "baseline": {
+      "exit_code": 101,
+      "solver_sha256": "3b0516491235824d3b898117381fb1a0bae987dc66159dcc0f67bf35c0dc8e18"
+    }
+  },
+  "summary": {},
+  "raw": [],
+  "pruning_reduced_nodes": false,
+  "evaluation_passed": false
+}

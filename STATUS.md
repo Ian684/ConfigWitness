@@ -51,4 +51,6 @@ The incremental resolver now reuses the previous dependency index and avoids gro
 
 The independent predicate solver oracle matched all 48 new queries, including missing vs. null vs. empty, string membership, infeasible assumptions and equal-cost witnesses. It verifies assignments, individual deltas and ranked costs for one and three results in both requested search strategies.
 
-Next local task: implement the remaining E07 ablations and expand the independently labeled rule families. V1 release also requires a native macOS dry-run and other research gates. Publication approval remains open.
+E07 controlled fixtures verified four ablations. Scope removal caused one false positive and one miss among six scenarios. Suppressing report sources preserved statuses and removed exact attribution. Satisfied-subtree pruning reduced one guarded UNSAT fixture from 16,385 to 29 visited nodes. The full verifier rejected every deliberately incomplete projected witness, while the corresponding experiment without verification emitted them as SAT.
+
+Next local task: verify narrow-screen and keyboard behavior in Studio as part of P8 and E10. V1 release also requires a native macOS dry-run and other research gates. Publication approval remains open.
