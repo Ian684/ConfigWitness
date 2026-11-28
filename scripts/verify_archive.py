@@ -6,14 +6,17 @@ import json
 import os
 from pathlib import Path
 import platform
+import posixpath
+import re
 import subprocess
 import sys
 import tarfile
 import tempfile
 import time
 import zipfile
+from urllib.parse import unquote, urlsplit
 
-from package_dev import DEVELOPER_ASSETS, QUICKSTART_FIXTURE
+from package_dev import DEVELOPER_ASSETS, QUICKSTART_DOCS, QUICKSTART_FIXTURE
 
 
 def read_members(archive, executable, asset_names):
@@ -36,11 +39,32 @@ def read_members(archive, executable, asset_names):
     return content, assets
 
 
+def verify_doc_links(archive, docs):
+    if os.name == "nt":
+        with zipfile.ZipFile(archive) as package:
+            files = {item.filename for item in package.infolist() if not item.is_dir()}
+    else:
+        with tarfile.open(archive, "r:gz") as package:
+            files = {item.name for item in package if item.isfile()}
+    checked = 0
+    for name, source in docs.items():
+        for link in re.findall(r"\]\(([^\s)]+)\)", source.decode("utf-8")):
+            parsed = urlsplit(link)
+            if parsed.scheme or parsed.netloc or not parsed.path:
+                continue
+            destination = posixpath.normpath(posixpath.join(posixpath.dirname(name), unquote(parsed.path)))
+            if destination not in files:
+                raise ValueError(f"Archive link {name} -> {destination} is unavailable")
+            checked += 1
+    return checked
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--archive", required=True, type=Path)
     parser.add_argument("--verify-bundled-fixture", action="store_true")
     parser.add_argument("--verify-sdk", action="store_true", help="Run the trusted archive's bundled SDK example")
+    parser.add_argument("--verify-docs", action="store_true", help="Check that local quickstart links resolve inside the archive")
     args = parser.parse_args()
     archive = args.archive.resolve(strict=True)
     windows = os.name == "nt"
@@ -50,7 +74,10 @@ def main():
     asset_names = QUICKSTART_FIXTURE if bundled_fixture else ()
     if args.verify_sdk:
         asset_names += DEVELOPER_ASSETS
+    if args.verify_docs:
+        asset_names += QUICKSTART_DOCS
     content, assets = read_members(archive, executable, asset_names)
+    links = verify_doc_links(archive, {name: assets[name] for name in QUICKSTART_DOCS}) if args.verify_docs else None
     with tempfile.TemporaryDirectory(prefix="configwitness-archive-smoke-") as directory:
         binary = Path(directory) / executable
         binary.write_bytes(content)
@@ -116,7 +143,7 @@ def main():
     print(json.dumps({"archive":archive.name,"sha256":hashlib.sha256(archive.read_bytes()).hexdigest(),
                       "binary_sha256":hashlib.sha256(content).hexdigest(),"doctor":doctor,"status":"verified",
                       "steps_seconds":steps, "first_diagnostic_seconds":first_diagnostic_seconds,
-                      "fixture": "bundled" if bundled_fixture else "generated"}))
+                      "fixture": "bundled" if bundled_fixture else "generated", "quickstart_links": links}))
 
 
 if __name__=="__main__":

@@ -21,11 +21,21 @@ DEVELOPER_ASSETS = (
         "rules", "scenario", "scenario-draft", "witness",
     )),
 )
+QUICKSTART_DOCS = (
+    "README.md", "docs/quickstart-zh-TW.md", "docs/semantics/SUPPORT.md",
+)
+QUICKSTART_REFERENCES = (
+    ".github/workflows/sarif-example.yml",
+    "benchmarks/raw/compose-native-macos-20261128.json",
+    "benchmarks/raw/compose-native-windows-20261128.json",
+    "benchmarks/raw/repair-demo-recording-windows-wsl-20261128.json",
+    "benchmarks/raw/semantic-diff-linux-20261128.json",
+)
 
 
 def make_archive(binary: Path, destination: Path, platform: str):
-    names = ["README.md", "docs/quickstart-zh-TW.md", "docs/semantics/SUPPORT.md", "docs/demo.gif",
-             "docs/demo.cast", "STATUS.md", "SECURITY.md", "CHANGELOG.md"]
+    names = (*QUICKSTART_DOCS, *QUICKSTART_REFERENCES, "docs/demo.gif",
+             "docs/demo.cast", "STATUS.md", "SECURITY.md", "CHANGELOG.md")
     filenames = [(name, ROOT / name) for name in (*names, *QUICKSTART_FIXTURE, *DEVELOPER_ASSETS)]
     files = [("configwitness.exe" if platform == "windows-x64" else "configwitness", binary), *filenames]
     if platform == "windows-x64":

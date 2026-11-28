@@ -20,6 +20,7 @@ def main():
     parser.add_argument("--require-isolated-network", action="store_true")
     parser.add_argument("--verify-bundled-fixture", action="store_true")
     parser.add_argument("--verify-sdk", action="store_true")
+    parser.add_argument("--verify-docs", action="store_true")
     args = parser.parse_args()
     archive = args.archive.resolve(strict=True)
     interfaces = sorted({name for _, name in socket.if_nameindex()}) if sys.platform == "linux" else None
@@ -33,6 +34,8 @@ def main():
         command.append("--verify-bundled-fixture")
     if args.verify_sdk:
         command.append("--verify-sdk")
+    if args.verify_docs:
+        command.append("--verify-docs")
     for repetition in range(5):
         try:
             checked = subprocess.run(command, cwd=ROOT, capture_output=True, timeout=60)
