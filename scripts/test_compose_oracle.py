@@ -434,6 +434,55 @@ def test_cw004_validates_nested_operands_before_using_the_outer_value(
         assert "synthetic-required-operand" not in json.dumps(report)
 
 
+@pytest.mark.parametrize("environment", [{"FORWARDED": None}, ["FORWARDED"]], ids=["map", "list"])
+def test_bare_environment_records_optional_host_dependency(compose, tmp_path, environment):
+    layers = [spec(environment)]
+    for supplied in ("observed", None):
+        variables = {} if supplied is None else {"FORWARDED": supplied}
+        result = compose(layers, variables)
+        assert result.returncode == 0, result.stderr
+        actual = json.loads(result.stdout)["services"]["api"]["environment"]
+        assert actual == {"FORWARDED": supplied}
+        report = scan_compose_fixture(tmp_path, host_values={"FORWARDED": supplied})
+        assert any(
+            edge["from"] == {"scope": "host_interpolation", "owner": "reference", "name": "FORWARDED"}
+            and edge["to"] == {"scope": "service", "owner": "api", "name": "FORWARDED"}
+            and edge["kind"] == "guards"
+            and edge["source"]["path"] == "compose-0.json"
+            for edge in report["dependencies"]
+        )
+        assert not any(finding["rule"] == "CW004" for finding in report["findings"])
+
+    result = compose([*layers, spec({"FORWARDED": "override"})], {"FORWARDED": "observed"})
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["services"]["api"]["environment"] == {"FORWARDED": "override"}
+    report = scan_compose_fixture(tmp_path, files=2, host_values={"FORWARDED": "observed"})
+    assert not any(edge["from"]["scope"] == "host_interpolation"
+                   and edge["from"]["name"] == "FORWARDED" for edge in report["dependencies"])
+
+
+@pytest.mark.parametrize("port", [
+    "${PUBLIC_BINDING:-13080}:8080",
+    {"published": "${PUBLIC_BINDING:-13080}", "target": 8080},
+], ids=["short", "long"])
+def test_published_port_records_host_dependency(compose, tmp_path, port):
+    for supplied, published in [(None, "13080"), ("14080", "14080")]:
+        variables = {} if supplied is None else {"PUBLIC_BINDING": supplied}
+        result = compose([spec({}, ports=[port])], variables)
+        assert result.returncode == 0, result.stderr
+        mapping, = json.loads(result.stdout)["services"]["api"]["ports"]
+        assert (mapping["published"], mapping["target"]) == (published, 8080)
+        report = scan_compose_fixture(tmp_path, host_values={"PUBLIC_BINDING": supplied})
+        assert any(
+            edge["from"]["name"] == "PUBLIC_BINDING"
+            and edge["to"]["name"] == f"published/*/tcp/{published}"
+            and edge["kind"] in {"flows_to", "guards"}
+            and edge["source"]["path"] == "compose-0.json"
+            for edge in report["dependencies"]
+        )
+        assert not any(finding["rule"] == "CW004" for finding in report["findings"])
+
+
 @pytest.mark.parametrize("inactive_profile", [False, True], ids=["overridden", "inactive-profile"])
 def test_cw009_retains_a_premerge_required_input(compose, tmp_path, inactive_profile):
     required = {"VALUE": "${CW_CHECK:?fixture-checked-before-merge}"}

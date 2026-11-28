@@ -809,7 +809,7 @@ impl Analysis<'_> {
                     "compose/2.40.3",
                     EvidenceKind::Observed,
                 )?;
-                if let Some(published) = port.published {
+                let binding_key = if let Some(published) = port.published {
                     let address = port
                         .host_ip
                         .map_or_else(|| "*".to_owned(), |ip| ip.to_string());
@@ -838,9 +838,28 @@ impl Analysis<'_> {
                     )?;
                     self.edge(
                         target,
-                        published_key,
+                        published_key.clone(),
                         DependencyKind::FlowsTo,
-                        port.source,
+                        port.source.clone(),
+                        true,
+                    )?;
+                    published_key
+                } else {
+                    target
+                };
+                // Short syntax expands as one string before Compose separates its fields.
+                // The edge identifies the resulting port declaration at that source span.
+                for (input, role) in port.host_inputs {
+                    let kind = if role == crate::compose::ReferenceRole::Condition {
+                        DependencyKind::Guards
+                    } else {
+                        DependencyKind::FlowsTo
+                    };
+                    self.edge(
+                        self.host_key(&input),
+                        binding_key.clone(),
+                        kind,
+                        port.source.clone(),
                         true,
                     )?;
                 }

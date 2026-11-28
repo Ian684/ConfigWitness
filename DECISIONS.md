@@ -58,6 +58,8 @@ The Compose evaluator records whether each host lookup supplies a value or selec
 
 Required environment interpolations retain their source spans through Compose merging. A constraint edge records the validation performed on an overridden setting or an inactive profile. CW009 can recognize this use independently of the effective environment value.
 
+Bare Compose environment declarations depend on host availability and emit a guard for the effective binding. Resolved port declarations retain the value and guard dependencies exercised by bounded interpolation. The port edge points to the rendered published binding when present and the target otherwise, with the original declaration span. The short form expands as a single string, so the edge represents the whole declaration. This change adds source evidence without changing the candidate scoring rule.
+
 ## ADR-012 · 2026-11-28 · Preserve rule identity when evidence moves
 
 Typed rule findings keep the fingerprint derived from the rule and scoped keys. Workspace reports append the selected or contending input spans after evaluation. JSON, SARIF, Studio and editor integrations can display the evidence even if a definition moves between files.

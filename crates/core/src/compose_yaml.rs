@@ -343,6 +343,8 @@ pub struct ComposePort {
     pub name: Option<String>,
     pub app_protocol: Option<String>,
     pub source: SourceSpan,
+    #[serde(skip)]
+    pub(crate) host_inputs: BTreeMap<String, ReferenceRole>,
 }
 
 impl ComposePort {
@@ -747,8 +749,8 @@ impl Lower<'_> {
         let interpolated = match declaration {
             Some(text) => interpolate_with_lookup(text, &lookup, *remaining)
                 .map_err(|error| self.interpolation_error(error, span))?,
-            None => self
-                .host_value(name, ReferenceRole::Value)
+            // A bare entry is forwarded when available and omitted otherwise.
+            None => lookup(name, ReferenceRole::Condition, true)
                 .cloned()
                 .unwrap_or(ConfigValue::Missing {}),
         };
@@ -831,6 +833,16 @@ impl Lower<'_> {
 
     fn port(&self, item: &Node<'_>) -> Result<ComposePort, FieldError> {
         let source = self.source(item.span)?;
+        let host_inputs = RefCell::new(BTreeMap::<String, ReferenceRole>::new());
+        let record_input = |name: &str, role: ReferenceRole, contributes_value| {
+            if contributes_value {
+                host_inputs
+                    .borrow_mut()
+                    .entry(name.to_owned())
+                    .and_modify(|previous| *previous = role.max(*previous))
+                    .or_insert(role);
+            }
+        };
         if let Yaml::Map(map) = &item.value {
             if map.keys().any(|key| {
                 !matches!(
@@ -849,7 +861,7 @@ impl Lower<'_> {
             let mut fields = BTreeMap::new();
             let mut unavailable = false;
             for (key, node) in map {
-                match self.field_text(node, 256) {
+                match self.field_text_with_inputs(node, 256, &record_input) {
                     Ok(value) => {
                         fields.insert(key.as_ref(), value);
                     }
@@ -880,9 +892,10 @@ impl Lower<'_> {
                 name: field("name"),
                 app_protocol: field("app_protocol"),
                 source,
+                host_inputs: host_inputs.into_inner(),
             });
         }
-        let value = self.field_text(item, 256)?;
+        let value = self.field_text_with_inputs(item, 256, &record_input)?;
         let (binding, protocol) = value.split_once('/').unwrap_or((&value, "tcp"));
         let (host, published, target) = match binding.rsplit_once(':') {
             Some((binding, target)) => match binding.rsplit_once(':') {
@@ -906,14 +919,27 @@ impl Lower<'_> {
             name: None,
             app_protocol: None,
             source,
+            host_inputs: host_inputs.into_inner(),
         })
     }
 
     fn field_text(&self, node: &Node<'_>, max_bytes: usize) -> Result<String, FieldError> {
+        self.field_text_with_inputs(node, max_bytes, &|_, _, _| {})
+    }
+
+    fn field_text_with_inputs(
+        &self,
+        node: &Node<'_>,
+        max_bytes: usize,
+        record_input: &impl Fn(&str, ReferenceRole, bool),
+    ) -> Result<String, FieldError> {
         let text = node.text()?.ok_or(ComposeYamlError::Unsupported)?;
         match interpolate_with_lookup(
             text,
-            &|name, role, _| self.host_value(name, role),
+            &|name, role, contributes_value| {
+                record_input(name, role, contributes_value);
+                self.host_value(name, role)
+            },
             self.limit.min(max_bytes),
         )
         .map_err(|error| self.interpolation_error(error, node.span))?

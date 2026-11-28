@@ -11,7 +11,7 @@ pub enum ComposeInterpolationError {
 
 type Interpolation = Result<ConfigValue, ComposeInterpolationError>;
 
-#[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd)]
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub(crate) enum ReferenceRole {
     Condition,
     Value,
