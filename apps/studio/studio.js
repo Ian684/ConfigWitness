@@ -5,7 +5,7 @@ const byId = (id) => document.getElementById(id);
 const root = byId("main");
 const side = byId("inspector");
 const S = {language: localStorage.getItem("cw-language") || "en", view: "overview", target: "demo",
-  job: null, scan: null, analysis: null, graph: null, capabilities: {}, query: "", scope: "",
+  job: null, scan: null, analysis: null, graph: null, capabilities: {}, query: "", scope: "", filePath: "",
   diff: null, witness: null, repair: null, coverage: null, comparison: null, receipt: null, benchmark: null, finding: "",
   graphFilter: "", graphDirection: "forward", resultStatus: "", type: "",
   scenarioDraft: null, draftBase: null, draftResult: null, draftComparison: null, witnessDomains: {}};
@@ -134,6 +134,7 @@ async function analyze(profiles) {
   S.analysis = null;
   S.graph = null;
   S.coverage = null;
+  S.filePath = "";
   side.hidden = true;
   render();
   const arguments_ = {workspace:S.target};
@@ -195,18 +196,78 @@ function config() {
   const scope = select(tr("Scope","範圍"),S.scope,[["",tr("All scopes","所有範圍")],...scopes.map((name)=>[name,name])],(name)=>{ S.scope=name;render(); });
   const valueStates = [...new Set(S.scan.values.map(({value})=>value.state))].sort();
   const filter = select(tr("Value state","設定狀態"),S.type,[["",tr("All value states","所有設定狀態")],...valueStates.map((name)=>[name,name])],(name)=>{S.type=name;render();});
-  const files = select(tr("Filter by file","依檔案篩選"),"",[["",tr("Select a file","選擇檔案")],...S.scan.files.map(({path})=>[path,path])],(path)=>{S.query=path;byId("global-search").value=path;render();});
   const query = S.query.toLowerCase().trim();
   const filtered = S.scan.values.filter(({key,value,candidates}) =>
     (!S.scope || key.scope===S.scope) && (!S.type || value.state===S.type) &&
+    (!S.filePath || candidates.some(({definition}) => definition.source.path === S.filePath)) &&
     (!query || [label(key),...candidates.map(({definition})=>definition.source.path)].join(" ").toLowerCase().includes(query)));
   const rows = filtered.slice(0,300).map((record) => [
     button(record.key.name, () => showValue(record)), record.key.scope + ":" + record.key.owner,
-    badge(record.value.state), valueText(record.value), source(record.candidates[0]?.definition.source)
+    badge(record.value.state), valueText(record.value), source((S.filePath
+      ? record.candidates.find(({definition}) => definition.source.path === S.filePath)
+      : record.candidates[0])?.definition.source)
   ]);
-  root.append(element("div",{class:"filters"},scope,filter,files),card(tr("Scoped settings","設定清單"),
+  const clear = S.filePath ? button(tr("Clear file filter", "清除檔案篩選"), () => {
+    S.filePath = "";
+    side.hidden = true;
+    render();
+    root.querySelector("#source-files > summary")?.focus();
+  }) : null;
+  root.append(element("div",{class:"filters"},scope,filter,clear), sourceFiles(S.scan.files), card(tr("Scoped settings","設定清單"),
     rows.length ? table(["Key","Scope","State","Value","Source"],rows) : empty(tr("No matching settings.","找不到符合條件的設定。")),
     filtered.length>rows.length ? muted(tr("Showing the first 300 settings.","顯示前 300 筆設定。")) : null));
+}
+
+function sourceFiles(files) {
+  const tree = {folders: new Map(), files: []};
+  for (const file of files) {
+    const parts = file.path.split("/");
+    const name = parts.pop();
+    let node = tree;
+    for (const folder of parts) {
+      if (!node.folders.has(folder)) node.folders.set(folder, {folders: new Map(), files: []});
+      node = node.folders.get(folder);
+    }
+    node.files.push([name, file]);
+  }
+
+  function branch(node, path) {
+    return element("ul", {class:"file-tree"},
+      node.files.map(([name, file]) => element("li", {}, button(name, () => {
+        S.filePath = file.path;
+        render();
+        showFileEvidence(file);
+        root.querySelector('#source-files [aria-pressed="true"]')?.focus();
+      }, {"aria-pressed": String(file.path === S.filePath)}))),
+      Array.from(node.folders, ([name, child]) => {
+        const directory = path + name + "/";
+        return element("li", {}, element("details", S.filePath.startsWith(directory) ? {open:""} : {},
+          element("summary", {}, name), branch(child, directory)));
+      }));
+  }
+
+  return element("details", S.filePath ? {id:"source-files", class:"card", open:""} : {id:"source-files", class:"card"},
+    element("summary", {}, tr("Source files", "來源檔案")),
+    files.length ? branch(tree, "") : muted(tr("No source files in this scan.", "這次掃描沒有來源檔案。")));
+}
+
+function showFileEvidence(file) {
+  const definitions = S.scan.values.flatMap(({key, candidates}) => candidates
+    .filter(({definition}) => definition.source.path === file.path)
+    .map((candidate) => ({key, ...candidate})));
+  definitions.sort((left, right) => left.definition.source.line - right.definition.source.line
+    || left.definition.source.column - right.definition.source.column);
+  const matches = definitions.slice(0, 80).map(({key, definition, status}) => [
+    source(definition.source) + ":" + definition.source.column, label(key), badge(status), valueText(definition.value),
+  ]);
+  const issues = S.scan.issues.filter((issue) => issue.path === file.path);
+  inspect(file.path, element("div", {},
+    details([[tr("File type", "檔案類型"), file.kind], [tr("Observed items", "觀察項目"), String(file.observed_items)]]),
+    element("h3", {}, tr("Setting evidence", "設定來源證據")),
+    matches.length ? table([tr("Location", "位置"), tr("Setting", "設定"), tr("State", "狀態"), tr("Value", "值")], matches)
+      : muted(tr("No scoped settings were extracted from this file.", "這個檔案沒有提取出具作用域的設定。")),
+    definitions.length > matches.length ? muted(tr("Showing the first 80 definitions.", "顯示前 80 筆設定定義。")) : null,
+    issues.map((issue) => element("p", {}, badge(issue.kind)))));
 }
 function showValue(record) {
   inspect(label(record.key),element("div",{},
@@ -343,7 +404,7 @@ function findingTable(rows) { return table(["Rule","Status","Severity","Source"]
 function showFinding(finding, activeAnalysis = true) {
   if (activeAnalysis) S.finding=finding.rule_id;
   const keys = finding.keys.map((key) => activeAnalysis
-    ? button(label(key),()=>{S.query=key.name;byId("global-search").value=key.name;go("config");})
+    ? button(label(key),()=>{S.filePath="";S.query=key.name;byId("global-search").value=key.name;go("config");})
     : element("p",{},element("code",{},label(key))));
   inspect(finding.rule,element("div",{},element("p",{},finding.message),
     details([["Status",badge(finding.status)],["Severity",finding.severity],["Rule",finding.rule_id]]),

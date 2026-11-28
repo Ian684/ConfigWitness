@@ -109,7 +109,7 @@ try {
   const port = await waitFor(async () => {
     if (chromium.exitCode !== null) throw new Error("Browser exited with " + chromium.exitCode);
     try { return (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0].trim(); }
-    catch (error) { if (error.code !== "ENOENT") throw error; }
+    catch (error) { if (!["ENOENT", "EBUSY"].includes(error.code)) throw error; }
   }, "the browser debug port");
   const targets = await fetch("http://127.0.0.1:" + port + "/json/list", {signal:AbortSignal.timeout(5_000)}).then((r) => r.json());
   cdp = await connect(targets.find((target) => target.type === "page").webSocketDebuggerUrl);
@@ -169,6 +169,18 @@ try {
   await field("#global-search", "HOST_PORT", "input");
   await click("#main button", "HOST_PORT");
   await contains("#inspector", ".env.example:");
+  await click("#main summary", "Source files");
+  await click("#source-files button", ".env.example");
+  await contains("#inspector", ".env.example:1:1");
+  await contains("#inspector", "AUTH_TOKEN");
+  await contains("#inspector", "redacted");
+  assert(!(await evaluate(() => document.querySelector("#inspector").textContent.includes("workspace-example-canary"))));
+  assert.equal(await evaluate(() => document.activeElement.textContent), ".env.example");
+  await click("#source-files summary", "nested");
+  await click("#source-files button", "keep.toml");
+  await contains("#inspector", "nested/keep.toml");
+  assert(!(await evaluate(() => document.querySelector("#source-files").textContent.includes("omit.toml"))));
+  await click("#main button", "Clear file filter");
   await page("Dependency Graph");
   await click("#main button", "host_interpolation:workspace HOST_PORT");
   await contains("#inspector", "Dependency evidence");
@@ -285,6 +297,12 @@ try {
       assert(metrics.page <= width + 1, name + " overflows at " + width + " px: " + metrics.page);
     }
   }
+  await page("Config Explorer");
+  await click("#source-files > summary", "Source files");
+  await click("#source-files button", ".env.example");
+  await contains("#inspector", "Setting evidence");
+  assert((await evaluate(() => document.documentElement.scrollWidth)) <= 321, "Open file evidence reflows at 320 px");
+  await page("Reports & Settings");
   const {root: mobileDocument} = await cdp.command("DOM.getDocument");
   const {nodeId: workspaceNode} = await cdp.command("DOM.querySelector", {
     nodeId: mobileDocument.nodeId, selector: "#workspace",

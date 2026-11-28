@@ -81,4 +81,6 @@ Studio can import an independent base draft and compare it with the current draf
 
 The CPython 3.12.10 suite added 17 integer-cast cases for separators, whitespace, signed bounds and invalid or unmodelled inputs. Five valid inputs initially returned Unknown. The updated scanner resolves all five at their original source line and preserves uncertainty beyond signed 64-bit values and ASCII digits. The Windows phase gate and all 75 selected Python and Studio API tests exited 0.
 
-Next local task: refresh and verify the native packages and extend the Studio file evidence workflow. V1 release also requires a native macOS dry-run and publication approval.
+Studio Config Explorer now groups the scanned source inventory by directory. Selecting a file filters the setting list and opens an evidence preview with source coordinates, scoped values, and coverage issues. Edge verified root and nested selection, redaction, omitted files, restored keyboard focus, and open-preview reflow at 320 px. The test harness retries temporary Windows locks on Edge's startup port file.
+
+Next local task: score the frozen multi-rule holdout and refresh the native archives. V1 release also requires a native macOS dry-run and publication approval.

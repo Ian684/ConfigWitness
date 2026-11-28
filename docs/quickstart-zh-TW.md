@@ -52,4 +52,6 @@ configwitness scan fixtures/workspace --scenario scenario.json --format json
 
 如果 Studio 啟動時有設定差異政策，請在草稿編輯區另外匯入基準草稿，即可比較兩份草稿。兩份草稿的識別碼須符合政策，檔案路徑都相對於啟動時選定的工作區。比較結果可展開兩端的設定來源。
 
+在「設定探索」展開「來源檔案」並選取檔案，可以篩選設定清單，並在檢視面板看到定義的行欄位置、作用域與遮蔽後的值。
+
 [支援範圍](semantics/SUPPORT.md) · [驗收進度](../STATUS.md)

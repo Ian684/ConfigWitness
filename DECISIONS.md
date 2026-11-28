@@ -89,3 +89,7 @@ The same harness drives command prompts through the isolated workbench renderer 
 The CLI and Studio share the versioned draft parser and overlay rules. A draft carries editable selectors. Materialization inherits paths, platform, limits and policy from the selected base scenario. The workspace is still selected by the subsequent scan command. Conversion reads the draft and optional base and prints scenario JSON, so every existing scenario consumer can reuse the output.
 
 In Studio, each comparison draft independently overlays the launch scenario. The drift policy supplies both expected IDs. The editor holds an imported base separately from the editable head, and switching to the launch base clears the previous comparison result.
+
+## ADR-019 · 2026-11-28 · Preview source evidence from the current analysis
+
+Config Explorer builds its file tree from the scan's bounded file inventory. The preview groups the already-redacted definitions by original position and lists coverage issues for that file. No source browsing endpoint or additional disk access is required. The file filter uses the full relative path so equal filenames in different folders stay separate.
