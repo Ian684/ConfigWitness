@@ -83,3 +83,7 @@ The report experiment projects synthetic model inputs or report evidence. Prunin
 The extension host opens the Compose fixture with its real editor language association and invokes the public hover and definition commands. The runner uses a disposable user profile and workspace copy so save-triggered tests can edit values without changing repository fixtures or editor settings.
 
 The same harness drives command prompts through the isolated workbench renderer and uses VS Code's simple file dialog. Git history and domain files are synthetic. Assertions use parsed editor output and compare source bytes before and after preview. The harness requires no test hooks in the shipped extension.
+
+## ADR-018 · 2026-11-28 · Materialize Studio drafts against an explicit base
+
+The CLI and Studio share the versioned draft parser and overlay rules. A draft carries editable selectors. Materialization inherits paths, platform, limits and policy from the selected base scenario. The workspace is still selected by the subsequent scan command. Conversion reads the draft and optional base and prints scenario JSON, so every existing scenario consumer can reuse the output.

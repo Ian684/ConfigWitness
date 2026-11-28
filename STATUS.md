@@ -75,4 +75,6 @@ CW-P10-12 ran `benchmarks/scripts/control_input_robustness.py` against the nativ
 
 The current `dist/rechecked-20261128/configwitness-0.1.0-dev.vsix` was built with VSCE 4.1.1, installed into a fresh Windows VS Code 1.148.0 profile, and listed as `configwitness-dev.configwitness@0.1.0`. The installed extension code matched the source bytes. All editor workflows passed again using the installed package and the Windows CLI archive. All three hashes in the local `SHA256SUMS` matched their artifacts.
 
-Next local task: expand independent conformance coverage. V1 release also requires a native macOS dry-run and publication approval.
+The `scenario --draft <file> [--base <file>]` CLI command converts a Studio download to a complete scenario document. The loopback test downloaded a draft, materialized it on the CLI, and compared the resulting scan JSON with Studio field for field. The test uses a non-default base with its own scan limits. Both entry points share validation for the draft version, profile names, scenario ID, relative paths and selector limits.
+
+Next local task: verify comparison of two independently selected drafts in Studio and expand independent conformance coverage. V1 release also requires a native macOS dry-run and publication approval.

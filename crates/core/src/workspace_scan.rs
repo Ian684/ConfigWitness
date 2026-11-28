@@ -205,7 +205,8 @@ pub fn scan_demo() -> Result<WorkspaceScan, WorkspaceError> {
     )
 }
 
-pub(crate) fn validate_scenario(scenario: &Scenario) -> Result<(), WorkspaceError> {
+/// Check the scenario selector limits without accessing workspace files.
+pub fn validate_scenario(scenario: &Scenario) -> Result<(), WorkspaceError> {
     if scenario.id.is_empty()
         || scenario.id.len() > 96
         || !scenario

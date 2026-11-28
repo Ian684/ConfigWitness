@@ -84,4 +84,5 @@ pub use workspace::{
 };
 pub use workspace_scan::{
     WorkspaceFileSummary, WorkspaceScan, scan_demo, scan_workspace, scan_workspace_until,
+    validate_scenario,
 };

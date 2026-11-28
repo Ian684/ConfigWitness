@@ -1,3 +1,4 @@
+use crate::scenario::{ScenarioDraft, ScenarioDraftDocument, valid_profiles};
 use crate::{CommandResult, load_rules, load_scenario, read_input, studio_http};
 use clap::Args;
 use configwitness_core::{
@@ -6,7 +7,7 @@ use configwitness_core::{
     diff_git_with_rules_until, find_counterexamples_until, preview_repair_until, sarif_report,
     scan_demo, scan_workspace_until,
 };
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{
     collections::BTreeMap,
@@ -125,66 +126,6 @@ enum Target {
 struct ScanInput {
     workspace: Target,
     profiles: Option<Vec<String>>,
-}
-
-#[derive(Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-struct ScenarioDraft {
-    id: String,
-    profiles: Vec<String>,
-    compose_files: Vec<RelativePath>,
-    env_files: Vec<RelativePath>,
-    environment_ref: Option<RelativePath>,
-    image_metadata_ref: Option<RelativePath>,
-}
-
-#[derive(Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-struct ScenarioDraftDocument {
-    schema_version: ScenarioDraftVersion,
-    draft: ScenarioDraft,
-}
-
-#[derive(Deserialize, Serialize)]
-enum ScenarioDraftVersion {
-    #[serde(rename = "configwitness-scenario-draft/1")]
-    V1,
-}
-
-impl ScenarioDraft {
-    fn from_base(base: &Scenario) -> Self {
-        Self {
-            id: base.id.clone(),
-            profiles: base.profiles.clone(),
-            compose_files: base.compose_files.clone(),
-            env_files: base.env_files.clone(),
-            environment_ref: base.environment_ref.clone(),
-            image_metadata_ref: base.image_metadata_ref.clone(),
-        }
-    }
-
-    fn into_scenario(self, base: &Scenario) -> Scenario {
-        Scenario {
-            id: self.id,
-            profiles: self.profiles,
-            compose_files: self.compose_files,
-            env_files: self.env_files,
-            environment_ref: self.environment_ref,
-            image_metadata_ref: self.image_metadata_ref,
-            ..base.clone()
-        }
-    }
-}
-
-fn valid_profiles(profiles: &[String]) -> bool {
-    profiles.len() <= 24
-        && profiles.iter().all(|profile| {
-            !profile.is_empty()
-                && profile.len() <= 64
-                && profile.bytes().all(|byte| {
-                    byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'*')
-                })
-        })
 }
 
 #[derive(Deserialize)]
@@ -428,16 +369,21 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
         }
         ("POST", "scenario-drafts/document") if studio.root.is_some() => {
             match serde_json::from_slice::<ScenarioDraftDocument>(&request.body) {
-                Ok(document) if valid_profiles(&document.draft.profiles) => (200, json!(document)),
+                Ok(document)
+                    if document
+                        .draft
+                        .clone()
+                        .into_scenario(&studio.scenario)
+                        .is_ok() =>
+                {
+                    (200, json!(document))
+                }
                 _ => (400, json!({"error":"Invalid scenario draft document"})),
             }
         }
         ("POST", "scenario-drafts") if studio.root.is_some() => {
             submit::<ScenarioDraft>(studio, &request.body, |studio, draft, stop| {
-                if !valid_profiles(&draft.profiles) {
-                    return Err(());
-                }
-                let scenario = draft.into_scenario(&studio.scenario);
+                let scenario = draft.into_scenario(&studio.scenario).map_err(|_| ())?;
                 studio
                     .analyze_local(&scenario, stop)
                     .map(|scan| Completed::analysis(scan, AnalysisSource::SeparateScenario))
@@ -469,10 +415,10 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
             submit::<CompareInput>(studio, &request.body, |studio, input, stop| {
                 let (scenario, policy) = studio.comparison.as_ref().ok_or(())?;
                 let draft = if let Some(draft) = input.draft {
-                    if draft.id != scenario.id || !valid_profiles(&draft.profiles) {
+                    if draft.id != scenario.id {
                         return Err(());
                     }
-                    Some(draft.into_scenario(&studio.scenario))
+                    Some(draft.into_scenario(&studio.scenario).map_err(|_| ())?)
                 } else {
                     None
                 };

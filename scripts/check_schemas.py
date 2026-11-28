@@ -39,6 +39,8 @@ checks = [
         ("schema_version", "configwitness-scenario-draft/99"),
         ("draft", {**draft["draft"], "env_files": ["../outside.env"]}),
         ("draft", {**draft["draft"], "profiles": ["debug\n"]}),
+        ("draft", {**draft["draft"], "id": "bad id"}),
+        ("draft", {**draft["draft"], "compose_files": ["compose.yaml"] * 33}),
         ("draft", {**draft["draft"], "root": "../outside"}),
     ]),
     ("rules", read("fixtures/demo/witness.rules.json"), [

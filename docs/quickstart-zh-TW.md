@@ -43,4 +43,11 @@ configwitness scan fixtures/workspace --format sarif
 
 Studio 只監聽本機位址。請開啟 CLI 顯示的工作階段網址。範例重播需要明確允許執行，並使用已驗證的隔離環境。請查看支援範圍和目前驗收進度。
 
+在「情境與覆蓋」下載草稿後，可以將它轉成 CLI 使用的情境檔。以下指令假設 Studio 是從 `fixtures/workspace` 啟動，且使用預設的基底設定。如果啟動時有指定 `--scenario`，轉換時請用 `--base` 指向同一份檔案。
+
+```console
+configwitness scenario --draft scenario-draft.json > scenario.json
+configwitness scan fixtures/workspace --scenario scenario.json --format json
+```
+
 [支援範圍](semantics/SUPPORT.md) · [驗收進度](../STATUS.md)

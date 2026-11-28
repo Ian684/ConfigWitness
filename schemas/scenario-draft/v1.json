@@ -11,14 +11,14 @@
       "additionalProperties": false,
       "required": ["id", "profiles", "compose_files", "env_files"],
       "properties": {
-        "id": {"type": "string"},
+        "id": {"type": "string", "minLength": 1, "maxLength": 96, "pattern": "^[A-Za-z0-9_.-]+(?![\\s\\S])"},
         "profiles": {
           "type": "array",
           "maxItems": 24,
           "items": {"type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_.*-]+(?![\\s\\S])"}
         },
-        "compose_files": {"type": "array", "items": {"$ref": "urn:configwitness:scenario:1#/$defs/relativePath"}},
-        "env_files": {"type": "array", "items": {"$ref": "urn:configwitness:scenario:1#/$defs/relativePath"}},
+        "compose_files": {"type": "array", "maxItems": 32, "items": {"$ref": "urn:configwitness:scenario:1#/$defs/relativePath"}},
+        "env_files": {"type": "array", "maxItems": 32, "items": {"$ref": "urn:configwitness:scenario:1#/$defs/relativePath"}},
         "environment_ref": {"$ref": "#/$defs/pathOrNull"},
         "image_metadata_ref": {"$ref": "#/$defs/pathOrNull"}
       }

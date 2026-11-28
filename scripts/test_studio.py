@@ -129,6 +129,7 @@ def test_studio_session_guard_and_real_analysis():
         assert json.loads(data) == document
         assert call("/api/v1/scenario-drafts/document", "POST", {**document, "schema_version":"unsupported"})[0] == 400
         assert call("/api/v1/scenario-drafts/document", "POST", {**document, "draft":{**draft, "environment_ref":"../secret"}})[0] == 400
+        assert call("/api/v1/scenario-drafts/document", "POST", {**document, "draft":{**draft, "id":"bad id"}})[0] == 400
         comparison = job("scenario-comparison", {"draft":draft})
         assert comparison["head_scenario"] == "testing"
         assert any(item["rule_id"] == "service-port" and item["status"] == "proven_in_model"
@@ -147,6 +148,51 @@ def test_studio_session_guard_and_real_analysis():
         result = job("witnesses", {"workspace":"local", "rule_id":"published-port", "domain":local_domain})
         assert result["analysis_id"]
         assert result["queries"][0]["status"] == "unsat"
+
+
+def test_studio_draft_cli_interchange(tmp_path):
+    binary = binary_path()
+    base = json.loads((FIXTURE / "scenario-testing.json").read_bytes())
+    base.update(id="portable-base", compose_files=[], env_files=[],
+                environment_ref=None, image_metadata_ref=None)
+    base["limits"]["files"] = 64
+    base_path = tmp_path / "base.json"
+    base_path.write_text(json.dumps(base), encoding="utf-8")
+
+    with serve(binary, FIXTURE, "--scenario", base_path) as (call, job):
+        status, data = call("/api/v1/scenario-drafts/template")
+        assert status == 200
+        draft = json.loads(data)
+        draft.update(id="testing", compose_files=["with-declared-env.yaml"],
+                     env_files=["declared.env"], environment_ref="scenario-environment.json",
+                     image_metadata_ref="scenario-image.json")
+        document = {"schema_version": "configwitness-scenario-draft/1", "draft": draft}
+        status, data = call("/api/v1/scenario-drafts/document", "POST", document)
+        assert status == 200
+        draft_path = tmp_path / "download.json"
+        draft_path.write_bytes(data)
+        analysis = job("scenario-drafts", draft)["analysis_id"]
+        status, data = call(f"/api/v1/analyses/{analysis}")
+        assert status == 200
+        studio_report = json.loads(data)
+
+    command = [binary, "scenario", "--draft", draft_path, "--base", base_path]
+    materialized = subprocess.check_output(command, cwd=ROOT, timeout=10)
+    assert json.loads(materialized) == {**base, **draft}
+    scenario = tmp_path / "scenario.json"
+    scenario.write_bytes(materialized)
+    output = subprocess.check_output([binary, "scan", FIXTURE, "--scenario", scenario,
+                                      "--format", "json", "--fail-on", "never"], cwd=ROOT, timeout=10)
+    assert json.loads(output) == studio_report
+
+    for invalid in ({**document, "schema_version": "unknown"},
+                    {**document, "draft": {**draft, "profiles": ["debug\n"]}},
+                    {**document, "draft": {**draft, "id": "bad id"}},
+                    {**document, "draft": {**draft, "env_files": ["../outside.env"]}}):
+        draft_path.write_text(json.dumps(invalid), encoding="utf-8")
+        result = subprocess.run(command, cwd=ROOT, capture_output=True, timeout=10)
+        assert result.returncode == 2
+        assert result.stdout == b""
 
 
 def test_studio_confirmed_apply_and_stale_conflict(tmp_path):

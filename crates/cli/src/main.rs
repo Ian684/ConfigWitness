@@ -3,6 +3,7 @@ mod mcp;
 mod repair;
 mod replay;
 mod report;
+mod scenario;
 mod studio;
 mod studio_http;
 
@@ -99,6 +100,8 @@ enum Command {
     Coverage(report::CoverageArgs),
     /// Export a redacted local report as JSON, standalone HTML, or Markdown.
     Report(report::ReportArgs),
+    /// Convert a Studio draft into a complete scenario JSON document.
+    Scenario(scenario::ScenarioArgs),
     /// Serve the local browser Studio on a loopback address.
     Studio(studio::StudioArgs),
     /// Serve allowlisted read-only analysis tools over MCP stdio.
@@ -368,6 +371,7 @@ fn run(command: Command, output: &mut impl Write) -> CommandResult {
         Command::Replay(args) => return replay::run(args, output),
         Command::Coverage(args) => return report::coverage_command(args, output),
         Command::Report(args) => return report::report_command(args, output),
+        Command::Scenario(args) => return scenario::run(args, output),
         Command::Studio(args) => return studio::run(args, output),
         Command::Mcp(args) => return mcp::run(args, output),
         Command::Doctor => {
