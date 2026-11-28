@@ -72,6 +72,8 @@ The Compose CW004 holdout commits the named families and labels before execution
 
 The CW010 holdout uses an independent unittest run to record entry, success, assertion failure, exception and skip. Receipt completeness controls whether a missing event can support a proven gap. Synthetic log offsets are calculated from the bytes written to disk. Binary scores exclude inconclusive labels, which retain their exact diagnostic and evidence checks.
 
+VS Code applies a rule book explicitly configured for each trusted workspace folder to scans and Git comparisons. Both the requested path and its resolved target must stay within that workspace.
+
 ## ADR-015 · 2026-11-28 · Reuse the previous downstream dependency index
 
 Incremental updates visit downstream users in both the previous and current indices. The cache publishes the new index only after successful resolution. Comparing records in their existing order avoids grouping when the key sequence matches. The grouped comparison remains available for changes to the sequence. Paired benchmark receipts verify exact results and show the workload-dependent timing tradeoff.

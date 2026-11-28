@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -76,9 +77,10 @@ def main():
 def run(binary, wsl_distro, capture=None):
     with tempfile.TemporaryDirectory(prefix="configwitness-e2e-") as directory:
         root = Path(directory)
+        git_env = dict(os.environ, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
 
         def cli_bytes(*command):
-            process = subprocess.run([binary, *command], cwd=root, capture_output=True, timeout=145)
+            process = subprocess.run([binary, *command], cwd=root, env=git_env, capture_output=True, timeout=145)
             if process.returncode:
                 raise RuntimeError(f"CLI exited {process.returncode} for {command[0]}")
             return process.stdout
@@ -90,7 +92,7 @@ def run(binary, wsl_distro, capture=None):
             subprocess.run(
                 ["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
                  "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", *command],
-                cwd=root, stdout=subprocess.DEVNULL, check=True,
+                cwd=root, env=git_env, stdout=subprocess.DEVNULL, check=True,
             )
 
         def key(scope, owner, name):
@@ -126,7 +128,7 @@ def run(binary, wsl_distro, capture=None):
             '      FALLBACK_ENABLED: "${FALLBACK_ENABLED}"\n      RUNTIME_MODE: "live"\n', encoding="ascii")
         canary = "cw-acceptance-canary-only"
         (root/"app.py").write_text(f'import os\nvalue = os.getenv("SERVICE_TOKEN", "{canary}")\n', encoding="ascii")
-        git("init","-q")
+        git("init","-q","--template=")
         sample = root/".env.example"
         sample.write_bytes(b"CACHE_ENABLED=1\nFALLBACK_ENABLED=0\n")
         git("add","-A")
@@ -165,7 +167,7 @@ def run(binary, wsl_distro, capture=None):
         if capture:
             edit = subprocess.check_output(
                 ["git", "-c", "color.ui=false", "diff", "--no-ext-diff", "--no-textconv",
-                 "HEAD~1", "HEAD", "--", ".env.example"], cwd=root, encoding="ascii", timeout=10,
+                 "HEAD~1", "HEAD", "--", ".env.example"], cwd=root, env=git_env, encoding="ascii", timeout=10,
             )
             changed = [line for line in edit.splitlines() if line.startswith(("+CACHE_", "-CACHE_"))]
             assert changed == ["-CACHE_ENABLED=1", "+CACHE_ENABLED=0"]
@@ -191,7 +193,7 @@ def run(binary, wsl_distro, capture=None):
         candidate = preview["candidates"][0]
         check_patch = subprocess.run(
             ["git","apply","--check","--unidiff-zero","-"],input=candidate["patch"].encode("ascii"),
-            cwd=root,capture_output=True,
+            cwd=root,env=git_env,capture_output=True,
         )
         assert check_patch.returncode==0, check_patch.stderr
         broken = cli("scan",".","--rules","rules.json","--format","json","--fail-on","never")

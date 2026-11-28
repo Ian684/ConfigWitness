@@ -53,6 +53,12 @@
           "scope": "application",
           "default": "",
           "description": "Absolute path to the installed ConfigWitness CLI. Leave empty to search the process PATH."
+        },
+        "configwitness.rulesPath": {
+          "type": "string",
+          "scope": "resource",
+          "default": "",
+          "description": "Workspace-relative JSON rule file used by workspace scans and Git comparisons."
         }
       }
     }

@@ -36,6 +36,19 @@ async function binaryFor(folder) {
   }
   throw new Error("Install the CLI or set ConfigWitness: Binary Path.");
 }
+async function workspaceRules(folder) {
+  const configured = vscode.workspace.getConfiguration("configwitness", folder.uri).get("rulesPath");
+  if (!configured) return [];
+  try {
+    const root = await fs.realpath(folder.uri.fsPath);
+    const candidate = path.resolve(root, configured);
+    if (!path.isAbsolute(configured) && contained(root, candidate)) {
+      const file = await fs.realpath(candidate);
+      if (contained(root, file) && (await fs.stat(file)).isFile()) return ["--rules", file];
+    }
+  } catch { /* Invalid or unavailable rule files share the same setting error. */ }
+  throw new Error("ConfigWitness: Rules Path must identify a rule file inside the workspace.");
+}
 async function execute(folder,args,signal) {
   if (!vscode.workspace.isTrusted || folder.uri.scheme!=="file") throw new Error("Select a trusted local workspace.");
   const binary = await binaryFor(folder);
@@ -82,7 +95,9 @@ function activate(context) {
     const controller = new AbortController();
     running.set(id,controller);
     try {
-      const report=await execute(folder,["scan",folder.uri.fsPath,"--format","json","--fail-on","never"],controller.signal);
+      const rules = await workspaceRules(folder);
+      if (controller.signal.aborted) return;
+      const report=await execute(folder,["scan",folder.uri.fsPath,"--format","json","--fail-on","never",...rules],controller.signal);
       if (running.get(id)!==controller) return;
       scanned.set(id,report);
       diagnostics.clear();
@@ -128,7 +143,8 @@ function activate(context) {
     if(!base)return;
     const head=await vscode.window.showInputBox({prompt:"Head revision",value:"HEAD",validateInput:message});
     if(!head)return;
-    await display(await execute(folder,["diff",base,head,"--root",folder.uri.fsPath,"--fail-on","never"]));
+    const rules = await workspaceRules(folder);
+    await display(await execute(folder,["diff",base,head,"--root",folder.uri.fsPath,"--fail-on","never",...rules]));
   });
   guarded("witness",async(folder)=>{
     const rules=await chooseFile("Select rules");

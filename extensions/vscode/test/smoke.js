@@ -20,8 +20,27 @@ exports.run = async function run() {
   const findings = vscode.languages.getDiagnostics().flatMap(([, items]) => items);
   assert.ok(findings.some((item) => item.source === "ConfigWitness" && item.code === "CW002"),
     "The real CLI fixture reports a Pydantic default error in Problems");
+  if (process.env.CW_VSCODE_SMOKE_WORKSPACE) {
+    assert.ok(findings.some((item) => item.source === "ConfigWitness" && item.code === "CW005"),
+      "The workspace rule reports a source-backed service port error in Problems");
+  }
 
   const [folder] = vscode.workspace.workspaceFolders;
+  if (process.env.CW_VSCODE_SMOKE_WORKSPACE) {
+    const settings = vscode.workspace.getConfiguration("configwitness", folder.uri);
+    const target = vscode.ConfigurationTarget.Workspace;
+    const hasCustomFinding = () => vscode.languages.getDiagnostics().some(([, items]) =>
+      items.some((item) => item.source === "ConfigWitness" && item.code === "CW005"));
+    await settings.update("rulesPath", "", target);
+    await vscode.commands.executeCommand("configwitness.scan");
+    assert.equal(hasCustomFinding(), false, "An empty setting preserves the plain scan");
+    await settings.update("rulesPath", "../outside.rules.json", target);
+    await vscode.commands.executeCommand("configwitness.scan");
+    assert.equal(hasCustomFinding(), false, "A rule outside the workspace is refused");
+    await settings.update("rulesPath", "ide.rules.json", target);
+    await vscode.commands.executeCommand("configwitness.scan");
+    assert.equal(hasCustomFinding(), true, "Restoring a workspace rule makes its finding visible");
+  }
   const composeUri = vscode.Uri.joinPath(folder.uri, "compose.yaml");
   const compose = await vscode.workspace.openTextDocument(composeUri);
   const offset = compose.getText().indexOf("HOST_PORT");

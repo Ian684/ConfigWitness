@@ -33,6 +33,8 @@ cargo run --locked --offline -p configwitness -- scan fixtures/workspace
 
 Explore the same fixture with `explain PORT --root fixtures/workspace --scope service:api`, or run `counterexamples` to see a verified witness from a finite domain. For a committed repository, `diff BASE HEAD` reads Git objects without changing the working tree.
 
+In the published-port control, the Git change from `9000:8000` to `9001:8000` changes only the host mapping. The semantic diff shows the host’s published-port entries changing while the container target and service settings remain stable. [Semantic diff receipt](benchmarks/raw/semantic-diff-linux-20261128.json)
+
 `studio` opens a loopback workflow for configuration sources, graph evidence, findings, and report export. Static analysis and Studio run locally without an API key. `replay` is an explicit opt-in for the supported synthetic witness.
 
 In Benchmark & Replay, load the built-in experiment receipts to inspect timings, reference runs and incomplete evaluations. Each receipt can be downloaded as the original JSON.

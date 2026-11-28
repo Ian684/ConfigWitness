@@ -85,6 +85,9 @@ async function runEditorCommands(workspace, sampleUri) {
     assert.equal(portChange.effective, "changed");
     assert.equal(portChange.base_value.value.value, "8081");
     assert.equal(portChange.head_value.value.value, "8080");
+    assert.ok(diffReport.findings.some(({transition, head}) =>
+      transition === "new" && head?.rule_id === "ide-api-port" && head.sources.length > 0),
+    "The Git comparison applies the same configured workspace rule");
 
     const cancelled = vscode.commands.executeCommand("configwitness.witness");
     await answer("Select rules", undefined, "Escape");

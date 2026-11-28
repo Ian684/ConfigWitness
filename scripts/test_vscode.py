@@ -29,6 +29,12 @@ def main():
         temporary = Path(directory)
         workspace = temporary / "configwitness-smoke-workspace"
         shutil.copytree(ROOT / "fixtures" / "workspace", workspace)
+        rules = json.loads((workspace / "repair.rules.json").read_bytes())
+        ide_rule = rules["rules"][0]
+        ide_rule["id"] = "ide-api-port"
+        ide_rule["requires"]["right"]["value"]["value"] = "8081"
+        (workspace / "ide.rules.json").write_text(json.dumps(rules), encoding="utf-8")
+        (temporary / "outside.rules.json").write_text(json.dumps(rules), encoding="utf-8")
         git = ["git", "-C", str(workspace), "-c", "user.name=ConfigWitness fixture",
                "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
                "-c", "core.autocrlf=false", "-c", "core.hooksPath=" + str(temporary / "disabled-hooks")]
@@ -46,6 +52,7 @@ def main():
         settings.parent.mkdir(parents=True)
         settings.write_text(json.dumps({
             "configwitness.binaryPath": str(binary),
+            "configwitness.rulesPath": "ide.rules.json",
             "chat.disableAIFeatures": True,
             "chat.agentHost.enabled": False,
             "files.simpleDialog.enable": True,
