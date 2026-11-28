@@ -117,3 +117,7 @@ The pinned Compose reference validates nested operands even when the outer opera
 ## ADR-024 · 2026-11-28 · Derive Compose env file coverage from resolution
 
 Explicitly approved standard and raw env files can supply bindings with source locations. Unavailable, invalid and over-budget files produce coverage issues. Successfully resolved files have the same coverage status as the other supported service sources.
+
+## ADR-025 · 2026-11-28 · Handle unresolved Compose ports independently
+
+The workspace scanner uses partial host inputs for ports and service environment bindings. An undisclosed input leaves the affected port declaration unresolved and records a coverage issue. Other ports and service values remain available. Validate the other long-form fields before dropping the unresolved declaration so its required inputs still produce diagnostics. An explicitly missing input and a complete parser snapshot keep their normal Compose behavior.
