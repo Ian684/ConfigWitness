@@ -1,0 +1,1126 @@
+{
+  "schema_version": "configwitness-semantic-diff-experiment/1",
+  "timestamp_utc": "2026-11-28T07:39:54+00:00",
+  "source_commit": "059d33ae04ff20bf69286ed07f7a119bed4789c8",
+  "binary_sha256": "4c22c4ddc32cece468ddaf5f68ee25d004895ab1138199640056b09a2ab4fa13",
+  "benchmark_sha256": "11b4c85546d82b08b68e9e7ac31fbf158ce1fc85eef210dbc2ef0942f9ab03e3",
+  "git_version": "git version 2.56.1.windows.1",
+  "host": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "logical_cpus": 16,
+    "memory_bytes": 34359738368
+  },
+  "command": [
+    "configwitness",
+    "diff",
+    "HEAD~1",
+    "HEAD",
+    "--format",
+    "json",
+    "--fail-on",
+    "never"
+  ],
+  "summary": {
+    "cases": 6,
+    "exact_semantic_observations": 30,
+    "observations": 30,
+    "text_diff_change_classification_matches": 4
+  },
+  "passed": true,
+  "cases": [
+    {
+      "case": "comment",
+      "revisions": [
+        "40258d1b422e682c74949ad47d0b3b9db9fcc609",
+        "9d96470eb575516304ac3b63b81ce6c2fc8e9d5f"
+      ],
+      "expected_changes": {},
+      "expected_impacts": {},
+      "expected_syntax": [
+        ".env.example"
+      ],
+      "text_diff_paths": [
+        ".env.example"
+      ],
+      "text_diff_change_classification_matches": false,
+      "workspace_clean": true,
+      "timing": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.246298,
+        "p95_nearest_rank_s": 0.426899,
+        "peak_rss_bytes": 6938624
+      },
+      "runs": [
+        {
+          "elapsed_s": 0.426899,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6938624,
+          "ok": true,
+          "changed": {},
+          "impacts": {},
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.241186,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6455296,
+          "ok": true,
+          "changed": {},
+          "impacts": {},
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.246298,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6668288,
+          "ok": true,
+          "changed": {},
+          "impacts": {},
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.248438,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6475776,
+          "ok": true,
+          "changed": {},
+          "impacts": {},
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.243471,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6463488,
+          "ok": true,
+          "changed": {},
+          "impacts": {},
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        }
+      ]
+    },
+    {
+      "case": "assignment-order",
+      "revisions": [
+        "40258d1b422e682c74949ad47d0b3b9db9fcc609",
+        "a9558f314b22eac96241317d43d2f874f57c124d"
+      ],
+      "expected_changes": {},
+      "expected_impacts": {},
+      "expected_syntax": [
+        ".env.example"
+      ],
+      "text_diff_paths": [
+        ".env.example"
+      ],
+      "text_diff_change_classification_matches": false,
+      "workspace_clean": true,
+      "timing": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.247806,
+        "p95_nearest_rank_s": 0.256819,
+        "peak_rss_bytes": 7200768
+      },
+      "runs": [
+        {
+          "elapsed_s": 0.242271,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 7200768,
+          "ok": true,
+          "changed": {},
+          "impacts": {},
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.247806,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6651904,
+          "ok": true,
+          "changed": {},
+          "impacts": {},
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.237544,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6455296,
+          "ok": true,
+          "changed": {},
+          "impacts": {},
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.25199,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 7200768,
+          "ok": true,
+          "changed": {},
+          "impacts": {},
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.256819,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6483968,
+          "ok": true,
+          "changed": {},
+          "impacts": {},
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        }
+      ]
+    },
+    {
+      "case": "active-primary",
+      "revisions": [
+        "40258d1b422e682c74949ad47d0b3b9db9fcc609",
+        "85e3e127dfcd133d63ae26117b4dd67ffccd06af"
+      ],
+      "expected_changes": {
+        "host_interpolation:workspace:PRIMARY_PORT": [
+          "8080",
+          "8081"
+        ],
+        "service:api:PORT": [
+          "8080",
+          "8081"
+        ],
+        "container_runtime:api:PORT": [
+          "8080",
+          "8081"
+        ]
+      },
+      "expected_impacts": {
+        "host_interpolation:workspace:PRIMARY_PORT": {
+          "base": {
+            "service:api:PORT": {
+              "from": "host_interpolation:workspace:PRIMARY_PORT",
+              "certain": true
+            },
+            "container_runtime:api:PORT": {
+              "from": "service:api:PORT",
+              "certain": true
+            }
+          },
+          "head": {
+            "service:api:PORT": {
+              "from": "host_interpolation:workspace:PRIMARY_PORT",
+              "certain": true
+            },
+            "container_runtime:api:PORT": {
+              "from": "service:api:PORT",
+              "certain": true
+            }
+          }
+        }
+      },
+      "expected_syntax": [
+        ".env.example"
+      ],
+      "text_diff_paths": [
+        ".env.example"
+      ],
+      "text_diff_change_classification_matches": true,
+      "workspace_clean": true,
+      "timing": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.245864,
+        "p95_nearest_rank_s": 0.252861,
+        "peak_rss_bytes": 6733824
+      },
+      "runs": [
+        {
+          "elapsed_s": 0.241259,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6475776,
+          "ok": true,
+          "changed": {
+            "host_interpolation:workspace:PRIMARY_PORT": [
+              "8080",
+              "8081"
+            ],
+            "service:api:PORT": [
+              "8080",
+              "8081"
+            ],
+            "container_runtime:api:PORT": [
+              "8080",
+              "8081"
+            ]
+          },
+          "impacts": {
+            "host_interpolation:workspace:PRIMARY_PORT": {
+              "base": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:PRIMARY_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              },
+              "head": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:PRIMARY_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              }
+            }
+          },
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.237243,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6463488,
+          "ok": true,
+          "changed": {
+            "host_interpolation:workspace:PRIMARY_PORT": [
+              "8080",
+              "8081"
+            ],
+            "service:api:PORT": [
+              "8080",
+              "8081"
+            ],
+            "container_runtime:api:PORT": [
+              "8080",
+              "8081"
+            ]
+          },
+          "impacts": {
+            "host_interpolation:workspace:PRIMARY_PORT": {
+              "base": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:PRIMARY_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              },
+              "head": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:PRIMARY_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              }
+            }
+          },
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.245864,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6733824,
+          "ok": true,
+          "changed": {
+            "host_interpolation:workspace:PRIMARY_PORT": [
+              "8080",
+              "8081"
+            ],
+            "service:api:PORT": [
+              "8080",
+              "8081"
+            ],
+            "container_runtime:api:PORT": [
+              "8080",
+              "8081"
+            ]
+          },
+          "impacts": {
+            "host_interpolation:workspace:PRIMARY_PORT": {
+              "base": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:PRIMARY_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              },
+              "head": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:PRIMARY_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              }
+            }
+          },
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.246935,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6471680,
+          "ok": true,
+          "changed": {
+            "host_interpolation:workspace:PRIMARY_PORT": [
+              "8080",
+              "8081"
+            ],
+            "service:api:PORT": [
+              "8080",
+              "8081"
+            ],
+            "container_runtime:api:PORT": [
+              "8080",
+              "8081"
+            ]
+          },
+          "impacts": {
+            "host_interpolation:workspace:PRIMARY_PORT": {
+              "base": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:PRIMARY_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              },
+              "head": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:PRIMARY_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              }
+            }
+          },
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.252861,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6721536,
+          "ok": true,
+          "changed": {
+            "host_interpolation:workspace:PRIMARY_PORT": [
+              "8080",
+              "8081"
+            ],
+            "service:api:PORT": [
+              "8080",
+              "8081"
+            ],
+            "container_runtime:api:PORT": [
+              "8080",
+              "8081"
+            ]
+          },
+          "impacts": {
+            "host_interpolation:workspace:PRIMARY_PORT": {
+              "base": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:PRIMARY_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              },
+              "head": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:PRIMARY_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              }
+            }
+          },
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        }
+      ]
+    },
+    {
+      "case": "inactive-fallback",
+      "revisions": [
+        "40258d1b422e682c74949ad47d0b3b9db9fcc609",
+        "d6619fb6207f57830ced91927b0a8b3c60ce514f"
+      ],
+      "expected_changes": {
+        "host_interpolation:workspace:BACKUP_PORT": [
+          "8180",
+          "8181"
+        ]
+      },
+      "expected_impacts": {
+        "host_interpolation:workspace:BACKUP_PORT": {
+          "base": {},
+          "head": {}
+        }
+      },
+      "expected_syntax": [
+        ".env.example"
+      ],
+      "text_diff_paths": [
+        ".env.example"
+      ],
+      "text_diff_change_classification_matches": true,
+      "workspace_clean": true,
+      "timing": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.24087,
+        "p95_nearest_rank_s": 0.247115,
+        "peak_rss_bytes": 6844416
+      },
+      "runs": [
+        {
+          "elapsed_s": 0.247115,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6463488,
+          "ok": true,
+          "changed": {
+            "host_interpolation:workspace:BACKUP_PORT": [
+              "8180",
+              "8181"
+            ]
+          },
+          "impacts": {
+            "host_interpolation:workspace:BACKUP_PORT": {
+              "base": {},
+              "head": {}
+            }
+          },
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.24087,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6463488,
+          "ok": true,
+          "changed": {
+            "host_interpolation:workspace:BACKUP_PORT": [
+              "8180",
+              "8181"
+            ]
+          },
+          "impacts": {
+            "host_interpolation:workspace:BACKUP_PORT": {
+              "base": {},
+              "head": {}
+            }
+          },
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.24089,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6844416,
+          "ok": true,
+          "changed": {
+            "host_interpolation:workspace:BACKUP_PORT": [
+              "8180",
+              "8181"
+            ]
+          },
+          "impacts": {
+            "host_interpolation:workspace:BACKUP_PORT": {
+              "base": {},
+              "head": {}
+            }
+          },
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.240696,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6463488,
+          "ok": true,
+          "changed": {
+            "host_interpolation:workspace:BACKUP_PORT": [
+              "8180",
+              "8181"
+            ]
+          },
+          "impacts": {
+            "host_interpolation:workspace:BACKUP_PORT": {
+              "base": {},
+              "head": {}
+            }
+          },
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.240632,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6516736,
+          "ok": true,
+          "changed": {
+            "host_interpolation:workspace:BACKUP_PORT": [
+              "8180",
+              "8181"
+            ]
+          },
+          "impacts": {
+            "host_interpolation:workspace:BACKUP_PORT": {
+              "base": {},
+              "head": {}
+            }
+          },
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        }
+      ]
+    },
+    {
+      "case": "active-fallback",
+      "revisions": [
+        "1e443047f5fc1284242c1b8878b91a37c1210ab7",
+        "007a5de224e780b2a4f5afc9f8a26bbd3aff8f6c"
+      ],
+      "expected_changes": {
+        "host_interpolation:workspace:BACKUP_PORT": [
+          "8180",
+          "8181"
+        ],
+        "service:api:PORT": [
+          "8180",
+          "8181"
+        ],
+        "container_runtime:api:PORT": [
+          "8180",
+          "8181"
+        ]
+      },
+      "expected_impacts": {
+        "host_interpolation:workspace:BACKUP_PORT": {
+          "base": {
+            "service:api:PORT": {
+              "from": "host_interpolation:workspace:BACKUP_PORT",
+              "certain": true
+            },
+            "container_runtime:api:PORT": {
+              "from": "service:api:PORT",
+              "certain": true
+            }
+          },
+          "head": {
+            "service:api:PORT": {
+              "from": "host_interpolation:workspace:BACKUP_PORT",
+              "certain": true
+            },
+            "container_runtime:api:PORT": {
+              "from": "service:api:PORT",
+              "certain": true
+            }
+          }
+        }
+      },
+      "expected_syntax": [
+        ".env.example"
+      ],
+      "text_diff_paths": [
+        ".env.example"
+      ],
+      "text_diff_change_classification_matches": true,
+      "workspace_clean": true,
+      "timing": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.245108,
+        "p95_nearest_rank_s": 0.252791,
+        "peak_rss_bytes": 7208960
+      },
+      "runs": [
+        {
+          "elapsed_s": 0.252791,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6447104,
+          "ok": true,
+          "changed": {
+            "host_interpolation:workspace:BACKUP_PORT": [
+              "8180",
+              "8181"
+            ],
+            "service:api:PORT": [
+              "8180",
+              "8181"
+            ],
+            "container_runtime:api:PORT": [
+              "8180",
+              "8181"
+            ]
+          },
+          "impacts": {
+            "host_interpolation:workspace:BACKUP_PORT": {
+              "base": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:BACKUP_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              },
+              "head": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:BACKUP_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              }
+            }
+          },
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.241348,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6451200,
+          "ok": true,
+          "changed": {
+            "host_interpolation:workspace:BACKUP_PORT": [
+              "8180",
+              "8181"
+            ],
+            "service:api:PORT": [
+              "8180",
+              "8181"
+            ],
+            "container_runtime:api:PORT": [
+              "8180",
+              "8181"
+            ]
+          },
+          "impacts": {
+            "host_interpolation:workspace:BACKUP_PORT": {
+              "base": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:BACKUP_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              },
+              "head": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:BACKUP_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              }
+            }
+          },
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.245108,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 7208960,
+          "ok": true,
+          "changed": {
+            "host_interpolation:workspace:BACKUP_PORT": [
+              "8180",
+              "8181"
+            ],
+            "service:api:PORT": [
+              "8180",
+              "8181"
+            ],
+            "container_runtime:api:PORT": [
+              "8180",
+              "8181"
+            ]
+          },
+          "impacts": {
+            "host_interpolation:workspace:BACKUP_PORT": {
+              "base": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:BACKUP_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              },
+              "head": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:BACKUP_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              }
+            }
+          },
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.246465,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6701056,
+          "ok": true,
+          "changed": {
+            "host_interpolation:workspace:BACKUP_PORT": [
+              "8180",
+              "8181"
+            ],
+            "service:api:PORT": [
+              "8180",
+              "8181"
+            ],
+            "container_runtime:api:PORT": [
+              "8180",
+              "8181"
+            ]
+          },
+          "impacts": {
+            "host_interpolation:workspace:BACKUP_PORT": {
+              "base": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:BACKUP_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              },
+              "head": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:BACKUP_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              }
+            }
+          },
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.24346,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6451200,
+          "ok": true,
+          "changed": {
+            "host_interpolation:workspace:BACKUP_PORT": [
+              "8180",
+              "8181"
+            ],
+            "service:api:PORT": [
+              "8180",
+              "8181"
+            ],
+            "container_runtime:api:PORT": [
+              "8180",
+              "8181"
+            ]
+          },
+          "impacts": {
+            "host_interpolation:workspace:BACKUP_PORT": {
+              "base": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:BACKUP_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              },
+              "head": {
+                "service:api:PORT": {
+                  "from": "host_interpolation:workspace:BACKUP_PORT",
+                  "certain": true
+                },
+                "container_runtime:api:PORT": {
+                  "from": "service:api:PORT",
+                  "certain": true
+                }
+              }
+            }
+          },
+          "syntax": [
+            ".env.example"
+          ],
+          "impact_truncated": false
+        }
+      ]
+    },
+    {
+      "case": "published-port-only",
+      "revisions": [
+        "40258d1b422e682c74949ad47d0b3b9db9fcc609",
+        "89c7f31a85c4adb5d9f7b46b56c983b659971d98"
+      ],
+      "expected_changes": {
+        "host_interpolation:api:published/*/tcp/9000": [
+          9000,
+          null
+        ],
+        "host_interpolation:api:published/*/tcp/9001": [
+          null,
+          9001
+        ]
+      },
+      "expected_impacts": {},
+      "expected_syntax": [
+        "compose.yaml"
+      ],
+      "text_diff_paths": [
+        "compose.yaml"
+      ],
+      "text_diff_change_classification_matches": true,
+      "workspace_clean": true,
+      "timing": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.242315,
+        "p95_nearest_rank_s": 0.252678,
+        "peak_rss_bytes": 7229440
+      },
+      "runs": [
+        {
+          "elapsed_s": 0.244407,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 7229440,
+          "ok": true,
+          "changed": {
+            "host_interpolation:api:published/*/tcp/9000": [
+              9000,
+              null
+            ],
+            "host_interpolation:api:published/*/tcp/9001": [
+              null,
+              9001
+            ]
+          },
+          "impacts": {},
+          "syntax": [
+            "compose.yaml"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.252678,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6459392,
+          "ok": true,
+          "changed": {
+            "host_interpolation:api:published/*/tcp/9000": [
+              9000,
+              null
+            ],
+            "host_interpolation:api:published/*/tcp/9001": [
+              null,
+              9001
+            ]
+          },
+          "impacts": {},
+          "syntax": [
+            "compose.yaml"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.238604,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6463488,
+          "ok": true,
+          "changed": {
+            "host_interpolation:api:published/*/tcp/9000": [
+              9000,
+              null
+            ],
+            "host_interpolation:api:published/*/tcp/9001": [
+              null,
+              9001
+            ]
+          },
+          "impacts": {},
+          "syntax": [
+            "compose.yaml"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.242315,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6463488,
+          "ok": true,
+          "changed": {
+            "host_interpolation:api:published/*/tcp/9000": [
+              9000,
+              null
+            ],
+            "host_interpolation:api:published/*/tcp/9001": [
+              null,
+              9001
+            ]
+          },
+          "impacts": {},
+          "syntax": [
+            "compose.yaml"
+          ],
+          "impact_truncated": false
+        },
+        {
+          "elapsed_s": 0.241432,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6463488,
+          "ok": true,
+          "changed": {
+            "host_interpolation:api:published/*/tcp/9000": [
+              9000,
+              null
+            ],
+            "host_interpolation:api:published/*/tcp/9001": [
+              null,
+              9001
+            ]
+          },
+          "impacts": {},
+          "syntax": [
+            "compose.yaml"
+          ],
+          "impact_truncated": false
+        }
+      ]
+    }
+  ]
+}

@@ -65,4 +65,6 @@ The local release dry-run packaging step passed with the native Windows and Ubun
 
 The Windows VS Code 1.148.0 Development Host ran all four analysis commands with the native CLI from the verified archive. It showed the committed `HOST_PORT` change from 8081 to 8080 despite the working copy containing 8180. The file picker cancelled cleanly, a submitted domain produced a verified 8180 witness, and the repair preview displayed `+HOST_PORT=9080` with the source bytes unchanged. The test drove VS Code's own input and file dialogs in a disposable profile. `python scripts/test_vscode.py --code <Code.exe> --binary <configwitness.exe>` exited 0.
 
-Next local task: measure E03 against independent expected effective changes and downstream paths. V1 release also requires a native macOS dry-run and publication approval.
+CW-P10-09 ran `benchmarks/scripts/semantic_diff.py` with the verified native development archives on Windows and Ubuntu-D. Both commands exited 0. All 60 observations matched hand-labeled effective changes, both revision IDs, file paths and available downstream paths. The changed-file baseline matched four of six labels. Changing an unselected fallback produced no downstream path. Both receipts are listed in `benchmarks/README.md`.
+
+Next local task: extend E05 witness and E06 repair comparisons. V1 release also requires a native macOS dry-run and publication approval.
