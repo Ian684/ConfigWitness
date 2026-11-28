@@ -85,16 +85,17 @@ jobs:
               headless = []
               executable = "configwitness"
           else:
-              subprocess.check_call(["sudo", "apt-get", "-y", "install", str(payload)])
+              subprocess.check_call(["sudo", "apt-get", "-y", "install", str(payload), "xdotool"])
               code = Path("/usr/share/code/code")
               headless = ["xvfb-run", "-a"]
               executable = "configwitness"
           binary = Path(os.environ.get("CARGO_TARGET_DIR", "target")) / "debug" / executable
           with (temp / "ide-smoke.log").open("w", encoding="utf-8") as log:
-              result = subprocess.run(
-                  [*headless, sys.executable, "scripts/test_vscode.py", "--code", str(code), "--binary", str(binary)],
-                  stdout=log, stderr=subprocess.STDOUT, timeout=130,
-              )
+              command = [*headless, sys.executable, "scripts/test_vscode.py", "--code", str(code), "--binary", str(binary)]
+              result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=130)
+              if host == "Linux" and result.returncode == 0:
+                  result = subprocess.run([*command, "--native-linux-dialogs"], stdout=log,
+                                          stderr=subprocess.STDOUT, timeout=130)
           print((temp / "ide-smoke.log").read_text(encoding="utf-8", errors="replace"))
           raise SystemExit(result.returncode)
       - uses: actions/upload-artifact@v4

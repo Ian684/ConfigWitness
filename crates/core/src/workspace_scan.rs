@@ -624,25 +624,8 @@ impl Analysis<'_> {
             1024 * 1024,
         ) {
             Ok(document) => document,
-            Err(ComposeYamlError::RequiredHostInput { name, mut source }) => {
-                self.issue(&source.path, WorkspaceIssueKind::Parse);
-                source.revision.clone_from(&self.scenario.revision);
-                let (status, severity) = if host.contains_key(&name) {
-                    (DiagnosticStatus::ProvenInModel, Severity::Error)
-                } else {
-                    (DiagnosticStatus::Inconclusive, Severity::Note)
-                };
-                let key = self.host_key(&name);
-                if crate::rules::validate_key(&key).is_ok() {
-                    self.findings.push(Finding::new(
-                        RuleCode::CW004,
-                        "compose-required-input",
-                        status,
-                        severity,
-                        vec![key],
-                        vec![source],
-                    ));
-                }
+            Err(ComposeYamlError::RequiredHostInput { name, source }) => {
+                self.compose_required_input(&name, source, host.contains_key(&name));
                 return Ok(());
             }
             Err(_) => {
@@ -720,6 +703,10 @@ impl Analysis<'_> {
                 }
                 Err(crate::ComposeYamlError::EnvFileInvalid(source)) => {
                     self.issue(&source.path, WorkspaceIssueKind::Parse);
+                    service.environment
+                }
+                Err(crate::ComposeYamlError::RequiredHostInput { name, source }) => {
+                    self.compose_required_input(&name, source, host.contains_key(&name));
                     service.environment
                 }
                 Err(crate::ComposeYamlError::Limit) => {
@@ -866,6 +853,27 @@ impl Analysis<'_> {
             }
         }
         Ok(())
+    }
+
+    fn compose_required_input(&mut self, name: &str, mut source: SourceSpan, declared: bool) {
+        self.issue(&source.path, WorkspaceIssueKind::Parse);
+        source.revision.clone_from(&self.scenario.revision);
+        let (status, severity) = if declared {
+            (DiagnosticStatus::ProvenInModel, Severity::Error)
+        } else {
+            (DiagnosticStatus::Inconclusive, Severity::Note)
+        };
+        let key = self.host_key(name);
+        if crate::rules::validate_key(&key).is_ok() {
+            self.findings.push(Finding::new(
+                RuleCode::CW004,
+                "compose-required-input",
+                status,
+                severity,
+                vec![key],
+                vec![source],
+            ));
+        }
     }
 
     fn choose_compose(

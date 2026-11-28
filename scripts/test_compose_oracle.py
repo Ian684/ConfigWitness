@@ -434,6 +434,34 @@ def test_cw004_validates_nested_operands_before_using_the_outer_value(
         assert "synthetic-required-operand" not in json.dumps(report)
 
 
+def test_env_file_required_input_keeps_the_first_source_and_redacts_diagnostic(compose, tmp_path):
+    first = "fixtures.env"
+    second = "override.env"
+    line = "RESULT=\"prefix-${INPUT:?local-diagnostic-canary}\"\n"
+    sources = {first: "# preceding line\n" + line, second: "RESULT=fallback\n"}
+    layer = spec({}, env_file=[first, second])
+    for value in (None, "selected"):
+        result = compose([layer], {} if value is None else {"INPUT": value}, env_files=sources)
+        assert bool(result.returncode) == (value is None)
+        if value is None:
+            assert "local-diagnostic-canary" in result.stderr
+        else:
+            assert json.loads(result.stdout)["services"]["api"]["environment"]["RESULT"] == "fallback"
+
+    for snapshot, status in [({}, "inconclusive"), ({"INPUT": None}, "proven_in_model")]:
+        report = scan_compose_fixture(tmp_path, env_files=(first, second), host_values=snapshot)
+        assert "local-diagnostic-canary" not in json.dumps(report)
+        finding, = [item for item in report["findings"] if item["rule"] == "CW004"]
+        assert finding["status"] == status
+        assert finding["keys"] == [{"scope": "host_interpolation", "owner": "reference", "name": "INPUT"}]
+        span, = finding["sources"]
+        assert (span["path"], span["line"]) == (first, 2)
+        assert (tmp_path / first).read_bytes()[span["start_byte"]:span["end_byte"]] == line.strip().encode()
+
+    unapproved = scan_compose_fixture(tmp_path, env_files=(second,), host_values={"INPUT": None})
+    assert not any(item["rule"] == "CW004" for item in unapproved["findings"])
+
+
 @pytest.mark.parametrize("environment", [{"FORWARDED": None}, ["FORWARDED"]], ids=["map", "list"])
 def test_bare_environment_records_optional_host_dependency(compose, tmp_path, environment):
     layers = [spec(environment)]

@@ -1,9 +1,11 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const {execFile} = require("node:child_process");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const {setTimeout: delay} = require("node:timers/promises");
+const {promisify} = require("node:util");
 const vscode = require("vscode");
 
 async function waitFor(read, description) {
@@ -17,6 +19,7 @@ async function waitFor(read, description) {
 }
 
 async function runEditorCommands(workspace, sampleUri, expected = null) {
+  const nativeLinux = process.env.CW_VSCODE_NATIVE_LINUX === "1";
   const portFile = path.join(process.env.CW_VSCODE_SMOKE_PROFILE, "DevToolsActivePort");
   const port = (await fs.readFile(portFile, "utf8")).split(/\r?\n/)[0];
   assert.match(port, /^\d+$/);
@@ -54,6 +57,10 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
 
   async function answer(label, value, key = "Enter") {
     const fileName = typeof value === "string" && path.isAbsolute(value) ? path.basename(value) : null;
+    if (nativeLinux && (fileName || label === "Select rules")) {
+      await answerNativeFile(label, value, key);
+      return;
+    }
     await waitFor(async () => {
       const {result} = await send("Runtime.evaluate", {returnByValue: true, expression: `(() => {
         const input = document.activeElement;
@@ -140,6 +147,17 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
     const query = witnessReport.queries.find(({rule_id}) => rule_id === "published-port");
     assert.equal(query.status, "sat");
     assert.equal(query.witnesses[0].assignment[0].value.value.value, "8180");
+    if (nativeLinux) {
+      const exported = path.join(workspace, "native-witness-result.json");
+      const save = vscode.commands.executeCommand("workbench.action.files.saveAs");
+      await answerNativeFile("Save As", exported, "Enter");
+      await save;
+      const content = await waitFor(
+        () => fs.readFile(exported, "utf8").catch(() => null),
+        "native Save As output",
+      );
+      assert.deepEqual(JSON.parse(content), witnessReport);
+    }
 
     const before = await fs.readFile(sampleUri.fsPath);
     const repair = vscode.commands.executeCommand("configwitness.repair");
@@ -152,9 +170,30 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
     assert.equal(preview.languageId, "diff");
     assert.match(preview.getText(), /^\+HOST_PORT=9080\r?$/m);
     assert.deepEqual(await fs.readFile(sampleUri.fsPath), before);
+    if (nativeLinux) console.log("ConfigWitness native Linux file dialogs passed.");
   } finally {
     socket.close();
   }
+}
+
+async function answerNativeFile(label, value, key) {
+  const xdo = (...args) => promisify(execFile)("xdotool", args, {timeout: 2500});
+  const title = label === "Save As" ? "^(Save As|Save File|Save)$" : `^(Open File|Open|Select File|${label})$`;
+  const id = await waitFor(async () => {
+    const result = await xdo("search", "--onlyvisible", "--name", title).catch(() => null);
+    return result?.stdout.trim().split("\n").at(-1);
+  }, `native X11 file dialog for ${label}`);
+  await xdo("windowfocus", id);
+  if (value) {
+    await xdo("key", "--clearmodifiers", "ctrl+l");
+    await xdo("type", "--clearmodifiers", "--", value);
+  }
+  await xdo("key", "--clearmodifiers", key === "Enter" ? "Return" : "Escape");
+  await waitFor(
+    async () => !(await xdo("search", "--onlyvisible", "--name", title)
+      .catch(() => ({stdout: ""}))).stdout.split("\n").includes(id),
+    `closing native X11 file dialog for ${label}`,
+  );
 }
 
 module.exports = {runEditorCommands};

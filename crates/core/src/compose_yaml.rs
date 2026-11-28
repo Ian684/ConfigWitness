@@ -99,7 +99,7 @@ impl ComposeService {
                 .checked_sub(input.len())
                 .ok_or(ComposeYamlError::Limit)?;
             let parse_budget = input.len().max(output_left).min(limit);
-            let doc = {
+            let (doc, required_input) = {
                 let inherited = |name: &str| {
                     host.get(name)
                         .filter(present)
@@ -109,7 +109,10 @@ impl ComposeService {
                 };
                 let earlier = |key: &str| merged.get(key).map(|binding| &binding.value);
                 if declaration.raw {
-                    parse_raw_env(input, &path, &inherited, &private, output_left)?
+                    (
+                        parse_raw_env(input, &path, &inherited, &private, output_left)?,
+                        None,
+                    )
                 } else {
                     parse_compose_dotenv_lookup(
                         input,
@@ -122,6 +125,9 @@ impl ComposeService {
                     .map_err(|_| ComposeYamlError::Limit)?
                 }
             };
+            if let Some((name, source)) = required_input {
+                return Err(ComposeYamlError::RequiredHostInput { name, source });
+            }
             if let Some(issue) = doc.issues.into_iter().next() {
                 return Err(ComposeYamlError::EnvFileInvalid(issue));
             }

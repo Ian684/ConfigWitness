@@ -28,7 +28,7 @@ pub fn parse_python_dotenv(
     sensitive_keys: &BTreeSet<String>,
     max_bytes: usize,
 ) -> Result<DotenvDocument, &'static str> {
-    parse_dotenv(input, path, sensitive_keys, max_bytes, Dialect::Python)
+    parse_dotenv(input, path, sensitive_keys, max_bytes, Dialect::Python).map(|(doc, _)| doc)
 }
 
 /// Parse the Compose v2.40.3 dotenv subset using an explicit inherited lookup.
@@ -48,9 +48,11 @@ pub fn parse_compose_dotenv(
         sensitive_keys,
         max_bytes,
     )
+    .map(|(doc, _)| doc)
 }
 
 type Lookup<'a> = dyn Fn(&str) -> Option<&'a ConfigValue> + 'a;
+type ParsedDotenv = (DotenvDocument, Option<(String, SourceSpan)>);
 
 pub(crate) fn parse_compose_dotenv_lookup<'a>(
     input: &str,
@@ -59,7 +61,7 @@ pub(crate) fn parse_compose_dotenv_lookup<'a>(
     earlier: &'a Lookup<'a>,
     sensitive_keys: &BTreeSet<String>,
     max_bytes: usize,
-) -> Result<DotenvDocument, &'static str> {
+) -> Result<ParsedDotenv, &'static str> {
     parse_dotenv(
         input,
         path,
@@ -84,12 +86,13 @@ fn parse_dotenv(
     sensitive_keys: &BTreeSet<String>,
     max_bytes: usize,
     dialect: Dialect<'_>,
-) -> Result<DotenvDocument, &'static str> {
+) -> Result<ParsedDotenv, &'static str> {
     let budget = max_bytes.min(HARD_INPUT_LIMIT);
     if input.len() > budget {
         return Err("dotenv exceeds the byte limit");
     }
     let mut document = DotenvDocument::default();
+    let mut first_required_input = None;
     let mut previous = BTreeMap::<String, usize>::new();
     let compose = matches!(dialect, Dialect::Compose { .. });
     let mut position =
@@ -170,15 +173,20 @@ fn parse_dotenv(
                         }) => bounded_string(&text, &mut remaining_output),
                         Ok(other) => other,
                         Err(ComposeInterpolationError::Limit) => limit_value(),
-                        Err(error) => {
+                        Err(ComposeInterpolationError::Required(name)) => {
+                            if document.issues.is_empty() {
+                                first_required_input = Some((name, source.clone()));
+                            }
                             document.issues.push(source.clone());
-                            let reason = if matches!(error, ComposeInterpolationError::Required(_))
-                            {
-                                UnknownReason::Unavailable
-                            } else {
-                                UnknownReason::Unsupported
-                            };
-                            ConfigValue::Unknown { reason }
+                            ConfigValue::Unknown {
+                                reason: UnknownReason::Unavailable,
+                            }
+                        }
+                        Err(ComposeInterpolationError::Syntax) => {
+                            document.issues.push(source.clone());
+                            ConfigValue::Unknown {
+                                reason: UnknownReason::Unsupported,
+                            }
                         }
                     }
                 }
@@ -202,7 +210,7 @@ fn parse_dotenv(
             .count() as u32;
         position = next;
     }
-    Ok(document)
+    Ok((document, first_required_input))
 }
 
 struct Parsed<'a> {

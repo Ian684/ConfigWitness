@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE_EXTENSION = ROOT / "extensions" / "vscode"
 
 
-def launch_editor(code, binary, extension, workspace, temporary, rules, test_name, messages, expected=None):
+def launch_editor(code, binary, extension, workspace, temporary, rules, test_name, messages,
+                  expected=None, *, native_linux=False):
     profile = temporary / "profile"
     settings = profile / "User" / "settings.json"
     settings.parent.mkdir(parents=True)
@@ -23,10 +24,12 @@ def launch_editor(code, binary, extension, workspace, temporary, rules, test_nam
         "configwitness.rulesPath": rules,
         "chat.disableAIFeatures": True,
         "chat.agentHost.enabled": False,
-        "files.simpleDialog.enable": True,
+        "files.simpleDialog.enable": not native_linux,
         "update.mode": "none",
     }), encoding="utf-8")
     env = dict(os.environ, CW_VSCODE_SMOKE_WORKSPACE=str(workspace), CW_VSCODE_SMOKE_PROFILE=str(profile))
+    if native_linux:
+        env.update(CW_VSCODE_NATIVE_LINUX="1", GTK_USE_PORTAL="0")
     if expected is not None:
         report = temporary / "expected.json"
         report.write_text(json.dumps(expected), encoding="utf-8")
@@ -63,7 +66,11 @@ def main():
     parser.add_argument("--binary", type=Path, required=True, help="Native ConfigWitness CLI")
     parser.add_argument("--extension", type=Path, default=SOURCE_EXTENSION,
                         help="Extension directory, including one installed from a VSIX")
+    parser.add_argument("--native-linux-dialogs", action="store_true",
+                        help="Use Linux X11 native file dialogs with xdotool")
     args = parser.parse_args()
+    if args.native_linux_dialogs and (not os.environ.get("DISPLAY") or not shutil.which("xdotool")):
+        parser.error("The native dialog test needs X11 and xdotool")
     code = args.code.resolve(strict=True)
     binary = args.binary.resolve(strict=True)
     extension = args.extension.resolve(strict=True)
@@ -90,9 +97,12 @@ def main():
         subprocess.run([*git, "commit", "--quiet", "-m", "base"], env=git_env, check=True)
         sample.write_bytes(original)
         subprocess.run([*git, "commit", "--quiet", "-am", "head"], env=git_env, check=True)
+        messages = ("ConfigWitness save refresh passed.", "ConfigWitness editor commands passed.",
+                    "ConfigWitness extension smoke passed.")
+        if args.native_linux_dialogs:
+            messages += ("ConfigWitness native Linux file dialogs passed.",)
         launch_editor(code, binary, extension, workspace, temporary, "ide.rules.json", "smoke.js",
-                      ("ConfigWitness save refresh passed.", "ConfigWitness editor commands passed.",
-                       "ConfigWitness extension smoke passed."))
+                      messages, native_linux=args.native_linux_dialogs)
 
 
 if __name__ == "__main__":
