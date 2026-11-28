@@ -105,3 +105,7 @@ Typed overrides share alias selection and retain the same provenance. The scanne
 ## ADR-021 · 2026-11-28 · Keep the hosted Python reference version
 
 Both GitHub Actions matrices use Ubuntu 24.04. The first release dry run reached Ubuntu 26.04 through `ubuntu-latest`, where Setup Python could not install the pinned Python 3.12.10. The official Python build manifest contains the pinned Linux x64 build for 24.04. Pinning the runner preserves the reference version used by the semantic oracles. Disable matrix fail-fast so a runner failure leaves independent results for the other platforms.
+
+## ADR-022 · 2026-11-28 · Keep unobserved Compose service inputs unknown
+
+The workspace scanner treats omitted host inputs as Unknown when evaluating Compose service `environment` values and the scenario does not use a sample dotenv snapshot. An explicit missing input still evaluates as unset. This preserves evidence for both outcomes demonstrated by the pinned Compose oracle while giving callers with complete snapshots the same standalone parser semantics. The scanner still reports an undisclosed required input at its source. Ports, profiles and env files require separate coverage for host uncertainty.
