@@ -24,6 +24,8 @@ cargo run --locked --offline -p configwitness -- scan fixtures/workspace
 
 `demo` 使用內建合成資料。工作區範例則包含 Compose、dotenv 和 Python 設定，能看到服務範圍與主機插值來源的差別。
 
+首頁的 24 秒動畫擷取自同一次合成專案驗收。畫面依序顯示反例、對應的 Git 變更、設定來源、修復補丁和 Docker 重跑結果。[終端機紀錄](demo.cast) · [驗收紀錄](../benchmarks/raw/repair-demo-recording-windows-wsl-20261128.json)
+
 ```console
 configwitness explain PORT --root fixtures/workspace --scope service:api --format json
 configwitness graph --workspace fixtures/workspace --root HOST_PORT --format dot

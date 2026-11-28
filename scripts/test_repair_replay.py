@@ -14,8 +14,14 @@ def main():
     parser.add_argument("--wsl-distro")
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
-    binary = args.binary.resolve(strict=True)
+    result = run(args.binary.resolve(strict=True), args.wsl_distro)
+    with args.out.open("x",encoding="utf-8") as output:
+        json.dump(result,output,indent=2)
+        output.write("\n")
+    print(json.dumps(result,indent=2))
 
+
+def run(binary, wsl_distro, capture=None):
     with tempfile.TemporaryDirectory(prefix="configwitness-e2e-") as directory:
         root = Path(directory)
 
@@ -79,20 +85,43 @@ def main():
             explained = cli("explain","CACHE_ENABLED","--scope",scope,"--format","json")
             assert len(explained["matches"])==1
             assert explained["matches"][0]["key"]["scope"] == kind
-        workspace_witness = cli(
+        witness_args = (
             "counterexamples","--root",".","--rules","rules.json","--domain","witness-domain.json",
             "--rule","cache-or-fallback",
         )
+        workspace_witness = cli(*witness_args)
         assert workspace_witness["analysis_id"]==baseline["analysis_id"]
         query = workspace_witness["queries"][0]
         assert query["status"]=="sat" and query["optimal"], query
         chosen = query["witnesses"][0]
         assert chosen["cost"]==2
+        if capture:
+            assignment = {
+                entry["key"]["name"]: entry["value"]["value"]["value"] for entry in chosen["assignment"]
+            }
+            capture(("configwitness", *witness_args),
+                    f"Counterexample from the clean baseline: {query['status'].upper()}\n"
+                    f"Optimal cost: {chosen['cost']}\n"
+                    + "\n".join(f"service:api {key}={value}" for key, value in assignment.items()) + "\n")
         sample.write_bytes(b"CACHE_ENABLED=0\nFALLBACK_ENABLED=0\n")
         git("add",".env.example")
         git("commit","-qm","regression")
-        diff = cli("diff","HEAD~1","HEAD","--rules","rules.json","--fail-on","never")
-        assert any(change["transition"]=="new" and change["head"]["rule"]=="CW006" for change in diff["findings"])
+        diff_args = ("diff","HEAD~1","HEAD","--rules","rules.json","--fail-on","never")
+        diff = cli(*diff_args)
+        finding = next(change["head"] for change in diff["findings"]
+                       if change["transition"]=="new" and change["head"]["rule"]=="CW006")
+        if capture:
+            edit = subprocess.check_output(
+                ["git", "-c", "color.ui=false", "diff", "--no-ext-diff", "--no-textconv",
+                 "HEAD~1", "HEAD", "--", ".env.example"], cwd=root, encoding="ascii", timeout=10,
+            )
+            changed = [line for line in edit.splitlines() if line.startswith(("+CACHE_", "-CACHE_"))]
+            assert changed == ["-CACHE_ENABLED=1", "+CACHE_ENABLED=0"]
+            capture(("configwitness", *diff_args),
+                    "Committed change in .env.example\n" + "\n".join(changed)
+                    + f"\nNew {finding['rule']}  {finding['rule_id']}\n")
+            explain_args = ("explain", "CACHE_ENABLED", "--scope", "service:api")
+            capture(("configwitness", *explain_args), cli_bytes(*explain_args).decode("utf-8"))
         witness = cli("counterexamples")
         demo_witness = witness["queries"][0]["witnesses"][0]
         flags = ("CACHE_ENABLED", "FALLBACK_ENABLED")
@@ -114,6 +143,8 @@ def main():
         )
         assert check_patch.returncode==0, check_patch.stderr
         assert sample.read_bytes()==b"CACHE_ENABLED=0\nFALLBACK_ENABLED=0\n"
+        if capture:
+            capture(("configwitness", *repair_args), candidate["patch"])
         applied = cli(*repair_args,"--apply","--candidate",candidate["id"])
         assert (root/applied["backup"]).read_bytes()==b"CACHE_ENABLED=0\nFALLBACK_ENABLED=0\n"
         assert sample.read_bytes()==b"CACHE_ENABLED=1\nFALLBACK_ENABLED=0\n"
@@ -125,11 +156,17 @@ def main():
         for format_ in ("json", "html"):
             assert canary.encode("ascii") not in cli_bytes("report","--rules","rules.json","--format",format_)
         assert canary.encode("ascii") not in cli_bytes("scan",".","--format","sarif","--fail-on","never")
-        isolate = ["--wsl-distro",args.wsl_distro] if args.wsl_distro else []
-        replay = cli("replay",witness_path,"--allow-execution","--repair-check",sample,*isolate)
+        isolate = ["--wsl-distro",wsl_distro] if wsl_distro else []
+        replay_args = ("replay", witness_path.name, "--allow-execution", "--repair-check", sample.name, *isolate)
+        replay = cli(*replay_args)
         assert replay["status"]=="replay_confirmed", replay
         assert replay["repair_status"]=="replay_confirmed", replay
-        result = {"schema_version":"configwitness-repair-evaluation/1",
+        if capture:
+            capture(("configwitness", *replay_args),
+                    f"Docker Engine {replay['runtime']}\n"
+                    f"Original failure: {replay['status']}\nRepair verification: {replay['repair_status']}\n"
+                    f"Oracle: {replay['oracle']}\n")
+        return {"schema_version":"configwitness-repair-evaluation/1",
                   "binary_sha256":hashlib.sha256(binary.read_bytes()).hexdigest(),
                   "fixture":"synthetic-cache-or-fallback","diff_new_finding":"CW006",
                   "baseline_analysis":baseline["analysis_id"],
@@ -141,10 +178,6 @@ def main():
                   "protected_rule":"protect-fallback","git_patch_check":True,
                   "workspace_preserved_in_preview":True,"backup_identical":True,
                   "removed_finding_after_apply":True,"replay":replay}
-    with args.out.open("x",encoding="utf-8") as output:
-        json.dump(result,output,indent=2)
-        output.write("\n")
-    print(json.dumps(result,indent=2))
 
 
 if __name__=="__main__":

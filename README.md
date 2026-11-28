@@ -2,7 +2,9 @@
 
 Trace where a configuration value came from, compare what a Git change actually does, and test the consequences offline.
 
-![ConfigWitness demo drawn from CLI output and a recorded Docker replay](docs/demo.gif)
+![ConfigWitness shows an optimal counterexample, its matching Git regression, the source chain, and a Docker-verified repair](docs/demo.gif)
+
+The 24-second demo shows selected output from one synthetic run. Docker reproduces the failure and verifies the repaired configuration with the fallback setting preserved. [Terminal recording](docs/demo.cast) · [Verification receipt](benchmarks/raw/repair-demo-recording-windows-wsl-20261128.json)
 
 From the extracted development archive, run the included synthetic project without installing dependencies.
 
