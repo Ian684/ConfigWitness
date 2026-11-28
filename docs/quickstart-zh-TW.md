@@ -54,4 +54,6 @@ configwitness scan fixtures/workspace --scenario scenario.json --format json
 
 在「設定探索」展開「來源檔案」並選取檔案，可以篩選設定清單，並在檢視面板看到定義的行欄位置、作用域與遮蔽後的值。
 
+在「基準與重播」選取「載入基準測試結果」，即可切換內建的實驗紀錄。可檢視當次結果與量測資料，也能下載原始 JSON。
+
 [支援範圍](semantics/SUPPORT.md) · [驗收進度](../STATUS.md)

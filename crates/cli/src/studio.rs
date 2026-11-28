@@ -26,6 +26,105 @@ use std::{
 const JOB_DEADLINE: Duration = Duration::from_secs(25);
 const DEMO_DOMAIN: &[u8] = include_bytes!("../../../fixtures/demo/witness.domain.json");
 
+macro_rules! benchmark {
+    ($id:literal, $en:literal, $zh:literal) => {
+        (
+            $id,
+            $en,
+            $zh,
+            include_bytes!(concat!("../../../benchmarks/raw/", $id, ".json")),
+        )
+    };
+}
+
+const BENCHMARKS: &[(&str, &str, &str, &[u8])] = &[
+    benchmark!(
+        "windows-x64-20261128",
+        "E08 · Windows baseline",
+        "E08 · Windows 基準"
+    ),
+    benchmark!(
+        "compose-native-windows-20261128",
+        "E01 · Native Windows Compose",
+        "E01 · Windows 原生 Compose"
+    ),
+    benchmark!(
+        "compose-native-macos-20261128",
+        "E01 · Native macOS Compose",
+        "E01 · macOS 原生 Compose"
+    ),
+    benchmark!(
+        "multi-rule-holdout-windows-20261128-host-uncertainty",
+        "E02 · Multi-rule holdout",
+        "E02 · 多規則保留集"
+    ),
+    benchmark!(
+        "compose-cw004-holdout-windows-20261128-nested-validation",
+        "E02 · CW004 holdout disagreement",
+        "E02 · CW004 保留集分歧"
+    ),
+    benchmark!(
+        "semantic-diff-linux-20261128",
+        "E03 · Semantic diff",
+        "E03 · 語意差異"
+    ),
+    benchmark!(
+        "solver-predicate-smt-windows-20261128",
+        "E04 · Predicate SMT comparison",
+        "E04 · 述詞 SMT 對照"
+    ),
+    benchmark!(
+        "witness-selection-windows-20261128",
+        "E05 · Witness selection",
+        "E05 · 反例選擇"
+    ),
+    benchmark!(
+        "repair-baseline-windows-wsl-20261128",
+        "E06 · Repair baseline comparison",
+        "E06 · 修復基線對照"
+    ),
+    benchmark!(
+        "repair-replay-windows-wsl-20261128",
+        "E06 · Docker repair replay",
+        "E06 · Docker 修復重播"
+    ),
+    benchmark!(
+        "solver-ablation-windows-20261128-verified",
+        "E07 · Solver ablation",
+        "E07 · 求解器消融實驗"
+    ),
+    benchmark!(
+        "dependency-density-windows-20261128-hosted-binary",
+        "E08 · Windows dependency density",
+        "E08 · Windows 依賴密度"
+    ),
+    benchmark!(
+        "dependency-density-linux-20261128",
+        "E08 · Ubuntu dependency density",
+        "E08 · Ubuntu 依賴密度"
+    ),
+    benchmark!(
+        "parser-mutation-windows-20261128",
+        "E09 · Parser mutations",
+        "E09 · 解析器變異測試"
+    ),
+    benchmark!(
+        "archive-quickstart-hosted-windows-20261128",
+        "E10 · Windows archive quickstart",
+        "E10 · Windows 封存檔快速驗收"
+    ),
+    benchmark!(
+        "archive-quickstart-hosted-linux-20261128",
+        "E10 · Ubuntu archive quickstart",
+        "E10 · Ubuntu 封存檔快速驗收"
+    ),
+    benchmark!(
+        "archive-quickstart-hosted-macos-20261128",
+        "E10 · macOS archive quickstart",
+        "E10 · macOS 封存檔快速驗收"
+    ),
+];
+
 #[derive(Args)]
 pub(crate) struct StudioArgs {
     #[arg(long, default_value_t = 0)]
@@ -306,6 +405,15 @@ fn serve(studio: &Arc<Studio>, socket: &mut TcpStream) {
         respond(socket, 400, &json!({"error":"JSON body required"}));
         return;
     }
+    if request.method == "GET"
+        && let Some(id) = request.route.strip_prefix("/api/v1/benchmark-receipts/")
+        && let Some((_, _, _, record)) = BENCHMARKS
+            .iter()
+            .find(|(candidate, _, _, _)| *candidate == id)
+    {
+        respond_json(socket, 200, record);
+        return;
+    }
     let (status, result) = route(studio, &request);
     respond(socket, status, &result);
 }
@@ -324,16 +432,20 @@ fn authorized(header: Option<&str>, token: &str) -> bool {
 
 fn respond(socket: &mut TcpStream, status: u16, result: &Value) {
     if let Ok(bytes) = serde_json::to_vec(result) {
-        if bytes.len() <= 8 * 1024 * 1024 {
-            let _ = studio_http::reply(socket, status, "application/json", &bytes);
-        } else {
-            let _ = studio_http::reply(
-                socket,
-                413,
-                "application/json",
-                br#"{"error":"Output exceeds limit"}"#,
-            );
-        }
+        respond_json(socket, status, &bytes);
+    }
+}
+
+fn respond_json(socket: &mut TcpStream, status: u16, bytes: &[u8]) {
+    if bytes.len() <= 8 * 1024 * 1024 {
+        let _ = studio_http::reply(socket, status, "application/json", bytes);
+    } else {
+        let _ = studio_http::reply(
+            socket,
+            413,
+            "application/json",
+            br#"{"error":"Output exceeds limit"}"#,
+        );
     }
 }
 
@@ -362,6 +474,15 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
             Ok(record) => (200, record),
             Err(_) => unavailable(),
         },
+        ("GET", "benchmark-receipts") => (
+            200,
+            json!(
+                BENCHMARKS
+                    .iter()
+                    .map(|(id, en, zh, _)| { json!({"id":id,"label_en":en,"label_zh":zh}) })
+                    .collect::<Vec<_>>()
+            ),
+        ),
         ("GET", "domains/demo") => match serde_json::from_slice(DEMO_DOMAIN) {
             Ok(document) => (200, document),
             Err(_) => unavailable(),

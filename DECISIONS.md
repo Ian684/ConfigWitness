@@ -141,3 +141,7 @@ Normalize decimal digits from Unicode 15.0 and keep the CPython 3.12 default dec
 ## ADR-030 · 2026-11-28 · Preserve exact Pydantic integer conversion
 
 Trim outer whitespace and accept a decimal point followed by one or more ASCII zeros for the supported integer field subset. Convert the integer part directly so signed 64-bit boundaries do not lose precision. Bare Python integer casts keep the CPython grammar. Nonzero fractions, incomplete decimals and values outside the IR range remain Unknown.
+
+## ADR-031 · 2026-11-28 · Serve benchmark receipts without re-encoding
+
+Embed an explicit list of public synthetic benchmark receipts in the Studio binary. Resolve receipt IDs after the loopback session check and apply the normal response limit. Return the stored JSON bytes so decimal metrics and evidence hashes can be checked against the experiment ledger. The browser uses a parsed copy for display and the original content for export.

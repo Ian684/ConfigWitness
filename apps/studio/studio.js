@@ -7,6 +7,7 @@ const side = byId("inspector");
 const S = {language: localStorage.getItem("cw-language") || "en", view: "overview", target: "demo",
   job: null, scan: null, analysis: null, graph: null, capabilities: {}, query: "", scope: "", filePath: "",
   diff: null, witness: null, repair: null, coverage: null, comparison: null, receipt: null, benchmark: null, finding: "",
+  benchmarkCatalog: null, benchmarkId: "", benchmarkLoading: false,
   graphFilter: "", graphDirection: "forward", resultStatus: "", type: "",
   scenarioDraft: null, draftBase: null, draftResult: null, draftComparison: null, witnessDomains: {}};
 const tr = (english, chinese) => S.language === "zh" ? chinese : english;
@@ -74,10 +75,11 @@ function status(message, bad = false, canCancel = true) {
   line.textContent = message;
   if (S.job && canCancel) line.append(" ", button(tr("Cancel","取消"), () => cancel().catch((error) => status(error.message,true))));
 }
-async function api(path, method = "GET", body) {
+async function api(path, method = "GET", body, asText = false) {
   const headers = {"Authorization":"Bearer " + session};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const response = await fetch("/api/v1/" + path, {method, headers, body:body === undefined ? undefined : JSON.stringify(body)});
+  if (asText && response.ok) return response.text();
   let data;
   try { data = await response.json(); } catch { throw new Error(tr("Studio request failed","Studio 請求失敗")); }
   if (!response.ok) throw new Error(data.error || tr("Studio request failed","Studio 請求失敗"));
@@ -670,14 +672,76 @@ function replay() {
       }
     }) : null,
     S.receipt?element("pre",{},JSON.stringify(S.receipt,null,2)):empty(tr("No replay receipt in this session.","此工作階段尚無重播紀錄。"))),
-    card(tr("Benchmarks","基準測試"),
-      button(tr("Load recorded benchmark","載入基準測試結果"),async()=>{
-        try{S.benchmark=await api("benchmarks");render();}catch(error){status(error.message,true);}
-      }),
-      S.benchmark ? details([[tr("Platform","平台"),S.benchmark.platform.os+" "+S.benchmark.platform.arch],
-        [tr("Measured","量測時間"),S.benchmark.timestamp_utc],[tr("Binary SHA-256","執行檔 SHA-256"),S.benchmark.binary_sha256]]) : null,
-      S.benchmark ? table(["Case","Runs","Median (s)","P95 (s)"],Object.entries(S.benchmark.summary).map(([name,row])=>
-        [name,String(row.count),String(row.median_s),String(row.p95_nearest_rank_s)])) : null));
+    benchmarkCard());
+}
+
+async function loadBenchmark(id) {
+  const redraw = () => {
+    const pickerFocused = document.activeElement?.id === "benchmark-selection";
+    render();
+    if (pickerFocused) byId("benchmark-selection")?.focus();
+  };
+  S.benchmarkId = id;
+  S.benchmark = null;
+  S.benchmarkLoading = true;
+  redraw();
+  try {
+    const raw = await api("benchmark-receipts/" + encodeURIComponent(id), "GET", undefined, true);
+    if (S.benchmarkId === id) S.benchmark = {record:JSON.parse(raw),raw};
+  } catch (error) {
+    if (S.benchmarkId === id) status(error.message, true);
+  } finally {
+    if (S.benchmarkId === id) {
+      S.benchmarkLoading = false;
+      redraw();
+    }
+  }
+}
+
+function benchmarkCard() {
+  const title = tr("Benchmarks","基準測試");
+  if (!S.benchmarkCatalog) {
+    return card(title, button(tr("Load recorded benchmark","載入基準測試結果"), async () => {
+      try {
+        S.benchmarkCatalog = await api("benchmark-receipts");
+        if (S.benchmarkCatalog.length) await loadBenchmark(S.benchmarkCatalog[0].id);
+        else render();
+      } catch (error) { status(error.message, true); }
+    }));
+  }
+  if (!S.benchmarkCatalog.length) return card(title, empty(tr("No recorded benchmarks.","尚無基準測試紀錄。")));
+  const picker = select(tr("Benchmark receipt","基準測試紀錄"), S.benchmarkId,
+    S.benchmarkCatalog.map((entry) => [entry.id, tr(entry.label_en, entry.label_zh)]), loadBenchmark);
+  picker.id = "benchmark-selection";
+  if (S.benchmarkLoading) return card(title, picker,
+    element("p", {role:"status"}, tr("Loading benchmark…","正在載入基準測試…")));
+  if (!S.benchmark) return card(title, picker,
+    button(tr("Retry loading benchmark","重試載入基準測試"), () => loadBenchmark(S.benchmarkId)));
+  const {record, raw} = S.benchmark;
+  const platform = typeof record.platform === "string" ? record.platform
+    : [record.platform?.os, record.platform?.arch || record.platform?.architecture].filter(Boolean).join(" ");
+  const outcome = record.evaluation_complete === false ? tr("Incomplete","未完成")
+    : record.passed === true ? tr("Passed","通過")
+    : record.passed === false ? tr("Failed","未通過")
+    : Number.isInteger(record.tests) && Number.isInteger(record.passed) ? `${record.passed} / ${record.tests}` : "";
+  const metadata = [
+    [tr("Result","結果"), outcome],
+    [tr("Platform","平台"), platform],
+    [tr("Measured","量測時間"), record.timestamp_utc],
+    [tr("Tool version","工具版本"), record.tool_version || record.reference_version],
+    [tr("Seed","種子"), record.generator_seed ?? record.seed ?? record.raw?.[0]?.seed_hex],
+    [tr("Source commit","來源提交"), record.source_commit],
+    [tr("Binary SHA-256","執行檔 SHA-256"), record.binary_sha256],
+  ].filter(([, value]) => value !== undefined && value !== null && value !== "")
+    .map(([term, value]) => [term, String(value)]);
+  const timings = Object.entries(record.summary || {}).filter(([, row]) => Number.isFinite(row?.median_s));
+  if (Number.isFinite(record.summary?.median_s)) timings.push([tr("Quickstart","快速驗收"), record.summary]);
+  return card(title, picker, metadata.length ? details(metadata) : null,
+    timings.length ? table([tr("Case","案例"),tr("Runs","次數"),tr("Median (s)","中位數（秒）"),tr("P95 (s)","P95（秒）")],
+      timings.map(([name, row]) => [name, String(row.count), String(row.median_s), String(row.p95_nearest_rank_s)])) : null,
+    element("details", {}, element("summary", {}, tr("Raw results","原始結果")), element("pre", {}, raw)),
+    button(tr("Download benchmark JSON","下載基準測試 JSON"),
+      () => download(S.benchmarkId + ".json", raw, "application/json")));
 }
 function download(name, data, type) {
   const url=URL.createObjectURL(new Blob([data],{type}));

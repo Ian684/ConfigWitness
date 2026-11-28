@@ -139,6 +139,20 @@ def test_studio_session_guard_and_real_analysis():
         assert json.loads(call(root_endpoint)[1]) == evaluated
         assert call("/api/v1/repairs/apply","POST",{})[0]==403
         assert json.loads(call("/api/v1/benchmarks")[1])["summary"]["scan_1000"]["count"] == 5
+        status, response = call("/api/v1/benchmark-receipts")
+        assert status == 200
+        catalog = json.loads(response)
+        assert {entry["label_en"].split(" · ")[0] for entry in catalog} == {
+            f"E{number:02}" for number in range(1, 11)
+        }
+        assert len({entry["id"] for entry in catalog}) == len(catalog)
+        for entry in catalog:
+            status, response = call("/api/v1/benchmark-receipts/" + entry["id"])
+            assert status == 200
+            source = ROOT / "benchmarks" / "raw" / (entry["id"] + ".json")
+            assert response == source.read_bytes()
+            assert json.loads(response)["schema_version"].startswith("configwitness-")
+        assert call("/api/v1/benchmark-receipts/not-a-receipt")[0] == 404
 
     with serve(binary, FIXTURE, "--rules", FIXTURE/"repair.rules.json") as (call, job):
         capabilities = json.loads(call("/api/v1/capabilities")[1])

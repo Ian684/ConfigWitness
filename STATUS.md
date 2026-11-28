@@ -152,3 +152,7 @@ Pinned Pydantic accepts integer strings with an all-zero fractional suffix. Six 
 At `6b47ce4`, [Checks](https://github.com/Ian684/ConfigWitness/actions/runs/46144157771) and [Release dry run](https://github.com/Ian684/ConfigWitness/actions/runs/46144158965) both passed on Windows, Ubuntu and macOS.
 
 The [E09 Windows mutation run](benchmarks/raw/parser-mutation-windows-20261128.json) at `23d149e` completed 700,000 generated inputs across seven parser/format entries in 15.8 seconds. The test checked source span boundaries for produced results. 186,824 inputs produced primary spans. The command exited 0 within its 180-second deadline, and the ordinary workspace gate also passed.
+
+The Pydantic commit `f63d77e` passed [Checks](https://github.com/Ian684/ConfigWitness/actions/runs/46144422742) and [Release dry run](https://github.com/Ian684/ConfigWitness/actions/runs/46144423406) on Windows, Ubuntu and macOS.
+
+Studio Benchmark & Replay now offers 17 embedded receipts across E01–E10. The session API and browser export preserve the original JSON bytes. The incomplete frozen CW004 outcome remains visible. The three Studio API tests and all ten Edge views passed, including loading the incomplete result, switching to E09, downloading its receipt and matching it to the original file. Mobile reflow, keyboard checks, and the Rust and schema gate also passed.

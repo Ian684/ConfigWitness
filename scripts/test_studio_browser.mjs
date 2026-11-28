@@ -266,6 +266,20 @@ try {
   await contains("#main", "replay_confirmed");
   await click("#main button", "Load recorded benchmark");
   await contains("#main", "scan_1000");
+  await field("#benchmark-selection", "compose-cw004-holdout-windows-20261128-nested-validation");
+  await contains("#main", "Incomplete");
+  const mutationId = "parser-mutation-windows-20261128";
+  await field("#benchmark-selection", mutationId);
+  await click("#main summary", "Raw results");
+  await contains("#main details pre", '"rounds_per_parser": 100000');
+  await cdp.command("Browser.setDownloadBehavior", {behavior:"allow", downloadPath:scratch});
+  await click("#main button", "Download benchmark JSON");
+  const downloadedBenchmark = await waitFor(async () => {
+    try { return await readFile(join(scratch, mutationId + ".json"), "utf8"); }
+    catch (error) { if (error.code !== "ENOENT") throw error; }
+  }, "benchmark JSON download");
+  assert.equal(downloadedBenchmark,
+    await readFile(join(root, "benchmarks", "raw", mutationId + ".json"), "utf8"));
   await page("Reports & Settings");
   await field('select[aria-label="Theme"]', "light");
   assert.equal(await evaluate(() => document.documentElement.dataset.theme), "light");
