@@ -11,6 +11,7 @@ import {clearRepairPreview, renderRepairPreview} from "./repair-preview.tsx";
 import {clearCounterexampleLab, renderCounterexampleLab} from "./counterexample-lab.tsx";
 import {clearReportsSettings, renderReportsSettings} from "./reports-settings.tsx";
 import {clearBenchmarkReplay, parseReplayReceipt, renderBenchmarkReplay} from "./benchmark-replay.tsx";
+import {clearScenarioCoverage, renderScenarioCoverage} from "./scenario-coverage.tsx";
 import {parseExactJson, stringifyWireJson} from "./wire-json.ts";
 
 const byId = (id) => document.getElementById(id);
@@ -187,6 +188,7 @@ function render() {
   if (S.view !== "witness" || !canSearchWitness()) clearCounterexampleLab();
   if (S.view !== "reports") clearReportsSettings();
   if (S.view !== "replay") clearBenchmarkReplay();
+  if (S.view !== "coverage" || !S.coverage) clearScenarioCoverage();
   document.documentElement.lang = S.language === "zh" ? "zh-Hant" : "en";
   byId("workspace-label").textContent = tr("Workspace","工作區");
   byId("analyze").textContent = tr("Analyze","分析");
@@ -319,9 +321,6 @@ function showFinding(finding, activeAnalysis = true) {
     element("h3",{},"Evidence"),...finding.sources.map((item)=>element("p",{},element("code",{},source(item)))),
     ...keys));
 }
-function comparisonTable(findings) {
-  return findingTable(findings.map((finding) => findingRow(finding, () => showFinding(finding,false))));
-}
 function findings() {
   if (!S.scan) return root.append(empty(tr("Analyze a workspace first.","請先分析工作區。")));
   root.append(renderFindingsPanel({findings:S.scan.findings, filter:S.resultStatus, language:S.language,
@@ -388,154 +387,83 @@ async function applyRepair(rule, candidate) {
     status(error.message,true);
   }
 }
+const draftVersion = "configwitness-scenario-draft/1";
 function coverage() {
   if (!S.coverage) return root.append(empty(tr("Analyze a workspace first.","請先分析工作區。")));
-  root.append(card(tr("Observed setting states","已觀察的設定狀態"),table(["State","Count"],Object.entries(S.coverage.values).map(([key,n])=>[badge(key),String(n)]))),
-    card(tr("Coverage gaps","涵蓋缺口"),S.coverage.issues.length?table(["Kind","Path"],S.coverage.issues.map((issue)=>[issue.kind,issue.path||"—"])):muted(tr("No gaps reported in this subset.","這個分析範圍內沒有回報缺口。")),
-      S.coverage.observed_test_coverage === null
-        ? muted(tr("Observed test coverage is unknown.","目前沒有測試涵蓋率的觀察資料。"))
-        : details([[tr("Executed combinations","已執行組合"),String(S.coverage.observed_test_coverage)],
-          [tr("Expected combinations","預期組合"),String(S.coverage.observations.expected_combinations)]])));
-  if (S.coverage.observations?.findings.length) {
-    root.append(card(tr("Coverage findings","涵蓋範圍診斷"),findingTable(S.coverage.observations.findings.map((finding)=>findingRow(finding)))));
-  }
-  if (S.target==="local") {
-    const profiles=input(tr("Comma-separated Compose profiles","Compose profiles（以逗號分隔）"));
-    root.append(card(tr("Compose profile selection","Compose profile 選擇"),
-      element("div",{class:"filters"},profiles,button(tr("Analyze with these profiles","以這些 profiles 分析"),
-        ()=>analyze(profiles.value.split(",").map((value)=>value.trim()).filter(Boolean))))));
-    root.append(scenarioDraft());
-  }
-  if (S.capabilities.scenario_comparison) {
-    root.append(card(tr("Scenario drift","情境差異"),
-      button(tr("Compare configured scenarios","比較指定的情境"),()=>runJob("scenario-comparison",{},(result)=>{S.comparison=result;})),
-      S.comparison ? details([[tr("Base","基準"),S.comparison.base_scenario],[tr("Head","目標"),S.comparison.head_scenario]]) : null,
-      S.comparison ? comparisonTable(S.comparison.findings) : null));
-  }
-}
-
-function draftFile(caption, loaded) {
-  const file = input(caption, "", "file");
-  file.accept = ".json,application/json";
-  file.addEventListener("change", async () => {
-    const selected = file.files[0];
-    if (!selected) return;
-    let document;
-    try {
-      if (selected.size > 4096) throw new Error();
-      document = await api("scenario-drafts/document", "POST", JSON.parse(await selected.text()));
-    } catch {
-      file.value = "";
-      status(tr("Invalid scenario draft. Select a Studio draft JSON file up to 4 KB.","情境草稿無效。請選擇 4 KB 以內的 Studio 草稿 JSON 檔。"), true);
-      return;
-    }
-    file.value = "";
-    loaded(document.draft);
-  });
-  return element("label", {class:"draft-field"}, caption, file);
-}
-
-function scenarioDraft() {
-  const title = tr("Scenario draft","情境草稿");
-  const version = "configwitness-scenario-draft/1";
-  if (!S.scenarioDraft) {
-    return card(title, element("div",{class:"filters"},button(tr("Copy launch scenario","複製啟動情境"), async () => {
-      try {
-        S.scenarioDraft = await api("scenario-drafts/template");
-        render();
-      } catch (error) { status(error.message, true); }
-    }), draftFile(tr("Import a scenario draft","匯入情境草稿"), (draft) => {
-      S.scenarioDraft = draft;
-      status(tr("Draft loaded","已載入草稿"));
-      render();
-    })));
-  }
-  const draft = S.scenarioDraft;
-  const fields = [
-    ["id", tr("Scenario ID","情境識別碼")],
-    ["profiles", tr("Compose profiles","Compose profiles")],
-    ["compose_files", tr("Compose files","Compose 檔案")],
-    ["env_files", tr("Compose environment files","Compose 環境變數檔案")],
-    ["environment_ref", tr("Host and process metadata path","主機與程序中繼資料路徑")],
-    ["image_metadata_ref", tr("Image metadata path","映像中繼資料路徑")]
-  ].map(([name, caption]) => {
-    const multiline = Array.isArray(draft[name]);
-    const field = multiline
-      ? element("textarea", {"aria-label":caption, rows:2})
-      : input(caption, draft[name] ?? "");
-    if (multiline) field.value = draft[name].join("\n");
-    field.addEventListener("input", () => {
-      draft[name] = multiline
-        ? field.value.split("\n").map((value) => value.trim()).filter(Boolean)
-        : field.value.trim() || (name === "id" ? "" : null);
-    });
-    return element("label", {class:"draft-field"}, caption, field);
-  });
-  const fieldsHelp = tr(
-    "Enter one profile or file per line. File paths are relative to the selected workspace. If metadata declares host settings, use the scenario ID recorded in that file.",
-    "每行填寫一個 profile 或檔案。檔案路徑相對於選定的工作區。若中繼資料宣告主機設定，請使用該檔案中的情境識別碼。");
-  const result = S.draftResult;
-  const comparison = S.draftComparison;
-  const head = S.capabilities.comparison_head;
-  const base = S.draftBase;
-  return card(title, muted(fieldsHelp), element("div",{class:"draft-fields"},fields),
-    head && element("div", {class:"filters"},
-      draftFile(tr("Import comparison base draft", "匯入比較用基準草稿"), (selected) => {
-        const expected = S.capabilities.comparison_base;
-        if (selected.id !== expected) {
-          status(tr("The drift policy expects base ID", "差異政策要求基準識別碼為") + " " + expected, true);
-          return;
-        }
-        S.draftBase = selected;
-        S.draftComparison = null;
-        render();
-      }),
-      base && muted(tr("Base draft loaded: ", "已載入基準草稿 ") + base.id),
-      base && button(tr("Use launch scenario as base", "改用啟動情境當基準"), () => {
-        S.draftBase = null;
-        S.draftComparison = null;
-        render();
-      })),
-    element("div",{class:"filters"},
-      button(tr("Analyze draft","分析草稿"), () => runJob("scenario-drafts",draft,async ({analysis_id:id}) => {
+  root.append(renderScenarioCoverage({
+    language: S.language, coverage: S.coverage, local: S.target === "local",
+    comparisonSupported: S.capabilities.scenario_comparison, comparisonHead: S.capabilities.comparison_head,
+    configuredComparison: S.comparison, draft: S.scenarioDraft, draftBase: S.draftBase,
+    draftResult: S.draftResult, draftComparison: S.draftComparison,
+    onProfiles: analyze, onImport: importScenarioDraft, onDraftChange: editScenarioDraft,
+    onConfiguredComparison: () => runJob("scenario-comparison", {}, (result) => { S.comparison = result; }),
+    onCopy: async () => {
+      try { S.scenarioDraft = await api("scenario-drafts/template"); render(); }
+      catch (error) { status(error.message, true); }
+    },
+    onResetBase: () => { S.draftBase = null; S.draftComparison = null; render(); },
+    onAnalyze: () => {
+      const draft = S.scenarioDraft;
+      runJob("scenario-drafts", draft, async ({analysis_id:id}) => {
         const report = await api("analyses/" + id);
         if (S.scenarioDraft === draft) S.draftResult = report;
-      }), {class:"primary"}),
-      head ? button(base ? tr("Compare drafts", "比較兩份草稿") : tr("Compare draft with launch","比較草稿與啟動情境"), () => {
-        if (draft.id !== head) {
-          status(tr("The drift policy expects draft ID","差異政策要求草稿識別碼為") + " " + head, true);
-          return;
-        }
-        runJob("scenario-comparison",{draft, base_draft:base},(report) => {
-          if (S.scenarioDraft === draft && S.draftBase === base) S.draftComparison = report;
-        });
-      }) : null,
-      button(tr("Download draft","下載草稿"), async () => {
-        try {
-          const document = await api("scenario-drafts/document","POST",{schema_version:version,draft});
-          download("scenario-draft.json", JSON.stringify(document), "application/json");
-        } catch (error) { status(error.message, true); }
-      }),
-      button(tr("Discard draft","捨棄草稿"), () => {
-        S.scenarioDraft = null;
-        S.draftResult = null;
-        S.draftComparison = null;
-        render();
-      })),
-    result && element("section",{},
-      element("h3",{},tr("Draft result","草稿結果")),
-      details([[tr("Scenario","情境"),result.scenario_id],
-        [tr("Scanned files","已掃描檔案"),String(result.files.length)],
-        [tr("Findings","診斷"),String(result.findings.length)]]),
-      result.issues.length ? table(
-        [tr("Coverage gap","涵蓋缺口"),tr("Path","路徑")],
-        result.issues.slice(0, 40).map((issue) => [issue.kind, issue.path || "—"])) : null),
-    comparison && element("section",{id:"draft-comparison"},
-      element("h3",{},tr("Draft drift","草稿差異")),
-      details([[tr("Base","基準"),comparison.base_scenario],[tr("Head","目標"),comparison.head_scenario],
-        [tr("Declared pairs","已宣告的比較項目"),String(comparison.declared_pairs)]]),
-      comparison.findings.length ? comparisonTable(comparison.findings)
-        : empty(tr("No drift findings for these pairs.","這些比較項目沒有回報差異。"))));
+      });
+    },
+    onCompare: compareScenarioDrafts,
+    onDownload: async () => {
+      try {
+        const document = await api("scenario-drafts/document", "POST", {schema_version:draftVersion,draft:S.scenarioDraft});
+        download("scenario-draft.json", JSON.stringify(document), "application/json");
+      } catch (error) { status(error.message, true); }
+    },
+    onDiscard: () => { S.scenarioDraft = null; S.draftResult = null; S.draftComparison = null; render(); },
+    onFinding: showFinding,
+    onDrift: (finding) => showFinding(finding, false),
+  }));
+}
+async function importScenarioDraft(file, asBase) {
+  if (!file) return;
+  try {
+    if (file.size > 4096) throw new Error();
+    const {draft} = await api("scenario-drafts/document", "POST", JSON.parse(await file.text()));
+    if (asBase) {
+      const expected = S.capabilities.comparison_base;
+      if (draft.id !== expected) {
+        status(tr("The drift policy expects base ID", "差異政策要求基準識別碼為") + " " + expected, true);
+        return;
+      }
+      S.draftBase = draft;
+      S.draftComparison = null;
+    } else {
+      S.scenarioDraft = draft;
+      status(tr("Draft loaded","已載入草稿"));
+    }
+    render();
+  } catch {
+    status(tr("Invalid scenario draft. Select a Studio draft JSON file up to 4 KB.","情境草稿無效。請選擇 4 KB 以內的 Studio 草稿 JSON 檔。"), true);
+  }
+}
+function editScenarioDraft(changes, field) {
+  S.scenarioDraft = {...S.scenarioDraft, ...changes};
+  if (S.draftResult || S.draftComparison) {
+    S.draftResult = null;
+    S.draftComparison = null;
+    side.hidden = true;
+    render();
+    byId(field)?.focus();
+  }
+}
+function compareScenarioDrafts() {
+  const draft = S.scenarioDraft;
+  const base = S.draftBase;
+  const expected = S.capabilities.comparison_head;
+  if (draft.id !== expected) {
+    status(tr("The drift policy expects draft ID","差異政策要求草稿識別碼為") + " " + expected, true);
+    return;
+  }
+  runJob("scenario-comparison", {draft,base_draft:base}, (report) => {
+    if (S.scenarioDraft === draft && S.draftBase === base) S.draftComparison = report;
+  });
 }
 
 function replay() {

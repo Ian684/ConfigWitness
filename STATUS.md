@@ -37,7 +37,9 @@ Reports & Settings now uses React and TypeScript for report export, display pref
 
 Benchmark & Replay now uses React and TypeScript. Studio distinguishes imported receipts from executions in the current session and validates imported state and field types. Windows Edge verified a real replay receipt, rejection of a malformed copy, the recorded benchmark statuses and byte-identical JSON export. The Windows workspace gate passed.
 
-Dagre 3.1.3 now lays out the dependency graph in the embedded browser bundle. Windows Edge verified canvas drawing, zoom, directional queries, responsive layout and no external page resources. The [npm audit](benchmarks/raw/studio-npm-audit-dagre-20261128.json) returned no matching advisories for the 51 locked entries in its report. The updated third-party notice draft is at `dist/notice-review-dagre-20261128`.
+Dagre 3.1.3 now lays out the dependency graph in the embedded browser bundle. Windows Edge verified canvas drawing, zoom, directional queries, responsive layout and no external page resources. The [native checks](https://github.com/Ian684/ConfigWitness/actions/runs/46162315968) passed on all four targets. The [npm audit](benchmarks/raw/studio-npm-audit-dagre-20261128.json) returned no matching advisories for the 51 locked entries in its report. The updated third-party notice draft is at `dist/notice-review-dagre-20261128`.
+
+Scenario & Coverage now uses React and TypeScript for coverage counters, scoped findings, Compose profiles and scenario drafts. Windows Edge verified draft download and reimport, independent inputs for a draft pair, source navigation and invalidation of earlier results after editing. The earlier [Intel Chrome run](https://github.com/Ian684/ConfigWitness/actions/runs/46162014736/job/141031192886) encountered a DevTools HTTP timeout before any page test. The browser harness now waits for the endpoint to serve a usable tab within a bounded startup window.
 
 ## Verified evidence history
 

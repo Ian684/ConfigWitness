@@ -15,8 +15,8 @@ const binary = resolve(process.env.CW_TEST_BIN ?? join(process.env.CARGO_TARGET_
 const browser = process.env.CW_TEST_BROWSER;
 assert(browser, "Set CW_TEST_BROWSER to the path to Chromium, Chrome or Edge");
 
-async function waitFor(task, description) {
-  const deadline = performance.now() + 15_000;
+async function waitFor(task, description, timeout = 15_000) {
+  const deadline = performance.now() + timeout;
   do {
     const result = await task();
     if (result) return result;
@@ -118,8 +118,19 @@ try {
     try { return (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0].trim(); }
     catch (error) { if (!["ENOENT", "EBUSY"].includes(error.code)) throw error; }
   }, "the browser debug port");
-  const targets = await fetch("http://127.0.0.1:" + port + "/json/list", {signal:AbortSignal.timeout(5_000)}).then((r) => r.json());
-  cdp = await connect(targets.find((target) => target.type === "page").webSocketDebuggerUrl);
+  const target = await waitFor(async () => {
+    if (chromium.exitCode !== null) throw new Error("Browser exited with " + chromium.exitCode);
+    let response;
+    try {
+      response = await fetch("http://127.0.0.1:" + port + "/json/list", {signal:AbortSignal.timeout(5_000)});
+    } catch (error) {
+      if (error instanceof TypeError || error.name === "TimeoutError") return;
+      throw error;
+    }
+    if (!response.ok) return;
+    return (await response.json()).find((entry) => entry.type === "page" && entry.webSocketDebuggerUrl);
+  }, "the browser debug endpoint", 25_000);
+  cdp = await connect(target.webSocketDebuggerUrl);
   const {product} = await cdp.command("Browser.getVersion");
   console.log("Studio browser:", product);
   await cdp.command("Page.navigate", {url:endpoint});
@@ -377,6 +388,9 @@ try {
   await click("#main button", "Compare draft with launch");
   await contains("#draft-comparison", "CW008 · service-port");
   assert(!(await evaluate(() => document.querySelector("#draft-comparison").textContent.includes("intentional-difference"))));
+  await field('input[aria-label="Scenario ID"]', "testing-revised", "input");
+  assert(await evaluate(() => !document.querySelector("#draft-comparison")
+    && document.activeElement.id === "draft-id"));
   await page("Benchmark & Replay");
   await contains("#main", "No replay receipt in this session.");
   const evidence = JSON.parse(await readFile(join(root, "benchmarks", "raw", "repair-replay-windows-wsl-20261128.json"), "utf8"));
