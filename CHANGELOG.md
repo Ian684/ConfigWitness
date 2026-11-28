@@ -6,4 +6,6 @@
 - Added a versioned configuration IR, bounded static parsers, scoped precedence, provenance, and dependency slicing.
 - Added read-only working-tree analysis, committed-revision comparison, typed findings, finite-domain witnesses, sample repair preview, and redacted reports.
 - Added an opt-in synthetic replay, loopback Studio, read-only MCP, VS Code integration, and SDK examples.
+- Added a redacted source file tree in Studio, independent draft comparisons, and CLI conversion of downloaded drafts.
+- Improved Python decimal-string conversion and modeled Pydantic process overrides for supported strings, integers, and booleans. Diagnostics retain the selected metadata source.
 - Verified development binaries on Windows x64 and Linux x64 under Ubuntu-D. macOS and full V1 acceptance remain open.
