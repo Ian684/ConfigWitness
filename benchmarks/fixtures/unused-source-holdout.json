@@ -1,0 +1,64 @@
+{
+  "schema_version": "configwitness-unused-source-holdout/1",
+  "split": "holdout",
+  "reference": "Docker Compose 2.40.3",
+  "cases": [
+    {
+      "id": "unused-beside-literal-environment",
+      "family": "unreferenced-sample",
+      "service": {"environment": {"APP_MODE": "fixture"}},
+      "oracle_uses_value": false,
+      "expected": "candidate"
+    },
+    {
+      "id": "selected-environment-interpolation",
+      "family": "explicit-environment-reference",
+      "service": {"environment": {"APP_MODE": "mode-${CW_PROBE}"}},
+      "oracle_uses_value": true,
+      "expected": "clear"
+    },
+    {
+      "id": "bare-environment-forwarding",
+      "family": "implicit-host-inheritance",
+      "service": {"environment": ["CW_PROBE"]},
+      "oracle_uses_value": true,
+      "expected": "clear"
+    },
+    {
+      "id": "scoped-literal-uses-the-same-name",
+      "family": "literal-scope-collision",
+      "service": {"environment": {"CW_PROBE": "service-literal"}},
+      "oracle_uses_value": false,
+      "expected": "candidate"
+    },
+    {
+      "id": "docker-escaped-interpolation",
+      "family": "escaped-reference",
+      "service": {"environment": {"APP_MODE": "$${CW_PROBE}"}},
+      "oracle_uses_value": false,
+      "expected": "candidate"
+    },
+    {
+      "id": "published-port-reads-host",
+      "family": "published-port-reference",
+      "service": {"ports": ["127.0.0.1:${CW_PROBE}:8080"]},
+      "oracle_uses_value": true,
+      "expected": "clear"
+    },
+    {
+      "id": "container-raw-env-file",
+      "family": "raw-env-file-literal",
+      "service": {"env_file": [{"path": "service.env", "format": "raw"}]},
+      "service_env": "APP_MODE=${CW_PROBE}\n",
+      "oracle_uses_value": false,
+      "expected": "candidate"
+    },
+    {
+      "id": "healthcheck-is-outside-the-modeled-fields",
+      "family": "unsupported-healthcheck-reference",
+      "service": {"healthcheck": {"test": ["CMD-SHELL", "test -n ${CW_PROBE}"]}},
+      "oracle_uses_value": true,
+      "expected": "unqualified"
+    }
+  ]
+}
