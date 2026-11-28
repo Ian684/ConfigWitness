@@ -1,4 +1,5 @@
-import {createRoot} from "react-dom/client";
+import {flushSync} from "react-dom";
+import {createRoot, type Root} from "react-dom/client";
 
 type Metric = readonly [caption: string, count: number, target: string];
 
@@ -18,9 +19,16 @@ function OverviewMetrics({entries, onNavigate}: MetricsProps) {
 
 const grid = document.createElement("div");
 grid.className = "grid";
-const root = createRoot(grid);
+let root: Root | undefined;
 
 export function renderOverviewMetrics(props: MetricsProps): HTMLElement {
-  root.render(<OverviewMetrics {...props} />);
+  const mounted = root ??= createRoot(grid);
+  // Commit the new values before the surrounding view reattaches the grid.
+  flushSync(() => mounted.render(<OverviewMetrics {...props} />));
   return grid;
+}
+
+export function clearOverviewMetrics() {
+  root?.unmount();
+  root = undefined;
 }

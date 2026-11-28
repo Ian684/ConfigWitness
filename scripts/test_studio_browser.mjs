@@ -220,6 +220,12 @@ try {
   await contains("#main", "8081");
   await contains("#main", "8080");
   await page("Findings Inspector");
+  await field('select[aria-label="Finding status"]', "proven_in_model");
+  await waitFor(() => evaluate(() => {
+    const badges = [...document.querySelectorAll("#main table tbody .state")];
+    return badges.length > 0 && badges.every((item) => item.textContent === "proven in model");
+  }), "the proven-finding filter");
+  await field('select[aria-label="Finding status"]', "");
   await click("#main button", "CW005 · published-port");
   await contains("#inspector", "published-port");
   await page("Repair Lab");
@@ -403,6 +409,8 @@ try {
   assert.equal(await evaluate(() => document.activeElement.id), "main");
   await field("#workspace", "demo");
   await click("#analyze", "Analyze");
+  await contains("#status", "Analysis complete");
+  await contains("#main .hero", "synthetic-demo");
   const demoFindings = await waitFor(() => evaluate(() =>
     document.querySelectorAll(".metric strong")[3]?.textContent || null), "demo finding count");
   await page("Reports & Settings");

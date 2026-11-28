@@ -2,7 +2,9 @@
 "use strict";
 
 import {renderNavigation} from "./navigation.tsx";
-import {renderOverviewMetrics} from "./overview-metrics.tsx";
+import {clearOverviewMetrics, renderOverviewMetrics} from "./overview-metrics.tsx";
+import {clearFindingsPanel, renderFindingsPanel} from "./findings-panel.tsx";
+import {parseExactJson, stringifyWireJson} from "./wire-json.ts";
 
 const byId = (id) => document.getElementById(id);
 const root = byId("main");
@@ -35,19 +37,8 @@ const identity = (key) => JSON.stringify([key.scope,key.owner,key.name]);
 const valueText = (value) => value?.state === "known" ? stringifyWireJson(value.value.value) : value?.state || "—";
 
 function parseWireJson(text) {
-  return JSON.parse(text, (_key, value, context) => {
-    if (typeof value !== "number" || !Number.isInteger(value) || Number.isSafeInteger(value)) return value;
-    if (!context || typeof JSON.rawJSON !== "function") {
-      throw new Error(tr("This browser cannot preserve the exact integer in this document.",
-        "此瀏覽器無法保留文件中的完整整數。"));
-    }
-    return /^-?\d+$/.test(context.source) ? BigInt(context.source) : value;
-  });
-}
-
-function stringifyWireJson(value, space) {
-  return JSON.stringify(value, (_key, item) =>
-    typeof item === "bigint" ? JSON.rawJSON(item.toString()) : item, space);
+  return parseExactJson(text, tr("This browser cannot preserve the exact integer in this document.",
+    "此瀏覽器無法保留文件中的完整整數。"));
 }
 const input = (labelText, value = "", type = "text") => {
   const field = element("input", {type, placeholder: labelText, "aria-label": labelText});
@@ -179,6 +170,8 @@ function go(view) {
   root.focus();
 }
 function render() {
+  if (S.view !== "overview" || !S.scan) clearOverviewMetrics();
+  if (S.view !== "findings" || !S.scan) clearFindingsPanel();
   document.documentElement.lang = S.language === "zh" ? "zh-Hant" : "en";
   byId("workspace-label").textContent = tr("Workspace","工作區");
   byId("analyze").textContent = tr("Analyze","分析");
@@ -438,11 +431,8 @@ function comparisonTable(findings) {
 }
 function findings() {
   if (!S.scan) return root.append(empty(tr("Analyze a workspace first.","請先分析工作區。")));
-  const values=[...new Set(S.scan.findings.map((finding)=>finding.status))];
-  const choices=[["",tr("All statuses","所有狀態")],...values.map((state)=>[state,state])];
-  const control=select(tr("Finding status","診斷狀態"),S.resultStatus,choices,(value)=>{S.resultStatus=value;render();});
-  const rows=S.scan.findings.filter((finding)=>!S.resultStatus||finding.status===S.resultStatus).map((finding)=>findingRow(finding));
-  root.append(element("div",{class:"filters"},control),card(tr("Findings","診斷結果"),rows.length?findingTable(rows):empty(tr("No matching findings.","沒有符合條件的診斷。"))));
+  root.append(renderFindingsPanel({findings:S.scan.findings, filter:S.resultStatus, language:S.language,
+    onFilter:(value)=>{S.resultStatus=value;render();}, onSelect:(finding)=>showFinding(finding)}));
 }
 function witness() {
   const rule=input(tr("Rule identifier (optional)","規則識別碼（選填）"),S.finding);
