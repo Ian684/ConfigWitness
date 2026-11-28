@@ -121,3 +121,7 @@ Explicitly approved standard and raw env files can supply bindings with source l
 ## ADR-025 · 2026-11-28 · Handle unresolved Compose ports independently
 
 The workspace scanner uses partial host inputs for ports and service environment bindings. An undisclosed input leaves the affected port declaration unresolved and records a coverage issue. Other ports and service values remain available. Validate the other long-form fields before dropping the unresolved declaration so its required inputs still produce diagnostics. An explicitly missing input and a complete parser snapshot keep their normal Compose behavior.
+
+## ADR-026 · 2026-11-28 · Bound uncertainty from structural Compose selections
+
+Apply partial host inputs to profile and env-file selection. When a profile is unresolved, skip the affected service and keep the rest of the project. When an env-file path is unresolved, the order and contents of the selected files may change the final file-derived values. Keep explicit environment values and defer file-derived values for that service. Preserve required-input checks in sibling declarations.
