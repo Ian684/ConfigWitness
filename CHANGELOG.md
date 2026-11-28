@@ -18,4 +18,5 @@
 - Resolve Pydantic integer overrides with zero fractional digits while preserving exact bounds and metadata provenance.
 - Resolve literal Pydantic scalar unions with `None` and keep unmodeled explicit environment overrides inconclusive.
 - Align 64-bit JSON Schema bounds with Rust and preserve large integers in Studio domain inputs, witnesses and JSON report downloads.
+- Retain signed decimal Python constants and digit separators in defaults and Pydantic bounds.
 - Verified development binaries on Windows x64, Ubuntu x64, and macOS ARM64. Full V1 acceptance remains open.

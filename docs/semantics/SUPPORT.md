@@ -44,4 +44,6 @@ For bare `int()` casts of known strings, the scanner accepts surrounding whitesp
 
 Literal Pydantic annotations such as `int | None` and `None | bool` accept the supported scalar environment syntax. An absent alias may select an explicit `None` default. The presence of `None` in the annotation does not supply a default by itself. When explicit metadata cannot be modeled, the environment candidate is Unknown and takes precedence over the default. [Pinned Pydantic migration guide](https://pydantic.dev/docs/validation/2.11/get-started/migration/)
 
+Python defaults and inclusive Pydantic bounds accept decimal integer literals with one unary plus or minus and Python digit separators. Literals outside the signed 64-bit range remain Unknown. The original field location stays attached to the diagnostic.
+
 Use [environment metadata](../../schemas/environment/v1.json) for explicit host, process and image inputs. The [workspace fixture](../../fixtures/workspace/scenario-testing.json) traces one value across host interpolation, service settings, container runtime, process environment and a Python read. No adapter assumes that equal names in different scopes identify the same setting.

@@ -499,13 +499,30 @@ impl<'a> Reader<'a> {
             "string" => self
                 .literal_string(node)
                 .map(|value| Scalar::String(value.to_owned())),
-            "integer" => self.text(node).parse().ok().map(Scalar::Integer),
+            "integer" | "unary_operator" => self.decimal_literal(node).map(Scalar::Integer),
             "true" => Some(Scalar::Boolean(true)),
             "false" => Some(Scalar::Boolean(false)),
             "none" => return ConfigValue::Null {},
             _ => None,
         };
         scalar.map_or_else(unknown, |value| ConfigValue::Known { value })
+    }
+
+    fn decimal_literal(&self, node: Node<'_>) -> Option<i64> {
+        let (sign, digits) = if node.kind() == "integer" {
+            ("", self.text(node))
+        } else {
+            let operator = self.text(node.child_by_field_name("operator")?);
+            let argument = node.child_by_field_name("argument")?;
+            if !matches!(operator, "+" | "-") || argument.kind() != "integer" {
+                return None;
+            }
+            (operator, self.text(argument))
+        };
+        if sign.is_empty() && !digits.contains('_') {
+            return digits.parse().ok();
+        }
+        format!("{sign}{}", digits.replace('_', "")).parse().ok()
     }
 
     fn span(&self, node: Node<'_>) -> Result<SourceSpan, PythonParseError> {

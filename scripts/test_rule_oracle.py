@@ -44,12 +44,21 @@ def write_declared_settings_scenario(folder, *, platform="linux"):
         ('str = "true"', "", None, True),
         ("int = Field(0, gt=0)", "", "greater_than", False),
         ("str = 5", "model_config = SettingsConfigDict(validate_default=False)", None, False),
+        ("int = Field(-20, ge=-10)", "", "greater_than_equal", True),
+        ("int = Field(-1, le=-2)", "", "less_than_equal", True),
+        ("int = Field(-9_223_372_036_854_775_808, ge=-9223372036854775808)", "", None, True),
+        ("int = Field(+ 1_000, le=+999)", "", "less_than_equal", True),
+        ("int = Field(1_000, ge=999, le=1_000)", "", None, True),
+        ("str = -5", "", "string_type", True),
+        ("int = -9223372036854775809", "", None, False),
     ],
     ids=[
         "below-lower-bound", "above-upper-bound", "inclusive-lower-bound",
         "inclusive-upper-bound", "upper-bound-only", "integer-to-string",
         "boolean-to-string", "string-default", "exclusive-bound-outside-subset",
         "disabled-validation-outside-subset",
+        "negative-lower-bound", "negative-upper-bound", "int64-minimum",
+        "positive-sign-space", "digit-separators", "negative-integer-to-string", "out-of-range-literal",
     ],
 )
 def test_cw002_default_matches_reference(binary, tmp_path, declaration, config, expected_error, supported):
@@ -74,7 +83,7 @@ def test_cw002_default_matches_reference(binary, tmp_path, declaration, config, 
                 (("sample",), expected_error),
             ]
         else:
-            settings()
+            expected_value = settings().sample
 
     report = json.loads(subprocess.check_output(
         [binary, "scan", tmp_path, "--format", "json", "--fail-on", "never"], cwd=ROOT, timeout=10,
@@ -87,9 +96,15 @@ def test_cw002_default_matches_reference(binary, tmp_path, declaration, config, 
         assert proven[0]["sources"][0]["line"] == 4
     else:
         assert not proven
-    if not supported:
-        assert any(issue["kind"] == "unsupported_source" and issue["path"] == "settings.py"
-                   for issue in report["issues"]), report["issues"]
+    gaps = [issue for issue in report["issues"]
+            if issue["kind"] == "unsupported_source" and issue["path"] == "settings.py"]
+    assert bool(gaps) == (not supported), gaps
+    if supported and expected_error is None:
+        field = next(item for item in report["values"]
+                     if item["key"]["scope"] == "app_settings" and item["key"]["name"] == "sample")
+        assert field["value"] == {"state": "known", "value": {
+            "type": "integer" if type(expected_value) is int else "string", "value": expected_value,
+        }}
 
 
 @pytest.mark.parametrize("case_sensitive", [True, False], ids=["exact-case", "folded-case"])
