@@ -1,0 +1,16 @@
+{
+  "schema_version": "configwitness-precedence-holdout/1",
+  "source": "Repository-authored synthetic Compose settings",
+  "license": "Repository evaluation data; public release license pending",
+  "split": "frozen-holdout",
+  "cases": [
+    {"id":"map-overlay-on-list","family":"layer-form-normalization","layers":[{"environment":["MODE=staged"]},{"environment":{"MODE":"direct"}}],"files":{},"host":{},"selected":"direct","sources":["compose-0.json"]},
+    {"id":"numeric-map-over-file","family":"scalar-normalization","layers":[{"environment":{"MODE":21},"env_file":["base.env"]}],"files":{"base.env":"MODE=19\n"},"host":{},"selected":"21","sources":["base.env"]},
+    {"id":"raw-file-before-standard-file","family":"mixed-file-formats","layers":[{"env_file":[{"path":"raw.env","format":"raw"},"standard.env"]}],"files":{"raw.env":"MODE=\"quoted # text\"\n","standard.env":"MODE=bare # comment\n"},"host":{},"selected":"bare","sources":["raw.env"]},
+    {"id":"optional-absent-then-present","family":"optional-file-selection","layers":[{"env_file":[{"path":"optional.env","required":false},"present.env"]}],"files":{"present.env":"MODE=retained\n"},"host":{},"selected":"retained","sources":[]},
+    {"id":"file-list-merged-between-layers","family":"concatenated-file-lists","layers":[{"env_file":["common.env"]},{"env_file":["platform.env"]}],"files":{"common.env":"MODE=common\n","platform.env":"MODE=platform\n"},"host":{},"selected":"platform","sources":["common.env"]},
+    {"id":"interpolated-overlay-fallback","family":"explicit-host-absence","layers":[{"env_file":["base.env"],"environment":{"MODE":"${DEPLOY_CHANNEL:-bulk}"}}],"files":{"base.env":"MODE=batch\n"},"host":{"DEPLOY_CHANNEL":null},"selected":"bulk","sources":["base.env"]},
+    {"id":"list-pass-through-over-file","family":"explicit-host-passthrough","layers":[{"env_file":["base.env"],"environment":["MODE"]}],"files":{"base.env":"MODE=local\n"},"host":{"MODE":"remote"},"selected":"remote","sources":["base.env"]},
+    {"id":"equal-values-still-ordered","family":"repeated-identical-literal","layers":[{"env_file":["base.env"],"environment":{"MODE":"v=a"}}],"files":{"base.env":"MODE=v=a\n"},"host":{},"selected":"v=a","sources":["base.env"]}
+  ]
+}
