@@ -1,0 +1,976 @@
+{
+  "schema_version": "configwitness-incremental-benchmark/1",
+  "timestamp_utc": "2026-11-28T16:22:58+00:00",
+  "platform": {
+    "os": "Windows",
+    "release": "11",
+    "architecture": "AMD64",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "logical_cpus": 16,
+    "physical_memory_bytes": 34359738368
+  },
+  "source_commit": "cd09dd0f709b7d9f788065f9ac179994f06cc0f4",
+  "binary_sha256": "273ac079ce74b0d3c5d1db5a727215fe8363bb62aa9d3c7dbe15cfb5f9da47ef",
+  "repetitions": 5,
+  "timeout_seconds": 30,
+  "comparison": "Paired core resolver runs in alternating order. Setup and equality checks are outside timing.",
+  "memory_method": "Windows peak working set sampled every 5 ms",
+  "process": {
+    "elapsed_s": 5.723459,
+    "exit_code": 0,
+    "timeout": false,
+    "peak_rss_bytes": 155860992
+  },
+  "summary": {
+    "100-keys-1-refs-local": {
+      "full": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0002933,
+        "p95_nearest_rank_s": 0.0004209,
+        "peak_rss_bytes": null
+      },
+      "incremental": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0002932,
+        "p95_nearest_rank_s": 0.0003975,
+        "peak_rss_bytes": null
+      },
+      "incremental_to_full_median": 0.9996590521650189,
+      "evaluated_keys": 2,
+      "links": 67
+    },
+    "100-keys-1-refs-shared": {
+      "full": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0002987,
+        "p95_nearest_rank_s": 0.0003926,
+        "peak_rss_bytes": null
+      },
+      "incremental": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0002967,
+        "p95_nearest_rank_s": 0.0004197,
+        "peak_rss_bytes": null
+      },
+      "incremental_to_full_median": 0.9933043187144293,
+      "evaluated_keys": 34,
+      "links": 67
+    },
+    "100-keys-6-refs-local": {
+      "full": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0008502,
+        "p95_nearest_rank_s": 0.0008771,
+        "peak_rss_bytes": null
+      },
+      "incremental": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0008049,
+        "p95_nearest_rank_s": 0.0008336,
+        "peak_rss_bytes": null
+      },
+      "incremental_to_full_median": 0.9467184191954835,
+      "evaluated_keys": 2,
+      "links": 402
+    },
+    "100-keys-6-refs-shared": {
+      "full": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0008497,
+        "p95_nearest_rank_s": 0.0008788,
+        "peak_rss_bytes": null
+      },
+      "incremental": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0008719,
+        "p95_nearest_rank_s": 0.0009245,
+        "peak_rss_bytes": null
+      },
+      "incremental_to_full_median": 1.026126868306461,
+      "evaluated_keys": 34,
+      "links": 402
+    },
+    "1000-keys-1-refs-local": {
+      "full": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0036993,
+        "p95_nearest_rank_s": 0.0040961,
+        "peak_rss_bytes": null
+      },
+      "incremental": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0029115,
+        "p95_nearest_rank_s": 0.0031072,
+        "peak_rss_bytes": null
+      },
+      "incremental_to_full_median": 0.7870407915010948,
+      "evaluated_keys": 2,
+      "links": 667
+    },
+    "1000-keys-1-refs-shared": {
+      "full": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0037994,
+        "p95_nearest_rank_s": 0.0040383,
+        "peak_rss_bytes": null
+      },
+      "incremental": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0034639,
+        "p95_nearest_rank_s": 0.0035584,
+        "peak_rss_bytes": null
+      },
+      "incremental_to_full_median": 0.9116965836711058,
+      "evaluated_keys": 334,
+      "links": 667
+    },
+    "1000-keys-6-refs-local": {
+      "full": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0103298,
+        "p95_nearest_rank_s": 0.0108902,
+        "peak_rss_bytes": null
+      },
+      "incremental": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0092642,
+        "p95_nearest_rank_s": 0.0105935,
+        "peak_rss_bytes": null
+      },
+      "incremental_to_full_median": 0.8968421460241244,
+      "evaluated_keys": 2,
+      "links": 4002
+    },
+    "1000-keys-6-refs-shared": {
+      "full": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0101997,
+        "p95_nearest_rank_s": 0.0105569,
+        "peak_rss_bytes": null
+      },
+      "incremental": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0096386,
+        "p95_nearest_rank_s": 0.0102009,
+        "peak_rss_bytes": null
+      },
+      "incremental_to_full_median": 0.9449885780954341,
+      "evaluated_keys": 334,
+      "links": 4002
+    },
+    "10000-keys-1-refs-local": {
+      "full": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0500112,
+        "p95_nearest_rank_s": 0.0535698,
+        "peak_rss_bytes": null
+      },
+      "incremental": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0439072,
+        "p95_nearest_rank_s": 0.0463167,
+        "peak_rss_bytes": null
+      },
+      "incremental_to_full_median": 0.8779473397958858,
+      "evaluated_keys": 2,
+      "links": 6667
+    },
+    "10000-keys-1-refs-shared": {
+      "full": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0485442,
+        "p95_nearest_rank_s": 0.0555272,
+        "peak_rss_bytes": null
+      },
+      "incremental": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.0491391,
+        "p95_nearest_rank_s": 0.0538468,
+        "peak_rss_bytes": null
+      },
+      "incremental_to_full_median": 1.0122548110793874,
+      "evaluated_keys": 3334,
+      "links": 6667
+    },
+    "10000-keys-6-refs-local": {
+      "full": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.1524733,
+        "p95_nearest_rank_s": 0.1618203,
+        "peak_rss_bytes": null
+      },
+      "incremental": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.130738,
+        "p95_nearest_rank_s": 0.1428851,
+        "peak_rss_bytes": null
+      },
+      "incremental_to_full_median": 0.8574484844231743,
+      "evaluated_keys": 2,
+      "links": 40002
+    },
+    "10000-keys-6-refs-shared": {
+      "full": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.149776,
+        "p95_nearest_rank_s": 0.1598103,
+        "peak_rss_bytes": null
+      },
+      "incremental": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.1379164,
+        "p95_nearest_rank_s": 0.1549566,
+        "peak_rss_bytes": null
+      },
+      "incremental_to_full_median": 0.9208177545134067,
+      "evaluated_keys": 3334,
+      "links": 40002
+    }
+  },
+  "raw": [
+    {
+      "keys": 100,
+      "references": 1,
+      "edit": "local",
+      "repetition": 0,
+      "links": 67,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0003975,
+      "full_seconds": 0.0004209
+    },
+    {
+      "keys": 100,
+      "references": 1,
+      "edit": "local",
+      "repetition": 1,
+      "links": 67,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0003304,
+      "full_seconds": 0.0003466
+    },
+    {
+      "keys": 100,
+      "references": 1,
+      "edit": "local",
+      "repetition": 2,
+      "links": 67,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0002443,
+      "full_seconds": 0.0002933
+    },
+    {
+      "keys": 100,
+      "references": 1,
+      "edit": "local",
+      "repetition": 3,
+      "links": 67,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0002862,
+      "full_seconds": 0.0002803
+    },
+    {
+      "keys": 100,
+      "references": 1,
+      "edit": "local",
+      "repetition": 4,
+      "links": 67,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0002932,
+      "full_seconds": 0.000292
+    },
+    {
+      "keys": 100,
+      "references": 1,
+      "edit": "shared",
+      "repetition": 0,
+      "links": 67,
+      "evaluated_keys": 34,
+      "expected_evaluated_keys": 34,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0002909,
+      "full_seconds": 0.0002987
+    },
+    {
+      "keys": 100,
+      "references": 1,
+      "edit": "shared",
+      "repetition": 1,
+      "links": 67,
+      "evaluated_keys": 34,
+      "expected_evaluated_keys": 34,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0002856,
+      "full_seconds": 0.0002857
+    },
+    {
+      "keys": 100,
+      "references": 1,
+      "edit": "shared",
+      "repetition": 2,
+      "links": 67,
+      "evaluated_keys": 34,
+      "expected_evaluated_keys": 34,
+      "full_rebuild": false,
+      "incremental_seconds": 0.000408,
+      "full_seconds": 0.0003926
+    },
+    {
+      "keys": 100,
+      "references": 1,
+      "edit": "shared",
+      "repetition": 3,
+      "links": 67,
+      "evaluated_keys": 34,
+      "expected_evaluated_keys": 34,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0004197,
+      "full_seconds": 0.0003395
+    },
+    {
+      "keys": 100,
+      "references": 1,
+      "edit": "shared",
+      "repetition": 4,
+      "links": 67,
+      "evaluated_keys": 34,
+      "expected_evaluated_keys": 34,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0002967,
+      "full_seconds": 0.0002944
+    },
+    {
+      "keys": 100,
+      "references": 6,
+      "edit": "local",
+      "repetition": 0,
+      "links": 402,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0008336,
+      "full_seconds": 0.0008771
+    },
+    {
+      "keys": 100,
+      "references": 6,
+      "edit": "local",
+      "repetition": 1,
+      "links": 402,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0007651,
+      "full_seconds": 0.0008552
+    },
+    {
+      "keys": 100,
+      "references": 6,
+      "edit": "local",
+      "repetition": 2,
+      "links": 402,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0008049,
+      "full_seconds": 0.0008119
+    },
+    {
+      "keys": 100,
+      "references": 6,
+      "edit": "local",
+      "repetition": 3,
+      "links": 402,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0008166,
+      "full_seconds": 0.0008146
+    },
+    {
+      "keys": 100,
+      "references": 6,
+      "edit": "local",
+      "repetition": 4,
+      "links": 402,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0007348,
+      "full_seconds": 0.0008502
+    },
+    {
+      "keys": 100,
+      "references": 6,
+      "edit": "shared",
+      "repetition": 0,
+      "links": 402,
+      "evaluated_keys": 34,
+      "expected_evaluated_keys": 34,
+      "full_rebuild": false,
+      "incremental_seconds": 0.000879,
+      "full_seconds": 0.0008473
+    },
+    {
+      "keys": 100,
+      "references": 6,
+      "edit": "shared",
+      "repetition": 1,
+      "links": 402,
+      "evaluated_keys": 34,
+      "expected_evaluated_keys": 34,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0008262,
+      "full_seconds": 0.0008788
+    },
+    {
+      "keys": 100,
+      "references": 6,
+      "edit": "shared",
+      "repetition": 2,
+      "links": 402,
+      "evaluated_keys": 34,
+      "expected_evaluated_keys": 34,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0009245,
+      "full_seconds": 0.0008497
+    },
+    {
+      "keys": 100,
+      "references": 6,
+      "edit": "shared",
+      "repetition": 3,
+      "links": 402,
+      "evaluated_keys": 34,
+      "expected_evaluated_keys": 34,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0008719,
+      "full_seconds": 0.0008337
+    },
+    {
+      "keys": 100,
+      "references": 6,
+      "edit": "shared",
+      "repetition": 4,
+      "links": 402,
+      "evaluated_keys": 34,
+      "expected_evaluated_keys": 34,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0007975,
+      "full_seconds": 0.0008558
+    },
+    {
+      "keys": 1000,
+      "references": 1,
+      "edit": "local",
+      "repetition": 0,
+      "links": 667,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0031072,
+      "full_seconds": 0.0036993
+    },
+    {
+      "keys": 1000,
+      "references": 1,
+      "edit": "local",
+      "repetition": 1,
+      "links": 667,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0027881,
+      "full_seconds": 0.0033751
+    },
+    {
+      "keys": 1000,
+      "references": 1,
+      "edit": "local",
+      "repetition": 2,
+      "links": 667,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0030157,
+      "full_seconds": 0.0040961
+    },
+    {
+      "keys": 1000,
+      "references": 1,
+      "edit": "local",
+      "repetition": 3,
+      "links": 667,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0029115,
+      "full_seconds": 0.0033534
+    },
+    {
+      "keys": 1000,
+      "references": 1,
+      "edit": "local",
+      "repetition": 4,
+      "links": 667,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0028298,
+      "full_seconds": 0.0040793
+    },
+    {
+      "keys": 1000,
+      "references": 1,
+      "edit": "shared",
+      "repetition": 0,
+      "links": 667,
+      "evaluated_keys": 334,
+      "expected_evaluated_keys": 334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0035584,
+      "full_seconds": 0.0040383
+    },
+    {
+      "keys": 1000,
+      "references": 1,
+      "edit": "shared",
+      "repetition": 1,
+      "links": 667,
+      "evaluated_keys": 334,
+      "expected_evaluated_keys": 334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.003536,
+      "full_seconds": 0.0031555
+    },
+    {
+      "keys": 1000,
+      "references": 1,
+      "edit": "shared",
+      "repetition": 2,
+      "links": 667,
+      "evaluated_keys": 334,
+      "expected_evaluated_keys": 334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0031363,
+      "full_seconds": 0.0037994
+    },
+    {
+      "keys": 1000,
+      "references": 1,
+      "edit": "shared",
+      "repetition": 3,
+      "links": 667,
+      "evaluated_keys": 334,
+      "expected_evaluated_keys": 334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0031273,
+      "full_seconds": 0.0033349
+    },
+    {
+      "keys": 1000,
+      "references": 1,
+      "edit": "shared",
+      "repetition": 4,
+      "links": 667,
+      "evaluated_keys": 334,
+      "expected_evaluated_keys": 334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0034639,
+      "full_seconds": 0.0039014
+    },
+    {
+      "keys": 1000,
+      "references": 6,
+      "edit": "local",
+      "repetition": 0,
+      "links": 4002,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0105935,
+      "full_seconds": 0.0108902
+    },
+    {
+      "keys": 1000,
+      "references": 6,
+      "edit": "local",
+      "repetition": 1,
+      "links": 4002,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0088298,
+      "full_seconds": 0.0097762
+    },
+    {
+      "keys": 1000,
+      "references": 6,
+      "edit": "local",
+      "repetition": 2,
+      "links": 4002,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.00899,
+      "full_seconds": 0.0103285
+    },
+    {
+      "keys": 1000,
+      "references": 6,
+      "edit": "local",
+      "repetition": 3,
+      "links": 4002,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0092656,
+      "full_seconds": 0.0103298
+    },
+    {
+      "keys": 1000,
+      "references": 6,
+      "edit": "local",
+      "repetition": 4,
+      "links": 4002,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0092642,
+      "full_seconds": 0.0104505
+    },
+    {
+      "keys": 1000,
+      "references": 6,
+      "edit": "shared",
+      "repetition": 0,
+      "links": 4002,
+      "evaluated_keys": 334,
+      "expected_evaluated_keys": 334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0097591,
+      "full_seconds": 0.0105569
+    },
+    {
+      "keys": 1000,
+      "references": 6,
+      "edit": "shared",
+      "repetition": 1,
+      "links": 4002,
+      "evaluated_keys": 334,
+      "expected_evaluated_keys": 334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0102009,
+      "full_seconds": 0.0096882
+    },
+    {
+      "keys": 1000,
+      "references": 6,
+      "edit": "shared",
+      "repetition": 2,
+      "links": 4002,
+      "evaluated_keys": 334,
+      "expected_evaluated_keys": 334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0095678,
+      "full_seconds": 0.0102129
+    },
+    {
+      "keys": 1000,
+      "references": 6,
+      "edit": "shared",
+      "repetition": 3,
+      "links": 4002,
+      "evaluated_keys": 334,
+      "expected_evaluated_keys": 334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0096386,
+      "full_seconds": 0.0101997
+    },
+    {
+      "keys": 1000,
+      "references": 6,
+      "edit": "shared",
+      "repetition": 4,
+      "links": 4002,
+      "evaluated_keys": 334,
+      "expected_evaluated_keys": 334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0089007,
+      "full_seconds": 0.0094632
+    },
+    {
+      "keys": 10000,
+      "references": 1,
+      "edit": "local",
+      "repetition": 0,
+      "links": 6667,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0463167,
+      "full_seconds": 0.0535698
+    },
+    {
+      "keys": 10000,
+      "references": 1,
+      "edit": "local",
+      "repetition": 1,
+      "links": 6667,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0424436,
+      "full_seconds": 0.0483004
+    },
+    {
+      "keys": 10000,
+      "references": 1,
+      "edit": "local",
+      "repetition": 2,
+      "links": 6667,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0445236,
+      "full_seconds": 0.0459137
+    },
+    {
+      "keys": 10000,
+      "references": 1,
+      "edit": "local",
+      "repetition": 3,
+      "links": 6667,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.042342,
+      "full_seconds": 0.0502593
+    },
+    {
+      "keys": 10000,
+      "references": 1,
+      "edit": "local",
+      "repetition": 4,
+      "links": 6667,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0439072,
+      "full_seconds": 0.0500112
+    },
+    {
+      "keys": 10000,
+      "references": 1,
+      "edit": "shared",
+      "repetition": 0,
+      "links": 6667,
+      "evaluated_keys": 3334,
+      "expected_evaluated_keys": 3334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0517539,
+      "full_seconds": 0.0555272
+    },
+    {
+      "keys": 10000,
+      "references": 1,
+      "edit": "shared",
+      "repetition": 1,
+      "links": 6667,
+      "evaluated_keys": 3334,
+      "expected_evaluated_keys": 3334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0473508,
+      "full_seconds": 0.045739
+    },
+    {
+      "keys": 10000,
+      "references": 1,
+      "edit": "shared",
+      "repetition": 2,
+      "links": 6667,
+      "evaluated_keys": 3334,
+      "expected_evaluated_keys": 3334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0487676,
+      "full_seconds": 0.0465767
+    },
+    {
+      "keys": 10000,
+      "references": 1,
+      "edit": "shared",
+      "repetition": 3,
+      "links": 6667,
+      "evaluated_keys": 3334,
+      "expected_evaluated_keys": 3334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0491391,
+      "full_seconds": 0.0485442
+    },
+    {
+      "keys": 10000,
+      "references": 1,
+      "edit": "shared",
+      "repetition": 4,
+      "links": 6667,
+      "evaluated_keys": 3334,
+      "expected_evaluated_keys": 3334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.0538468,
+      "full_seconds": 0.0541725
+    },
+    {
+      "keys": 10000,
+      "references": 6,
+      "edit": "local",
+      "repetition": 0,
+      "links": 40002,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.1379023,
+      "full_seconds": 0.1461448
+    },
+    {
+      "keys": 10000,
+      "references": 6,
+      "edit": "local",
+      "repetition": 1,
+      "links": 40002,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.124928,
+      "full_seconds": 0.1474524
+    },
+    {
+      "keys": 10000,
+      "references": 6,
+      "edit": "local",
+      "repetition": 2,
+      "links": 40002,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.130738,
+      "full_seconds": 0.1552702
+    },
+    {
+      "keys": 10000,
+      "references": 6,
+      "edit": "local",
+      "repetition": 3,
+      "links": 40002,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.1428851,
+      "full_seconds": 0.1618203
+    },
+    {
+      "keys": 10000,
+      "references": 6,
+      "edit": "local",
+      "repetition": 4,
+      "links": 40002,
+      "evaluated_keys": 2,
+      "expected_evaluated_keys": 2,
+      "full_rebuild": false,
+      "incremental_seconds": 0.1306726,
+      "full_seconds": 0.1524733
+    },
+    {
+      "keys": 10000,
+      "references": 6,
+      "edit": "shared",
+      "repetition": 0,
+      "links": 40002,
+      "evaluated_keys": 3334,
+      "expected_evaluated_keys": 3334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.1549566,
+      "full_seconds": 0.1410542
+    },
+    {
+      "keys": 10000,
+      "references": 6,
+      "edit": "shared",
+      "repetition": 1,
+      "links": 40002,
+      "evaluated_keys": 3334,
+      "expected_evaluated_keys": 3334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.1379164,
+      "full_seconds": 0.149776
+    },
+    {
+      "keys": 10000,
+      "references": 6,
+      "edit": "shared",
+      "repetition": 2,
+      "links": 40002,
+      "evaluated_keys": 3334,
+      "expected_evaluated_keys": 3334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.1375718,
+      "full_seconds": 0.1426754
+    },
+    {
+      "keys": 10000,
+      "references": 6,
+      "edit": "shared",
+      "repetition": 3,
+      "links": 40002,
+      "evaluated_keys": 3334,
+      "expected_evaluated_keys": 3334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.1378899,
+      "full_seconds": 0.1598103
+    },
+    {
+      "keys": 10000,
+      "references": 6,
+      "edit": "shared",
+      "repetition": 4,
+      "links": 40002,
+      "evaluated_keys": 3334,
+      "expected_evaluated_keys": 3334,
+      "full_rebuild": false,
+      "incremental_seconds": 0.1407128,
+      "full_seconds": 0.1546078
+    }
+  ]
+}

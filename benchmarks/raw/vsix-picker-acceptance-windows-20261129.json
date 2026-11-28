@@ -1,0 +1,19 @@
+{
+  "schema_version": "configwitness-vsix-acceptance/1",
+  "vsix_build_commit": "855abdfc25dd28a69b69b3cdc1a951581afb79b4",
+  "platform": "Windows x64",
+  "vscode_version": "1.148.0",
+  "vsce_version": "4.1.1",
+  "vsix_sha256": "e00378182ec2503cbc29a09f529e69e58ced9a98a0c3316f6f1a410f03b6027d",
+  "installed_extension_sha256": "a0587a3bc930f8e818d61e07b3a62310d9a17b11ec7f2149deb9619452038f29",
+  "repair_receipt": "repair-all-interface-parity-855abdf-windows-wsl-20261129.json",
+  "editor_workflows": [
+    "problems",
+    "scoped_hover",
+    "definition",
+    "save_refresh",
+    "git_diff",
+    "witness",
+    "repair_preview"
+  ]
+}
