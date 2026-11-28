@@ -27,6 +27,8 @@ The React Semantic Diff panel shows revision IDs, fixed and new findings, and do
 
 The release dry run now verifies the embedded Studio on every native archive. The archived Windows binary at `236255e` served ten CRLF line endings in its JavaScript, which failed the new byte-for-byte Git check. The generated bundle is now checked out with LF on every platform. The earlier Linux offline receipt already matched the Git bytes.
 
+Repair Lab now uses React and TypeScript. It shows the exact patch, changed file and key counts, candidate cost and downstream evidence returned by the API. The Windows browser smoke verified the patch preview and unchanged fixture bytes. The apply control was absent without server opt-in. All four API tests, including stale protection and opt-in apply, and the Windows Rust and schema gate passed.
+
 ## Verified evidence history
 
 Last verified acceptance slice: CW-P6-01 synthetic repair and runtime replay. A throwaway Git repository produced a new CW006, the verified witness and patch both had cost 2, Git validated the patch, the preview preserved the workspace, and apply preserved an identical backup. Docker Engine 29.1.3 independently reproduced the failure and accepted the repaired case. See `benchmarks/raw/repair-replay-windows-wsl-20261128.json`.

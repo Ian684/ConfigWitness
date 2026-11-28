@@ -7,6 +7,7 @@ import {clearFindingsPanel, renderFindingsPanel} from "./findings-panel.tsx";
 import {clearConfigExplorer, renderConfigExplorer} from "./config-explorer.tsx";
 import {clearDependencyGraph, renderDependencyGraph} from "./dependency-graph.tsx";
 import {clearSemanticDiff, renderSemanticDiff} from "./semantic-diff.tsx";
+import {clearRepairPreview, renderRepairPreview} from "./repair-preview.tsx";
 import {parseExactJson, stringifyWireJson} from "./wire-json.ts";
 
 const byId = (id) => document.getElementById(id);
@@ -179,6 +180,7 @@ function render() {
   if (S.view !== "config" || !S.scan) clearConfigExplorer();
   if (S.view !== "graph" || !S.graph) clearDependencyGraph();
   if (S.view !== "diff" || !S.capabilities.diff) clearSemanticDiff();
+  if (S.view !== "repair" || !S.capabilities.repairs || S.target !== "local") clearRepairPreview();
   document.documentElement.lang = S.language === "zh" ? "zh-Hant" : "en";
   byId("workspace-label").textContent = tr("Workspace","工作區");
   byId("analyze").textContent = tr("Analyze","分析");
@@ -380,25 +382,25 @@ function witness() {
 }
 function repair() {
   if (!S.capabilities.repairs || S.target!=="local") return root.append(empty(tr("Select a local workspace configured with rules and a repair domain.","請選擇已指定規則檔與修復有限域的本機工作區。")));
-  const rule=input(tr("Finding or rule identifier","診斷或規則識別碼"),S.finding);
-  const path=input(tr("Allowed file","允許修改的檔案"),".env.example");
-  root.append(element("div",{class:"filters"},rule,path,button(tr("Preview","預覽"),()=>runJob("repairs",
-    {rule_id:rule.value,allowed:[path.value]},(result)=>{S.repair=result;}),{class:"primary"})));
-  if (!S.repair)return;
-  root.append(card(tr("Verification","驗證結果"),details([["Status",badge(S.repair.status)],["Considered",String(S.repair.considered)],
-    ["Rejected by protection",String(S.repair.rejected_protected)]])));
-  for (const candidate of S.repair.candidates) root.append(card(candidate.path,
-    details([["Weight",String(candidate.cost.weight)],["After analysis",candidate.after_analysis_id]]),element("pre",{},candidate.patch),
-    S.capabilities.repair_apply ? button(tr("Apply verified candidate","套用已驗證候選"),async()=>{
-      if (!window.confirm(tr("Apply this exact patch and create a backup?","套用這份修復並建立備份？"))) return;
-      try{
-        const result=await api("repairs/apply","POST",{rule_id:S.repair.rule_id,allowed:[candidate.path],
-          candidate:candidate.id,confirmed:true});
-        S.repair=null;
-        await analyze();
-        status(tr("Repair applied. Backup","已套用修復。備份檔")+" "+result.backup);
-      }catch(error){status(error.message,true);}
-    }) : null));
+  root.append(renderRepairPreview({
+    language: S.language, initialRule: S.finding, report: S.repair, allowApply: S.capabilities.repair_apply,
+    onPreview: (rule, path) => runJob("repairs", {rule_id:rule,allowed:[path]}, (result) => { S.repair = result; }),
+    onApply: applyRepair,
+    onEdge: showEdge,
+    onFinding: (finding) => showFinding(finding, false),
+  }));
+}
+async function applyRepair(rule, candidate) {
+  if (!window.confirm(tr("Apply this exact patch and create a backup?","套用這份修復並建立備份？"))) return;
+  try {
+    const result=await api("repairs/apply","POST",{rule_id:rule,allowed:[candidate.path],
+      candidate:candidate.id,confirmed:true});
+    S.repair=null;
+    await analyze();
+    status(tr("Repair applied. Backup","已套用修復。備份檔")+" "+result.backup);
+  } catch (error) {
+    status(error.message,true);
+  }
 }
 function coverage() {
   if (!S.coverage) return root.append(empty(tr("Analyze a workspace first.","請先分析工作區。")));

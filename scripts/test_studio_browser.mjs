@@ -306,6 +306,10 @@ try {
   await page("Repair Lab");
   await click("#main button", "Preview");
   await contains("#main", "+HOST_PORT=9080");
+  await contains("#main", "Keys changed");
+  await contains("#main", "Downstream settings");
+  assert(await evaluate(() => ![...document.querySelectorAll("#main button")]
+    .some((button) => button.textContent === "Apply verified candidate")));
   assert.equal(await readFile(sample, "utf8"), expected);
   await page("Scenario & Coverage");
   await contains("#main", "Executed combinations");
