@@ -41,6 +41,8 @@ Dagre 3.1.3 now lays out the dependency graph in the embedded browser bundle. Wi
 
 Scenario & Coverage now uses React and TypeScript for coverage counters, scoped findings, Compose profiles and scenario drafts. Windows Edge verified draft download and reimport, independent inputs for a draft pair, source navigation and invalidation of earlier results after editing. The earlier [Intel Chrome run](https://github.com/Ian684/ConfigWitness/actions/runs/46162014736/job/141031192886) encountered a DevTools HTTP timeout before any page test. The browser harness now waits for the endpoint to serve a usable tab within a bounded startup window.
 
+All ten Studio views and the shared evidence inspector now render with React and TypeScript. Windows Edge verified the named inspector region, unchanged redaction and focus return to the last selected source. The first focus test exposed that changing the source while the inspector was open retained the earlier focus target. The regression and complete workspace checks passed after correction.
+
 ## Verified evidence history
 
 Last verified acceptance slice: CW-P6-01 synthetic repair and runtime replay. A throwaway Git repository produced a new CW006, the verified witness and patch both had cost 2, Git validated the patch, the preview preserved the workspace, and apply preserved an identical backup. Docker Engine 29.1.3 independently reproduced the failure and accepted the repaired case. See `benchmarks/raw/repair-replay-windows-wsl-20261128.json`.

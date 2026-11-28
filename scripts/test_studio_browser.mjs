@@ -248,6 +248,9 @@ try {
   await contains("#inspector", "redacted");
   assert(!(await evaluate(() => document.querySelector("#inspector").textContent.includes("workspace-example-canary"))));
   assert.equal(await evaluate(() => document.activeElement.textContent), ".env.example");
+  await accessible("complementary", ".env.example");
+  await click("#inspector button", "Close");
+  assert(await evaluate(() => document.querySelector("#inspector").hidden && document.activeElement.textContent === ".env.example"));
   await click("#source-files summary", "nested");
   await click("#source-files button", "keep.toml");
   await contains("#inspector", "nested/keep.toml");

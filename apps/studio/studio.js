@@ -2,7 +2,7 @@
 "use strict";
 
 import {renderNavigation} from "./navigation.tsx";
-import {clearOverviewMetrics, renderOverviewMetrics} from "./overview-metrics.tsx";
+import {clearOverview, renderOverview} from "./overview.tsx";
 import {clearFindingsPanel, renderFindingsPanel} from "./findings-panel.tsx";
 import {clearConfigExplorer, renderConfigExplorer} from "./config-explorer.tsx";
 import {clearDependencyGraph, renderDependencyGraph} from "./dependency-graph.tsx";
@@ -12,11 +12,13 @@ import {clearCounterexampleLab, renderCounterexampleLab} from "./counterexample-
 import {clearReportsSettings, renderReportsSettings} from "./reports-settings.tsx";
 import {clearBenchmarkReplay, parseReplayReceipt, renderBenchmarkReplay} from "./benchmark-replay.tsx";
 import {clearScenarioCoverage, renderScenarioCoverage} from "./scenario-coverage.tsx";
+import {clearEvidenceInspector, renderEvidenceInspector} from "./evidence-inspector.tsx";
 import {parseExactJson, stringifyWireJson} from "./wire-json.ts";
 
 const byId = (id) => document.getElementById(id);
 const root = byId("main");
 const side = byId("inspector");
+let inspectorReturn = null;
 const S = {language: localStorage.getItem("cw-language") || "en", view: "overview", target: "demo",
   job: null, scan: null, analysis: null, graph: null, capabilities: {}, query: "", scope: "", filePath: "",
   diff: null, witness: null, repair: null, coverage: null, comparison: null, receipt: null, benchmark: null, finding: "",
@@ -40,18 +42,11 @@ if (provided) {
 }
 const session = sessionStorage.getItem("cw-session");
 document.documentElement.dataset.theme = localStorage.getItem("cw-theme") || "dark";
-const label = (key) => key ? key.scope + ":" + key.owner + " " + key.name : "—";
-const valueText = (value) => value?.state === "known" ? stringifyWireJson(value.value.value) : value?.state || "—";
 
 function parseWireJson(text) {
   return parseExactJson(text, tr("This browser cannot preserve the exact integer in this document.",
     "此瀏覽器無法保留文件中的完整整數。"));
 }
-const input = (labelText, value = "", type = "text") => {
-  const field = element("input", {type, placeholder: labelText, "aria-label": labelText});
-  field.value = value;
-  return field;
-};
 function element(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
@@ -63,29 +58,21 @@ function button(title, handler, extra = {}) {
   node.addEventListener("click", handler);
   return node;
 }
-function select(name, current, values, changed) {
-  const node = element("select", {"aria-label":name});
-  for (const [value,text] of values) node.append(element("option",{value},text));
-  node.value = current;
-  node.addEventListener("change", () => changed(node.value));
-  return node;
-}
-function badge(status) { return element("span",{class:"state " + status},status.replaceAll("_"," ")); }
-function card(title, ...content) { return element("section",{class:"card"},element("h2",{},title),content); }
 function muted(message) { return element("p",{class:"muted"},message); }
 function empty(message) { return element("p",{class:"empty"},message); }
-function table(columns, rows) {
-  return element("div",{class:"scroll"},element("table",{},
-    element("thead",{},element("tr",{},columns.map((column) => element("th",{scope:"col"},column)))),
-    element("tbody",{},rows.map((row) => element("tr",{},row.map((cell) => element("td",{},cell)))))));
-}
-function details(entries) {
-  return element("dl",{},entries.flatMap(([term,value]) => [element("dt",{},term),element("dd",{},value)]));
-}
 function source(item) { return item ? item.path + ":" + item.line : "—"; }
-function inspect(title, content) {
-  side.hidden = false;
-  side.replaceChildren(element("h2",{},title),content,button(tr("Close","關閉"), () => {side.hidden=true;}, {class:"secondary"}));
+function hideInspector() {
+  clearEvidenceInspector(side);
+  inspectorReturn = null;
+}
+function inspect(evidence) {
+  if (root.contains(document.activeElement)) inspectorReturn = document.activeElement;
+  else if (side.hidden) inspectorReturn = root;
+  renderEvidenceInspector(side, evidence, S.language, () => {
+    const focus = inspectorReturn?.isConnected ? inspectorReturn : root;
+    hideInspector();
+    focus.focus();
+  });
 }
 function status(message, bad = false, canCancel = true) {
   const line = byId("status");
@@ -161,7 +148,7 @@ async function analyze(profiles) {
   S.graph = null;
   S.coverage = null;
   S.filePath = "";
-  side.hidden = true;
+  hideInspector();
   render();
   const arguments_ = {workspace:S.target};
   if (Array.isArray(profiles)) arguments_.profiles=profiles;
@@ -174,12 +161,12 @@ async function analyze(profiles) {
 }
 function go(view) {
   S.view = view;
-  side.hidden = true;
+  hideInspector();
   render();
   root.focus();
 }
 function render() {
-  if (S.view !== "overview" || !S.scan) clearOverviewMetrics();
+  if (S.view !== "overview" || !S.scan) clearOverview();
   if (S.view !== "findings" || !S.scan) clearFindingsPanel();
   if (S.view !== "config" || !S.scan) clearConfigExplorer();
   if (S.view !== "graph" || !S.graph) clearDependencyGraph();
@@ -214,13 +201,10 @@ function overviewMetrics() {
 }
 function overview() {
   if (!S.scan) return root.append(empty(tr("Select a workspace to analyze.","請選擇要分析的工作區。")));
-  root.append(renderOverviewMetrics({entries:overviewMetrics(), onNavigate:go}));
-  const rows = S.scan.findings.slice(0,8).map((finding) => findingRow(finding));
-  const pipeline = S.graph.edges.slice(0,5).map((edge) => [button(label(edge.from), () => showEdge(edge)),label(edge.to),edge.kind]);
-  root.append(element("div",{class:"columns"},
-    card(tr("Recent findings","這次分析的診斷"), rows.length ? findingTable(rows) : empty(tr("No findings in this scan.","本次掃描沒有診斷。"))),
-    card(tr("Configuration links","設定依賴"),pipeline.length ? table(["From","To","Kind"],pipeline) : empty(tr("No supported edges.","沒有可建立的依賴邊。")),
-      button(tr("Open graph","開啟依賴圖"), () => go("graph")))));
+  root.append(renderOverview({
+    entries: overviewMetrics(), language: S.language, findings: S.scan.findings, edges: S.graph.edges,
+    onNavigate: go, onFinding: showFinding, onEdge: showEdge,
+  }));
 }
 function config() {
   if (!S.scan) return root.append(empty(tr("Analyze a workspace first.","請先分析工作區。")));
@@ -232,12 +216,12 @@ function config() {
     onFile: (file) => {
       S.filePath = file.path;
       render();
-      showFileEvidence(file);
       root.querySelector('#source-files [aria-pressed="true"]')?.focus();
+      showFileEvidence(file);
     },
     onClearFile: () => {
       S.filePath = "";
-      side.hidden = true;
+      hideInspector();
       render();
       root.querySelector("#source-files > summary")?.focus();
     },
@@ -246,36 +230,13 @@ function config() {
 }
 
 function showFileEvidence(file) {
-  const definitions = S.scan.values.flatMap(({key, candidates}) => candidates
-    .filter(({definition}) => definition.source.path === file.path)
-    .map((candidate) => ({key, ...candidate})));
-  definitions.sort((left, right) => left.definition.source.line - right.definition.source.line
-    || left.definition.source.column - right.definition.source.column);
-  const matches = definitions.slice(0, 80).map(({key, definition, status}) => [
-    source(definition.source) + ":" + definition.source.column, label(key), badge(status), valueText(definition.value),
-  ]);
-  const issues = S.scan.issues.filter((issue) => issue.path === file.path);
-  inspect(file.path, element("div", {},
-    details([[tr("File type", "檔案類型"), file.kind], [tr("Observed items", "觀察項目"), String(file.observed_items)]]),
-    element("h3", {}, tr("Setting evidence", "設定來源證據")),
-    matches.length ? table([tr("Location", "位置"), tr("Setting", "設定"), tr("State", "狀態"), tr("Value", "值")], matches)
-      : muted(tr("No scoped settings were extracted from this file.", "這個檔案沒有提取出具作用域的設定。")),
-    definitions.length > matches.length ? muted(tr("Showing the first 80 definitions.", "顯示前 80 筆設定定義。")) : null,
-    issues.map((issue) => element("p", {}, badge(issue.kind)))));
+  inspect({kind:"file", file, values:S.scan.values, issues:S.scan.issues});
 }
-function showValue(record) {
-  inspect(label(record.key),element("div",{},
-    details([["Value",valueText(record.value)],["State",badge(record.value.state)]]),
-    element("h3",{},tr("Candidate sources","候選來源")),
-    ...record.candidates.map(({definition,status}) => element("p",{},
-      element("code",{},source(definition.source)), element("br"),status+" · "+definition.precedence_rule,
-      element("br"),element("code",{},valueText(definition.value))))));
+function showValue(setting) {
+  inspect({kind:"setting", setting});
 }
 function showEdge(edge) {
-  inspect(tr("Dependency evidence","依賴證據"),details([
-    ["From",label(edge.from)],["To",label(edge.to)],["Kind",edge.kind],["Guard",edge.guard],
-    ["Evidence",edge.evidence],["Source",source(edge.source)]
-  ]));
+  inspect({kind:"edge", edge});
 }
 function graph() {
   if (!S.graph) return root.append(empty(tr("Analyze a workspace first.","請先分析工作區。")));
@@ -296,30 +257,17 @@ function diff() {
   }));
 }
 function showKeyChange(change) {
-  const impact = [
-    [tr("Base downstream","基準提交的下游"), change.base_impact],
-    [tr("Head downstream","目標提交的下游"), change.head_impact],
-  ].flatMap(([title, slice]) => slice?.nodes.length ? [
-    element("h3",{},title), ...slice.nodes.map((node) => button(label(node.key), () => showEdge(node.via))),
-  ] : []);
-  inspect(label(change.key), element("div", {}, details([
-    [tr("Effective","有效值"), change.effective], [tr("Definitions","設定定義"), String(change.definitions_changed)],
-    [tr("Provenance","來源"), String(change.provenance_changed)], [tr("Links","依賴關係"), String(change.links_changed)],
-  ]), impact));
+  inspect({kind:"diff", change, onEdge:showEdge});
 }
-function findingRow(finding, onSelect = () => showFinding(finding)) {
-  return [button(finding.rule+" · "+finding.rule_id,onSelect),badge(finding.status),finding.severity,source(finding.sources[0])];
-}
-function findingTable(rows) { return table(["Rule","Status","Severity","Source"],rows); }
 function showFinding(finding, activeAnalysis = true) {
-  if (activeAnalysis) S.finding=finding.rule_id;
-  const keys = finding.keys.map((key) => activeAnalysis
-    ? button(label(key),()=>{S.filePath="";S.query=key.name;byId("global-search").value=key.name;go("config");})
-    : element("p",{},element("code",{},label(key))));
-  inspect(finding.rule,element("div",{},element("p",{},finding.message),
-    details([["Status",badge(finding.status)],["Severity",finding.severity],["Rule",finding.rule_id]]),
-    element("h3",{},"Evidence"),...finding.sources.map((item)=>element("p",{},element("code",{},source(item)))),
-    ...keys));
+  if (activeAnalysis) S.finding = finding.rule_id;
+  const onKey = activeAnalysis ? (key) => {
+    S.filePath = "";
+    S.query = key.name;
+    byId("global-search").value = key.name;
+    go("config");
+  } : null;
+  inspect({kind:"finding", finding, onKey});
 }
 function findings() {
   if (!S.scan) return root.append(empty(tr("Analyze a workspace first.","請先分析工作區。")));
@@ -448,7 +396,7 @@ function editScenarioDraft(changes, field) {
   if (S.draftResult || S.draftComparison) {
     S.draftResult = null;
     S.draftComparison = null;
-    side.hidden = true;
+    hideInspector();
     render();
     byId(field)?.focus();
   }
@@ -589,8 +537,7 @@ async function clearSessionCache() {
       coverage:null, comparison:null, draftResult:null, draftComparison:null,
       receipt:null, finding:"", filePath:"",
     });
-    side.hidden = true;
-    side.replaceChildren();
+    hideInspector();
     status(tr("Session cache cleared.","已清除工作階段快取。"));
   } catch (error) {
     status(error.message, true);
