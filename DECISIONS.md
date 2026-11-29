@@ -66,6 +66,8 @@ The dotenv adapter preserves the first required-input failure as a name and sour
 
 The prospective CW004 set froze its labels, runner and protocol together before measuring the already-packaged CLI. Its families are separate from the three previous CW004 manifests. Masked and undeclared inputs and the unsupported include boundary must preserve uncertainty. The historical scores and failures remain part of the record. On 2026-11-29, Ian684 approved the set frozen at `39611a4` as the V1.0 CW004 release criterion. The acceptance applies to CW004. Formal release remains a separate approval.
 
+The CW009 release-1 blind set remains frozen at `a09a0c4`. The service dotenv adapter carries host provenance through the actual selected lookups and bounds work when copying earlier dependencies. Resolved profile selectors emit guard dependencies even when a service is inactive. The existing CW009 candidate rule reads these adapter edges. The pre-fix blind evidence and post-fix regression stay separate.
+
 ## ADR-012 · 2026-11-28 · Preserve rule identity when evidence moves
 
 Typed rule findings keep the fingerprint derived from the rule and scoped keys. Workspace reports append the selected or contending input spans after evaluation. JSON, SARIF, Studio and editor integrations can display the evidence even if a definition moves between files.

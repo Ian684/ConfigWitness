@@ -1,0 +1,349 @@
+{
+  "schema_version": "configwitness-unused-source-holdout-receipt/1",
+  "timestamp_utc": "2026-11-29T14:09:24+00:00",
+  "source_commit": "286005bb914a9c9adf5db5c9363167981b22c4d0",
+  "fixture_commit": "a09a0c4e92c94198fa1618bbd6e146e2f190396b",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "fixture_sha256": "5634fdde130da4c873515fd1e99e13f13679b9cdf8ad740e37391775a02aea0f",
+  "split": "preregistered-cw009-release-1",
+  "binary_sha256": "9cc707b5c6c8db6146a55b14e58a3d1fcd03c9432b7412c1e3b7ce3f77b59020",
+  "compose_build": "2.40.3",
+  "cases": 9,
+  "scored_cases": 7,
+  "passed": true,
+  "metrics": {
+    "name_only": {
+      "true_positive_candidates": 1,
+      "false_positive_candidates": 0,
+      "missed_candidates": 3,
+      "candidate_precision": 1.0,
+      "candidate_recall": 0.25
+    },
+    "interpolation_text": {
+      "true_positive_candidates": 2,
+      "false_positive_candidates": 1,
+      "missed_candidates": 2,
+      "candidate_precision": 0.6666666666666666,
+      "candidate_recall": 0.5
+    },
+    "scanner": {
+      "true_positive_candidates": 4,
+      "false_positive_candidates": 0,
+      "missed_candidates": 0,
+      "candidate_precision": 1.0,
+      "candidate_recall": 1.0
+    }
+  },
+  "results": [
+    {
+      "case": "standard-env-file-uses-host-value",
+      "family": "standard-env-file-body",
+      "expected": "clear",
+      "oracle_expected_uses_value": true,
+      "oracle_uses_value": true,
+      "name_only": "clear",
+      "interpolation_text": "clear",
+      "scanner": "clear",
+      "errors": [],
+      "oracle_service_digests": [
+        "156b5651bd983746fc5fdcb27f7b990854d95680eda0a9602fd2718c20fea654",
+        "cd6f99223119b539e3a2083f404c9bd0e9ca1c38dbe7df2d158dcbe750e90671"
+      ],
+      "findings": [],
+      "coverage_issues": []
+    },
+    {
+      "case": "standard-env-file-single-quoted-value",
+      "family": "standard-env-file-body",
+      "expected": "candidate",
+      "oracle_expected_uses_value": false,
+      "oracle_uses_value": false,
+      "name_only": "clear",
+      "interpolation_text": "clear",
+      "scanner": "candidate",
+      "errors": [],
+      "oracle_service_digests": [
+        "aa0227f571371bb75a0a1c0bb93b022155943324596f5d0219c3a746039c49e2",
+        "aa0227f571371bb75a0a1c0bb93b022155943324596f5d0219c3a746039c49e2"
+      ],
+      "findings": [
+        {
+          "fingerprint": "92a8877d9a527c884c04b99a45fc8e6734ebae22cc379d268bd2e228d329aa57",
+          "rule": "CW009",
+          "rule_id": "no-observed-consumer",
+          "status": "candidate",
+          "severity": "note",
+          "message": "Review this setting within the supported scan scope.",
+          "sources": [
+            {
+              "path": ".env.example",
+              "start_byte": 0,
+              "end_byte": 13,
+              "line": 1,
+              "column": 1,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "host_interpolation",
+              "owner": "unused-source-holdout",
+              "name": "CW_PROBE"
+            }
+          ]
+        }
+      ],
+      "coverage_issues": []
+    },
+    {
+      "case": "standard-env-file-earlier-setting-is-not-a-host-use",
+      "family": "standard-env-file-body",
+      "expected": "candidate",
+      "oracle_expected_uses_value": false,
+      "oracle_uses_value": false,
+      "name_only": "candidate",
+      "interpolation_text": "candidate",
+      "scanner": "candidate",
+      "errors": [],
+      "oracle_service_digests": [
+        "5dc9fc2dfb46b65d30bae78c069b98bc09e638d4d3bbf92e374973b7a47b007a",
+        "5dc9fc2dfb46b65d30bae78c069b98bc09e638d4d3bbf92e374973b7a47b007a"
+      ],
+      "findings": [
+        {
+          "fingerprint": "92a8877d9a527c884c04b99a45fc8e6734ebae22cc379d268bd2e228d329aa57",
+          "rule": "CW009",
+          "rule_id": "no-observed-consumer",
+          "status": "candidate",
+          "severity": "note",
+          "message": "Review this setting within the supported scan scope.",
+          "sources": [
+            {
+              "path": ".env.example",
+              "start_byte": 0,
+              "end_byte": 13,
+              "line": 1,
+              "column": 1,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "host_interpolation",
+              "owner": "unused-source-holdout",
+              "name": "CW_PROBE"
+            }
+          ]
+        }
+      ],
+      "coverage_issues": []
+    },
+    {
+      "case": "service-value-changes-with-presence-of-guard",
+      "family": "conditional-presence-consumer",
+      "expected": "clear",
+      "oracle_expected_uses_value": true,
+      "oracle_uses_value": true,
+      "name_only": "clear",
+      "interpolation_text": "candidate",
+      "scanner": "clear",
+      "errors": [],
+      "oracle_service_digests": [
+        "c5f002c93faad2fddb356dad2ded1aa6649638f87471cc3dc3873062a4fc4081",
+        "49cc8cacabd9081f07497dd2723a89ed1ca515b39fe343e5ee04c65b13e0417d"
+      ],
+      "findings": [],
+      "coverage_issues": []
+    },
+    {
+      "case": "discarded-alternative-has-no-observed-value-use",
+      "family": "conditional-presence-consumer",
+      "expected": "candidate",
+      "oracle_expected_uses_value": false,
+      "oracle_uses_value": false,
+      "name_only": "clear",
+      "interpolation_text": "clear",
+      "scanner": "candidate",
+      "errors": [],
+      "oracle_service_digests": [
+        "c5f002c93faad2fddb356dad2ded1aa6649638f87471cc3dc3873062a4fc4081",
+        "c5f002c93faad2fddb356dad2ded1aa6649638f87471cc3dc3873062a4fc4081"
+      ],
+      "findings": [
+        {
+          "fingerprint": "92a8877d9a527c884c04b99a45fc8e6734ebae22cc379d268bd2e228d329aa57",
+          "rule": "CW009",
+          "rule_id": "no-observed-consumer",
+          "status": "candidate",
+          "severity": "note",
+          "message": "Review this setting within the supported scan scope.",
+          "sources": [
+            {
+              "path": ".env.example",
+              "start_byte": 0,
+              "end_byte": 13,
+              "line": 1,
+              "column": 1,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "host_interpolation",
+              "owner": "unused-source-holdout",
+              "name": "CW_PROBE"
+            }
+          ]
+        }
+      ],
+      "coverage_issues": []
+    },
+    {
+      "case": "effective-profile-name-uses-host-value",
+      "family": "profile-name-host-consumer",
+      "expected": "clear",
+      "oracle_expected_uses_value": true,
+      "oracle_uses_value": true,
+      "name_only": "clear",
+      "interpolation_text": "clear",
+      "scanner": "clear",
+      "errors": [],
+      "oracle_service_digests": [
+        "af433b90c5452b59d8c837ceb407957d3a23a0d3dec2b8b0b846b8d6b97a850b",
+        "f8eb625c6b19158a011ea3814934327bff32ba7d41e025b614c259bf8b85e894"
+      ],
+      "findings": [],
+      "coverage_issues": []
+    },
+    {
+      "case": "literal-profile-name-does-not-use-the-host",
+      "family": "profile-name-host-consumer",
+      "expected": "candidate",
+      "oracle_expected_uses_value": false,
+      "oracle_uses_value": false,
+      "name_only": "clear",
+      "interpolation_text": "candidate",
+      "scanner": "candidate",
+      "errors": [],
+      "oracle_service_digests": [
+        "c247f55b0be57fe5438b62b820d9aaa787c125dcd0e45694c9324d9643294a2f",
+        "c247f55b0be57fe5438b62b820d9aaa787c125dcd0e45694c9324d9643294a2f"
+      ],
+      "findings": [
+        {
+          "fingerprint": "92a8877d9a527c884c04b99a45fc8e6734ebae22cc379d268bd2e228d329aa57",
+          "rule": "CW009",
+          "rule_id": "no-observed-consumer",
+          "status": "candidate",
+          "severity": "note",
+          "message": "Review this setting within the supported scan scope.",
+          "sources": [
+            {
+              "path": ".env.example",
+              "start_byte": 0,
+              "end_byte": 13,
+              "line": 1,
+              "column": 1,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "host_interpolation",
+              "owner": "unused-source-holdout",
+              "name": "CW_PROBE"
+            }
+          ]
+        }
+      ],
+      "coverage_issues": []
+    },
+    {
+      "case": "label-can-consume-host-outside-supported-fields",
+      "family": "unsupported-label-value",
+      "expected": "unqualified",
+      "oracle_expected_uses_value": true,
+      "oracle_uses_value": true,
+      "name_only": "clear",
+      "interpolation_text": "clear",
+      "scanner": "candidate",
+      "errors": [],
+      "oracle_service_digests": [
+        "3030e043d83398f24b7376e2c4ac03b7af0d38ed91e2f909d1b281f061818d4c",
+        "5058ae1c3088bb48840632f0737e5301ad8051c0cf531cfee2edb4964011ef19"
+      ],
+      "findings": [
+        {
+          "fingerprint": "92a8877d9a527c884c04b99a45fc8e6734ebae22cc379d268bd2e228d329aa57",
+          "rule": "CW009",
+          "rule_id": "no-observed-consumer",
+          "status": "candidate",
+          "severity": "note",
+          "message": "Review this setting within the supported scan scope.",
+          "sources": [
+            {
+              "path": ".env.example",
+              "start_byte": 0,
+              "end_byte": 13,
+              "line": 1,
+              "column": 1,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "host_interpolation",
+              "owner": "unused-source-holdout",
+              "name": "CW_PROBE"
+            }
+          ]
+        }
+      ],
+      "coverage_issues": []
+    },
+    {
+      "case": "command-can-consume-host-outside-supported-fields",
+      "family": "unsupported-command-value",
+      "expected": "unqualified",
+      "oracle_expected_uses_value": true,
+      "oracle_uses_value": true,
+      "name_only": "clear",
+      "interpolation_text": "clear",
+      "scanner": "candidate",
+      "errors": [],
+      "oracle_service_digests": [
+        "5a4be07b17b04646358e7e673d9308acf4c1507b7b217338ede63c9113d8ec98",
+        "8ebf103a4050d113c03ae7b30d9b0c2736a4752f62d72fe8bde4573c9c16e759"
+      ],
+      "findings": [
+        {
+          "fingerprint": "92a8877d9a527c884c04b99a45fc8e6734ebae22cc379d268bd2e228d329aa57",
+          "rule": "CW009",
+          "rule_id": "no-observed-consumer",
+          "status": "candidate",
+          "severity": "note",
+          "message": "Review this setting within the supported scan scope.",
+          "sources": [
+            {
+              "path": ".env.example",
+              "start_byte": 0,
+              "end_byte": 13,
+              "line": 1,
+              "column": 1,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "host_interpolation",
+              "owner": "unused-source-holdout",
+              "name": "CW_PROBE"
+            }
+          ]
+        }
+      ],
+      "coverage_issues": []
+    }
+  ]
+}
