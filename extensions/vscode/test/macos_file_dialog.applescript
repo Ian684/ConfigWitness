@@ -1,7 +1,6 @@
 on run argv
     set operation to item 1 of argv
     set target to item 2 of argv
-    set actionLabel to item 3 of argv
     tell application "System Events"
         if not (exists first application process whose bundle identifier is "com.microsoft.VSCode") then return "editor-not-running"
         set appProcess to first application process whose bundle identifier is "com.microsoft.VSCode"
@@ -14,46 +13,21 @@ on run argv
     if operation is "probe" then return "native-dialog"
     tell application "System Events"
         set frontmost of appProcess to true
-        if operation is "cancel" then
-            set cancelButton to my findButton(nativePanel, {"Cancel"})
-            if cancelButton is missing value then error "The native panel has no Cancel button"
-            click cancelButton
-            return "cancelled"
-        end if
         if operation is "save" then
             set targetName to my lastPathComponent(target)
             set targetFolder to text 1 thru ((length of target) - (length of targetName) - 1) of target
             my goToLocation(targetFolder)
             delay 0.5
-            set nativePanel to my findPanel(appProcess)
-            set nameField to my findSaveNameField(nativePanel)
-            if nameField is missing value then error "The native save panel has no filename field"
-            set value of attribute "AXFocused" of nameField to true
             keystroke "a" using command down
             my replaceClipboard(targetName)
             keystroke "v" using command down
-            delay 0.3
-            if value of nameField is not targetName then error "The native save filename did not match"
         else if operation is "open" then
             my goToLocation(target)
         else
             error "Unknown native panel operation"
         end if
     end tell
-    delay 0.5
-    set nativePanel to my findPanel(appProcess)
-    if nativePanel is missing value then return "accepted-with-keyboard"
-    tell application "System Events"
-        if operation is "open" then
-            set labels to {actionLabel, "Open"}
-        else
-            set labels to {"Save"}
-        end if
-        set confirmButton to my findButton(nativePanel, labels)
-        if confirmButton is missing value then error "The native panel has no matching Open or Save button"
-        click confirmButton
-        return "accepted-with-native-button"
-    end tell
+    return "entered-literal-path"
 end run
 
 on findPanel(appProcess)
@@ -67,28 +41,6 @@ on findPanel(appProcess)
     end tell
     return missing value
 end findPanel
-
-on findButton(panel, labels)
-    tell application "System Events"
-        repeat with candidate in (entire contents of panel)
-            try
-                if role of candidate is "AXButton" and labels contains (name of candidate) then return contents of candidate
-            end try
-        end repeat
-    end tell
-    return missing value
-end findButton
-
-on findSaveNameField(panel)
-    tell application "System Events"
-        repeat with fieldRef in (entire contents of panel)
-            try
-                if role of fieldRef is "AXTextField" and (name of fieldRef) is not "Search" then return contents of fieldRef
-            end try
-        end repeat
-    end tell
-    return missing value
-end findSaveNameField
 
 on goToLocation(target)
     tell application "System Events"

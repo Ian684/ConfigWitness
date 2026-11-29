@@ -233,29 +233,37 @@ async function answerNativeFile(label, value, key) {
 async function answerMacFile(label, value, key) {
   const script = path.join(__dirname, "macos_file_dialog.applescript");
   const control = (action, argument = "") =>
-    runCommand("/usr/bin/osascript", [script, action, argument, label], {timeout: 7000});
+    runCommand("/usr/bin/osascript", [script, action, argument], {timeout: 7000});
+  const capture = path.join(process.env.RUNNER_TEMP, "native-macos-controls.png");
+  async function clickNative(action, name = "") {
+    await runCommand("/usr/sbin/screencapture", ["-x", capture], {timeout: 4000});
+    try {
+      const result = await runCommand(process.env.CW_VSCODE_MACOS_DIALOG_HELPER, [capture, action, name],
+        {timeout: 7000});
+      console.log(`UI smoke: native macOS ${result.stdout.trim()}`);
+    } finally {
+      await fs.unlink(capture);
+    }
+  }
   try {
     console.log(`UI smoke: waiting for native macOS panel for ${label}`);
     await waitFor(async () => {
       const result = await control("probe");
       return result.stdout.trim() === "native-dialog";
     }, `native macOS file dialog for ${label}`);
-    const promptHelper = process.env.CW_VSCODE_MACOS_PROMPT_HELPER;
-    if (promptHelper && key === "Escape") {
+    if (key === "Escape") {
       // The isolated runner may show its own consent prompt over the first panel.
-      const capture = path.join(process.env.RUNNER_TEMP, "native-macos-consent.png");
-      await runCommand("/usr/sbin/screencapture", ["-x", capture], {timeout: 4000});
-      const result = await runCommand(promptHelper, [capture], {timeout: 7000});
-      console.log(`UI smoke: native macOS ${result.stdout.trim()}`);
-      await fs.unlink(capture);
+      await clickNative("decline");
       await delay(300);
-    }
-    const action = key === "Escape" ? "cancel" : label === "Save As" ? "save" : "open";
-    const result = await control(action, value);
-    console.log(`UI smoke: native macOS ${label} action ${action}: ${result.stdout.trim()}`);
-    if (action === "cancel") {
+      await clickNative("button", "Cancel");
       await waitFor(async () => (await control("probe")).stdout.trim() !== "native-dialog",
         `native macOS cancel to dismiss ${label}`);
+    } else {
+      const save = label === "Save As";
+      const result = await control(save ? "save" : "open", value);
+      if (result.stdout.trim() !== "entered-literal-path") throw new Error(result.stdout.trim());
+      await delay(500);
+      await clickNative("button", save ? "Save" : label);
     }
   } catch (error) {
     if (process.env.RUNNER_TEMP) {

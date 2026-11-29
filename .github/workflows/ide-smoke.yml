@@ -114,10 +114,10 @@ jobs:
               if native_macos and result.returncode == 0:
                   subprocess.check_call(["osacompile", "-o", str(temp / "macos-dialog.scpt"),
                                          "extensions/vscode/test/macos_file_dialog.applescript"])
-                  prompt_helper = temp / "cw-decline-runner-network"
+                  prompt_helper = temp / "cw-macos-dialog-button"
                   subprocess.check_call(["swiftc", "-o", str(prompt_helper),
-                                         "extensions/vscode/test/decline_runner_network.swift"])
-                  env = dict(os.environ, CW_VSCODE_MACOS_PROMPT_HELPER=str(prompt_helper))
+                                         "extensions/vscode/test/macos_dialog_button.swift"])
+                  env = dict(os.environ, CW_VSCODE_MACOS_DIALOG_HELPER=str(prompt_helper))
                   result = subprocess.run([*command, "--native-macos-dialogs"], stdout=log, env=env,
                                           stderr=subprocess.STDOUT, timeout=130)
           print((temp / "ide-smoke.log").read_text(encoding="utf-8", errors="replace"))

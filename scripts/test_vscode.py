@@ -85,6 +85,9 @@ def main():
         parser.error("The native dialog test needs X11 and xdotool")
     if args.native_macos_dialogs and platform.system() != "Darwin":
         parser.error("The macOS dialog test needs a macOS graphical session")
+    if args.native_macos_dialogs and not all(os.environ.get(key) for key in
+                                           ("RUNNER_TEMP", "CW_VSCODE_MACOS_DIALOG_HELPER")):
+        parser.error("The macOS dialog test needs the compiled screenshot button helper and a runner temporary directory")
     code = args.code.resolve(strict=True)
     binary = args.binary.resolve(strict=True)
     extension = args.extension.resolve(strict=True)
