@@ -1,0 +1,11 @@
+{
+  "license": "MIT",
+  "split": "prospective-runtime-policy-evaluation",
+  "compose_version": "2.40.3",
+  "python_version": "3.12.10",
+  "cases": [
+    {"id":"offline-routing", "rule":"CW006", "working":{"MODE":"offline","SINK":"local","AUDIT":"on"}, "broken":{"MODE":"offline","SINK":"network","AUDIT":"on"}, "variables":{"MODE":["offline","relay"],"SINK":["local","network"],"AUDIT":["on","off"]}, "weights":{"MODE":3,"SINK":2,"AUDIT":1}, "first_edit":{"MODE":"relay"}, "repair_status":"verified", "witness_cost":2, "repair_cost":2},
+    {"id":"schema-handshake", "rule":"CW005", "working":{"PRODUCER":"json","CONSUMER":"json"}, "broken":{"PRODUCER":"cbor","CONSUMER":"json"}, "variables":{"PRODUCER":["json","cbor"],"CONSUMER":["json","cbor"]}, "weights":{"PRODUCER":3,"CONSUMER":1}, "first_edit":{"CONSUMER":"cbor"}, "repair_status":"verified", "witness_cost":1, "repair_cost":3},
+    {"id":"maintenance-drain", "rule":"CW006", "working":{"MODE":"maintenance","QUEUE":"drain","RETRIES":"0"}, "broken":{"MODE":"maintenance","QUEUE":"accept","RETRIES":"1"}, "variables":{"MODE":["maintenance","regular"],"QUEUE":["drain","accept"],"RETRIES":["0","1"]}, "weights":{"MODE":4,"QUEUE":2,"RETRIES":1}, "first_edit":{"MODE":"regular"}, "repair_status":"no_safe_candidate", "witness_cost":1, "repair_cost":null}
+  ]
+}

@@ -1,0 +1,7 @@
+# Prospective witness and repair runtime policy comparison
+
+Freeze the protocol, case manifest, fixture program and evaluator before the first reference or product run. The packaged `286005b` Windows CLI receives authored Compose and rule documents. A pinned standalone Compose subprocess produces the environment. A separate pinned CPython subprocess executes the synthetic application contract over those values. It neither imports the scanner nor interprets the scanner's rule representation.
+
+The working inputs must satisfy the application and protected conditions. All broken inputs must fail the target while preserving protected conditions. A first-edit baseline is preregistered and each deliberately violates a protected condition. Exhaustive CPython enumeration establishes the first violating assignment and the optimal weighted cost. Replay the scanner's selected assignment in the independent application. For repair, apply the returned patch with Git in the temporary fixture and replay the exact patched values, requiring both target and protected conditions. The maintenance case has no permissible single-edit solution and must return an empty candidate list.
+
+The contracts cover a guarded offline destination, a format handshake with a pinned consumer, and a maintenance guard that requires two separate repairs. Keep all outcomes. Results are synthetic and cover these mechanisms. The runtime subprocess is an evaluation fixture. The product's built-in isolated Docker replay retains its existing allowlist.
