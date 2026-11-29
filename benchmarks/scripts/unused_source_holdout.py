@@ -31,9 +31,10 @@ def run_case(binary, oracle, case, folder):
     if "service_env" in case:
         (folder / "service.env").write_bytes(case["service_env"].encode("ascii"))
         allowed.append("service.env")
+    profiles = case.get("profiles", [])
     (folder / "scenario.json").write_text(json.dumps({
         "schema_version": "configwitness-scenario/1", "id": SCENARIO, "platform": "linux",
-        "compose_files": ["compose.json"], "env_files": allowed, "profiles": [], "assumptions": [],
+        "compose_files": ["compose.json"], "env_files": allowed, "profiles": profiles, "assumptions": [],
         "versions": {"compose": "2.40.3"}, "secret_policy": "symbolic",
         "limits": {"files": 20, "bytes_per_file": 65536, "depth": 4},
     }), encoding="ascii")
@@ -48,8 +49,13 @@ def run_case(binary, oracle, case, folder):
     }
     try:
         resolved = []
-        for value in ("8181", "8283"):
-            output = oracle(folder, ["-p", "cw-unused-source", "config", "--format", "json"], {"CW_PROBE": value})
+        arguments = ["-p", "cw-unused-source"]
+        for profile in profiles:
+            arguments.extend(["--profile", profile])
+        arguments.extend(["config", "--format", "json"])
+        for value in case.get("probe_values", ["8181", "8283"]):
+            environment = {} if value is None else {"CW_PROBE": value}
+            output = oracle(folder, arguments, environment)
             if output.returncode:
                 row["errors"].append(f"compose_exit_{output.returncode}")
                 return row
@@ -105,14 +111,20 @@ def main():
     reference_args.add_argument("--compose", type=Path)
     reference_args.add_argument("--wsl-distro")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--fixture", default=FIXTURE)
+    parser.add_argument("--protocol", default=PROTOCOL)
     args = parser.parse_args()
+    for path in (args.fixture, args.protocol):
+        subprocess.run(["git", "ls-files", "--error-unmatch", "--", path], cwd=ROOT, check=True,
+                       stdout=subprocess.DEVNULL)
     frozen = subprocess.check_output(
-        ["git", "log", "-1", "--format=%H", "--", FIXTURE, PROTOCOL], cwd=ROOT, text=True,
+        ["git", "log", "-1", "--format=%H", "--", args.fixture, args.protocol], cwd=ROOT, text=True,
     ).strip()
-    if not frozen or subprocess.run(["git", "diff", "--quiet", "HEAD", "--", FIXTURE, PROTOCOL], cwd=ROOT).returncode:
+    if not frozen or subprocess.run(["git", "diff", "--quiet", "HEAD", "--", args.fixture, args.protocol], cwd=ROOT).returncode:
         parser.error("Commit the frozen cases before running the scanner.")
     binary = args.binary.resolve(strict=True)
-    fixture = json.loads((ROOT / FIXTURE).read_bytes())
+    fixture_bytes = (ROOT / args.fixture).read_bytes()
+    fixture = json.loads(fixture_bytes)
     pins = json.loads((ROOT / "docs/semantics/oracle-versions.json").read_bytes())
     oracle = partial(native_reference, args.compose.resolve(strict=True)) if args.compose else partial(reference, args.wsl_distro)
     expected = pins["compose"] if args.compose else pins["compose_ubuntu_package"]
@@ -132,6 +144,7 @@ def main():
         "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "fixture_commit": frozen, "platform": platform.platform(), "python": platform.python_version(),
+        "fixture_sha256": hashlib.sha256(fixture_bytes).hexdigest(), "split": fixture["split"],
         "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(), "compose_build": build, **summary, "results": rows,
     }
     with args.out.open("x", encoding="utf-8") as output:

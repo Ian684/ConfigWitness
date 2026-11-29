@@ -1,0 +1,7 @@
+# CW009 prospective acceptance set 1
+
+Freeze the case manifest, protocol and evaluation code before running either the oracle or scanner. Evaluate the packaged CLI at `bc0315e` against the pinned upstream Windows Compose 2.40.3 and Ubuntu-D package builds. These families cover standard service env-file content, input presence, profile selection, and two unsupported service fields. The previous frozen CW009 set measured direct environment references, bare forwarding, ports, same-name literals, escaped interpolation, raw dotenv values and a healthcheck. Keep the earlier results visible.
+
+Compare the normalized service model under two otherwise identical host snapshots. Change only `CW_PROBE`. Use absence versus presence for the designated condition case and two different nonempty values elsewhere. Enable all profiles explicitly only in the registered profile cases. Compose only renders synthetic static configurations. No containers start and no arbitrary command is executed.
+
+A supported observed consumer must clear CW009. A candidate requires the named host sample key, candidate status and exact sample-file provenance. Both references must match the frozen labels and all supported rows must match the registered scanner outcome. Keep unsupported fields and full case-level results visible and outside the precision and recall for candidates. These results concern only the supported observations evaluated here.

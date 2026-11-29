@@ -1,0 +1,120 @@
+{
+  "schema_version": "configwitness-unused-source-holdout/1",
+  "split": "preregistered-cw009-release-1",
+  "reference": "Two pinned Docker Compose 2.40.3 builds",
+  "cases": [
+    {
+      "id": "standard-env-file-uses-host-value",
+      "family": "standard-env-file-body",
+      "service": {
+        "env_file": [
+          "service.env"
+        ]
+      },
+      "service_env": "APP_MODE=ordinary-${CW_PROBE}\n",
+      "oracle_uses_value": true,
+      "expected": "clear"
+    },
+    {
+      "id": "standard-env-file-single-quoted-value",
+      "family": "standard-env-file-body",
+      "service": {
+        "env_file": [
+          "service.env"
+        ]
+      },
+      "service_env": "APP_MODE='ordinary-${CW_PROBE}'\n",
+      "oracle_uses_value": false,
+      "expected": "candidate"
+    },
+    {
+      "id": "standard-env-file-earlier-setting-is-not-a-host-use",
+      "family": "standard-env-file-body",
+      "service": {
+        "env_file": [
+          "service.env"
+        ]
+      },
+      "service_env": "LOCAL_MODE=literal\nAPP_MODE=${LOCAL_MODE}\n",
+      "oracle_uses_value": false,
+      "expected": "candidate"
+    },
+    {
+      "id": "service-value-changes-with-presence-of-guard",
+      "family": "conditional-presence-consumer",
+      "service": {
+        "environment": {
+          "APP_MODE": "${CW_PROBE:+active}"
+        }
+      },
+      "probe_values": [
+        null,
+        "8283"
+      ],
+      "oracle_uses_value": true,
+      "expected": "clear"
+    },
+    {
+      "id": "discarded-alternative-has-no-observed-value-use",
+      "family": "conditional-presence-consumer",
+      "service": {
+        "environment": {
+          "APP_MODE": "${UNSET_SWITCH:+${CW_PROBE}}"
+        }
+      },
+      "oracle_uses_value": false,
+      "expected": "candidate"
+    },
+    {
+      "id": "effective-profile-name-uses-host-value",
+      "family": "profile-name-host-consumer",
+      "service": {
+        "profiles": [
+          "profile-${CW_PROBE}"
+        ]
+      },
+      "profiles": [
+        "*"
+      ],
+      "oracle_uses_value": true,
+      "expected": "clear"
+    },
+    {
+      "id": "literal-profile-name-does-not-use-the-host",
+      "family": "profile-name-host-consumer",
+      "service": {
+        "profiles": [
+          "CW_PROBE"
+        ]
+      },
+      "profiles": [
+        "*"
+      ],
+      "oracle_uses_value": false,
+      "expected": "candidate"
+    },
+    {
+      "id": "label-can-consume-host-outside-supported-fields",
+      "family": "unsupported-label-value",
+      "service": {
+        "labels": {
+          "org.configwitness.fixture": "${CW_PROBE}"
+        }
+      },
+      "oracle_uses_value": true,
+      "expected": "unqualified"
+    },
+    {
+      "id": "command-can-consume-host-outside-supported-fields",
+      "family": "unsupported-command-value",
+      "service": {
+        "command": [
+          "echo",
+          "${CW_PROBE}"
+        ]
+      },
+      "oracle_uses_value": true,
+      "expected": "unqualified"
+    }
+  ]
+}
