@@ -1,0 +1,5 @@
+# E03 prospective source and impact comparison
+
+Freeze this protocol, the cases and the evaluator before executing ConfigWitness or the references. Use only the synthetic repository inputs recorded in the manifest. Independently render both revisions with pinned Compose. The `PORT` value for `api` must equal the frozen results and a sibling's `PORT` must remain `7777`. This covers four mechanisms: equal-valued dependency retargeting, file-source movement, editing an overridden value, and removing the override that blocked a file value.
+
+Require ConfigWitness to match the effective classification and values for the service and container scopes. The equal-valued retarget must remove and add the corresponding host-to-service edges without changing the value. Source movement and override removal must include selected source paths from both revisions. The losing provider edit must report syntax without an effective change. Preserve the clean working tree and retain five observations per case. Compare these scoped assertions against both reference builds on the packaged `286005b` Windows CLI. No container starts for this comparison.

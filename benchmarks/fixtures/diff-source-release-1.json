@@ -1,0 +1,11 @@
+{
+  "license": "MIT",
+  "split": "prospective-diff-evaluation",
+  "compose_versions": ["2.40.3", "2.40.3+ds1-0ubuntu1~24.04.1"],
+  "cases": [
+    {"id":"equal-value-retarget", "base":{"environment":{"PORT":"${PRIMARY}"}}, "head":{"environment":{"PORT":"${SECONDARY}"}}, "host":{"PRIMARY":"8080","SECONDARY":"8080"}, "expected":["8080","8080"], "edge_change":["PRIMARY","SECONDARY"]},
+    {"id":"selected-file-moves", "base":{"env_file":["first.env"]}, "head":{"env_file":["second.env"]}, "files":{"first.env":"PORT=8120\n","second.env":"PORT=8120\n"}, "expected":["8120","8120"], "source_change":["first.env","second.env"]},
+    {"id":"losing-file-edit", "base":{"env_file":["service.env"],"environment":{"PORT":"8081"}}, "head":{"env_file":["service.env"],"environment":{"PORT":"8081"}}, "base_files":{"service.env":"PORT=8100\n"}, "head_files":{"service.env":"PORT=8101\n"}, "expected":["8081","8081"], "syntax":["service.env"]},
+    {"id":"remove-inline-reveals-file", "base":{"env_file":["service.env"],"environment":{"PORT":"8081"}}, "head":{"env_file":["service.env"]}, "files":{"service.env":"PORT=8100\n"}, "expected":["8081","8100"], "source_change":["compose.json","service.env"]}
+  ]
+}
