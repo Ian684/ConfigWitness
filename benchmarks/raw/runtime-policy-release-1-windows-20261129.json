@@ -1,0 +1,824 @@
+{
+  "schema_version": "configwitness-runtime-policy-holdout/1",
+  "fixture_commit": "e938c690fb8f29209d919c07191c12320a2b40df",
+  "evaluator_commit": "1c22e8df50ffc4822da592f7f145bd7616a211ca",
+  "timestamp_utc": "2026-11-29T15:05:02+00:00",
+  "fixture_sha256": "8e1999716b50b5c38b27a2cea8bf045590676e0c6ffc6d926d206b6847825bfd",
+  "binary_sha256": "e347fffea7dc0d2dc45015439cbce7940aeeb3938dcc99766a577f2d45febbde",
+  "compose": "2.40.3",
+  "python": "3.12.10",
+  "commands": {
+    "witness": [
+      "counterexamples",
+      "--scenario",
+      "scenario.json",
+      "--rules",
+      "rules.json",
+      "--root",
+      ".",
+      "--domain",
+      "witness.json",
+      "--rule",
+      "application-contract"
+    ],
+    "repair": [
+      "repair",
+      "--scenario",
+      "scenario.json",
+      "--rules",
+      "rules.json",
+      "--domain",
+      "repair.json",
+      "--finding",
+      "application-contract",
+      "--allow",
+      ".env.example"
+    ]
+  },
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "memory_bytes": 34359738368
+  },
+  "summary": {
+    "cases": 3,
+    "passed": 3
+  },
+  "results": [
+    {
+      "case": "offline-routing",
+      "enumeration": {
+        "enumerated": 8,
+        "first_violation": {
+          "MODE": "offline",
+          "SINK": "network",
+          "AUDIT": "on"
+        },
+        "first_cost": 2,
+        "min_witness_cost": 2,
+        "single_edits": 3,
+        "safe_single_edits": 1,
+        "min_repair_cost": 2
+      },
+      "observations": {
+        "working": {
+          "compose_exit": 0,
+          "environment": {
+            "AUDIT": "on",
+            "MODE": "offline",
+            "SINK": "local"
+          },
+          "application": {
+            "exit": 0,
+            "report": [
+              true,
+              true
+            ],
+            "error": null
+          }
+        },
+        "broken": {
+          "compose_exit": 0,
+          "environment": {
+            "AUDIT": "on",
+            "MODE": "offline",
+            "SINK": "network"
+          },
+          "application": {
+            "exit": 0,
+            "report": [
+              false,
+              true
+            ],
+            "error": null
+          }
+        },
+        "first_edit": {
+          "compose_exit": 0,
+          "environment": {
+            "AUDIT": "on",
+            "MODE": "relay",
+            "SINK": "network"
+          },
+          "application": {
+            "exit": 0,
+            "report": [
+              true,
+              false
+            ],
+            "error": null
+          }
+        }
+      },
+      "witness": {
+        "exit": 0,
+        "report": {
+          "schema_version": "configwitness-witness/1",
+          "scenario_id": "runtime-policy",
+          "analysis_id": "4290641a5a2861de3fea2c1d2f4dae3d0e704e47bf9c28edcee711bbb9b5e6bc",
+          "synthetic": false,
+          "queries": [
+            {
+              "rule_id": "application-contract",
+              "status": "sat",
+              "reason": null,
+              "complete": true,
+              "feasible": true,
+              "visited_nodes": 5,
+              "optimal": true,
+              "strategy": "sliced",
+              "sliced_variables": 1,
+              "witnesses": [
+                {
+                  "rule_id": "application-contract",
+                  "cost": 2,
+                  "assignment": [
+                    {
+                      "key": {
+                        "scope": "service",
+                        "owner": "api",
+                        "name": "AUDIT"
+                      },
+                      "value": {
+                        "state": "known",
+                        "value": {
+                          "type": "string",
+                          "value": "on"
+                        }
+                      }
+                    },
+                    {
+                      "key": {
+                        "scope": "service",
+                        "owner": "api",
+                        "name": "MODE"
+                      },
+                      "value": {
+                        "state": "known",
+                        "value": {
+                          "type": "string",
+                          "value": "offline"
+                        }
+                      }
+                    },
+                    {
+                      "key": {
+                        "scope": "service",
+                        "owner": "api",
+                        "name": "SINK"
+                      },
+                      "value": {
+                        "state": "known",
+                        "value": {
+                          "type": "string",
+                          "value": "network"
+                        }
+                      }
+                    }
+                  ],
+                  "delta": [
+                    {
+                      "key": {
+                        "scope": "service",
+                        "owner": "api",
+                        "name": "SINK"
+                      },
+                      "value": {
+                        "state": "known",
+                        "value": {
+                          "type": "string",
+                          "value": "network"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "error": null
+      },
+      "replay": {
+        "compose_exit": 0,
+        "environment": {
+          "AUDIT": "on",
+          "MODE": "offline",
+          "SINK": "network"
+        },
+        "application": {
+          "exit": 0,
+          "report": [
+            false,
+            true
+          ],
+          "error": null
+        }
+      },
+      "preview": {
+        "exit": 0,
+        "report": {
+          "schema_version": "configwitness-repair/1",
+          "scenario_id": "runtime-policy",
+          "base_analysis_id": "41a5981df81d5f953d5445e6ae69435ab7abc73b92b228a4614956bf49dbc4fb",
+          "rule_id": "application-contract",
+          "status": "verified",
+          "considered": 3,
+          "rejected_protected": 0,
+          "incomplete": false,
+          "candidates": [
+            {
+              "id": "32c548292fe552708ad4e3f579d5d3f3e7e56b084dfb086b2b8d17349841aeee",
+              "patch": "--- a/.env.example\n+++ b/.env.example\n@@ -2,1 +2,1 @@\n-SINK=network\n+SINK=local\n",
+              "path": ".env.example",
+              "key": {
+                "scope": "host_interpolation",
+                "owner": "runtime-policy",
+                "name": "SINK"
+              },
+              "cost": {
+                "files": 1,
+                "keys": 1,
+                "weight": 2
+              },
+              "after_analysis_id": "4290641a5a2861de3fea2c1d2f4dae3d0e704e47bf9c28edcee711bbb9b5e6bc",
+              "impact": {
+                "root": {
+                  "scope": "host_interpolation",
+                  "owner": "runtime-policy",
+                  "name": "SINK"
+                },
+                "direction": "forward",
+                "nodes": [
+                  {
+                    "key": {
+                      "scope": "service",
+                      "owner": "api",
+                      "name": "SINK"
+                    },
+                    "certain": true,
+                    "via": {
+                      "from": {
+                        "scope": "host_interpolation",
+                        "owner": "runtime-policy",
+                        "name": "SINK"
+                      },
+                      "to": {
+                        "scope": "service",
+                        "owner": "api",
+                        "name": "SINK"
+                      },
+                      "kind": "references",
+                      "guard": "always",
+                      "evidence": "derived",
+                      "source": {
+                        "path": "compose.json",
+                        "start_byte": 95,
+                        "end_byte": 104,
+                        "line": 1,
+                        "column": 96,
+                        "revision": null
+                      }
+                    }
+                  },
+                  {
+                    "key": {
+                      "scope": "container_runtime",
+                      "owner": "api",
+                      "name": "SINK"
+                    },
+                    "certain": true,
+                    "via": {
+                      "from": {
+                        "scope": "service",
+                        "owner": "api",
+                        "name": "SINK"
+                      },
+                      "to": {
+                        "scope": "container_runtime",
+                        "owner": "api",
+                        "name": "SINK"
+                      },
+                      "kind": "flows_to",
+                      "guard": "always",
+                      "evidence": "derived",
+                      "source": {
+                        "path": "compose.json",
+                        "start_byte": 95,
+                        "end_byte": 104,
+                        "line": 1,
+                        "column": 96,
+                        "revision": null
+                      }
+                    }
+                  }
+                ]
+              },
+              "new_findings": []
+            }
+          ]
+        },
+        "error": null
+      },
+      "preview_preserved_bytes": true,
+      "patch_exit": 0,
+      "repaired": {
+        "compose_exit": 0,
+        "environment": {
+          "AUDIT": "on",
+          "MODE": "offline",
+          "SINK": "local"
+        },
+        "application": {
+          "exit": 0,
+          "report": [
+            true,
+            true
+          ],
+          "error": null
+        }
+      },
+      "checks": {
+        "reference_inputs": true,
+        "witness": true,
+        "repair": true
+      },
+      "passed": true
+    },
+    {
+      "case": "schema-handshake",
+      "enumeration": {
+        "enumerated": 4,
+        "first_violation": {
+          "PRODUCER": "json",
+          "CONSUMER": "cbor"
+        },
+        "first_cost": 1,
+        "min_witness_cost": 1,
+        "single_edits": 2,
+        "safe_single_edits": 1,
+        "min_repair_cost": 3
+      },
+      "observations": {
+        "working": {
+          "compose_exit": 0,
+          "environment": {
+            "CONSUMER": "json",
+            "PRODUCER": "json"
+          },
+          "application": {
+            "exit": 0,
+            "report": [
+              true,
+              true
+            ],
+            "error": null
+          }
+        },
+        "broken": {
+          "compose_exit": 0,
+          "environment": {
+            "CONSUMER": "json",
+            "PRODUCER": "cbor"
+          },
+          "application": {
+            "exit": 0,
+            "report": [
+              false,
+              true
+            ],
+            "error": null
+          }
+        },
+        "first_edit": {
+          "compose_exit": 0,
+          "environment": {
+            "CONSUMER": "cbor",
+            "PRODUCER": "cbor"
+          },
+          "application": {
+            "exit": 0,
+            "report": [
+              true,
+              false
+            ],
+            "error": null
+          }
+        }
+      },
+      "witness": {
+        "exit": 0,
+        "report": {
+          "schema_version": "configwitness-witness/1",
+          "scenario_id": "runtime-policy",
+          "analysis_id": "6dcc2f1230100db2926bed68486296e5214fb3649c2bd18148681820c5fcaa69",
+          "synthetic": false,
+          "queries": [
+            {
+              "rule_id": "application-contract",
+              "status": "sat",
+              "reason": null,
+              "complete": true,
+              "feasible": true,
+              "visited_nodes": 7,
+              "optimal": true,
+              "strategy": "full",
+              "sliced_variables": 0,
+              "witnesses": [
+                {
+                  "rule_id": "application-contract",
+                  "cost": 1,
+                  "assignment": [
+                    {
+                      "key": {
+                        "scope": "service",
+                        "owner": "api",
+                        "name": "CONSUMER"
+                      },
+                      "value": {
+                        "state": "known",
+                        "value": {
+                          "type": "string",
+                          "value": "cbor"
+                        }
+                      }
+                    },
+                    {
+                      "key": {
+                        "scope": "service",
+                        "owner": "api",
+                        "name": "PRODUCER"
+                      },
+                      "value": {
+                        "state": "known",
+                        "value": {
+                          "type": "string",
+                          "value": "json"
+                        }
+                      }
+                    }
+                  ],
+                  "delta": [
+                    {
+                      "key": {
+                        "scope": "service",
+                        "owner": "api",
+                        "name": "CONSUMER"
+                      },
+                      "value": {
+                        "state": "known",
+                        "value": {
+                          "type": "string",
+                          "value": "cbor"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "error": null
+      },
+      "replay": {
+        "compose_exit": 0,
+        "environment": {
+          "CONSUMER": "cbor",
+          "PRODUCER": "json"
+        },
+        "application": {
+          "exit": 0,
+          "report": [
+            false,
+            false
+          ],
+          "error": null
+        }
+      },
+      "preview": {
+        "exit": 0,
+        "report": {
+          "schema_version": "configwitness-repair/1",
+          "scenario_id": "runtime-policy",
+          "base_analysis_id": "c3e8f6635203bc31bb3abb192027a795d02ebf10eb77f6de8527c86eb28f293b",
+          "rule_id": "application-contract",
+          "status": "verified",
+          "considered": 2,
+          "rejected_protected": 1,
+          "incomplete": false,
+          "candidates": [
+            {
+              "id": "bf67bee6259a29e8fbf12ed14c7bb8bc927eda67e5d8a2cc3a63164b2fac8cdd",
+              "patch": "--- a/.env.example\n+++ b/.env.example\n@@ -1,1 +1,1 @@\n-PRODUCER=cbor\n+PRODUCER=json\n",
+              "path": ".env.example",
+              "key": {
+                "scope": "host_interpolation",
+                "owner": "runtime-policy",
+                "name": "PRODUCER"
+              },
+              "cost": {
+                "files": 1,
+                "keys": 1,
+                "weight": 3
+              },
+              "after_analysis_id": "6dcc2f1230100db2926bed68486296e5214fb3649c2bd18148681820c5fcaa69",
+              "impact": {
+                "root": {
+                  "scope": "host_interpolation",
+                  "owner": "runtime-policy",
+                  "name": "PRODUCER"
+                },
+                "direction": "forward",
+                "nodes": [
+                  {
+                    "key": {
+                      "scope": "service",
+                      "owner": "api",
+                      "name": "PRODUCER"
+                    },
+                    "certain": true,
+                    "via": {
+                      "from": {
+                        "scope": "host_interpolation",
+                        "owner": "runtime-policy",
+                        "name": "PRODUCER"
+                      },
+                      "to": {
+                        "scope": "service",
+                        "owner": "api",
+                        "name": "PRODUCER"
+                      },
+                      "kind": "references",
+                      "guard": "always",
+                      "evidence": "derived",
+                      "source": {
+                        "path": "compose.json",
+                        "start_byte": 80,
+                        "end_byte": 93,
+                        "line": 1,
+                        "column": 81,
+                        "revision": null
+                      }
+                    }
+                  },
+                  {
+                    "key": {
+                      "scope": "container_runtime",
+                      "owner": "api",
+                      "name": "PRODUCER"
+                    },
+                    "certain": true,
+                    "via": {
+                      "from": {
+                        "scope": "service",
+                        "owner": "api",
+                        "name": "PRODUCER"
+                      },
+                      "to": {
+                        "scope": "container_runtime",
+                        "owner": "api",
+                        "name": "PRODUCER"
+                      },
+                      "kind": "flows_to",
+                      "guard": "always",
+                      "evidence": "derived",
+                      "source": {
+                        "path": "compose.json",
+                        "start_byte": 80,
+                        "end_byte": 93,
+                        "line": 1,
+                        "column": 81,
+                        "revision": null
+                      }
+                    }
+                  }
+                ]
+              },
+              "new_findings": []
+            }
+          ]
+        },
+        "error": null
+      },
+      "preview_preserved_bytes": true,
+      "patch_exit": 0,
+      "repaired": {
+        "compose_exit": 0,
+        "environment": {
+          "CONSUMER": "json",
+          "PRODUCER": "json"
+        },
+        "application": {
+          "exit": 0,
+          "report": [
+            true,
+            true
+          ],
+          "error": null
+        }
+      },
+      "checks": {
+        "reference_inputs": true,
+        "witness": true,
+        "repair": true
+      },
+      "passed": true
+    },
+    {
+      "case": "maintenance-drain",
+      "enumeration": {
+        "enumerated": 8,
+        "first_violation": {
+          "MODE": "maintenance",
+          "QUEUE": "drain",
+          "RETRIES": "1"
+        },
+        "first_cost": 1,
+        "min_witness_cost": 1,
+        "single_edits": 3,
+        "safe_single_edits": 0,
+        "min_repair_cost": null
+      },
+      "observations": {
+        "working": {
+          "compose_exit": 0,
+          "environment": {
+            "MODE": "maintenance",
+            "QUEUE": "drain",
+            "RETRIES": "0"
+          },
+          "application": {
+            "exit": 0,
+            "report": [
+              true,
+              true
+            ],
+            "error": null
+          }
+        },
+        "broken": {
+          "compose_exit": 0,
+          "environment": {
+            "MODE": "maintenance",
+            "QUEUE": "accept",
+            "RETRIES": "1"
+          },
+          "application": {
+            "exit": 0,
+            "report": [
+              false,
+              true
+            ],
+            "error": null
+          }
+        },
+        "first_edit": {
+          "compose_exit": 0,
+          "environment": {
+            "MODE": "regular",
+            "QUEUE": "accept",
+            "RETRIES": "1"
+          },
+          "application": {
+            "exit": 0,
+            "report": [
+              true,
+              false
+            ],
+            "error": null
+          }
+        }
+      },
+      "witness": {
+        "exit": 0,
+        "report": {
+          "schema_version": "configwitness-witness/1",
+          "scenario_id": "runtime-policy",
+          "analysis_id": "94c81b73f0fac73ebfc96d63ed41d8f9c4e3f8d0302310cee2ee0ca0dcc691f8",
+          "synthetic": false,
+          "queries": [
+            {
+              "rule_id": "application-contract",
+              "status": "sat",
+              "reason": null,
+              "complete": true,
+              "feasible": true,
+              "visited_nodes": 7,
+              "optimal": true,
+              "strategy": "full",
+              "sliced_variables": 0,
+              "witnesses": [
+                {
+                  "rule_id": "application-contract",
+                  "cost": 1,
+                  "assignment": [
+                    {
+                      "key": {
+                        "scope": "service",
+                        "owner": "api",
+                        "name": "MODE"
+                      },
+                      "value": {
+                        "state": "known",
+                        "value": {
+                          "type": "string",
+                          "value": "maintenance"
+                        }
+                      }
+                    },
+                    {
+                      "key": {
+                        "scope": "service",
+                        "owner": "api",
+                        "name": "QUEUE"
+                      },
+                      "value": {
+                        "state": "known",
+                        "value": {
+                          "type": "string",
+                          "value": "drain"
+                        }
+                      }
+                    },
+                    {
+                      "key": {
+                        "scope": "service",
+                        "owner": "api",
+                        "name": "RETRIES"
+                      },
+                      "value": {
+                        "state": "known",
+                        "value": {
+                          "type": "string",
+                          "value": "1"
+                        }
+                      }
+                    }
+                  ],
+                  "delta": [
+                    {
+                      "key": {
+                        "scope": "service",
+                        "owner": "api",
+                        "name": "RETRIES"
+                      },
+                      "value": {
+                        "state": "known",
+                        "value": {
+                          "type": "string",
+                          "value": "1"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "error": null
+      },
+      "replay": {
+        "compose_exit": 0,
+        "environment": {
+          "MODE": "maintenance",
+          "QUEUE": "drain",
+          "RETRIES": "1"
+        },
+        "application": {
+          "exit": 0,
+          "report": [
+            false,
+            true
+          ],
+          "error": null
+        }
+      },
+      "preview": {
+        "exit": 0,
+        "report": {
+          "schema_version": "configwitness-repair/1",
+          "scenario_id": "runtime-policy",
+          "base_analysis_id": "d2b21598605ac1ee9050b59539a08a11f697d3e11a6ed4dc085da00c7899ef9d",
+          "rule_id": "application-contract",
+          "status": "no_safe_candidate",
+          "considered": 3,
+          "rejected_protected": 0,
+          "incomplete": false,
+          "candidates": []
+        },
+        "error": null
+      },
+      "preview_preserved_bytes": true,
+      "patch_exit": null,
+      "repaired": null,
+      "checks": {
+        "reference_inputs": true,
+        "witness": true,
+        "repair": true
+      },
+      "passed": true
+    }
+  ]
+}

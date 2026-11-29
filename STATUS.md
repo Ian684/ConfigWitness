@@ -31,7 +31,7 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 
 - The original CW009 and release-1 blind receipts preserve their false candidates. Both sets pass their post-fix regressions, and broader independently split coverage remains open. [CW009 experiment ledger](benchmarks/README.md)
 - The newly frozen service env-file content family initially missed three required-input diagnostics. The corrected adapter retains the exact dotenv span and omits the error text. Both [Windows](benchmarks/raw/cw004-env-file-content-recheck-8fddc39-native-20261129.json) and [Ubuntu-D](benchmarks/raw/cw004-env-file-content-recheck-8fddc39-wsl-20261129.json) post-fix runs found all three defects and cleared all four legal cases. Independent evidence for additional families remains open.
-- Automated E10 has verified evidence. The remaining release evaluation tracks independently split coverage and broader witness and repair runtime evidence. [Acceptance ledger](docs/acceptance.md)
+- Automated E10 has verified evidence. The three-policy E05/E06 run replayed three optimal witnesses, two safe repairs and one correct refusal. The main remaining evaluation is broader independently split diagnostic coverage. [Experiment ledger](benchmarks/README.md)
 - Formal publication requires separate owner approval under AGENTS.md §13 after release acceptance.
 
 Run `python scripts/check.py` for the core gate. Follow the commands in [TASKS.md](TASKS.md) to rerun the browser, editor and package checks. Keep the exact binary and reference versions with each new receipt.
