@@ -2,9 +2,10 @@ on run argv
     set operation to item 1 of argv
     set target to item 2 of argv
     set actionLabel to item 3 of argv
+    my declineRunnerNetworkPrompt()
     tell application "System Events"
-        set appProcess to first application process whose frontmost is true
-        if bundle identifier of appProcess is not "com.microsoft.VSCode" then return "editor-not-frontmost"
+        if not (exists first application process whose bundle identifier is "com.microsoft.VSCode") then return "editor-not-running"
+        set appProcess to first application process whose bundle identifier is "com.microsoft.VSCode"
     end tell
     set nativePanel to my findPanel(appProcess)
     if nativePanel is missing value then
@@ -13,8 +14,11 @@ on run argv
     end if
     if operation is "probe" then return "native-dialog"
     tell application "System Events"
+        set frontmost of appProcess to true
         if operation is "cancel" then
-            click first button of nativePanel whose name is "Cancel"
+            set cancelButton to my findButton(nativePanel, {"Cancel"})
+            if cancelButton is missing value then error "The native panel has no Cancel button"
+            click cancelButton
             return "cancelled"
         end if
         if operation is "save" then
@@ -36,14 +40,15 @@ on run argv
     set nativePanel to my findPanel(appProcess)
     if nativePanel is missing value then return "accepted-with-keyboard"
     tell application "System Events"
-        repeat with candidate in buttons of nativePanel
-            set buttonName to name of candidate
-            if buttonName is actionLabel or (operation is "open" and buttonName is "Open") or (operation is "save" and buttonName is "Save") then
-                click candidate
-                return "accepted-with-native-button"
-            end if
-        end repeat
-        error "The native panel has no matching Open or Save button"
+        if operation is "open" then
+            set labels to {actionLabel, "Open"}
+        else
+            set labels to {"Save"}
+        end if
+        set confirmButton to my findButton(nativePanel, labels)
+        if confirmButton is missing value then error "The native panel has no matching Open or Save button"
+        click confirmButton
+        return "accepted-with-native-button"
     end tell
 end run
 
@@ -58,6 +63,45 @@ on findPanel(appProcess)
     end tell
     return missing value
 end findPanel
+
+on findButton(panel, labels)
+    tell application "System Events"
+        repeat with candidate in (entire contents of panel)
+            try
+                if role of candidate is "AXButton" and labels contains (name of candidate) then return contents of candidate
+            end try
+        end repeat
+    end tell
+    return missing value
+end findButton
+
+on declineRunnerNetworkPrompt()
+    tell application "System Events"
+        repeat with appProcess in application processes
+            try
+                if {"CoreServicesUIAgent", "UserNotificationCenter", "NotificationCenter", "SecurityAgent", "ControlCenter", "Code", "localnetworkd"} contains (name of appProcess) then
+                    repeat with promptWindow in windows of appProcess
+                        set runnerPrompt to false
+                        repeat with itemRef in (entire contents of promptWindow)
+                            try
+                                if role of itemRef is "AXStaticText" then
+                                    set promptText to value of itemRef as text
+                                    if promptText contains "hosted-compute-" and promptText contains "find devices on local networks" then set runnerPrompt to true
+                                end if
+                            end try
+                        end repeat
+                        if runnerPrompt then
+                            set denyButton to my findButton(promptWindow, {"Don’t Allow", "Don't Allow"})
+                            if denyButton is missing value then error "The runner consent prompt has no denial button"
+                            click denyButton
+                            return
+                        end if
+                    end repeat
+                end if
+            end try
+        end repeat
+    end tell
+end declineRunnerNetworkPrompt
 
 on replaceClipboard(textValue)
     set the clipboard to textValue as text
