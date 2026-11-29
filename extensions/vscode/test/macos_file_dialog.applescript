@@ -14,7 +14,7 @@ on run argv
     if operation is "probe" then return "native-dialog"
     tell application "System Events"
         if operation is "cancel" then
-            key code 53
+            click first button of nativePanel whose name is "Cancel"
             return "cancelled"
         end if
         if operation is "save" then

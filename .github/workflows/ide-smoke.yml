@@ -112,6 +112,8 @@ jobs:
                             "cw-native", *command[2:], "--native-linux-dialogs"]
                   result = subprocess.run(native, stdout=log, stderr=subprocess.STDOUT, timeout=130)
               if native_macos and result.returncode == 0:
+                  subprocess.check_call(["osacompile", "-o", str(temp / "macos-dialog.scpt"),
+                                         "extensions/vscode/test/macos_file_dialog.applescript"])
                   result = subprocess.run([*command, "--native-macos-dialogs"], stdout=log,
                                           stderr=subprocess.STDOUT, timeout=130)
           print((temp / "ide-smoke.log").read_text(encoding="utf-8", errors="replace"))

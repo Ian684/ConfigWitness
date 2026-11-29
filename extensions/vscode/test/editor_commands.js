@@ -22,6 +22,9 @@ async function waitFor(read, description) {
 async function runEditorCommands(workspace, sampleUri, expected = null) {
   const nativeDialogs = process.env.CW_VSCODE_NATIVE_DIALOGS;
   const answerFileDialog = nativeDialogs === "macos" ? answerMacFile : answerNativeFile;
+  const finish = (command, description) => nativeDialogs === "macos"
+    ? withDeadline(command, description)
+    : command;
   const portFile = path.join(process.env.CW_VSCODE_SMOKE_PROFILE, "DevToolsActivePort");
   const port = (await fs.readFile(portFile, "utf8")).split(/\r?\n/)[0];
   assert.match(port, /^\d+$/);
@@ -130,7 +133,7 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
 
     const cancelled = vscode.commands.executeCommand("configwitness.witness");
     await answer("Select rules", undefined, "Escape");
-    await cancelled;
+    await finish(cancelled, "cancelled witness command");
     assert.equal(vscode.window.activeTextEditor.document, diffDocument);
 
     const ruleFile = path.join(workspace, "repair.rules.json");
@@ -144,7 +147,7 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
     const witness = vscode.commands.executeCommand("configwitness.witness");
     await answer("Select rules", ruleFile);
     await answer("Select finite domain", witnessDomain);
-    await witness;
+    await finish(witness, "witness command after native input");
     const witnessReport = JSON.parse(vscode.window.activeTextEditor.document.getText());
     const query = witnessReport.queries.find(({rule_id}) => rule_id === "published-port");
     assert.equal(query.status, "sat");
@@ -153,7 +156,7 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
       const exported = path.join(workspace, "native-witness-result.json");
       const save = vscode.commands.executeCommand("workbench.action.files.saveAs");
       await answerFileDialog("Save As", exported, "Enter");
-      await save;
+      await finish(save, "native Save As command");
       const content = await waitFor(
         () => fs.readFile(exported, "utf8").catch(() => null),
         "native Save As output",
@@ -167,7 +170,7 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
     await answer("Select repair domain", repairDomain);
     await answer("Finding or rule identifier", "published-port");
     await answer("Allowed file relative to the workspace");
-    await repair;
+    await finish(repair, "repair command after native input");
     const preview = vscode.window.activeTextEditor.document;
     assert.equal(preview.languageId, "diff");
     assert.match(preview.getText(), /^\+HOST_PORT=9080\r?$/m);
@@ -226,13 +229,19 @@ async function answerMacFile(label, value, key) {
   const control = (action, argument = "") =>
     runCommand("/usr/bin/osascript", [script, action, argument, label], {timeout: 7000});
   try {
+    console.log(`UI smoke: waiting for native macOS panel for ${label}`);
     await waitFor(async () => {
       const result = await control("probe");
       return result.stdout.trim() === "native-dialog";
     }, `native macOS file dialog for ${label}`);
     const action = key === "Escape" ? "cancel" : label === "Save As" ? "save" : "open";
     const argument = action === "save" ? path.basename(value) : value;
-    await control(action, argument);
+    const result = await control(action, argument);
+    console.log(`UI smoke: native macOS ${label} action ${action}: ${result.stdout.trim()}`);
+    if (action === "cancel") {
+      await waitFor(async () => (await control("probe")).stdout.trim() !== "native-dialog",
+        `native macOS cancel to dismiss ${label}`);
+    }
   } catch (error) {
     if (process.env.RUNNER_TEMP) {
       await runCommand("/usr/sbin/screencapture", [
@@ -240,6 +249,17 @@ async function answerMacFile(label, value, key) {
       ], {timeout: 4000}).catch(() => {});
     }
     throw new Error(`UI smoke: macOS ${label}: ${error.stderr || error.message}`);
+  }
+}
+
+async function withDeadline(command, description) {
+  let timer;
+  try {
+    return await Promise.race([command, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`UI smoke: timed out waiting for ${description}`)), 8000);
+    })]);
+  } finally {
+    clearTimeout(timer);
   }
 }
 

@@ -39,18 +39,24 @@ def launch_editor(code, binary, extension, workspace, temporary, rules, test_nam
         env["CW_VSCODE_REGRESSION"] = str(report)
     # A terminal already running inside VS Code can otherwise forward to its own server.
     env.pop("VSCODE_IPC_HOOK_CLI", None)
-    result = subprocess.run([
+    command = [
         str(code), "--verbose", "--remote-debugging-port=0", "--remote-debugging-address=127.0.0.1",
         "--disable-extensions", "--disable-workspace-trust",
         "--skip-welcome", "--disable-telemetry", f"--user-data-dir={profile}",
         f"--extensions-dir={temporary / 'extensions'}", f"--extensionDevelopmentPath={extension}",
         f"--extensionTestsPath={SOURCE_EXTENSION / 'test' / test_name}", str(workspace),
-    ], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90,
-        encoding="utf-8", errors="replace", check=False)
+    ]
+    try:
+        result = subprocess.run(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                timeout=90, encoding="utf-8", errors="replace", check=False)
+    except subprocess.TimeoutExpired as error:
+        lines = (error.stdout or b"").decode("utf-8", errors="replace").splitlines()
+        details = [line for line in lines if "native macOS" in line or "UI smoke:" in line]
+        raise SystemExit("VS Code extension host reached its timeout\n" + "\n".join(details + lines[-12:])) from None
     if result.returncode or any(message not in result.stdout for message in messages):
         lines = result.stdout.splitlines()
         error = next((index for index, line in enumerate(lines)
-                      if "AssertionError" in line or "UI smoke:" in line), None)
+                      if any(tag in line for tag in ("AssertionError", "UI smoke: timed out", "UI smoke: macOS "))), None)
         context = lines[error:error + 12] if error is not None else lines[-40:]
         raise SystemExit(f"VS Code extension host exited {result.returncode}\n" + "\n".join(context))
     print("\n".join(messages))
