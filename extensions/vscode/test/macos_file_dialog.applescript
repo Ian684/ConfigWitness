@@ -2,7 +2,6 @@ on run argv
     set operation to item 1 of argv
     set target to item 2 of argv
     set actionLabel to item 3 of argv
-    my declineRunnerNetworkPrompt()
     tell application "System Events"
         if not (exists first application process whose bundle identifier is "com.microsoft.VSCode") then return "editor-not-running"
         set appProcess to first application process whose bundle identifier is "com.microsoft.VSCode"
@@ -109,34 +108,6 @@ on lastPathComponent(target)
     set AppleScript's text item delimiters to previousDelimiters
     return leafName
 end lastPathComponent
-
-on declineRunnerNetworkPrompt()
-    tell application "System Events"
-        repeat with appProcess in application processes
-            try
-                if {"CoreServicesUIAgent", "UserNotificationCenter", "NotificationCenter", "SecurityAgent", "ControlCenter", "Code", "localnetworkd"} contains (name of appProcess) then
-                    repeat with promptWindow in windows of appProcess
-                        set runnerPrompt to false
-                        repeat with itemRef in (entire contents of promptWindow)
-                            try
-                                if role of itemRef is "AXStaticText" then
-                                    set promptText to value of itemRef as text
-                                    if promptText contains "hosted-compute-" and promptText contains "find devices on local networks" then set runnerPrompt to true
-                                end if
-                            end try
-                        end repeat
-                        if runnerPrompt then
-                            set denyButton to my findButton(promptWindow, {"Don’t Allow", "Don't Allow"})
-                            if denyButton is missing value then error "The runner consent prompt has no denial button"
-                            click denyButton
-                            return
-                        end if
-                    end repeat
-                end if
-            end try
-        end repeat
-    end tell
-end declineRunnerNetworkPrompt
 
 on replaceClipboard(textValue)
     set the clipboard to textValue as text
