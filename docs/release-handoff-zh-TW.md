@@ -21,6 +21,8 @@
 
 ## macOS 原生檔案對話框
 
+Apple Silicon 與 Intel 的 GitHub runner 均已確認有可操作的桌面及原生輸入權限。GitHub Actions 可承擔這項驗收。以下資料包供需要真人複測時使用。 [macOS runner 能力紀錄](https://github.com/Ian684/ConfigWitness/actions/runs/46267867036)
+
 Windows 與 [Linux](https://github.com/Ian684/ConfigWitness/actions/runs/46170815383/job/141058611473) 的原生對話框已驗證。這一段只需在有 VS Code 的 macOS 圖形桌面執行。使用已核對 SHA-256 的 CLI 和 VSIX。打開解壓出的 `manual-fixture`，信任該合成資料夾，將 `configwitness.binaryPath` 指向解壓的 CLI，並將 `files.simpleDialog.enable` 設為 `false`。測試時請用隔離的 VS Code 測試設定檔。
 
 1. 從命令面板執行 **ConfigWitness: Search Counterexamples**。原生規則選檔一出現就按 Esc 或 Cancel，確認畫面沒有新增反例報告。
