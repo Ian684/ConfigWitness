@@ -249,13 +249,12 @@ async function answerMacFile(label, value, key) {
     runCommand("/usr/bin/osascript", [script, action, argument], {timeout: 7000});
   const capture = path.join(process.env.RUNNER_TEMP, "native-macos-controls.png");
   const trace = (message) => fs.appendFile(process.env.CW_VSCODE_NATIVE_TRACE, `${message}\n`);
-  async function declinePrompt() {
-    if (process.arch === "x64") return;
+  async function inspectScreen(...args) {
     await runCommand("/usr/sbin/screencapture", ["-x", capture], {timeout: 4000});
     try {
-      const result = await runCommand(process.env.CW_VSCODE_MACOS_DIALOG_HELPER, [capture],
+      const result = await runCommand(process.env.CW_VSCODE_MACOS_DIALOG_HELPER, [capture, ...args],
         {timeout: 7000});
-      await trace(`macOS permission prompt: ${result.stdout.trim()}`);
+      return result.stdout.trim();
     } finally {
       await fs.unlink(capture);
     }
@@ -268,13 +267,18 @@ async function answerMacFile(label, value, key) {
     }, `native macOS file dialog for ${label}`);
     if (key === "Escape") {
       // The isolated runner may show its own consent prompt over the first panel.
-      await declinePrompt();
+      if (process.arch !== "x64") await trace(`macOS permission prompt: ${await inspectScreen()}`);
       await delay(300);
       await control("cancel");
       await waitFor(async () => (await control("probe")).stdout.trim() !== "native-dialog",
         `native macOS cancel to dismiss ${label}`);
     } else {
       const save = label === "Save As";
+      if (!save && process.arch !== "x64") {
+        // The previous Open panel may still be visible while VS Code opens its successor.
+        await waitFor(async () => await inspectScreen(label) === "expected-open-panel",
+          `native macOS Open button for ${label}`);
+      }
       // The pinned Intel runner's Save panel retains the hidden JSON suffix.
       const target = save && process.arch === "x64" ? value.slice(0, -path.extname(value).length) : value;
       const select = async () => {

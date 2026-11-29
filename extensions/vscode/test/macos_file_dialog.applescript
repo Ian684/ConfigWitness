@@ -49,10 +49,10 @@ end findPanel
 on goToLocation(target)
     tell application "System Events"
         keystroke "g" using {command down, shift down}
-        delay 0.4
+        delay 0.8
         my replaceClipboard(target)
         keystroke "v" using command down
-        delay 0.4
+        delay 0.8
         key code 36
     end tell
 end goToLocation
