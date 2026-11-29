@@ -665,6 +665,15 @@ impl Analysis<'_> {
         }
         for (name, service) in document.services {
             check_cancel(self.stop)?;
+            for (input, source) in &service.profile_inputs {
+                self.edge(
+                    self.host_key(input),
+                    key(ScopeKind::Service, &name, "profile/selection"),
+                    DependencyKind::Guards,
+                    source.clone(),
+                    true,
+                )?;
+            }
             let profile_unknown = service.coverage_gaps.contains(&"profiles");
             let enabled = !profile_unknown && service.enabled_by_profiles(&profiles);
             for (setting, binding) in &service.environment {
@@ -740,6 +749,8 @@ impl Analysis<'_> {
                 for reference in &binding.host_references {
                     let kind = if binding.host_guards.contains(reference) {
                         DependencyKind::Guards
+                    } else if supplied_env.contains_key(&binding.source.path) {
+                        DependencyKind::FlowsTo
                     } else {
                         DependencyKind::References
                     };

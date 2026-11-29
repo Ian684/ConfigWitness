@@ -1,5 +1,8 @@
 use crate::compose::{ReferenceRole, interpolate_with_lookup};
-use crate::dotenv::{DotenvBinding, DotenvDocument, looks_sensitive, parse_compose_dotenv_lookup};
+use crate::dotenv::{
+    DotenvBinding, DotenvDocument, DotenvInput, ParsedDotenv, looks_sensitive,
+    parse_compose_dotenv_lookup,
+};
 use crate::{
     ComposeInterpolationError, ConfigValue, DockerEnv, RelativePath, Scalar, SourceSpan,
     UnknownReason,
@@ -52,6 +55,8 @@ pub struct ComposeService {
     pub ports: Vec<ComposePort>,
     pub env_files: Vec<ComposeEnvFile>,
     pub profiles: BTreeSet<String>,
+    #[serde(skip)]
+    pub(crate) profile_inputs: Vec<(String, SourceSpan)>,
     pub coverage_gaps: Vec<&'static str>,
 }
 
@@ -74,6 +79,7 @@ impl ComposeService {
         let limit = max_bytes.min(1024 * 1024);
         let mut input_left = limit;
         let mut output_left = limit;
+        let mut provenance_left = 65536usize;
         let mut merged = BTreeMap::<String, ComposeBinding>::new();
         let redacted = ConfigValue::Redacted {};
         let private = |name: &str| sensitive.contains(name) || looks_sensitive(name);
@@ -99,7 +105,7 @@ impl ComposeService {
                 .checked_sub(input.len())
                 .ok_or(ComposeYamlError::Limit)?;
             let parse_budget = input.len().max(output_left).min(limit);
-            let (doc, required_input) = {
+            let (doc, required_input, inputs) = {
                 let inherited = |name: &str| {
                     host.get(name)
                         .filter(present)
@@ -109,10 +115,7 @@ impl ComposeService {
                 };
                 let earlier = |key: &str| merged.get(key).map(|binding| &binding.value);
                 if declaration.raw {
-                    (
-                        parse_raw_env(input, &path, &inherited, &private, output_left)?,
-                        None,
-                    )
+                    parse_raw_env(input, &path, &inherited, &private, output_left)?
                 } else {
                     parse_compose_dotenv_lookup(
                         input,
@@ -131,7 +134,34 @@ impl ComposeService {
             if let Some(issue) = doc.issues.into_iter().next() {
                 return Err(ComposeYamlError::EnvFileInvalid(issue));
             }
-            for binding in doc.bindings {
+            let mut local_sources = Vec::<BTreeSet<String>>::new();
+            for (binding, inputs) in doc.bindings.into_iter().zip(inputs) {
+                let mut sources = BTreeSet::new();
+                for input in inputs {
+                    provenance_left = provenance_left
+                        .checked_sub(1)
+                        .ok_or(ComposeYamlError::Limit)?;
+                    let inherited = match &input {
+                        DotenvInput::Inherited(name)
+                            if host.get(name).filter(present).is_some() =>
+                        {
+                            sources.insert(name.clone());
+                            continue;
+                        }
+                        DotenvInput::Inherited(name) => {
+                            self.environment.get(name).map(|b| &b.host_references)
+                        }
+                        DotenvInput::Previous(index) => local_sources.get(*index),
+                        DotenvInput::Earlier(name) => merged.get(name).map(|b| &b.host_references),
+                    };
+                    if let Some(inherited) = inherited {
+                        provenance_left = provenance_left
+                            .checked_sub(inherited.len())
+                            .ok_or(ComposeYamlError::Limit)?;
+                        sources.extend(inherited.iter().cloned());
+                    }
+                }
+                local_sources.push(sources.clone());
                 match &binding.value {
                     ConfigValue::Missing {} => continue,
                     ConfigValue::Unknown {
@@ -153,7 +183,7 @@ impl ComposeService {
                         value: binding.value,
                         source: binding.source,
                         shadowed: Vec::new(),
-                        host_references: BTreeSet::new(),
+                        host_references: sources,
                         host_guards: BTreeSet::new(),
                         validation_inputs: Vec::new(),
                     },
@@ -177,8 +207,9 @@ fn parse_raw_env<'a>(
     inherited: &impl Fn(&str) -> Option<&'a ConfigValue>,
     private: &impl Fn(&str) -> bool,
     mut remaining: usize,
-) -> Result<DotenvDocument, ComposeYamlError> {
+) -> Result<ParsedDotenv, ComposeYamlError> {
     let mut result = DotenvDocument::default();
+    let mut inputs = Vec::new();
     let mut offset = 0;
     for (line_index, raw) in input.split_inclusive('\n').enumerate() {
         if raw.len() > 65536 || (raw.len() == 65536 && !raw.ends_with('\n')) {
@@ -243,8 +274,13 @@ fn parse_raw_env<'a>(
             value,
             source,
         });
+        inputs.push(if literal.is_none() {
+            BTreeSet::from([DotenvInput::Inherited(key.to_owned())])
+        } else {
+            BTreeSet::new()
+        });
     }
-    Ok(result)
+    Ok((result, None, inputs))
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -431,6 +467,7 @@ pub(crate) fn parse_compose_files_with_host_policy(
             }
             merge_env_files(&mut aggregate.env_files, declarations.env_files);
             aggregate.profiles.extend(declarations.profiles);
+            aggregate.profile_inputs.extend(declarations.profile_inputs);
             for gap in declarations.coverage_gaps {
                 if !aggregate.coverage_gaps.contains(&gap) {
                     aggregate.coverage_gaps.push(gap);
@@ -1047,7 +1084,12 @@ impl Lower<'_> {
             return Err(ComposeYamlError::Unsupported);
         };
         let profiles = Self::available_fields(items, service, "profiles", |item| {
-            let profile = self.field_text(item, 256)?;
+            let inputs = RefCell::new(BTreeSet::new());
+            let profile = self.field_text_with_inputs(item, 256, &|name, _, contributes| {
+                if contributes {
+                    inputs.borrow_mut().insert(name.to_owned());
+                }
+            })?;
             let mut bytes = profile.bytes();
             if profile.len() < 2
                 || !bytes
@@ -1058,9 +1100,14 @@ impl Lower<'_> {
             {
                 return Err(ComposeYamlError::Unsupported.into());
             }
-            Ok(profile)
+            Ok((profile, self.source(item.span)?, inputs.into_inner()))
         })?;
-        service.profiles.extend(profiles);
+        for (profile, source, inputs) in profiles {
+            service.profiles.insert(profile);
+            service
+                .profile_inputs
+                .extend(inputs.into_iter().map(|name| (name, source.clone())));
+        }
         Ok(())
     }
 }

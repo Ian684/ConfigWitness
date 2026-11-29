@@ -434,6 +434,30 @@ def test_cw004_validates_nested_operands_before_using_the_outer_value(
         assert "synthetic-required-operand" not in json.dumps(report)
 
 
+def test_service_env_files_keep_host_provenance_through_earlier_values(compose, tmp_path):
+    layer = spec({}, env_file=["origin.env", "derived.env"])
+    inputs = {"origin.env": "FIRST=${ROOT_INPUT}\nLOCAL=static\n",
+              "derived.env": "RESULT=${FIRST}-${LOCAL}\n"}
+    result = compose([layer], {"ROOT_INPUT": "configured"}, env_files=inputs)
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["services"]["api"]["environment"]["RESULT"] == "configured-static"
+    report = scan_compose_fixture(tmp_path, env_files=tuple(inputs), host_values={"ROOT_INPUT": "configured"})
+    imported = [edge for edge in report["dependencies"]
+                if edge["from"]["scope"] == "host_interpolation" and edge["to"]["name"] == "RESULT"]
+    assert [(e["from"]["name"], e["kind"], e["source"]["path"]) for e in imported] == [
+        ("ROOT_INPUT", "flows_to", "derived.env"),
+    ]
+
+
+def test_profile_reference_records_a_selection_dependency_for_inactive_service(tmp_path):
+    layer = spec({}, profiles=["group-${DEPLOYMENT}"])
+    (tmp_path / "compose-0.json").write_text(json.dumps(layer), encoding="ascii")
+    report = scan_compose_fixture(tmp_path, host_values={"DEPLOYMENT": "blue"})
+    assert any(edge["from"]["name"] == "DEPLOYMENT" and edge["to"]["name"] == "profile/selection"
+               and edge["kind"] == "guards" and edge["source"]["path"] == "compose-0.json"
+               for edge in report["dependencies"])
+
+
 def test_env_file_required_input_keeps_the_first_source_and_redacts_diagnostic(compose, tmp_path):
     first = "fixtures.env"
     second = "override.env"

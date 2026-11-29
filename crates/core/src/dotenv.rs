@@ -3,6 +3,7 @@ use crate::{
     ComposeInterpolationError, ConfigValue, RelativePath, Scalar, SourceSpan, UnknownReason,
 };
 use serde::Serialize;
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
 const HARD_INPUT_LIMIT: usize = 1024 * 1024;
@@ -28,7 +29,7 @@ pub fn parse_python_dotenv(
     sensitive_keys: &BTreeSet<String>,
     max_bytes: usize,
 ) -> Result<DotenvDocument, &'static str> {
-    parse_dotenv(input, path, sensitive_keys, max_bytes, Dialect::Python).map(|(doc, _)| doc)
+    parse_dotenv(input, path, sensitive_keys, max_bytes, Dialect::Python).map(|(doc, _, _)| doc)
 }
 
 /// Parse the Compose v2.40.3 dotenv subset using an explicit inherited lookup.
@@ -48,11 +49,22 @@ pub fn parse_compose_dotenv(
         sensitive_keys,
         max_bytes,
     )
-    .map(|(doc, _)| doc)
+    .map(|(doc, _, _)| doc)
 }
 
 type Lookup<'a> = dyn Fn(&str) -> Option<&'a ConfigValue> + 'a;
-type ParsedDotenv = (DotenvDocument, Option<(String, SourceSpan)>);
+pub(crate) type ParsedDotenv = (
+    DotenvDocument,
+    Option<(String, SourceSpan)>,
+    Vec<BTreeSet<DotenvInput>>,
+);
+
+#[derive(Eq, Ord, PartialEq, PartialOrd)]
+pub(crate) enum DotenvInput {
+    Inherited(String),
+    Previous(usize),
+    Earlier(String),
+}
 
 pub(crate) fn parse_compose_dotenv_lookup<'a>(
     input: &str,
@@ -93,6 +105,7 @@ fn parse_dotenv(
     }
     let mut document = DotenvDocument::default();
     let mut first_required_input = None;
+    let mut inputs = Vec::new();
     let mut previous = BTreeMap::<String, usize>::new();
     let compose = matches!(dialect, Dialect::Compose { .. });
     let mut position =
@@ -124,6 +137,7 @@ fn parse_dotenv(
             (first_line[..start].chars().count() + 1) as u32,
         )?;
         if let Some((key, literal)) = parsed.binding {
+            let consulted = RefCell::new(BTreeSet::new());
             let private = sensitive_keys.contains(key) || looks_sensitive(key);
             let value = match (dialect, literal) {
                 (Dialect::Python, _) if private => ConfigValue::Redacted {},
@@ -133,19 +147,46 @@ fn parse_dotenv(
                 }
                 (Dialect::Compose { inherited, .. }, None) => match inherited(key) {
                     None | Some(ConfigValue::Missing {}) => ConfigValue::Missing {},
-                    Some(_) if private => ConfigValue::Redacted {},
-                    Some(ConfigValue::Known {
-                        value: Scalar::String(text),
-                    }) => bounded_string(text, &mut remaining_output),
-                    Some(value) => value.clone(),
+                    Some(value) => {
+                        consulted
+                            .borrow_mut()
+                            .insert(DotenvInput::Inherited(key.to_owned()));
+                        match value {
+                            _ if private => ConfigValue::Redacted {},
+                            ConfigValue::Known {
+                                value: Scalar::String(text),
+                            } => bounded_string(text, &mut remaining_output),
+                            other => other.clone(),
+                        }
+                    }
                 },
                 (Dialect::Compose { inherited, earlier }, Some(text)) => {
-                    let lookup = |name: &str, _, _| {
+                    let lookup = |name: &str, _, contributes: bool| {
                         inherited(name)
-                            .or_else(|| {
-                                previous.get(name).map(|idx| &document.bindings[*idx].value)
+                            .inspect(|_| {
+                                if contributes {
+                                    consulted
+                                        .borrow_mut()
+                                        .insert(DotenvInput::Inherited(name.to_owned()));
+                                }
                             })
-                            .or_else(|| earlier(name))
+                            .or_else(|| {
+                                previous.get(name).map(|idx| {
+                                    if contributes {
+                                        consulted.borrow_mut().insert(DotenvInput::Previous(*idx));
+                                    }
+                                    &document.bindings[*idx].value
+                                })
+                            })
+                            .or_else(|| {
+                                earlier(name).inspect(|_| {
+                                    if contributes {
+                                        consulted
+                                            .borrow_mut()
+                                            .insert(DotenvInput::Earlier(name.to_owned()));
+                                    }
+                                })
+                            })
                             .map(|value| {
                                 if (sensitive_keys.contains(name) || looks_sensitive(name))
                                     && !matches!(
@@ -199,6 +240,9 @@ fn parse_dotenv(
                 value,
                 source,
             });
+            if compose {
+                inputs.push(consulted.into_inner());
+            }
         } else {
             document.issues.push(source);
         }
@@ -210,7 +254,7 @@ fn parse_dotenv(
             .count() as u32;
         position = next;
     }
-    Ok((document, first_required_input))
+    Ok((document, first_required_input, inputs))
 }
 
 struct Parsed<'a> {

@@ -39,6 +39,10 @@ exports.run = async function run() {
     assert.equal(hasCustomFinding(), false, "A rule outside the workspace is refused");
     await settings.update("rulesPath", "ide.rules.json", target);
     await vscode.commands.executeCommand("configwitness.scan");
+    const rulesDeadline = Date.now() + 6000;
+    while (!hasCustomFinding() && Date.now() < rulesDeadline) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
     assert.equal(hasCustomFinding(), true, "Restoring a workspace rule makes its finding visible");
   }
   const composeUri = vscode.Uri.joinPath(folder.uri, "compose.yaml");
