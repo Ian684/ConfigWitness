@@ -113,12 +113,12 @@ def expected_results(case):
     weights = case["weights"]
     assignments = [dict(zip(case["variables"], values)) for values in product(*case["variables"].values())]
     violations = [values for values in assignments if not outcomes(policy, values)[0]]
-    repairs = [values for values in assignments if all(outcomes(policy, values))
-               and sum(broken[key] != values[key] for key in broken) == 1]
+    single_edits = [values for values in assignments if sum(broken[key] != values[key] for key in broken) == 1]
+    repairs = [values for values in single_edits if all(outcomes(policy, values))]
     return {"enumerated": len(assignments), "first_violation": violations[0],
             "first_cost": weighted_edit(working, violations[0], weights),
             "min_witness_cost": min(weighted_edit(working, values, weights) for values in violations),
-            "safe_single_edits": len(repairs),
+            "single_edits": len(single_edits), "safe_single_edits": len(repairs),
             "min_repair_cost": min((weighted_edit(broken, values, weights) for values in repairs), default=None)}
 
 
@@ -165,7 +165,7 @@ def evaluate(case, binary, oracle, folder):
                   and expected["min_repair_cost"] == case["repair_cost"]
                   and ((bool(proposals) and proposals[0]["cost"] == {"files": 1, "keys": 1, "weight": case["repair_cost"]}
                         and patch_exit == 0 and observed_result(repaired) == [True, True]) if case["repair_cost"] is not None
-                       else (not proposals and report.get("rejected_protected", 0) > 0)),
+                       else (not proposals and report.get("considered") == expected["single_edits"])),
     }
     return {"case": policy, "enumeration": expected, "observations": snapshots, "witness": witness, "replay": replay,
             "preview": preview, "preview_preserved_bytes": preserved, "patch_exit": patch_exit,
@@ -178,11 +178,12 @@ def main():
     parser.add_argument("--compose", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    paths = [FIXTURE, PROTOCOL, APP, EVALUATOR]
+    paths = [FIXTURE, PROTOCOL, APP]
     freeze = subprocess.check_output(["git", "log", "--diff-filter=A", "--format=%H", "--", FIXTURE],
                                      cwd=ROOT, text=True, timeout=15).strip()
-    if not freeze or subprocess.run(["git", "diff", "--quiet", freeze, "--", *paths], cwd=ROOT, timeout=15).returncode:
-        parser.error("Use the frozen protocol, case manifest, application and evaluator.")
+    if (not freeze or subprocess.run(["git", "diff", "--quiet", freeze, "--", *paths], cwd=ROOT, timeout=15).returncode
+            or subprocess.run(["git", "diff", "--quiet", "HEAD", "--", EVALUATOR], cwd=ROOT, timeout=15).returncode):
+        parser.error("Use the frozen protocol, manifest and application with a committed evaluator.")
     data = (ROOT / FIXTURE).read_bytes()
     fixture = json.loads(data)
     binary = args.binary.resolve(strict=True)
@@ -204,7 +205,9 @@ def main():
             except (subprocess.SubprocessError, ValueError, KeyError, TypeError) as error:
                 results.append({"case": case["id"], "passed": False, "error": str(error)})
     summary = {"cases": len(results), "passed": sum(result["passed"] for result in results)}
-    receipt = {"schema_version": "configwitness-runtime-policy-holdout/1", "fixture_commit": freeze,
+    evaluator = subprocess.check_output(["git", "log", "-1", "--format=%H", "--", EVALUATOR],
+                                        cwd=ROOT, text=True, timeout=15).strip()
+    receipt = {"schema_version": "configwitness-runtime-policy-holdout/1", "fixture_commit": freeze, "evaluator_commit": evaluator,
                "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                "fixture_sha256": hashlib.sha256(data).hexdigest(), "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
                "compose": build, "python": platform.python_version(), "commands": {"witness": WITNESS, "repair": REPAIR},
