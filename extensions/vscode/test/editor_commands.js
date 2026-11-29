@@ -157,17 +157,27 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
       const save = vscode.commands.executeCommand("workbench.action.files.saveAs");
       await answerFileDialog("Save As", exported, "Enter");
       await finish(save, "native Save As command");
+      const content = await waitFor(
+        async () => {
+          try {
+            return await fs.readFile(exported, "utf8");
+          } catch (error) {
+            if (error.code !== "ENOENT") throw error;
+            return null;
+          }
+        },
+        "native Save As output",
+      ).catch((error) => {
+        const saved = vscode.window.activeTextEditor.document.uri;
+        throw new Error(`${error.message}; active document after Save As: ${saved.toString()}`);
+      });
+      assert.deepEqual(JSON.parse(content), witnessReport);
       if (nativeDialogs === "macos") {
         const saved = vscode.window.activeTextEditor.document.uri;
         assert.equal(saved.scheme, "file", "The native panel must save the witness document");
         assert.equal(await fs.realpath(saved.fsPath), await fs.realpath(exported),
           "The native panel must save under the requested name and workspace");
       }
-      const content = await waitFor(
-        () => fs.readFile(exported, "utf8").catch(() => null),
-        "native Save As output",
-      );
-      assert.deepEqual(JSON.parse(content), witnessReport);
     }
 
     const before = await fs.readFile(sampleUri.fsPath);
