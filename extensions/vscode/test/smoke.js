@@ -32,19 +32,23 @@ exports.run = async function run() {
     const target = vscode.ConfigurationTarget.Workspace;
     const hasCustomFinding = () => vscode.languages.getDiagnostics().some(([, items]) =>
       items.some((item) => item.source === "ConfigWitness" && item.code === "CW005"));
+    async function expectCustomFinding(expected, message) {
+      // Saving workspace settings may schedule a replacement scan while this command runs.
+      const deadline = Date.now() + 6000;
+      while (hasCustomFinding() !== expected && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      assert.equal(hasCustomFinding(), expected, message);
+    }
     await settings.update("rulesPath", "", target);
     await vscode.commands.executeCommand("configwitness.scan");
-    assert.equal(hasCustomFinding(), false, "An empty setting preserves the plain scan");
+    await expectCustomFinding(false, "An empty setting preserves the plain scan");
     await settings.update("rulesPath", "../outside.rules.json", target);
     await vscode.commands.executeCommand("configwitness.scan");
     assert.equal(hasCustomFinding(), false, "A rule outside the workspace is refused");
     await settings.update("rulesPath", "ide.rules.json", target);
     await vscode.commands.executeCommand("configwitness.scan");
-    const rulesDeadline = Date.now() + 6000;
-    while (!hasCustomFinding() && Date.now() < rulesDeadline) {
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    }
-    assert.equal(hasCustomFinding(), true, "Restoring a workspace rule makes its finding visible");
+    await expectCustomFinding(true, "Restoring a workspace rule makes its finding visible");
   }
   const composeUri = vscode.Uri.joinPath(folder.uri, "compose.yaml");
   const compose = await vscode.workspace.openTextDocument(composeUri);
