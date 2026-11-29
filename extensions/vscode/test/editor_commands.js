@@ -272,7 +272,9 @@ async function answerMacFile(label, value, key) {
         `native macOS cancel to dismiss ${label}`);
     } else {
       const save = label === "Save As";
-      const result = await control(save ? "save" : "open", value);
+      // The pinned Intel runner's Save panel retains the hidden JSON suffix.
+      const target = save && process.arch === "x64" ? value.slice(0, -path.extname(value).length) : value;
+      const result = await control(save ? "save" : "open", target);
       if (result.stdout.trim() !== "applied-native-keystroke") throw new Error(result.stdout.trim());
       await delay(500);
       await control("confirm");
