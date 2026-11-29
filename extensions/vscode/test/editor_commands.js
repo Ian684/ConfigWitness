@@ -23,7 +23,10 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
   const nativeDialogs = process.env.CW_VSCODE_NATIVE_DIALOGS;
   const answerFileDialog = nativeDialogs === "macos" ? answerMacFile : answerNativeFile;
   const finish = (command, description) => nativeDialogs === "macos"
-    ? withDeadline(command, description)
+    ? withDeadline(command, description).catch(async (error) => {
+      await captureMacDialog();
+      throw error;
+    })
     : command;
   const portFile = path.join(process.env.CW_VSCODE_SMOKE_PROFILE, "DevToolsActivePort");
   const port = (await fs.readFile(portFile, "utf8")).split(/\r?\n/)[0];
@@ -274,20 +277,36 @@ async function answerMacFile(label, value, key) {
       const save = label === "Save As";
       // The pinned Intel runner's Save panel retains the hidden JSON suffix.
       const target = save && process.arch === "x64" ? value.slice(0, -path.extname(value).length) : value;
-      const result = await control(save ? "save" : "open", target);
-      if (result.stdout.trim() !== "applied-native-keystroke") throw new Error(result.stdout.trim());
-      await delay(500);
-      await control("confirm");
+      const select = async () => {
+        const result = await control(save ? "save" : "open", target);
+        if (result.stdout.trim() !== "applied-native-keystroke") throw new Error(result.stdout.trim());
+        await delay(500);
+        await control("confirm");
+      };
+      await select();
+      if (label === "Select finite domain" || label === "Select repair domain") {
+        // A domain selection ends the native panel sequence. A still-visible panel
+        // can receive the same file path again without affecting the next editor input.
+        await delay(800);
+        if ((await control("probe")).stdout.trim() === "native-dialog") {
+          await trace(`Native macOS panel remained open for ${label}; selecting the same file again`);
+          await select();
+        }
+        await waitFor(async () => (await control("probe")).stdout.trim() !== "native-dialog",
+          `native macOS panel to close for ${label}`);
+      }
     }
     await trace(`Native macOS input sent for ${label}`);
   } catch (error) {
-    if (process.env.RUNNER_TEMP) {
-      await runCommand("/usr/sbin/screencapture", [
-        "-x", path.join(process.env.RUNNER_TEMP, "native-dialog-macos.png"),
-      ], {timeout: 4000}).catch(() => {});
-    }
+    await captureMacDialog();
     throw new Error(`UI smoke: macOS ${label}: ${error.stderr || error.message}`);
   }
+}
+
+async function captureMacDialog() {
+  await runCommand("/usr/sbin/screencapture", [
+    "-x", path.join(process.env.RUNNER_TEMP, "native-dialog-macos.png"),
+  ], {timeout: 4000}).catch(() => {});
 }
 
 async function withDeadline(command, description) {
