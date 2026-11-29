@@ -1,0 +1,24 @@
+{
+  "license": "MIT",
+  "split": "prospective-guarded-required-read",
+  "python": "3.12.10",
+  "programs": {
+    "exclusive-required-branches": "import os\nmode = os.getenv('PRIMARY_MODE')\nif mode:\n    selected = os.environ['PRIMARY_DEST']\nelse:\n    selected = os.environ['BACKUP_DEST']\n",
+    "latest-local-selector": "import os\nselector = os.getenv('PREVIOUS_MODE')\nselector = os.getenv('CURRENT_MODE')\nif selector:\n    target = os.environ['DISPATCH_DEST']\n",
+    "local-alias-default-guard": "def lookup():\n    import os as runtime\n    mode = runtime.getenv('LOCAL_MODE', 'enabled')\n    if mode:\n        return runtime.environ['LOCAL_DEST']\n    return 'disabled'\n\nlookup()\n"
+  },
+  "cases": [
+    {"id":"exclusive-primary-missing", "family":"exclusive-required-branches", "declare":["PRIMARY_MODE","PRIMARY_DEST","BACKUP_DEST"], "env":{"PRIMARY_MODE":"1","BACKUP_DEST":"spare"}, "required":"PRIMARY_DEST", "line":4},
+    {"id":"exclusive-primary-empty-value", "family":"exclusive-required-branches", "declare":["PRIMARY_MODE","PRIMARY_DEST","BACKUP_DEST"], "env":{"PRIMARY_MODE":"1","PRIMARY_DEST":""}, "required":null},
+    {"id":"exclusive-backup-missing", "family":"exclusive-required-branches", "declare":["PRIMARY_MODE","PRIMARY_DEST","BACKUP_DEST"], "env":{"PRIMARY_DEST":"primary"}, "required":"BACKUP_DEST", "line":6},
+    {"id":"exclusive-backup-provided", "family":"exclusive-required-branches", "declare":["PRIMARY_MODE","PRIMARY_DEST","BACKUP_DEST"], "env":{"PRIMARY_MODE":"","BACKUP_DEST":"spare"}, "required":null},
+    {"id":"latest-enabled-previous-absent", "family":"latest-local-selector", "declare":["PREVIOUS_MODE","CURRENT_MODE","DISPATCH_DEST"], "env":{"CURRENT_MODE":"on"}, "required":"DISPATCH_DEST", "line":5},
+    {"id":"latest-disabled-previous-enabled", "family":"latest-local-selector", "declare":["PREVIOUS_MODE","CURRENT_MODE","DISPATCH_DEST"], "env":{"PREVIOUS_MODE":"on","CURRENT_MODE":""}, "required":null},
+    {"id":"latest-absent-previous-enabled", "family":"latest-local-selector", "declare":["PREVIOUS_MODE","CURRENT_MODE","DISPATCH_DEST"], "env":{"PREVIOUS_MODE":"on"}, "required":null},
+    {"id":"latest-false-text-is-truthy", "family":"latest-local-selector", "declare":["PREVIOUS_MODE","CURRENT_MODE","DISPATCH_DEST"], "env":{"PREVIOUS_MODE":"","CURRENT_MODE":"false"}, "required":"DISPATCH_DEST", "line":5},
+    {"id":"local-mode-uses-enabled-default", "family":"local-alias-default-guard", "declare":["LOCAL_MODE","LOCAL_DEST"], "env":{}, "required":"LOCAL_DEST", "line":5},
+    {"id":"local-mode-empty-suppresses-default", "family":"local-alias-default-guard", "declare":["LOCAL_MODE","LOCAL_DEST"], "env":{"LOCAL_MODE":""}, "required":null},
+    {"id":"local-explicit-mode-requires-destination", "family":"local-alias-default-guard", "declare":["LOCAL_MODE","LOCAL_DEST"], "env":{"LOCAL_MODE":"active"}, "required":"LOCAL_DEST", "line":5},
+    {"id":"local-default-accepts-empty-destination", "family":"local-alias-default-guard", "declare":["LOCAL_MODE","LOCAL_DEST"], "env":{"LOCAL_DEST":""}, "required":null}
+  ]
+}

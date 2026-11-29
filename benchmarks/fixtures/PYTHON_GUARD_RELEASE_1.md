@@ -1,0 +1,5 @@
+# CW001 prospective guarded required-read evaluation
+
+Freeze the cases, synthetic source and evaluator before executing either reference or scanner. CPython 3.12.10 runs the registered source in a clean process with the declared environment. Only a matching `KeyError` counts as the authored defect. ConfigWitness scans the same source and process snapshot. Require a proven CW001 with the exact source line and missing key bytes. The legal cases require an absence of proven or inconclusive CW001.
+
+The three families are mutually exclusive required branches with distinct keys, local selector rebinding, and a function-local alias with a truthy default and empty override. Existing single-axis conformance tests motivated some primitives. These compound fixtures register distinct causal guard mechanisms. Keep cases from each mechanism together and retain the first result. Compare per-family and overall precision, recall, F1 and Unknown rate with a name-only baseline and a regex baseline that ignores guard evaluation.
