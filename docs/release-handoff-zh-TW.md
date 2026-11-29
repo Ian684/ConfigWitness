@@ -43,7 +43,7 @@ Studio 步驟 1／2／3：
 
 - 在乾淨解壓的 CLI 上驗證快速入門、SDK 與文件。執行 `python benchmarks/scripts/archive_quickstart.py --verify-sdk --verify-docs --archive <平台安裝包> --out <新收據>`。斷網環境另加 `--require-isolated-network`。
 - 在隔離的 Linux 桌面或終端機，以同一份安裝包的執行檔驗證 Git 差異、反例、修復及 Docker 重播。執行 `python scripts/test_repair_replay.py --binary <解壓的CLI> --out <新收據>`。Windows 測試可用已備妥的 Ubuntu-D Docker，另加 `--wsl-distro Ubuntu-D`；已安裝 VSIX 的工作流可用 `--code <VS Code 執行檔> --extension <已安裝的擴充套件目錄>` 一併驗證。
-- CW004 的已知回歸使用 `benchmarks/scripts/compose_holdout.py`、`benchmarks/fixtures/compose-cw004-env-file-content.json` 和同目錄的 `COMPOSE_CW004_ENV_FILE_CONTENT.md`。收據保留首次盲測與修正後的結果。舊的兩組 CW004 凍結驗收仍須照原標準判定。
+- CW004 的已知回歸使用 `benchmarks/scripts/compose_holdout.py`、`benchmarks/fixtures/compose-cw004-env-file-content.json` 和同目錄的 `COMPOSE_CW004_ENV_FILE_CONTENT.md`。收據保留首次盲測與修正後的結果。Ian684 已核准用新盲測作為 CW004 驗收依據，歷史結果完整保留。[CW004 驗收紀錄](cw004-historical-adjudication.md)
 
 ## 正式發布前的核准
 

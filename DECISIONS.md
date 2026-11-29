@@ -64,7 +64,7 @@ Bare Compose environment declarations depend on host availability and emit a gua
 
 The dotenv adapter preserves the first required-input failure as a name and source span while keeping ordinary syntax errors and the public serialized result intact. Workspace diagnostics reuse the existing CW004 declaration and uncertainty policy. The frozen environment-file content suite keeps its original labels, blind receipts and prior post-fix receipts. The audit applies diagnostic marker redaction on actual failure, while valid literal values retain their text.
 
-The prospective CW004 set froze its labels, runner and protocol together before measuring the already-packaged CLI. Its families are separate from the three previous CW004 manifests. Masked and undeclared inputs and the unsupported include boundary must preserve uncertainty. The historical scores and failures remain part of the record. Selection of the prospective set for release acceptance is an owner decision.
+The prospective CW004 set froze its labels, runner and protocol together before measuring the already-packaged CLI. Its families are separate from the three previous CW004 manifests. Masked and undeclared inputs and the unsupported include boundary must preserve uncertainty. The historical scores and failures remain part of the record. On 2026-11-29, Ian684 approved the set frozen at `39611a4` as the V1.0 CW004 release criterion. The acceptance applies to CW004. Formal release remains a separate approval.
 
 ## ADR-012 · 2026-11-28 · Preserve rule identity when evidence moves
 
