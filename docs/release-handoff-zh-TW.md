@@ -4,9 +4,10 @@
 
 ## 已備妥的資料
 
-- 四平台 CLI 安裝包已從 [GitHub Actions 封裝紀錄](https://github.com/Ian684/ConfigWitness/actions/runs/46169577489)下載並核對，來源版本是 `bc0315e`。CLI、已安裝驗證的 VSIX 和 `SHA256SUMS` 放在 `dist/v1-acceptance-prep-20261129/archives/`。[安裝包收據](../benchmarks/raw/package-license-verification-bc0315e-20261129.json)記錄每個檔案的校驗值。
-- 同一資料夾的 `configwitness-manual-fixture.zip` 包含合成 Compose、環境樣本、規則、有限域和 CLI 實測的參考 JSON。`manual-fixture-SHA256SUMS` 記錄測試包的雜湊。只操作解壓出的 `manual-fixture`。
-- 如需把測試交給有 Mac 的人，只須提供 `configwitness-macos-manual-review.zip`。它已含兩種 Mac 架構的 CLI、VSIX、合成檔案、回報表和獨立說明，並核對了每個檔案的 SHA-256。
+- 四平台 CLI 安裝包已下載並核對，來源是 `286005b`。CLI、已安裝驗證的 VSIX 和 `SHA256SUMS` 放在 `dist/v1-acceptance-prep-20261129/cw009-release-1/archives/`。Linux 也用同一個套件在只有 loopback 的環境中重跑 Studio、SDK 和修復。[GitHub Actions 封裝紀錄](https://github.com/Ian684/ConfigWitness/actions/runs/46271212742) · [安裝包收據](../benchmarks/raw/package-license-verification-286005b-20261129.json)
+- 更新後的 `github-release-draft.md` 放在 `dist/v1-acceptance-prep-20261129/cw009-release-1/`，內含已核對的檔名和雜湊。下載的 Windows 執行檔也用已安裝的 VSIX 與 Ubuntu-D Docker 重跑修復。[跨介面實測](../benchmarks/raw/package-license-verification-286005b-20261129.json)
+- 上層 `dist/v1-acceptance-prep-20261129/` 的 `configwitness-manual-fixture.zip` 包含合成 Compose、環境樣本、規則、有限域和 CLI 實測的參考 JSON。`manual-fixture-SHA256SUMS` 記錄測試包的雜湊。只操作解壓出的 `manual-fixture`。
+- 同一上層資料夾的 `configwitness-macos-manual-review.zip` 保留原先的 `bc0315e` 手動測試包。需要複測新版時，使用 `cw009-release-1/archives/` 中相符架構的 CLI 和 VSIX，搭配合成測試包。
 - [實驗清單](../benchmarks/README.md)索引原始資料、固定版本和重跑方式。[本輪驗收收據](../benchmarks/raw/v1-acceptance-prep-bc0315e-20261129.json)匯總可核對的結果。[專案狀態](../STATUS.md)記錄仍未通過的驗收。
 
 ## 真人無障礙測試
@@ -21,7 +22,7 @@
 
 ## macOS 原生檔案對話框
 
-Apple Silicon 與 Intel 的 GitHub runner 均已確認有可操作的桌面及原生輸入權限。GitHub Actions 可承擔這項驗收。以下資料包供需要真人複測時使用。 [macOS runner 能力紀錄](https://github.com/Ian684/ConfigWitness/actions/runs/46267867036)
+GitHub Actions 上的 Apple Silicon 已通過取消、選取規則與有限域檔案，以及另存 JSON。Intel 已通過內建選檔，原生對話框另有診斷重跑。以下步驟可供人工複測。[Apple Silicon 結果](https://github.com/Ian684/ConfigWitness/actions/runs/46271328679/job/141372689592) · [Intel 診斷重跑](https://github.com/Ian684/ConfigWitness/actions/runs/46271994253)
 
 Windows 與 [Linux](https://github.com/Ian684/ConfigWitness/actions/runs/46170815383/job/141058611473) 的原生對話框已驗證。這一段只需在有 VS Code 的 macOS 圖形桌面執行。使用已核對 SHA-256 的 CLI 和 VSIX。打開解壓出的 `manual-fixture`，信任該合成資料夾，將 `configwitness.binaryPath` 指向解壓的 CLI，並將 `files.simpleDialog.enable` 設為 `false`。測試時請用隔離的 VS Code 測試設定檔。
 

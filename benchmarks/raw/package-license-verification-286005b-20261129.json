@@ -1,0 +1,173 @@
+{
+  "linux_repair_replay": {
+    "schema_version": "configwitness-repair-evaluation/1",
+    "binary_sha256": "99e4222fe02db3616e0266558c3d1ec645c21bfac60691af3b582d661ad8da47",
+    "fixture": "synthetic-cache-or-fallback",
+    "diff_new_finding": "CW006",
+    "baseline_analysis": "ee8fa6d3b867ba9c3029768ee5155cb2e3bd04450eeea0e9d9ea7ef38f7c6624",
+    "workspace_witness_cost": 2,
+    "workspace_witness_optimal": true,
+    "workspace_matches_replay_flags": true,
+    "redacted_exports": [
+      "json",
+      "html",
+      "sarif"
+    ],
+    "witness_cost": 2,
+    "repair_weight": 2,
+    "protected_rule": "protect-fallback",
+    "git_patch_check": true,
+    "workspace_preserved_in_preview": true,
+    "backup_identical": true,
+    "removed_finding_after_apply": true,
+    "interface_parity": {
+      "analysis_id": "2bc0a25a64bfdc33cea5988541c41437e3ca9346e51db804055486b45e9e8a5d",
+      "studio": [
+        "scan",
+        "git_diff",
+        "repair_preview",
+        "json",
+        "html",
+        "sarif"
+      ],
+      "mcp": [
+        "scan",
+        "scoped_explain",
+        "findings",
+        "repair_preview"
+      ]
+    },
+    "replay": {
+      "schema_version": "configwitness-replay/1",
+      "status": "replay_confirmed",
+      "reason": null,
+      "runtime": "29.1.3",
+      "oracle": "cache-or-fallback-unavailable",
+      "repair_status": "replay_confirmed"
+    }
+  },
+  "linux_isolated": {
+    "network_interfaces": [
+      "lo"
+    ],
+    "quickstarts": 5,
+    "studio_verified": true
+  },
+  "schema_version": "configwitness-package-license-verification/1",
+  "source_commit": "286005bb914a9c9adf5db5c9363167981b22c4d0",
+  "github_release_dry_run": 46271212742,
+  "project_license_sha256_lf": "f76aaed2e027c543b7936308ed99e5b9968b09563f60b2077b5dbf94f9e27985",
+  "packages": {
+    "Linux-X64": {
+      "archive": "configwitness-0.1.0-dev-linux-x64.tar.gz",
+      "archive_sha256": "634345e2b91414a1cdcf71ddc2168a69ce77b3284aaad1883291758212f293ae",
+      "binary_sha256": "99e4222fe02db3616e0266558c3d1ec645c21bfac60691af3b582d661ad8da47",
+      "license": "MIT",
+      "copyright_holder": "Ian684",
+      "rust_dependencies": 126,
+      "rust_notice_files": 83,
+      "studio_notice_sha256": "6d611f7d7b9132a605776ff9799884f601eb0a289b15fcedee03fffb5b83b4b7",
+      "quickstarts": 5,
+      "document_links_per_quickstart": 19,
+      "studio_verified": true
+    },
+    "macOS-ARM64": {
+      "archive": "configwitness-0.1.0-dev-macos-arm64.tar.gz",
+      "archive_sha256": "d1964134176fc95e2732f1045135d585085041f74325c84db9e4b7d203b5c800",
+      "binary_sha256": "7dee80a46d435d3e7396e12c15af746c9a2e1dc7d3c2359bda2ff1745d94e6bf",
+      "license": "MIT",
+      "copyright_holder": "Ian684",
+      "rust_dependencies": 126,
+      "rust_notice_files": 83,
+      "studio_notice_sha256": "6d611f7d7b9132a605776ff9799884f601eb0a289b15fcedee03fffb5b83b4b7",
+      "quickstarts": 5,
+      "document_links_per_quickstart": 19,
+      "studio_verified": true
+    },
+    "macOS-X64": {
+      "archive": "configwitness-0.1.0-dev-macos-x64.tar.gz",
+      "archive_sha256": "f6f7d43b35e7d6eecdd034f3e8348e73fb34b1d57715473188248d91dc71babd",
+      "binary_sha256": "a9abb2bb7086dee880c6ae98e07aa6c85ffeebf04cdf61009e1b090c61a29c98",
+      "license": "MIT",
+      "copyright_holder": "Ian684",
+      "rust_dependencies": 126,
+      "rust_notice_files": 83,
+      "studio_notice_sha256": "6d611f7d7b9132a605776ff9799884f601eb0a289b15fcedee03fffb5b83b4b7",
+      "quickstarts": 5,
+      "document_links_per_quickstart": 19,
+      "studio_verified": true
+    },
+    "Windows-X64": {
+      "archive": "configwitness-0.1.0-dev-windows-x64.zip",
+      "archive_sha256": "10647e82e5e77ab9170edca902a13a066c840d85926db0acfcf217fbf86f615d",
+      "binary_sha256": "e347fffea7dc0d2dc45015439cbce7940aeeb3938dcc99766a577f2d45febbde",
+      "license": "MIT",
+      "copyright_holder": "Ian684",
+      "rust_dependencies": 126,
+      "rust_notice_files": 83,
+      "studio_notice_sha256": "3145f19276118cb51fa8183353f7552f27a6dc65d805fa8230bca5fd71d8fdf0",
+      "quickstarts": 5,
+      "document_links_per_quickstart": 19,
+      "studio_verified": true
+    }
+  },
+  "locally_installed_vsix": {
+    "file": "configwitness-0.1.0-dev.vsix",
+    "archive_sha256": "330521889aa6e57d9055c0b3511fcad47c49e095861b57388ed18d535efb18ec",
+    "license": "MIT"
+  },
+  "windows_repair_replay": {
+    "schema_version": "configwitness-repair-evaluation/1",
+    "binary_sha256": "e347fffea7dc0d2dc45015439cbce7940aeeb3938dcc99766a577f2d45febbde",
+    "fixture": "synthetic-cache-or-fallback",
+    "diff_new_finding": "CW006",
+    "baseline_analysis": "08e1f02a963bda1cac62fce01567fbf09b7bf679370c750eb623d50e984f8b01",
+    "workspace_witness_cost": 2,
+    "workspace_witness_optimal": true,
+    "workspace_matches_replay_flags": true,
+    "redacted_exports": [
+      "json",
+      "html",
+      "sarif"
+    ],
+    "witness_cost": 2,
+    "repair_weight": 2,
+    "protected_rule": "protect-fallback",
+    "git_patch_check": true,
+    "workspace_preserved_in_preview": true,
+    "backup_identical": true,
+    "removed_finding_after_apply": true,
+    "interface_parity": {
+      "analysis_id": "d4a99b015d24e0056b96550beec07e702cf1985f5a15f14f7f0e229cdbc6918a",
+      "studio": [
+        "scan",
+        "git_diff",
+        "repair_preview",
+        "json",
+        "html",
+        "sarif"
+      ],
+      "mcp": [
+        "scan",
+        "scoped_explain",
+        "findings",
+        "repair_preview"
+      ],
+      "vscode": [
+        "problems",
+        "scoped_hover",
+        "definition",
+        "git_diff",
+        "repair_preview"
+      ]
+    },
+    "replay": {
+      "schema_version": "configwitness-replay/1",
+      "status": "replay_confirmed",
+      "reason": null,
+      "runtime": "29.1.3",
+      "oracle": "cache-or-fallback-unavailable",
+      "repair_status": "replay_confirmed"
+    }
+  }
+}
