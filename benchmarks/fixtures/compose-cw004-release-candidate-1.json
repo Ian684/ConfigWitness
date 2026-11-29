@@ -1,0 +1,168 @@
+{
+  "schema_version": "configwitness-compose-holdout/1",
+  "split": "preregistered-cw004-release-candidate-1",
+  "rule": "CW004",
+  "source": "Repository-authored synthetic sequence interpolation, service isolation and modular project controls.",
+  "license": "MIT",
+  "oracle": "Two pinned Docker Compose static config builds",
+  "compose_version": "2.40.3+ds1-0ubuntu1~24.04.1",
+  "thresholds": {
+    "precision": 0.9,
+    "recall": 0.8
+  },
+  "cases": [
+    {
+      "id": "sequence-assignment-explicit-missing",
+      "family": "sequence-environment-value",
+      "expression": "${STREAM_ENV:?cw-reference-required}",
+      "host": {},
+      "undeclared": [],
+      "supported": true,
+      "oracle_defect": true,
+      "scanner_outcome": "defect",
+      "required_input": "STREAM_ENV"
+    },
+    {
+      "id": "sequence-assignment-empty-is-rejected-by-nonempty-operand",
+      "family": "sequence-environment-value",
+      "expression": "${STREAM_ENV:?cw-reference-required}",
+      "host": {
+        "STREAM_ENV": ""
+      },
+      "undeclared": [],
+      "supported": true,
+      "oracle_defect": true,
+      "scanner_outcome": "defect",
+      "required_input": "STREAM_ENV"
+    },
+    {
+      "id": "sequence-assignment-explicit-empty-is-a-value",
+      "family": "sequence-environment-value",
+      "expression": "${STREAM_ENV?cw-reference-required}",
+      "host": {
+        "STREAM_ENV": ""
+      },
+      "undeclared": [],
+      "supported": true,
+      "oracle_defect": false,
+      "scanner_outcome": "clear",
+      "reference_value": "",
+      "scanner_value": "",
+      "destination_state": "known"
+    },
+    {
+      "id": "sequence-assignment-value-keeps-its-embedded-delimiter",
+      "family": "sequence-environment-value",
+      "expression": "${STREAM_ENV:?cw-reference-required}",
+      "host": {
+        "STREAM_ENV": "left=right"
+      },
+      "undeclared": [],
+      "supported": true,
+      "oracle_defect": false,
+      "scanner_outcome": "clear",
+      "reference_value": "left=right",
+      "scanner_value": "left=right",
+      "destination_state": "known"
+    },
+    {
+      "id": "sequence-assignment-host-key-was-not-declared",
+      "family": "sequence-environment-value",
+      "expression": "${STREAM_ENV?cw-reference-required}",
+      "host": {},
+      "undeclared": [
+        "STREAM_ENV"
+      ],
+      "supported": false,
+      "oracle_defect": true,
+      "scanner_outcome": "unknown",
+      "required_input": "STREAM_ENV"
+    },
+    {
+      "id": "sibling-literal-cannot-satisfy-required-host-value",
+      "family": "sibling-service-isolation",
+      "expression": "${REGION_HANDOFF:?cw-reference-required}",
+      "host": {},
+      "undeclared": [],
+      "supported": true,
+      "oracle_defect": true,
+      "scanner_outcome": "defect",
+      "neighbor_key": "REGION_HANDOFF",
+      "required_input": "REGION_HANDOFF"
+    },
+    {
+      "id": "sibling-literal-cannot-override-present-host-value",
+      "family": "sibling-service-isolation",
+      "expression": "${REGION_HANDOFF:?cw-reference-required}",
+      "host": {
+        "REGION_HANDOFF": "host-only"
+      },
+      "undeclared": [],
+      "supported": true,
+      "oracle_defect": false,
+      "scanner_outcome": "clear",
+      "neighbor_key": "REGION_HANDOFF",
+      "reference_value": "host-only",
+      "scanner_value": "host-only",
+      "destination_state": "known"
+    },
+    {
+      "id": "sibling-literal-cannot-supply-substitution-default",
+      "family": "sibling-service-isolation",
+      "expression": "${REGION_HANDOFF:-fallback-zone}",
+      "host": {},
+      "undeclared": [],
+      "supported": true,
+      "oracle_defect": false,
+      "scanner_outcome": "clear",
+      "neighbor_key": "REGION_HANDOFF",
+      "reference_value": "fallback-zone",
+      "scanner_value": "fallback-zone",
+      "destination_state": "known"
+    },
+    {
+      "id": "sibling-literal-cannot-qualify-a-masked-host-binding",
+      "family": "sibling-service-isolation",
+      "expression": "${REGION_HANDOFF:?cw-reference-required}",
+      "host": {
+        "REGION_HANDOFF": "cw-opaque-split-canary-7145"
+      },
+      "undeclared": [],
+      "supported": false,
+      "oracle_defect": false,
+      "scanner_outcome": "unknown",
+      "masked": [
+        "REGION_HANDOFF"
+      ],
+      "neighbor_key": "REGION_HANDOFF",
+      "reference_value": "cw-opaque-split-canary-7145",
+      "destination_state": "redacted"
+    },
+    {
+      "id": "included-project-declares-a-required-variable",
+      "family": "included-project-boundary",
+      "expression": "${MODULE_ORIGIN:?cw-reference-required}",
+      "host": {},
+      "undeclared": [],
+      "supported": false,
+      "oracle_defect": true,
+      "scanner_outcome": "unknown",
+      "reference_required_input": "MODULE_ORIGIN",
+      "evidence_required": false
+    },
+    {
+      "id": "included-project-renders-when-host-is-known",
+      "family": "included-project-boundary",
+      "expression": "${MODULE_ORIGIN:?cw-reference-required}",
+      "host": {
+        "MODULE_ORIGIN": "module-value"
+      },
+      "undeclared": [],
+      "supported": false,
+      "oracle_defect": false,
+      "scanner_outcome": "unknown",
+      "reference_value": "module-value",
+      "evidence_required": false
+    }
+  ]
+}

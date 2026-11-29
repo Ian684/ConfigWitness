@@ -21,6 +21,7 @@ FIXTURE = ROOT / "benchmarks/fixtures/compose-cw004-holdout.json"
 PROTOCOL = ROOT / "benchmarks/fixtures/COMPOSE_HOLDOUT.md"
 MARKER = "cw-reference-required"
 SCORES = ("key_only", "regex", "cir")
+ENVIRONMENT_FAMILIES = {"sequence-environment-value", "sibling-service-isolation", "included-project-boundary"}
 
 
 def write_case(directory, case):
@@ -29,6 +30,7 @@ def write_case(directory, case):
     host = case["host"]
     service = {"image": "synthetic:test"}
     services = {"api": service}
+    project = {"services": services}
     environment_path = directory / "blue.env"
     source_path = directory / "compose.json"
     if case["family"] == "published-port-selection":
@@ -44,15 +46,29 @@ def write_case(directory, case):
         source_path = environment_path
     elif case["family"] == "profile-name-selection":
         services["auxiliary"] = {"image": "synthetic:test", "profiles": [case["expression"]]}
+    elif case["family"] == "sequence-environment-value":
+        service["environment"] = ["DETAIL=" + case["expression"]]
+    elif case["family"] == "sibling-service-isolation":
+        service["environment"] = {"DETAIL": case["expression"]}
+        services["observer"] = {"image": "synthetic:test", "environment": {case["neighbor_key"]: "neighbor-only"}}
+    elif case["family"] == "included-project-boundary":
+        source_path = directory / "consumer.json"
+        source_path.write_text(json.dumps({"services": {"api": {
+            **service, "environment": {"DETAIL": case["expression"]},
+        }}}), encoding="ascii")
+        project = {"include": ["consumer.json"], "services": {"root": {"image": "synthetic:test"}}}
     else:
         raise ValueError("Unknown fixture family")
-    compose = json.dumps({"services": services}, indent=2)
+    compose = json.dumps(project, indent=2)
     compose_path = directory / "compose.json"
     compose_path.write_text(compose, encoding="ascii")
     bindings = [{
         "key": {"scope": "host_interpolation", "owner": "holdout", "name": name},
-        "value": {"state": "known", "value": {"type": "string", "value": host[name]}}
-        if name in host else {"state": "missing"},
+        "value": (
+            {"state": "redacted"} if name in case.get("masked", ()) else
+            {"state": "known", "value": {"type": "string", "value": host[name]}} if name in host else
+            {"state": "missing"}
+        ),
     } for name in sorted(declared)]
     metadata = {"schema_version": "configwitness-environment/1", "bindings": bindings}
     (directory / "metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
@@ -65,7 +81,7 @@ def write_case(directory, case):
     }
     (directory / "scenario.json").write_text(json.dumps(scenario), encoding="utf-8")
     flat = set(re.findall(r'"([A-Z_][A-Z_0-9]*)"\s*:', compose))
-    supplied = declared.intersection(host)
+    supplied = declared.intersection(host).difference(case.get("masked", ()))
     return (
         source_path.name, source_path.read_bytes(), "clear" if names <= supplied else "defect",
         "clear" if names <= supplied | flat else "defect",
@@ -111,16 +127,24 @@ def measure(binary, oracle_command, case, directory):
         row["oracle_exit"] = oracle.returncode
         if oracle.returncode == 0:
             row["oracle_defect"] = False
+            if "reference_value" in case:
+                value = json.loads(oracle.stdout)["services"]["api"]["environment"].get("DETAIL")
+                row["reference_value_matched"] = value == case["reference_value"]
+                if not row["reference_value_matched"]:
+                    row["errors"].append("unexpected_reference_value")
         elif MARKER.encode("ascii") in oracle.stderr:
             row["oracle_defect"] = True
-            if "required_input" in case:
-                required = f"required variable {case['required_input']} is missing a value"
+            required_name = case.get("reference_required_input", case.get("required_input"))
+            if required_name:
+                required = f"required variable {required_name} is missing a value"
                 if required.encode("ascii") not in oracle.stderr:
                     row["errors"].append("unexpected_reference_required_input")
         else:
             row["errors"].append("unexpected_reference_exit")
     except subprocess.TimeoutExpired:
         row["errors"].append("reference_timeout")
+    except (KeyError, TypeError, ValueError):
+        row["errors"].append("invalid_reference_model")
     if row["oracle_defect"] is not None and row["oracle_defect"] != row["expected_defect"]:
         row["errors"].append("reference_disagrees_with_frozen_label")
 
@@ -155,10 +179,32 @@ def measure(binary, oracle_command, case, directory):
         row["cir"] = "defect"
     elif "inconclusive" not in states and not issues:
         row["cir"] = "clear"
+    if case["family"] in ENVIRONMENT_FAMILIES:
+        destination = {"scope": "service", "owner": "api", "name": "DETAIL"}
+        values = [entry["value"] for entry in report["values"] if entry["key"] == destination]
+        value = values[0] if len(values) == 1 else {}
+        row["destination_state"] = value.get("state")
+        if row["cir"] == "clear" and row["destination_state"] in ("unknown", "redacted"):
+            row["cir"] = "unknown"
+        if "destination_state" in case and row["destination_state"] != case["destination_state"]:
+            row["errors"].append("unexpected_destination_state")
+        if "scanner_value" in case and value.get("value", {}).get("value") != case["scanner_value"]:
+            row["errors"].append("unexpected_scanner_value")
+        if case.get("masked") and any(
+            case["host"][name].encode("ascii") in result.stdout + result.stderr for name in case["masked"]
+        ):
+            row["errors"].append("masked_fixture_value_exposed")
+        row["reference_span_required"] = case.get("evidence_required", True)
+    evidence_findings = findings
+    if case["family"] in ENVIRONMENT_FAMILIES and "required_input" in case:
+        evidence_findings = [finding for finding in findings if any(
+            key["scope"] == "host_interpolation" and key["name"] == case["required_input"]
+            for key in finding["keys"]
+        )]
     row["has_expected_span"] = any(
         span["path"] == evidence_path
         and case["expression"].encode("ascii") in content[span["start_byte"]:span["end_byte"]]
-        for finding in findings for span in finding["sources"]
+        for finding in evidence_findings for span in finding["sources"]
     )
     if "scanner_outcome" in case and row["cir"] != case["scanner_outcome"]:
         row["errors"].append("unexpected_scanner_outcome")
@@ -219,7 +265,10 @@ def report_for(binary, distro, fixture_path=FIXTURE, protocol_path=PROTOCOL, *, 
         supported[key] is not None and supported[key] >= threshold
         for key, threshold in fixture["thresholds"].items()
     )
-    evidence_misses = [row["case"] for row in rows if row["oracle_defect"] and not row["has_expected_span"]]
+    evidence_misses = [
+        row["case"] for row in rows
+        if row["oracle_defect"] and row.get("reference_span_required", True) and not row["has_expected_span"]
+    ]
     errors = [row["case"] for row in rows if row["errors"]]
     return {
         "schema_version": "configwitness-compose-holdout-receipt/1",
