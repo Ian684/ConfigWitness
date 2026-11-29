@@ -1,6 +1,7 @@
 
 "use strict";
 const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
 const vscode = require("vscode");
 const {runEditorCommands} = require("./editor_commands");
 
@@ -84,7 +85,14 @@ exports.run = async function run() {
     assert.match(hover, /host_interpolation:workspace[^\n]*8180/, "Saving a source refreshes the hover");
     assert.doesNotMatch(hover, /host_interpolation:workspace[^\n]*8080/);
     console.log("ConfigWitness save refresh passed.");
-    await runEditorCommands(folder.uri.fsPath, sampleUri);
+    try {
+      await runEditorCommands(folder.uri.fsPath, sampleUri);
+    } catch (error) {
+      if (process.env.CW_VSCODE_NATIVE_TRACE) {
+        await fs.appendFile(process.env.CW_VSCODE_NATIVE_TRACE, `${error.stack ?? error}\n`);
+      }
+      throw error;
+    }
     console.log("ConfigWitness editor commands passed.");
   }
   console.log("ConfigWitness extension smoke passed.");

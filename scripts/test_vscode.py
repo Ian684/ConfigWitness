@@ -31,6 +31,9 @@ def launch_editor(code, binary, extension, workspace, temporary, rules, test_nam
     env = dict(os.environ, CW_VSCODE_SMOKE_WORKSPACE=str(workspace), CW_VSCODE_SMOKE_PROFILE=str(profile))
     if native_dialogs:
         env["CW_VSCODE_NATIVE_DIALOGS"] = native_dialogs
+    trace = temporary / "native-dialog-trace.log"
+    if native_dialogs == "macos":
+        env["CW_VSCODE_NATIVE_TRACE"] = str(trace)
     if native_dialogs == "linux":
         env["GTK_USE_PORTAL"] = "0"
     if expected is not None:
@@ -51,14 +54,15 @@ def launch_editor(code, binary, extension, workspace, temporary, rules, test_nam
                                 timeout=90, encoding="utf-8", errors="replace", check=False)
     except subprocess.TimeoutExpired as error:
         lines = (error.stdout or b"").decode("utf-8", errors="replace").splitlines()
-        details = [line for line in lines if "native macOS" in line or "UI smoke:" in line]
+        details = trace.read_text(encoding="utf-8").splitlines() if trace.is_file() else []
         raise SystemExit("VS Code extension host reached its timeout\n" + "\n".join(details + lines[-12:])) from None
     if result.returncode or any(message not in result.stdout for message in messages):
         lines = result.stdout.splitlines()
         error = next((index for index, line in enumerate(lines)
                       if any(tag in line for tag in ("AssertionError", "UI smoke: timed out", "UI smoke: macOS "))), None)
         context = lines[error:error + 12] if error is not None else lines[-40:]
-        raise SystemExit(f"VS Code extension host exited {result.returncode}\n" + "\n".join(context))
+        progress = trace.read_text(encoding="utf-8").splitlines() if trace.is_file() else []
+        raise SystemExit(f"VS Code extension host exited {result.returncode}\n" + "\n".join(progress + context))
     print("\n".join(messages))
 
 

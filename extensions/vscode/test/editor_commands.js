@@ -235,19 +235,20 @@ async function answerMacFile(label, value, key) {
   const control = (action, argument = "") =>
     runCommand("/usr/bin/osascript", [script, action, argument], {timeout: 7000});
   const capture = path.join(process.env.RUNNER_TEMP, "native-macos-controls.png");
+  const trace = (message) => fs.appendFile(process.env.CW_VSCODE_NATIVE_TRACE, `${message}\n`);
   async function declinePrompt() {
     if (process.arch === "x64") return;
     await runCommand("/usr/sbin/screencapture", ["-x", capture], {timeout: 4000});
     try {
       const result = await runCommand(process.env.CW_VSCODE_MACOS_DIALOG_HELPER, [capture],
         {timeout: 7000});
-      console.log(`UI smoke: native macOS ${result.stdout.trim()}`);
+      await trace(`macOS permission prompt: ${result.stdout.trim()}`);
     } finally {
       await fs.unlink(capture);
     }
   }
   try {
-    console.log(`UI smoke: waiting for native macOS panel for ${label}`);
+    await trace(`Waiting for native macOS panel for ${label}`);
     await waitFor(async () => {
       const result = await control("probe");
       return result.stdout.trim() === "native-dialog";
@@ -266,6 +267,7 @@ async function answerMacFile(label, value, key) {
       await delay(500);
       await control("confirm");
     }
+    await trace(`Native macOS input sent for ${label}`);
   } catch (error) {
     if (process.env.RUNNER_TEMP) {
       await runCommand("/usr/sbin/screencapture", [
