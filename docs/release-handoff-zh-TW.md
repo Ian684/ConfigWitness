@@ -22,7 +22,7 @@
 
 ## macOS 原生檔案對話框
 
-GitHub Actions 上的 Apple Silicon 和 Intel 都已通過取消、選取規則與有限域檔案，以及另存 JSON。Apple Silicon 有一輪在選完有限域檔案後逾時，已排入重跑。以下步驟可供人工複測。[Apple Silicon 通過紀錄](https://github.com/Ian684/ConfigWitness/actions/runs/46272397501/job/141376000356) · [Intel 通過紀錄](https://github.com/Ian684/ConfigWitness/actions/runs/46272844539/job/141377403707) · [最新驗收](https://github.com/Ian684/ConfigWitness/actions/runs/46272844539)
+GitHub Actions 上的 Apple Silicon 和 Intel 已在同一輪通過取消、選取規則與有限域檔案、核對另存的 JSON，以及唯讀修復預覽。以下步驟留作人工複測。[Apple Silicon 結果](https://github.com/Ian684/ConfigWitness/actions/runs/46273960639/job/141380882300) · [Intel 結果](https://github.com/Ian684/ConfigWitness/actions/runs/46273960639/job/141380882261)
 
 Windows 與 [Linux](https://github.com/Ian684/ConfigWitness/actions/runs/46170815383/job/141058611473) 的原生對話框已驗證。這一段只需在有 VS Code 的 macOS 圖形桌面執行。使用已核對 SHA-256 的 CLI 和 VSIX。打開解壓出的 `manual-fixture`，信任該合成資料夾，將 `configwitness.binaryPath` 指向解壓的 CLI，並將 `files.simpleDialog.enable` 設為 `false`。測試時請用隔離的 VS Code 測試設定檔。
 
