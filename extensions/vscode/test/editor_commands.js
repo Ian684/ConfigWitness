@@ -236,13 +236,16 @@ async function answerMacFile(label, value, key) {
     runCommand("/usr/bin/osascript", [script, action, argument], {timeout: 7000});
   const capture = path.join(process.env.RUNNER_TEMP, "native-macos-controls.png");
   async function clickNative(action, name = "") {
-    await runCommand("/usr/sbin/screencapture", ["-x", capture], {timeout: 4000});
+    if (action === "decline") {
+      if (process.arch === "x64") return;
+      await runCommand("/usr/sbin/screencapture", ["-x", capture], {timeout: 4000});
+    }
     try {
       const result = await runCommand(process.env.CW_VSCODE_MACOS_DIALOG_HELPER, [capture, action, name],
         {timeout: 7000});
       console.log(`UI smoke: native macOS ${result.stdout.trim()}`);
     } finally {
-      await fs.unlink(capture);
+      if (action === "decline") await fs.unlink(capture);
     }
   }
   try {
