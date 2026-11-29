@@ -1,0 +1,49 @@
+name: macOS native dialog capability
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  native-dialog-access:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 4
+    steps:
+      - name: Measure desktop and native input access
+        shell: bash
+        run: |
+          source_file="$RUNNER_TEMP/probe.m"
+          executable="$RUNNER_TEMP/cw-native-dialog-probe"
+          cat > "$source_file" <<'OBJC'
+          #import <ApplicationServices/ApplicationServices.h>
+          #import <CoreGraphics/CoreGraphics.h>
+          #include <stdio.h>
+
+          int main(void) {
+            uint32_t displays = 0;
+            CGError status = CGGetActiveDisplayList(0, NULL, &displays);
+            printf("display_query_status=%d\n", (int)status);
+            printf("active_displays=%u\n", (unsigned)displays);
+            printf("accessibility_trusted=%s\n", AXIsProcessTrusted() ? "true" : "false");
+            printf("post_event_access=%s\n", CGPreflightPostEventAccess() ? "true" : "false");
+            return 0;
+          }
+          OBJC
+          sw_vers
+          uname -m
+          clang -Wall -Wextra -Werror -framework ApplicationServices -framework CoreGraphics "$source_file" -o "$executable"
+          "$executable"
+      - name: Check System Events access without requesting privileges
+        shell: python
+        run: |
+          import subprocess
+
+          script = 'tell application "System Events" to get name of first application process whose frontmost is true'
+          try:
+              result = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=15)
+              print(f"system_events_exit={result.returncode}")
+              print((result.stdout + result.stderr).strip())
+          except subprocess.TimeoutExpired:
+              print("system_events_status=timed_out")
