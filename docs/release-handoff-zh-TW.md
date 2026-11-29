@@ -7,7 +7,7 @@
 - 四平台 CLI 安裝包已下載並核對，來源是 `286005b`。CLI、已安裝驗證的 VSIX 和 `SHA256SUMS` 放在 `dist/v1-acceptance-prep-20261129/cw009-release-1/archives/`。Linux 也用同一個套件在只有 loopback 的環境中重跑 Studio、SDK 和修復。[GitHub Actions 封裝紀錄](https://github.com/Ian684/ConfigWitness/actions/runs/46271212742) · [安裝包收據](../benchmarks/raw/package-license-verification-286005b-20261129.json)
 - 更新後的 `github-release-draft.md` 放在 `dist/v1-acceptance-prep-20261129/cw009-release-1/`，內含已核對的檔名和雜湊。下載的 Windows 執行檔也用已安裝的 VSIX 與 Ubuntu-D Docker 重跑修復。[跨介面實測](../benchmarks/raw/package-license-verification-286005b-20261129.json)
 - 上層 `dist/v1-acceptance-prep-20261129/` 的 `configwitness-manual-fixture.zip` 包含合成 Compose、環境樣本、規則、有限域和 CLI 實測的參考 JSON。`manual-fixture-SHA256SUMS` 記錄測試包的雜湊。只操作解壓出的 `manual-fixture`。
-- 同一上層資料夾的 `configwitness-macos-manual-review.zip` 保留原先的 `bc0315e` 手動測試包。需要複測新版時，使用 `cw009-release-1/archives/` 中相符架構的 CLI 和 VSIX，搭配合成測試包。
+- `cw009-release-1/configwitness-macos-manual-review.zip` 已更新到 `286005b`，內含兩種 Mac 架構的 CLI、VSIX、合成測試資料、操作說明與回報表。`cw009-release-1/macos-manual-review-SHA256SUMS` 記錄外層 ZIP 的雜湊，ZIP 內也附每個檔案的雜湊。
 - [實驗清單](../benchmarks/README.md)索引原始資料、固定版本和重跑方式。[本輪驗收收據](../benchmarks/raw/v1-acceptance-prep-bc0315e-20261129.json)匯總可核對的結果。[專案狀態](../STATUS.md)記錄仍未通過的驗收。
 
 ## 真人無障礙測試

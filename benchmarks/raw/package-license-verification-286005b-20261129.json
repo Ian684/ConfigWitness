@@ -169,5 +169,39 @@
       "oracle": "cache-or-fallback-unavailable",
       "repair_status": "replay_confirmed"
     }
+  },
+  "control_inputs": {
+    "Windows-X64": {
+      "passed": 39,
+      "cases": 39,
+      "receipt_sha256": "82f31c306091e5c9bbe377257d23d6b61f228f0c66765716b9389f55094e0f3c"
+    },
+    "Linux-X64": {
+      "passed": 39,
+      "cases": 39,
+      "receipt_sha256": "56729c57fb47c376638c32356c396a17059a6d0c36720ac8a9e2f0b1326fd1dc"
+    }
+  },
+  "hosted_deterministic_parser_mutations": {
+    "Linux-X64": {
+      "mutations": 700000,
+      "parsers": 7,
+      "receipt_sha256": "265d9884fb34646db79f3ab943cdc3251039bd8c596cc54a27b7e9d1b8d841d4"
+    },
+    "macOS-ARM64": {
+      "mutations": 700000,
+      "parsers": 7,
+      "receipt_sha256": "d2d32bc70e2a5c9ed6d6d7c041b0c1c6eeffbc5adeeaf285ab77e588121a24d0"
+    },
+    "macOS-X64": {
+      "mutations": 700000,
+      "parsers": 7,
+      "receipt_sha256": "ae8adc79e2c01523e3aeb7b466b9424d3aceaa9d978a83893bdbcff4e907c270"
+    },
+    "Windows-X64": {
+      "mutations": 700000,
+      "parsers": 7,
+      "receipt_sha256": "04c70864fd7200ee5b5c29a16455aacc39909a42af75b16f3d83b42c65079022"
+    }
   }
 }
