@@ -32,3 +32,5 @@
 - The independent CW009 release-1 set initially found false candidates for standard service env-file content and a variable-derived profile name. Their post-fix regressions pass on both references. Command and label consumers remain outside the qualified score, as frozen in the new set. [Receipt](benchmarks/raw/cw009-provenance-verification-286005b-20261129.json)
 
 - The Windows CW002 set covers three source-selection families across six prospective synthetic cases. Some constituent mechanisms have prior single-axis conformance coverage. The wider product-level split and POSIX combinations remain open.
+
+- CW001 prospective guard cases exposed missing optional-read defaults in module-scope guard activation. Function-local required reads are deliberately not proven without call reachability. Two called-function fixtures also use early returns inside a guard, beyond the existing simple branch parser. [Blind receipt](benchmarks/raw/python-guard-release-1-b64420f-blind-windows-20261129.json)

@@ -928,6 +928,36 @@ impl Analysis<'_> {
         if !document.coverage_gaps.is_empty() {
             self.issue(path, WorkspaceIssueKind::UnsupportedSource);
         }
+        let guard_defaults: BTreeMap<_, _> = document
+            .reads
+            .iter()
+            .filter_map(|read| {
+                let truthy = match (&read.kind, &read.default) {
+                    (PythonReadKind::EnvironSubscript, _) => return None,
+                    (_, ConfigValue::Null {}) => false,
+                    (
+                        _,
+                        ConfigValue::Known {
+                            value: Scalar::String(value),
+                        },
+                    ) => !value.is_empty(),
+                    (
+                        _,
+                        ConfigValue::Known {
+                            value: Scalar::Integer(value),
+                        },
+                    ) => *value != 0,
+                    (
+                        _,
+                        ConfigValue::Known {
+                            value: Scalar::Boolean(value),
+                        },
+                    ) => *value,
+                    _ => return None,
+                };
+                Some((read.source.bytes().start, truthy))
+            })
+            .collect();
         for read in document.reads {
             check_cancel(self.stop)?;
             let Some(name) = read.key else {
@@ -966,10 +996,26 @@ impl Analysis<'_> {
             if read.kind == PythonReadKind::EnvironSubscript {
                 let when = read.guard.as_ref().and_then(|guard| {
                     guard.condition_cast.is_none().then(|| {
+                        let condition =
+                            key(ScopeKind::Process, path.as_str(), &guard.condition_key);
                         let term = RuleExpr::Truthy {
                             value: RuleValue::Key {
-                                key: key(ScopeKind::Process, path.as_str(), &guard.condition_key),
+                                key: condition.clone(),
                             },
+                        };
+                        let term = match guard_defaults.get(&guard.condition_source.bytes().start) {
+                            Some(true) => RuleExpr::Or {
+                                terms: vec![
+                                    RuleExpr::Not {
+                                        term: Box::new(RuleExpr::Exists { key: condition }),
+                                    },
+                                    term,
+                                ],
+                            },
+                            Some(false) => RuleExpr::And {
+                                terms: vec![RuleExpr::Exists { key: condition }, term],
+                            },
+                            None => term,
                         };
                         if guard.truthy {
                             term
