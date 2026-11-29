@@ -13,7 +13,11 @@ on run argv
     if operation is "probe" then return "native-dialog"
     tell application "System Events"
         set frontmost of appProcess to true
-        if operation is "save" then
+        if operation is "cancel" then
+            key code 53
+        else if operation is "confirm" then
+            key code 36
+        else if operation is "save" then
             set targetName to my lastPathComponent(target)
             set targetFolder to text 1 thru ((length of target) - (length of targetName) - 1) of target
             my goToLocation(targetFolder)
@@ -27,7 +31,7 @@ on run argv
             error "Unknown native panel operation"
         end if
     end tell
-    return "entered-literal-path"
+    return "applied-native-keystroke"
 end run
 
 on findPanel(appProcess)

@@ -235,17 +235,15 @@ async function answerMacFile(label, value, key) {
   const control = (action, argument = "") =>
     runCommand("/usr/bin/osascript", [script, action, argument], {timeout: 7000});
   const capture = path.join(process.env.RUNNER_TEMP, "native-macos-controls.png");
-  async function clickNative(action, name = "") {
-    if (action === "decline") {
-      if (process.arch === "x64") return;
-      await runCommand("/usr/sbin/screencapture", ["-x", capture], {timeout: 4000});
-    }
+  async function declinePrompt() {
+    if (process.arch === "x64") return;
+    await runCommand("/usr/sbin/screencapture", ["-x", capture], {timeout: 4000});
     try {
-      const result = await runCommand(process.env.CW_VSCODE_MACOS_DIALOG_HELPER, [capture, action, name],
+      const result = await runCommand(process.env.CW_VSCODE_MACOS_DIALOG_HELPER, [capture],
         {timeout: 7000});
       console.log(`UI smoke: native macOS ${result.stdout.trim()}`);
     } finally {
-      if (action === "decline") await fs.unlink(capture);
+      await fs.unlink(capture);
     }
   }
   try {
@@ -256,17 +254,17 @@ async function answerMacFile(label, value, key) {
     }, `native macOS file dialog for ${label}`);
     if (key === "Escape") {
       // The isolated runner may show its own consent prompt over the first panel.
-      await clickNative("decline");
+      await declinePrompt();
       await delay(300);
-      await clickNative("button", "Cancel");
+      await control("cancel");
       await waitFor(async () => (await control("probe")).stdout.trim() !== "native-dialog",
         `native macOS cancel to dismiss ${label}`);
     } else {
       const save = label === "Save As";
       const result = await control(save ? "save" : "open", value);
-      if (result.stdout.trim() !== "entered-literal-path") throw new Error(result.stdout.trim());
+      if (result.stdout.trim() !== "applied-native-keystroke") throw new Error(result.stdout.trim());
       await delay(500);
-      await clickNative("button", save ? "Save" : label);
+      await control("confirm");
     }
   } catch (error) {
     if (process.env.RUNNER_TEMP) {
