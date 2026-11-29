@@ -18,7 +18,7 @@ from semantic_diff import effective_value, key_id
 
 FIXTURE = "benchmarks/fixtures/diff-source-release-1.json"
 PROTOCOL = "benchmarks/fixtures/DIFF_SOURCE_RELEASE_1.md"
-ARGS = ["diff", "HEAD~1", "HEAD", "--format", "json", "--fail-on", "never"]
+ARGS = ["diff", "HEAD~1", "HEAD", "--scenario", "scenario.json", "--format", "json", "--fail-on", "never"]
 SERVICE = "service:api:PORT"
 RUNTIME = "container_runtime:api:PORT"
 
@@ -42,6 +42,11 @@ def snapshot(folder, case, side):
     host = case.get("host", {})
     if host:
         (folder / ".env.example").write_bytes("".join(f"{key}={value}\n" for key, value in host.items()).encode("ascii"))
+    scenario = {"schema_version": "configwitness-scenario/1", "id": "diff-source", "platform": "linux",
+                "compose_files": ["compose.json"], "env_files": [".env.example"] if host else [], "profiles": [],
+                "versions": {"compose": "2.40.3"}, "assumptions": [], "secret_policy": "symbolic",
+                "limits": {"files": 20, "bytes_per_file": 65536, "depth": 4}}
+    (folder / "scenario.json").write_bytes(json.dumps(scenario).encode("ascii"))
     git(folder, "add", "--all")
     git(folder, "commit", "--quiet", "-m", side)
 
@@ -113,10 +118,11 @@ def main():
     reference_argument.add_argument("--wsl-distro")
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
-    paths = [FIXTURE, PROTOCOL, Path(__file__).resolve().relative_to(ROOT).as_posix()]
     freeze = git(ROOT, "log", "--diff-filter=A", "--format=%H", "--", FIXTURE)
-    if not freeze or subprocess.run(["git", "diff", "--quiet", freeze, "--", *paths], cwd=ROOT).returncode:
-        parser.error("Run the committed frozen fixture, protocol and evaluator.")
+    script = Path(__file__).resolve().relative_to(ROOT).as_posix()
+    if (not freeze or subprocess.run(["git", "diff", "--quiet", freeze, "--", FIXTURE, PROTOCOL], cwd=ROOT).returncode
+            or subprocess.run(["git", "diff", "--quiet", "HEAD", "--", script], cwd=ROOT).returncode):
+        parser.error("Run the frozen fixture and protocol with a committed evaluator.")
     raw = (ROOT / FIXTURE).read_bytes()
     fixture = json.loads(raw)
     oracle = partial(native_reference, args.compose.resolve(strict=True)) if args.compose else partial(reference, args.wsl_distro)
@@ -129,6 +135,7 @@ def main():
     summary = {"passed_cases": sum(row["passed"] for row in cases), "cases": len(cases),
                "matching_observations": sum(run["ok"] for case in cases for run in case["runs"])}
     result = {"schema_version": "configwitness-diff-source-holdout/1", "fixture_commit": freeze,
+              "evaluator_commit": git(ROOT, "log", "-1", "--format=%H", "--", script),
               "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "fixture_sha256": hashlib.sha256(raw).hexdigest(), "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
               "compose": version, "command": ARGS, "git": git(ROOT, "--version"),
