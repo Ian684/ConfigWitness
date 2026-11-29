@@ -20,7 +20,8 @@ async function waitFor(read, description) {
 }
 
 async function runEditorCommands(workspace, sampleUri, expected = null) {
-  const nativeLinux = process.env.CW_VSCODE_NATIVE_LINUX === "1";
+  const nativeDialogs = process.env.CW_VSCODE_NATIVE_DIALOGS;
+  const answerFileDialog = nativeDialogs === "macos" ? answerMacFile : answerNativeFile;
   const portFile = path.join(process.env.CW_VSCODE_SMOKE_PROFILE, "DevToolsActivePort");
   const port = (await fs.readFile(portFile, "utf8")).split(/\r?\n/)[0];
   assert.match(port, /^\d+$/);
@@ -58,8 +59,8 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
 
   async function answer(label, value, key = "Enter") {
     const fileName = typeof value === "string" && path.isAbsolute(value) ? path.basename(value) : null;
-    if (nativeLinux && (fileName || label === "Select rules")) {
-      await answerNativeFile(label, value, key);
+    if (nativeDialogs && (fileName || label === "Select rules")) {
+      await answerFileDialog(label, value, key);
       return;
     }
     await waitFor(async () => {
@@ -148,10 +149,10 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
     const query = witnessReport.queries.find(({rule_id}) => rule_id === "published-port");
     assert.equal(query.status, "sat");
     assert.equal(query.witnesses[0].assignment[0].value.value.value, "8180");
-    if (nativeLinux) {
+    if (nativeDialogs) {
       const exported = path.join(workspace, "native-witness-result.json");
       const save = vscode.commands.executeCommand("workbench.action.files.saveAs");
-      await answerNativeFile("Save As", exported, "Enter");
+      await answerFileDialog("Save As", exported, "Enter");
       await save;
       const content = await waitFor(
         () => fs.readFile(exported, "utf8").catch(() => null),
@@ -171,7 +172,9 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
     assert.equal(preview.languageId, "diff");
     assert.match(preview.getText(), /^\+HOST_PORT=9080\r?$/m);
     assert.deepEqual(await fs.readFile(sampleUri.fsPath), before);
-    if (nativeLinux) console.log("ConfigWitness native Linux file dialogs passed.");
+    if (nativeDialogs) {
+      console.log(`ConfigWitness native ${nativeDialogs === "macos" ? "macOS" : "Linux"} file dialogs passed.`);
+    }
   } finally {
     socket.close();
   }
@@ -215,6 +218,28 @@ async function answerNativeFile(label, value, key) {
         {timeout: 2500}).catch(() => {});
     }
     throw error;
+  }
+}
+
+async function answerMacFile(label, value, key) {
+  const script = path.join(__dirname, "macos_file_dialog.applescript");
+  const control = (action, argument = "") =>
+    runCommand("/usr/bin/osascript", [script, action, argument, label], {timeout: 7000});
+  try {
+    await waitFor(async () => {
+      const result = await control("probe");
+      return result.stdout.trim() === "native-dialog";
+    }, `native macOS file dialog for ${label}`);
+    const action = key === "Escape" ? "cancel" : label === "Save As" ? "save" : "open";
+    const argument = action === "save" ? path.basename(value) : value;
+    await control(action, argument);
+  } catch (error) {
+    if (process.env.RUNNER_TEMP) {
+      await runCommand("/usr/sbin/screencapture", [
+        "-x", path.join(process.env.RUNNER_TEMP, "native-dialog-macos.png"),
+      ], {timeout: 4000}).catch(() => {});
+    }
+    throw new Error(`UI smoke: macOS ${label}: ${error.stderr || error.message}`);
   }
 }
 

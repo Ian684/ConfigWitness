@@ -6,6 +6,10 @@ on:
         description: Exercise real GTK dialogs and retain screenshots on failure
         type: boolean
         default: false
+      native_macos_dialogs:
+        description: Exercise real macOS open and save panels on Apple Silicon and Intel
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -43,6 +47,7 @@ jobs:
           CW_EDITOR_PLATFORM: ${{ matrix.platform }}
           CW_EDITOR_SHA256: ${{ matrix.sha256 }}
           CW_IDE_NATIVE_LINUX: ${{ inputs.native_linux_dialogs }}
+          CW_IDE_NATIVE_MACOS: ${{ inputs.native_macos_dialogs }}
         shell: python
         run: |
           import hashlib
@@ -59,6 +64,7 @@ jobs:
           temp = Path(os.environ["RUNNER_TEMP"])
           host = platform.system()
           native_linux = host == "Linux" and os.environ["CW_IDE_NATIVE_LINUX"] == "true"
+          native_macos = host == "Darwin" and os.environ["CW_IDE_NATIVE_MACOS"] == "true"
           payload = temp / ("vscode.deb" if host == "Linux" else "vscode.zip")
           editor = temp / "vscode"
           editor.mkdir()
@@ -105,6 +111,9 @@ jobs:
                   native = ["xvfb-run", "-a", "sh", "-c", 'openbox >/dev/null 2>&1 & exec "$@"',
                             "cw-native", *command[2:], "--native-linux-dialogs"]
                   result = subprocess.run(native, stdout=log, stderr=subprocess.STDOUT, timeout=130)
+              if native_macos and result.returncode == 0:
+                  result = subprocess.run([*command, "--native-macos-dialogs"], stdout=log,
+                                          stderr=subprocess.STDOUT, timeout=130)
           print((temp / "ide-smoke.log").read_text(encoding="utf-8", errors="replace"))
           raise SystemExit(result.returncode)
       - uses: actions/upload-artifact@v4
@@ -114,4 +123,5 @@ jobs:
           path: |
             ${{ runner.temp }}/ide-smoke.log
             ${{ runner.temp }}/native-dialog.xwd
+            ${{ runner.temp }}/native-dialog-macos.png
           if-no-files-found: ignore

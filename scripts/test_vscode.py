@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import platform
 import shutil
 import subprocess
 import tempfile
@@ -15,7 +16,7 @@ SOURCE_EXTENSION = ROOT / "extensions" / "vscode"
 
 
 def launch_editor(code, binary, extension, workspace, temporary, rules, test_name, messages,
-                  expected=None, *, native_linux=False):
+                  expected=None, *, native_dialogs=None):
     profile = temporary / "profile"
     settings = profile / "User" / "settings.json"
     settings.parent.mkdir(parents=True)
@@ -24,12 +25,14 @@ def launch_editor(code, binary, extension, workspace, temporary, rules, test_nam
         "configwitness.rulesPath": rules,
         "chat.disableAIFeatures": True,
         "chat.agentHost.enabled": False,
-        "files.simpleDialog.enable": not native_linux,
+        "files.simpleDialog.enable": native_dialogs is None,
         "update.mode": "none",
     }), encoding="utf-8")
     env = dict(os.environ, CW_VSCODE_SMOKE_WORKSPACE=str(workspace), CW_VSCODE_SMOKE_PROFILE=str(profile))
-    if native_linux:
-        env.update(CW_VSCODE_NATIVE_LINUX="1", GTK_USE_PORTAL="0")
+    if native_dialogs:
+        env["CW_VSCODE_NATIVE_DIALOGS"] = native_dialogs
+    if native_dialogs == "linux":
+        env["GTK_USE_PORTAL"] = "0"
     if expected is not None:
         report = temporary / "expected.json"
         report.write_text(json.dumps(expected), encoding="utf-8")
@@ -66,11 +69,16 @@ def main():
     parser.add_argument("--binary", type=Path, required=True, help="Native ConfigWitness CLI")
     parser.add_argument("--extension", type=Path, default=SOURCE_EXTENSION,
                         help="Extension directory, including one installed from a VSIX")
-    parser.add_argument("--native-linux-dialogs", action="store_true",
+    native = parser.add_mutually_exclusive_group()
+    native.add_argument("--native-linux-dialogs", action="store_true",
                         help="Use Linux X11 native file dialogs with xdotool")
+    native.add_argument("--native-macos-dialogs", action="store_true",
+                        help="Use macOS native file dialogs with System Events")
     args = parser.parse_args()
     if args.native_linux_dialogs and (not os.environ.get("DISPLAY") or not shutil.which("xdotool")):
         parser.error("The native dialog test needs X11 and xdotool")
+    if args.native_macos_dialogs and platform.system() != "Darwin":
+        parser.error("The macOS dialog test needs a macOS graphical session")
     code = args.code.resolve(strict=True)
     binary = args.binary.resolve(strict=True)
     extension = args.extension.resolve(strict=True)
@@ -99,10 +107,15 @@ def main():
         subprocess.run([*git, "commit", "--quiet", "-am", "head"], env=git_env, check=True)
         messages = ("ConfigWitness save refresh passed.", "ConfigWitness editor commands passed.",
                     "ConfigWitness extension smoke passed.")
+        native_dialogs = None
         if args.native_linux_dialogs:
             messages += ("ConfigWitness native Linux file dialogs passed.",)
+            native_dialogs = "linux"
+        if args.native_macos_dialogs:
+            messages += ("ConfigWitness native macOS file dialogs passed.",)
+            native_dialogs = "macos"
         launch_editor(code, binary, extension, workspace, temporary, "ide.rules.json", "smoke.js",
-                      messages, native_linux=args.native_linux_dialogs)
+                      messages, native_dialogs=native_dialogs)
 
 
 if __name__ == "__main__":
