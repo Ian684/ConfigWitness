@@ -1,0 +1,446 @@
+{
+  "schema_version": "configwitness-compose-holdout-receipt/1",
+  "timestamp_utc": "2026-11-29T01:56:26+00:00",
+  "oracle": "2.40.3",
+  "fixture_commit": "39611a4b3f3c6b58791ef774d27fae7d09da04c1",
+  "source_commit": "39611a4b3f3c6b58791ef774d27fae7d09da04c1",
+  "native_compose_sha256": "4c864dd7f879dd40366e087e68a8a02cbcf018be0128867b13369898e67e1532",
+  "working_tree_dirty": false,
+  "fixture_sha256": "f98c83c3c886bf004709a85330d211cc767217277707775c992c0af383b92a33",
+  "binary_sha256": "78a928b62328df5a32288884e988a4ff3c0ba96e151bad8dae9764866e3600dc",
+  "scope": {
+    "rule": "CW004",
+    "split": "preregistered-cw004-release-candidate-1",
+    "source": "Repository-authored synthetic sequence interpolation, service isolation and modular project controls."
+  },
+  "host": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "logical_cpus": 16,
+    "python": "3.12.10"
+  },
+  "commands": {
+    "reference": "docker-compose --profile blue -f compose.json config --format json",
+    "scanner": "configwitness scan --scenario scenario.json --format json --fail-on never"
+  },
+  "summary": {
+    "all": {
+      "cases": 11,
+      "with_oracle_label": 11,
+      "metrics": {
+        "key_only": {
+          "tp": 4,
+          "fp": 2,
+          "fn": 1,
+          "tn": 4,
+          "precision": 0.6666666666666666,
+          "recall": 0.8,
+          "f1": 0.7272727272727273,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 2,
+          "tn": 6,
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 2,
+          "tn": 4,
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.75,
+          "unknown_rate": 0.36363636363636365
+        }
+      }
+    },
+    "supported": {
+      "cases": 7,
+      "with_oracle_label": 7,
+      "metrics": {
+        "key_only": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1": 0.6666666666666666,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "tn": 4,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "tn": 4,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        }
+      }
+    },
+    "family": {
+      "included-project-boundary": {
+        "cases": 2,
+        "with_oracle_label": 2,
+        "metrics": {
+          "key_only": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "unknown_rate": 0.0
+          },
+          "regex": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "unknown_rate": 0.0
+          },
+          "cir": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "unknown_rate": 1.0
+          }
+        }
+      },
+      "sequence-environment-value": {
+        "cases": 5,
+        "with_oracle_label": 5,
+        "metrics": {
+          "key_only": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2,
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8,
+            "unknown_rate": 0.0
+          },
+          "regex": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2,
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8,
+            "unknown_rate": 0.0
+          },
+          "cir": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2,
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8,
+            "unknown_rate": 0.2
+          }
+        }
+      },
+      "sibling-service-isolation": {
+        "cases": 4,
+        "with_oracle_label": 4,
+        "metrics": {
+          "key_only": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 0,
+            "tn": 1,
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "f1": 0.5,
+            "unknown_rate": 0.0
+          },
+          "regex": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "tn": 3,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "unknown_rate": 0.0
+          },
+          "cir": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "tn": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "unknown_rate": 0.25
+          }
+        }
+      }
+    }
+  },
+  "thresholds": {
+    "precision": 0.9,
+    "recall": 0.8
+  },
+  "supported_metrics_passed": true,
+  "evaluation_complete": true,
+  "evidence_misses": [],
+  "execution_errors": [],
+  "cases": [
+    {
+      "case": "sequence-assignment-explicit-missing",
+      "family": "sequence-environment-value",
+      "supported": true,
+      "expected_defect": true,
+      "oracle_defect": true,
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "defect",
+      "has_expected_span": true,
+      "errors": [],
+      "oracle_exit": 1,
+      "scanner_exit": 0,
+      "finding_statuses": [
+        "proven_in_model"
+      ],
+      "compose_issues": [
+        "parse"
+      ],
+      "destination_state": null,
+      "reference_span_required": true
+    },
+    {
+      "case": "sequence-assignment-empty-is-rejected-by-nonempty-operand",
+      "family": "sequence-environment-value",
+      "supported": true,
+      "expected_defect": true,
+      "oracle_defect": true,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "defect",
+      "has_expected_span": true,
+      "errors": [],
+      "oracle_exit": 1,
+      "scanner_exit": 0,
+      "finding_statuses": [
+        "proven_in_model"
+      ],
+      "compose_issues": [
+        "parse"
+      ],
+      "destination_state": null,
+      "reference_span_required": true
+    },
+    {
+      "case": "sequence-assignment-explicit-empty-is-a-value",
+      "family": "sequence-environment-value",
+      "supported": true,
+      "expected_defect": false,
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "clear",
+      "has_expected_span": false,
+      "errors": [],
+      "oracle_exit": 0,
+      "reference_value_matched": true,
+      "scanner_exit": 0,
+      "finding_statuses": [],
+      "compose_issues": [],
+      "destination_state": "known",
+      "reference_span_required": true
+    },
+    {
+      "case": "sequence-assignment-value-keeps-its-embedded-delimiter",
+      "family": "sequence-environment-value",
+      "supported": true,
+      "expected_defect": false,
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "clear",
+      "has_expected_span": false,
+      "errors": [],
+      "oracle_exit": 0,
+      "reference_value_matched": true,
+      "scanner_exit": 0,
+      "finding_statuses": [],
+      "compose_issues": [],
+      "destination_state": "known",
+      "reference_span_required": true
+    },
+    {
+      "case": "sequence-assignment-host-key-was-not-declared",
+      "family": "sequence-environment-value",
+      "supported": false,
+      "expected_defect": true,
+      "oracle_defect": true,
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "unknown",
+      "has_expected_span": true,
+      "errors": [],
+      "oracle_exit": 1,
+      "scanner_exit": 0,
+      "finding_statuses": [
+        "inconclusive"
+      ],
+      "compose_issues": [
+        "parse"
+      ],
+      "destination_state": null,
+      "reference_span_required": true
+    },
+    {
+      "case": "sibling-literal-cannot-satisfy-required-host-value",
+      "family": "sibling-service-isolation",
+      "supported": true,
+      "expected_defect": true,
+      "oracle_defect": true,
+      "key_only": "defect",
+      "regex": "clear",
+      "cir": "defect",
+      "has_expected_span": true,
+      "errors": [],
+      "oracle_exit": 1,
+      "scanner_exit": 0,
+      "finding_statuses": [
+        "proven_in_model"
+      ],
+      "compose_issues": [
+        "parse"
+      ],
+      "destination_state": null,
+      "reference_span_required": true
+    },
+    {
+      "case": "sibling-literal-cannot-override-present-host-value",
+      "family": "sibling-service-isolation",
+      "supported": true,
+      "expected_defect": false,
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "clear",
+      "has_expected_span": false,
+      "errors": [],
+      "oracle_exit": 0,
+      "reference_value_matched": true,
+      "scanner_exit": 0,
+      "finding_statuses": [],
+      "compose_issues": [],
+      "destination_state": "known",
+      "reference_span_required": true
+    },
+    {
+      "case": "sibling-literal-cannot-supply-substitution-default",
+      "family": "sibling-service-isolation",
+      "supported": true,
+      "expected_defect": false,
+      "oracle_defect": false,
+      "key_only": "defect",
+      "regex": "clear",
+      "cir": "clear",
+      "has_expected_span": false,
+      "errors": [],
+      "oracle_exit": 0,
+      "reference_value_matched": true,
+      "scanner_exit": 0,
+      "finding_statuses": [],
+      "compose_issues": [],
+      "destination_state": "known",
+      "reference_span_required": true
+    },
+    {
+      "case": "sibling-literal-cannot-qualify-a-masked-host-binding",
+      "family": "sibling-service-isolation",
+      "supported": false,
+      "expected_defect": false,
+      "oracle_defect": false,
+      "key_only": "defect",
+      "regex": "clear",
+      "cir": "unknown",
+      "has_expected_span": false,
+      "errors": [],
+      "oracle_exit": 0,
+      "reference_value_matched": true,
+      "scanner_exit": 0,
+      "finding_statuses": [],
+      "compose_issues": [],
+      "destination_state": "redacted",
+      "reference_span_required": true
+    },
+    {
+      "case": "included-project-declares-a-required-variable",
+      "family": "included-project-boundary",
+      "supported": false,
+      "expected_defect": true,
+      "oracle_defect": true,
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "unknown",
+      "has_expected_span": false,
+      "errors": [],
+      "oracle_exit": 1,
+      "scanner_exit": 0,
+      "finding_statuses": [],
+      "compose_issues": [
+        "parse"
+      ],
+      "destination_state": null,
+      "reference_span_required": false,
+      "expected_evidence_path": "consumer.json"
+    },
+    {
+      "case": "included-project-renders-when-host-is-known",
+      "family": "included-project-boundary",
+      "supported": false,
+      "expected_defect": false,
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "unknown",
+      "has_expected_span": false,
+      "errors": [],
+      "oracle_exit": 0,
+      "reference_value_matched": true,
+      "scanner_exit": 0,
+      "finding_statuses": [],
+      "compose_issues": [
+        "parse"
+      ],
+      "destination_state": null,
+      "reference_span_required": false,
+      "expected_evidence_path": "consumer.json"
+    }
+  ]
+}

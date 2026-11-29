@@ -4,6 +4,8 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 
 ## Latest verified results
 
+- The [prospective CW004 release set](benchmarks/fixtures/COMPOSE_CW004_RELEASE_CANDIDATE_1.md) was frozen at `39611a4` before testing. [Windows Compose](benchmarks/raw/cw004-release-candidate-39611a4-native-20261129.json) and [Ubuntu-D Compose](benchmarks/raw/cw004-release-candidate-39611a4-wsl-20261129.json) both exited 0 against the same packaged CLI. All three supported defects matched the host key and span, four legal cases were clear, and four explicitly uncertain or unsupported controls stayed Unknown.
+
 - The [V1.0 preparation receipt](benchmarks/raw/v1-acceptance-prep-bc0315e-20261129.json) records 287 passing reference tests, 39 robustness checks, three repair controls and package-based repair replay on Windows and loopback-only Linux. The [operator handoff](docs/release-handoff-zh-TW.md) documents the staged synthetic fixture, expected witness and review steps.
 - [Four native archive jobs](https://github.com/Ian684/ConfigWitness/actions/runs/46169577489) passed at `bc0315e`. Their [checked archive manifest](benchmarks/raw/package-license-verification-bc0315e-20261129.json) and installed-verified VSIX match `dist/v1-acceptance-prep-20261129/archives/SHA256SUMS`.
 
@@ -18,6 +20,8 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 - The incremental resolver uses the cached topological order when the graph, key set and work budget permit. It matched a full rebuild in all 60 pairs on [Windows](benchmarks/raw/incremental-density-windows-20261129-cached-order.json) and [Ubuntu-D](benchmarks/raw/incremental-density-linux-20261129-cached-order.json). Some shared edits still trail full resolution.
 
 ## Open gates
+
+- The prospective CW004 set met the existing thresholds. Owner acceptance of this set as the current CW004 release criterion is pending. The historical results retain their original exit codes and interpretation.
 
 - The original and follow-up CW004 evaluations still fail their frozen gates. The [original CW009 holdout](benchmarks/raw/unused-source-holdout-windows-native-20261129.json) recorded two false candidates in seven scored rows. Both fixed Compose builds reproduced four expected candidates and zero false candidates in the [Windows](benchmarks/raw/unused-source-regression-cf179ab-windows-native-20261129.json) and [Ubuntu-D](benchmarks/raw/unused-source-regression-cf179ab-windows-wsl-20261129.json) post-fix runs. A new independent split remains open.
 - The newly frozen service env-file content family initially missed three required-input diagnostics. The corrected adapter retains the exact dotenv span and omits the error text. Both [Windows](benchmarks/raw/cw004-env-file-content-recheck-8fddc39-native-20261129.json) and [Ubuntu-D](benchmarks/raw/cw004-env-file-content-recheck-8fddc39-wsl-20261129.json) post-fix runs found all three defects and cleared all four legal cases. Independent evidence for additional families remains open.
