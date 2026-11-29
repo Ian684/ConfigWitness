@@ -53,7 +53,9 @@ def source(case):
     arguments = ", ".join([repr(default), *options])
     prefix = case.get("prefix", "")
     assert re.fullmatch(r"[A-Za-z_]*", prefix)
-    settings = f"env_ignore_empty={bool(case.get('ignore_empty'))}, env_prefix={prefix!r}"
+    settings = f"env_ignore_empty={bool(case.get('ignore_empty'))}"
+    if "prefix" in case or "case_sensitive" in case:
+        settings += f", env_prefix={prefix!r}"
     if "case_sensitive" in case:
         settings += f", case_sensitive={bool(case['case_sensitive'])}"
     return ("from pydantic import AliasChoices, Field\n"

@@ -183,3 +183,7 @@ Bundle the pinned Dagre client layout with the offline Studio. Use a directed mu
 ## ADR-036 · 2026-11-29 · Use official, pinned VS Code packages for hosted tests
 
 Verify each editor archive against its Microsoft SHA-256 before using it in a disposable runner. Locate the macOS binary from the signed application's bundle metadata. Use the official Ubuntu Debian package so the editor's Chromium sandbox is configured by the vendor package. Keep the fixture and editor profile isolated and reuse the same extension smoke test as local Windows.
+
+## ADR-037 · 2026-11-29 · Keep prospective Windows settings evaluation separate
+
+Bind the reference platform, CPython and Pydantic versions to the frozen manifest. Use the prior packaged CLI as the scanner and report each source-selection family separately. Keep the generated model bytes unchanged for the first blind run and the legacy suite. Some constituent mechanisms have prior single-axis conformance coverage.

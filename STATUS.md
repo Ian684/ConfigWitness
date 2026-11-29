@@ -4,6 +4,8 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 
 ## Latest verified results
 
+- The [prospective Windows CW002 set](benchmarks/raw/settings-platform-release-1-b6a4061-windows-20261129.json) passed all six frozen cases on the packaged `286005b` CLI against pinned Pydantic. Three defects and three legal controls matched across three source-selection families. The [historical rerun](benchmarks/raw/settings-source-regression-286005b-windows-20261129.json) also passed and retained two expected Unknown cases.
+
 - The [latest four-editor matrix](https://github.com/Ian684/ConfigWitness/actions/runs/46273960639) passed at `622dbd9`. Both Mac architectures verified native cancellation, rules and domain selection, exact witness JSON and its saved path, and read-only repair. Windows and Ubuntu passed the standard editor smoke in the same run and had previously passed their native pickers.
 
 - At `286005b`, Compose graph provenance tracks effective standard env-file consumers and profile selectors. Both pinned references agreed with all nine newly frozen CW009 labels. Their initial blind run recorded two false candidates. Both post-fix runs cleared all three supported consumers and kept all four expected candidates, with both unsupported rows visible. The [current verification receipt](benchmarks/raw/cw009-provenance-verification-286005b-20261129.json) also records 289 passing reference tests, the approved CW004 rerun and package-based Windows repair with the installed VSIX.
