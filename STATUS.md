@@ -4,6 +4,8 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 
 ## Latest verified results
 
+- The new E03 cases passed both pinned Compose references and 40 total packaged CLI observations after making the scenario inputs explicit. The first and intermediate evaluator receipts are preserved. The exact Windows archive also passed automated E10 Studio acceptance. [E03 and E10 evidence](benchmarks/README.md)
+
 - The [prospective Windows CW002 set](benchmarks/raw/settings-platform-release-1-b6a4061-windows-20261129.json) passed all six frozen cases on the packaged `286005b` CLI against pinned Pydantic. Three defects and three legal controls matched across three source-selection families. The [historical rerun](benchmarks/raw/settings-source-regression-286005b-windows-20261129.json) also passed and retained two expected Unknown cases.
 
 - The [latest four-editor matrix](https://github.com/Ian684/ConfigWitness/actions/runs/46273960639) passed at `622dbd9`. Both Mac architectures verified native cancellation, rules and domain selection, exact witness JSON and its saved path, and read-only repair. Windows and Ubuntu passed the standard editor smoke in the same run and had previously passed their native pickers.
@@ -29,7 +31,7 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 
 - The original CW009 and release-1 blind receipts preserve their false candidates. Both sets pass their post-fix regressions, and broader independently split coverage remains open. [CW009 experiment ledger](benchmarks/README.md)
 - The newly frozen service env-file content family initially missed three required-input diagnostics. The corrected adapter retains the exact dotenv span and omits the error text. Both [Windows](benchmarks/raw/cw004-env-file-content-recheck-8fddc39-native-20261129.json) and [Ubuntu-D](benchmarks/raw/cw004-env-file-content-recheck-8fddc39-wsl-20261129.json) post-fix runs found all three defects and cleared all four legal cases. Independent evidence for additional families remains open.
-- The acceptance ledger tracks manual assistive-technology review and broader independently split evaluation. See [known issues](KNOWN_ISSUES.md) and the [experiment ledger](benchmarks/README.md).
+- Automated E10 has verified evidence. The remaining release evaluation tracks independently split coverage and broader witness and repair runtime evidence. [Acceptance ledger](docs/acceptance.md)
 - Formal publication requires separate owner approval under AGENTS.md §13 after release acceptance.
 
 Run `python scripts/check.py` for the core gate. Follow the commands in [TASKS.md](TASKS.md) to rerun the browser, editor and package checks. Keep the exact binary and reference versions with each new receipt.

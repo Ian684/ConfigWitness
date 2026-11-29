@@ -1,0 +1,3 @@
+Studio browser: Edg/158.0.4370.45
+Studio browser smoke passed across all ten views.
+Studio mobile reflow and keyboard controls passed.

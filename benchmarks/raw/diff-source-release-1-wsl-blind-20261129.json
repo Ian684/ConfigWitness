@@ -1,0 +1,465 @@
+{
+  "schema_version": "configwitness-diff-source-holdout/1",
+  "fixture_commit": "c5e378892b4cec2cd76bd7eb1315935ab410e3f9",
+  "timestamp_utc": "2026-11-29T14:55:09+00:00",
+  "fixture_sha256": "ca1c6c291865f7eb815f49fb99d60a326e3fde3e4b86753672a503e008227a74",
+  "binary_sha256": "e347fffea7dc0d2dc45015439cbce7940aeeb3938dcc99766a577f2d45febbde",
+  "compose": "2.40.3+ds1-0ubuntu1~24.04.1",
+  "command": [
+    "diff",
+    "HEAD~1",
+    "HEAD",
+    "--format",
+    "json",
+    "--fail-on",
+    "never"
+  ],
+  "git": "git version 2.56.0.windows.4",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "memory_bytes": 34359738368
+  },
+  "summary": {
+    "passed_cases": 1,
+    "cases": 4,
+    "matching_observations": 5
+  },
+  "cases": [
+    {
+      "case": "equal-value-retarget",
+      "revisions": [
+        "e4717862ae8212018468c4668b5406af3c798f3d",
+        "7a1627277cccf436d0b5dfe0e67ae9fa86bcb6e9"
+      ],
+      "reference": [
+        {
+          "exit": 0,
+          "ports": [
+            "8080",
+            "7777"
+          ]
+        },
+        {
+          "exit": 0,
+          "ports": [
+            "8080",
+            "7777"
+          ]
+        }
+      ],
+      "reference_matches_frozen_labels": true,
+      "workspace_clean": true,
+      "timing": {
+        "count": 0,
+        "failed": 5,
+        "median_s": null,
+        "p95_nearest_rank_s": null,
+        "peak_rss_bytes": 6623232
+      },
+      "runs": [
+        {
+          "elapsed_s": 0.300568,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6422528,
+          "ok": false,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "compose.json"
+          ],
+          "selected_sources": [],
+          "dependency_change": [
+            [],
+            []
+          ]
+        },
+        {
+          "elapsed_s": 0.342663,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6365184,
+          "ok": false,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "compose.json"
+          ],
+          "selected_sources": [],
+          "dependency_change": [
+            [],
+            []
+          ]
+        },
+        {
+          "elapsed_s": 0.271153,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6623232,
+          "ok": false,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "compose.json"
+          ],
+          "selected_sources": [],
+          "dependency_change": [
+            [],
+            []
+          ]
+        },
+        {
+          "elapsed_s": 0.259713,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6361088,
+          "ok": false,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "compose.json"
+          ],
+          "selected_sources": [],
+          "dependency_change": [
+            [],
+            []
+          ]
+        },
+        {
+          "elapsed_s": 0.253225,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6365184,
+          "ok": false,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "compose.json"
+          ],
+          "selected_sources": [],
+          "dependency_change": [
+            [],
+            []
+          ]
+        }
+      ],
+      "passed": false
+    },
+    {
+      "case": "selected-file-moves",
+      "revisions": [
+        "62e8613ca02fe9cc6c7ebbb616b9657636136f31",
+        "2f4ed6dc962c2e26ea3e41855f401d9ba3d4f0e5"
+      ],
+      "reference": [
+        {
+          "exit": 0,
+          "ports": [
+            "8120",
+            "7777"
+          ]
+        },
+        {
+          "exit": 0,
+          "ports": [
+            "8120",
+            "7777"
+          ]
+        }
+      ],
+      "reference_matches_frozen_labels": true,
+      "workspace_clean": true,
+      "timing": {
+        "count": 0,
+        "failed": 5,
+        "median_s": null,
+        "p95_nearest_rank_s": null,
+        "peak_rss_bytes": 6930432
+      },
+      "runs": [
+        {
+          "elapsed_s": 0.297959,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6201344,
+          "ok": false,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "compose.json"
+          ],
+          "selected_sources": [],
+          "dependency_change": []
+        },
+        {
+          "elapsed_s": 0.289019,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6205440,
+          "ok": false,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "compose.json"
+          ],
+          "selected_sources": [],
+          "dependency_change": []
+        },
+        {
+          "elapsed_s": 0.254365,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6279168,
+          "ok": false,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "compose.json"
+          ],
+          "selected_sources": [],
+          "dependency_change": []
+        },
+        {
+          "elapsed_s": 0.263663,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6930432,
+          "ok": false,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "compose.json"
+          ],
+          "selected_sources": [],
+          "dependency_change": []
+        },
+        {
+          "elapsed_s": 0.260546,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6213632,
+          "ok": false,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "compose.json"
+          ],
+          "selected_sources": [],
+          "dependency_change": []
+        }
+      ],
+      "passed": false
+    },
+    {
+      "case": "losing-file-edit",
+      "revisions": [
+        "ebc0ba5766d9e7810a2c7b04df516b7070026ba8",
+        "11c83e02b2fa9270ad4508d63a655b4b547a75e6"
+      ],
+      "reference": [
+        {
+          "exit": 0,
+          "ports": [
+            "8081",
+            "7777"
+          ]
+        },
+        {
+          "exit": 0,
+          "ports": [
+            "8081",
+            "7777"
+          ]
+        }
+      ],
+      "reference_matches_frozen_labels": true,
+      "workspace_clean": true,
+      "timing": {
+        "count": 5,
+        "failed": 0,
+        "median_s": 0.30261,
+        "p95_nearest_rank_s": 0.315506,
+        "peak_rss_bytes": 6938624
+      },
+      "runs": [
+        {
+          "elapsed_s": 0.309917,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6266880,
+          "ok": true,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "service.env"
+          ],
+          "selected_sources": [],
+          "dependency_change": []
+        },
+        {
+          "elapsed_s": 0.26501,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6201344,
+          "ok": true,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "service.env"
+          ],
+          "selected_sources": [],
+          "dependency_change": []
+        },
+        {
+          "elapsed_s": 0.257098,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6201344,
+          "ok": true,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "service.env"
+          ],
+          "selected_sources": [],
+          "dependency_change": []
+        },
+        {
+          "elapsed_s": 0.30261,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6926336,
+          "ok": true,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "service.env"
+          ],
+          "selected_sources": [],
+          "dependency_change": []
+        },
+        {
+          "elapsed_s": 0.315506,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6938624,
+          "ok": true,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "service.env"
+          ],
+          "selected_sources": [],
+          "dependency_change": []
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "remove-inline-reveals-file",
+      "revisions": [
+        "ebc0ba5766d9e7810a2c7b04df516b7070026ba8",
+        "124bba88f52a9e063ee869780b92321d46e4a54d"
+      ],
+      "reference": [
+        {
+          "exit": 0,
+          "ports": [
+            "8081",
+            "7777"
+          ]
+        },
+        {
+          "exit": 0,
+          "ports": [
+            "8100",
+            "7777"
+          ]
+        }
+      ],
+      "reference_matches_frozen_labels": true,
+      "workspace_clean": true,
+      "timing": {
+        "count": 0,
+        "failed": 5,
+        "median_s": null,
+        "p95_nearest_rank_s": null,
+        "peak_rss_bytes": 6979584
+      },
+      "runs": [
+        {
+          "elapsed_s": 0.309915,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6705152,
+          "ok": false,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "compose.json"
+          ],
+          "selected_sources": [],
+          "dependency_change": []
+        },
+        {
+          "elapsed_s": 0.263902,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6381568,
+          "ok": false,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "compose.json"
+          ],
+          "selected_sources": [],
+          "dependency_change": []
+        },
+        {
+          "elapsed_s": 0.276571,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6262784,
+          "ok": false,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "compose.json"
+          ],
+          "selected_sources": [],
+          "dependency_change": []
+        },
+        {
+          "elapsed_s": 0.283068,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6520832,
+          "ok": false,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "compose.json"
+          ],
+          "selected_sources": [],
+          "dependency_change": []
+        },
+        {
+          "elapsed_s": 0.265293,
+          "exit_code": 0,
+          "timeout": false,
+          "peak_rss_bytes": 6979584,
+          "ok": false,
+          "effective_changes": [],
+          "values": {},
+          "syntax_paths": [
+            "compose.json"
+          ],
+          "selected_sources": [],
+          "dependency_change": []
+        }
+      ],
+      "passed": false
+    }
+  ]
+}

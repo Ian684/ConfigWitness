@@ -1,0 +1,12 @@
+{
+  "source_commit": "286005bb914a9c9adf5db5c9363167981b22c4d0",
+  "node": "v24.22.3",
+  "mode": "automated-browser-smoke",
+  "elapsed_s": 9.1810753,
+  "exit_code": 0,
+  "binary_sha256": "e347fffea7dc0d2dc45015439cbce7940aeeb3938dcc99766a577f2d45febbde",
+  "started_utc": "2026-11-29T14:52:46.7661779Z",
+  "test_commit": "77eefe90adb9c1e4e7b22ea1e7ab9d77a82a6ea9",
+  "test_log_sha256": "15dd65d7b16c1f667b455fd1e56426390adbab312930fb77410a99987096d450",
+  "edge": "158.0.4370.45"
+}
