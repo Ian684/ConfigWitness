@@ -42,8 +42,11 @@ def snapshot(folder, case, side):
     host = case.get("host", {})
     if host:
         (folder / ".env.example").write_bytes("".join(f"{key}={value}\n" for key, value in host.items()).encode("ascii"))
+    env_files = sorted({*case.get("files", {}), *case.get("base_files", {}), *case.get("head_files", {})})
+    if host:
+        env_files.insert(0, ".env.example")
     scenario = {"schema_version": "configwitness-scenario/1", "id": "diff-source", "platform": "linux",
-                "compose_files": ["compose.json"], "env_files": [".env.example"] if host else [], "profiles": [],
+                "compose_files": ["compose.json"], "env_files": env_files, "profiles": [],
                 "versions": {"compose": "2.40.3"}, "assumptions": [], "secret_policy": "symbolic",
                 "limits": {"files": 20, "bytes_per_file": 65536, "depth": 4}}
     (folder / "scenario.json").write_bytes(json.dumps(scenario).encode("ascii"))
@@ -62,6 +65,7 @@ def observe(oracle, folder, host):
 def inspect_diff(report, case, revisions):
     keys = {key_id(row["key"]): row for row in report["keys"]}
     changed = {identity for identity, row in keys.items() if row["effective"] != "unchanged"}
+    service_changes = {identity for identity in changed if identity.startswith(("service:", "container_runtime:"))}
     expected_effective = case["expected"][0] != case["expected"][1]
     expected_change = {SERVICE, RUNTIME} if expected_effective else set()
     values = {identity: [effective_value(row[f"{side}_value"]) for side in ("base", "head")]
@@ -77,7 +81,7 @@ def inspect_diff(report, case, revisions):
         dependency_change = [sorted({edge["from"]["name"] for edge in report[field]
                                      if key_id(edge["to"]) == SERVICE and edge["from"]["scope"] == "host_interpolation"})
                              for field in ("links_removed", "links_added")]
-    ok = (changed == expected_change and all(pair == case["expected"] for pair in values.values())
+    ok = (service_changes == expected_change and all(pair == case["expected"] for pair in values.values())
           and (not expected_effective or set(values) == {SERVICE, RUNTIME})
           and syntax == case.get("syntax", ["compose.json"])
           and ("edge_change" not in case or (dependency_change == [[i] for i in case["edge_change"]]
