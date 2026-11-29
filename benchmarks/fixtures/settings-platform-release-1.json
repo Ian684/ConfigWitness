@@ -1,0 +1,18 @@
+{
+  "schema_version": "configwitness-settings-source-holdout/1",
+  "source": "Repository-authored synthetic settings following the pinned Windows runtime",
+  "license": "MIT",
+  "split": "prospective-platform-source-holdout",
+  "reference_platform": "Windows",
+  "python": "3.12.10",
+  "pydantic": "2.11.7",
+  "pydantic_settings": "2.10.1",
+  "cases": [
+    {"id":"win-exact-alias-unreachable-requires-fallback","family":"windows-exact-alias-fallback","platform":"windows","case_sensitive":true,"field":"batch","type":"int","default":3,"aliases":["Mixed_Batch","COMPAT_BATCH"],"env":{"MIXED_BATCH":"6","COMPAT_BATCH":"broken"},"error":"int_parsing","scanner":"defect"},
+    {"id":"win-exact-alias-unreachable-clears-invalid-preferred","family":"windows-exact-alias-fallback","platform":"windows","case_sensitive":true,"field":"batch","type":"int","default":3,"aliases":["Mixed_Batch","COMPAT_BATCH"],"env":{"MIXED_BATCH":"broken","COMPAT_BATCH":"7"},"error":null,"scanner":"clear"},
+    {"id":"win-folded-prefix-invalid-wins-over-bare-valid","family":"folded-namespaced-source-selection","platform":"windows","prefix":"Batch_","field":"size","type":"int","default":3,"aliases":[],"process_names":["BATCH_SIZE","SIZE"],"env":{"BATCH_SIZE":"broken","SIZE":"7"},"error":"int_parsing","scanner":"defect"},
+    {"id":"win-folded-prefix-valid-wins-over-bare-invalid","family":"folded-namespaced-source-selection","platform":"windows","prefix":"Batch_","field":"size","type":"int","default":3,"aliases":[],"process_names":["BATCH_SIZE","SIZE"],"env":{"BATCH_SIZE":"7","SIZE":"broken"},"error":null,"scanner":"clear"},
+    {"id":"win-alias-bypasses-prefix-for-invalid-boolean","family":"explicit-alias-prefix-boundary","platform":"windows","prefix":"Batch_","field":"streaming","type":"bool","default":false,"aliases":["DATA_STREAM"],"process_names":["DATA_STREAM","BATCH_DATA_STREAM","BATCH_STREAMING"],"env":{"DATA_STREAM":"perhaps","BATCH_DATA_STREAM":"false","BATCH_STREAMING":"true"},"error":"bool_parsing","scanner":"defect"},
+    {"id":"win-alias-bypasses-prefix-for-valid-boolean","family":"explicit-alias-prefix-boundary","platform":"windows","prefix":"Batch_","field":"streaming","type":"bool","default":false,"aliases":["DATA_STREAM"],"process_names":["DATA_STREAM","BATCH_DATA_STREAM","BATCH_STREAMING"],"env":{"DATA_STREAM":"yes","BATCH_DATA_STREAM":"broken","BATCH_STREAMING":"broken"},"error":null,"scanner":"clear"}
+  ]
+}
