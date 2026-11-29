@@ -33,4 +33,4 @@
 
 - The Windows CW002 set covers three source-selection families across six prospective synthetic cases. Some constituent mechanisms have prior single-axis conformance coverage. The wider product-level split and POSIX combinations remain open.
 
-- CW001 prospective guard cases exposed missing optional-read defaults in module-scope guard activation. Function-local required reads are deliberately not proven without call reachability. Two called-function fixtures also use early returns inside a guard, beyond the existing simple branch parser. [Blind receipt](benchmarks/raw/python-guard-release-1-b64420f-blind-windows-20261129.json)
+- CW001 prospective guard cases exposed missing defaults and unsupported function-local early returns. The known cases now pass after adding optional-read defaults and narrowly bounded direct-call evidence. Conditional calls, decorated functions, dynamic defaults and general function reachability remain outside the verified model. [Blind receipt](benchmarks/raw/python-guard-release-1-b64420f-blind-windows-20261129.json) · [Last regression](benchmarks/raw/python-guard-release-1-direct-call-regression-windows-20261129.json)

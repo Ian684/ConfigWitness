@@ -1,4 +1,5 @@
 use crate::dockerfile::parse_dockerfile_env_selected;
+use crate::python::parse_python_env_with_calls;
 use crate::workspace::{Inventory, WorkspaceFile, check_cancel, inventory};
 use crate::{
     CandidateStatus, ComposeYamlError, ConfigValue, Definition, DependencyEdge, DependencyGraph,
@@ -7,7 +8,7 @@ use crate::{
     RuleExpr, RuleValue, Scalar, ScalarType, ScanLimits, Scenario, ScenarioVersion, ScopeKind,
     SecretPolicy, Severity, SourceSpan, StructuralFormat, UnknownReason, WorkspaceError,
     WorkspaceFileKind, WorkspaceIssue, WorkspaceIssueKind, evaluate_rules, parse_compose_dotenv,
-    parse_python_env, parse_structure, resolve_definitions,
+    parse_structure, resolve_definitions,
 };
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -920,7 +921,7 @@ impl Analysis<'_> {
             self.issue(path, WorkspaceIssueKind::Scenario);
             return Ok(0);
         }
-        let Ok(document) = parse_python_env(text, path, limit) else {
+        let Ok((document, direct_reads)) = parse_python_env_with_calls(text, path, limit) else {
             self.issue(path, WorkspaceIssueKind::Parse);
             return Ok(0);
         };
@@ -1026,7 +1027,9 @@ impl Analysis<'_> {
                         }
                     })
                 });
-                if read.function.is_none() && (read.guard.is_none() || when.is_some()) {
+                if (read.function.is_none() || direct_reads.contains(&read.source.bytes().start))
+                    && (read.guard.is_none() || when.is_some())
+                {
                     self.check(
                         (RuleCode::CW001, "python-environ-subscript"),
                         read.source.clone(),

@@ -29,7 +29,7 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 
 ## Open gates
 
-- The new CW001 guard split has 12 independently checked CPython labels. The first packaged run passed eight cases and recorded 50% proven recall with zero proven false positives. The [module guard default correction](benchmarks/raw/python-guard-release-1-module-default-regression-windows-20261129.json) clears both module-level differences. Two function-local early returns still lack call reachability evidence. [Original receipt](benchmarks/raw/python-guard-release-1-b64420f-blind-windows-20261129.json)
+- The 12-case CW001 guard split had eight passing scans and 50% proven recall in the [first packaged run](benchmarks/raw/python-guard-release-1-b64420f-blind-windows-20261129.json). The module default and bounded direct-call support now pass all 12 as [post-fix regressions](benchmarks/raw/python-guard-release-1-direct-call-regression-windows-20261129.json). Broader independent holdout verification remains open.
 
 - The original CW009 and release-1 blind receipts preserve their false candidates. Both sets pass their post-fix regressions, and broader independently split coverage remains open. [CW009 experiment ledger](benchmarks/README.md)
 - The newly frozen service env-file content family initially missed three required-input diagnostics. The corrected adapter retains the exact dotenv span and omits the error text. Both [Windows](benchmarks/raw/cw004-env-file-content-recheck-8fddc39-native-20261129.json) and [Ubuntu-D](benchmarks/raw/cw004-env-file-content-recheck-8fddc39-wsl-20261129.json) post-fix runs found all three defects and cleared all four legal cases. Independent evidence for additional families remains open.

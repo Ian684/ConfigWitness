@@ -187,3 +187,7 @@ Verify each editor archive against its Microsoft SHA-256 before using it in a di
 ## ADR-037 · 2026-11-29 · Keep prospective Windows settings evaluation separate
 
 Bind the reference platform, CPython and Pydantic versions to the frozen manifest. Use the prior packaged CLI as the scanner and report each source-selection family separately. Keep the generated model bytes unchanged for the first blind run and the legacy suite. Some constituent mechanisms have prior single-axis conformance coverage.
+
+## ADR-038 · Prove required returns in a bounded direct Python call
+
+Require an immediate direct zero-argument invocation and validate the full supported function body without executing it. Store reachability evidence internally for the returned read while retaining its lexical function scope. Optional guard reads use their known defaults only when the input is explicitly missing. Retain the initial frozen failure and the subsequent known-case regressions.
