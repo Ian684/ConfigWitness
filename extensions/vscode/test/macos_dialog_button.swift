@@ -2,6 +2,13 @@ import CoreGraphics
 import Foundation
 import Vision
 
+let request = VNRecognizeTextRequest()
+request.recognitionLevel = .accurate
+let screenshot = URL(fileURLWithPath: CommandLine.arguments[1])
+try VNImageRequestHandler(url: screenshot).perform([request])
+let observations = (request.results ?? []).compactMap { $0.topCandidates(1).first }
+let text = observations.map(\.string).joined(separator: " ").lowercased()
+let prompt = text.contains("hosted-compute") && text.contains("find devices on local networks")
 guard prompt else {
     print("no-runner-network-prompt")
     exit(0)
