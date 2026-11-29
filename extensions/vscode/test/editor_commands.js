@@ -157,6 +157,12 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
       const save = vscode.commands.executeCommand("workbench.action.files.saveAs");
       await answerFileDialog("Save As", exported, "Enter");
       await finish(save, "native Save As command");
+      if (nativeDialogs === "macos") {
+        const saved = vscode.window.activeTextEditor.document.uri;
+        assert.equal(saved.scheme, "file", "The native panel must save the witness document");
+        assert.equal(await fs.realpath(saved.fsPath), await fs.realpath(exported),
+          "The native panel must save under the requested name and workspace");
+      }
       const content = await waitFor(
         () => fs.readFile(exported, "utf8").catch(() => null),
         "native Save As output",
@@ -235,8 +241,7 @@ async function answerMacFile(label, value, key) {
       return result.stdout.trim() === "native-dialog";
     }, `native macOS file dialog for ${label}`);
     const action = key === "Escape" ? "cancel" : label === "Save As" ? "save" : "open";
-    const argument = action === "save" ? path.basename(value) : value;
-    const result = await control(action, argument);
+    const result = await control(action, value);
     console.log(`UI smoke: native macOS ${label} action ${action}: ${result.stdout.trim()}`);
     if (action === "cancel") {
       await waitFor(async () => (await control("probe")).stdout.trim() !== "native-dialog",

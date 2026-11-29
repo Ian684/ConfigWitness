@@ -22,16 +22,21 @@ on run argv
             return "cancelled"
         end if
         if operation is "save" then
+            set targetName to my lastPathComponent(target)
+            set targetFolder to text 1 thru ((length of target) - (length of targetName) - 1) of target
+            my goToLocation(targetFolder)
+            delay 0.5
+            set nativePanel to my findPanel(appProcess)
+            set nameField to my findSaveNameField(nativePanel)
+            if nameField is missing value then error "The native save panel has no filename field"
+            set value of attribute "AXFocused" of nameField to true
             keystroke "a" using command down
-            my replaceClipboard(target)
+            my replaceClipboard(targetName)
             keystroke "v" using command down
+            delay 0.3
+            if value of nameField is not targetName then error "The native save filename did not match"
         else if operation is "open" then
-            keystroke "g" using {command down, shift down}
-            delay 0.4
-            my replaceClipboard(target)
-            keystroke "v" using command down
-            delay 0.4
-            key code 36
+            my goToLocation(target)
         else
             error "Unknown native panel operation"
         end if
@@ -74,6 +79,36 @@ on findButton(panel, labels)
     end tell
     return missing value
 end findButton
+
+on findSaveNameField(panel)
+    tell application "System Events"
+        repeat with fieldRef in (entire contents of panel)
+            try
+                if role of fieldRef is "AXTextField" and (name of fieldRef) is not "Search" then return contents of fieldRef
+            end try
+        end repeat
+    end tell
+    return missing value
+end findSaveNameField
+
+on goToLocation(target)
+    tell application "System Events"
+        keystroke "g" using {command down, shift down}
+        delay 0.4
+        my replaceClipboard(target)
+        keystroke "v" using command down
+        delay 0.4
+        key code 36
+    end tell
+end goToLocation
+
+on lastPathComponent(target)
+    set previousDelimiters to AppleScript's text item delimiters
+    set AppleScript's text item delimiters to "/"
+    set leafName to last text item of target
+    set AppleScript's text item delimiters to previousDelimiters
+    return leafName
+end lastPathComponent
 
 on declineRunnerNetworkPrompt()
     tell application "System Events"
