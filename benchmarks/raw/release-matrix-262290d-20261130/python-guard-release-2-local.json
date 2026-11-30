@@ -1,0 +1,633 @@
+{
+  "schema_version": "configwitness-python-guard-holdout/1",
+  "fixture_commit": "c06cc20b5ff57ce7deee5295862abdb5a243ab3d",
+  "timestamp_utc": "2026-11-30T02:51:01+00:00",
+  "fixture_sha256": "6569013b9b6332975a6e3b6da9ec586680fcfa752cb9e245e3999225ec2aa114",
+  "binary_sha256": "4beeb24bdeca4b1a1f3e4054a735f0ca5731d62349fd1f74f32f448e6c7694ce",
+  "python": "3.12.10",
+  "scanner_command": [
+    "scan",
+    ".",
+    "--scenario",
+    "scenario.json",
+    "--format",
+    "json",
+    "--fail-on",
+    "never"
+  ],
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "memory_bytes": 34359738368
+  },
+  "summary": {
+    "cases": 12,
+    "passed": 12,
+    "metrics": {
+      "key_only": {
+        "tp": 6,
+        "fp": 6,
+        "fn": 0,
+        "tn": 0,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "unknown_rate": 0.0
+      },
+      "regex": {
+        "tp": 6,
+        "fp": 4,
+        "fn": 0,
+        "tn": 2,
+        "precision": 0.6,
+        "recall": 1.0,
+        "f1": 0.75,
+        "unknown_rate": 0.0
+      },
+      "cir": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "tn": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unknown_rate": 0.0
+      }
+    },
+    "by_family": {
+      "from-import-environ-guard": {
+        "key_only": {
+          "tp": 2,
+          "fp": 2,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 0,
+          "tn": 1,
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "f1": 0.8,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        }
+      },
+      "negated-guard-else": {
+        "key_only": {
+          "tp": 2,
+          "fp": 2,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 2,
+          "fp": 2,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        }
+      },
+      "module-alias-truthy-default": {
+        "key_only": {
+          "tp": 2,
+          "fp": 2,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 0,
+          "tn": 1,
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "f1": 0.8,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "case": "from-flag-absent-uses-empty-default",
+      "family": "from-import-environ-guard",
+      "oracle_defect": false,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 0,
+      "reference_last_line": [],
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "clear",
+      "scanner_exit": 0,
+      "exact_read_span": false,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "case": "from-zero-text-is-truthy",
+      "family": "from-import-environ-guard",
+      "oracle_defect": true,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 1,
+      "reference_last_line": [
+        "KeyError: 'FEATURE_URL'"
+      ],
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "defect",
+      "scanner_exit": 0,
+      "exact_read_span": true,
+      "findings": [
+        {
+          "fingerprint": "b95942ffe7d49361c595bb726bab417a59532ee6fa98be4cb734fab90f09710a",
+          "rule": "CW001",
+          "rule_id": "python-environ-subscript",
+          "status": "proven_in_model",
+          "severity": "warning",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "app.py",
+              "start_byte": 86,
+              "end_byte": 108,
+              "line": 4,
+              "column": 16,
+              "revision": null
+            },
+            {
+              "path": "metadata.json",
+              "start_byte": 145,
+              "end_byte": 206,
+              "line": 1,
+              "column": 146,
+              "revision": null
+            },
+            {
+              "path": "metadata.json",
+              "start_byte": 290,
+              "end_byte": 310,
+              "line": 1,
+              "column": 291,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "process",
+              "owner": "app.py",
+              "name": "FEATURE_FLAG"
+            },
+            {
+              "scope": "process",
+              "owner": "app.py",
+              "name": "FEATURE_URL"
+            }
+          ]
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "from-enabled-accepts-empty-url",
+      "family": "from-import-environ-guard",
+      "oracle_defect": false,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 0,
+      "reference_last_line": [],
+      "key_only": "defect",
+      "regex": "clear",
+      "cir": "clear",
+      "scanner_exit": 0,
+      "exact_read_span": false,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "case": "from-no-text-requires-url",
+      "family": "from-import-environ-guard",
+      "oracle_defect": true,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 1,
+      "reference_last_line": [
+        "KeyError: 'FEATURE_URL'"
+      ],
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "defect",
+      "scanner_exit": 0,
+      "exact_read_span": true,
+      "findings": [
+        {
+          "fingerprint": "b95942ffe7d49361c595bb726bab417a59532ee6fa98be4cb734fab90f09710a",
+          "rule": "CW001",
+          "rule_id": "python-environ-subscript",
+          "status": "proven_in_model",
+          "severity": "warning",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "app.py",
+              "start_byte": 86,
+              "end_byte": 108,
+              "line": 4,
+              "column": 16,
+              "revision": null
+            },
+            {
+              "path": "metadata.json",
+              "start_byte": 145,
+              "end_byte": 207,
+              "line": 1,
+              "column": 146,
+              "revision": null
+            },
+            {
+              "path": "metadata.json",
+              "start_byte": 291,
+              "end_byte": 311,
+              "line": 1,
+              "column": 292,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "process",
+              "owner": "app.py",
+              "name": "FEATURE_FLAG"
+            },
+            {
+              "scope": "process",
+              "owner": "app.py",
+              "name": "FEATURE_URL"
+            }
+          ]
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "negated-absent-mode-is-anonymous",
+      "family": "negated-guard-else",
+      "oracle_defect": false,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 0,
+      "reference_last_line": [],
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "clear",
+      "scanner_exit": 0,
+      "exact_read_span": false,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "case": "negated-mode-requires-issuer",
+      "family": "negated-guard-else",
+      "oracle_defect": true,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 1,
+      "reference_last_line": [
+        "KeyError: 'AUTH_ISSUER'"
+      ],
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "defect",
+      "scanner_exit": 0,
+      "exact_read_span": true,
+      "findings": [
+        {
+          "fingerprint": "87eb1df9f363e2da40aafc2837b4f39a6b7668e8fda1f12ac0d89daba894c4d4",
+          "rule": "CW001",
+          "rule_id": "python-environ-subscript",
+          "status": "proven_in_model",
+          "severity": "warning",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "app.py",
+              "start_byte": 97,
+              "end_byte": 122,
+              "line": 6,
+              "column": 14,
+              "revision": null
+            },
+            {
+              "path": "metadata.json",
+              "start_byte": 290,
+              "end_byte": 310,
+              "line": 1,
+              "column": 291,
+              "revision": null
+            },
+            {
+              "path": "metadata.json",
+              "start_byte": 142,
+              "end_byte": 206,
+              "line": 1,
+              "column": 143,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "process",
+              "owner": "app.py",
+              "name": "AUTH_ISSUER"
+            },
+            {
+              "scope": "process",
+              "owner": "app.py",
+              "name": "AUTH_MODE"
+            }
+          ]
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "negated-empty-mode-is-anonymous",
+      "family": "negated-guard-else",
+      "oracle_defect": false,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 0,
+      "reference_last_line": [],
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "clear",
+      "scanner_exit": 0,
+      "exact_read_span": false,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "case": "negated-space-mode-is-truthy",
+      "family": "negated-guard-else",
+      "oracle_defect": true,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 1,
+      "reference_last_line": [
+        "KeyError: 'AUTH_ISSUER'"
+      ],
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "defect",
+      "scanner_exit": 0,
+      "exact_read_span": true,
+      "findings": [
+        {
+          "fingerprint": "87eb1df9f363e2da40aafc2837b4f39a6b7668e8fda1f12ac0d89daba894c4d4",
+          "rule": "CW001",
+          "rule_id": "python-environ-subscript",
+          "status": "proven_in_model",
+          "severity": "warning",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "app.py",
+              "start_byte": 97,
+              "end_byte": 122,
+              "line": 6,
+              "column": 14,
+              "revision": null
+            },
+            {
+              "path": "metadata.json",
+              "start_byte": 287,
+              "end_byte": 307,
+              "line": 1,
+              "column": 288,
+              "revision": null
+            },
+            {
+              "path": "metadata.json",
+              "start_byte": 142,
+              "end_byte": 203,
+              "line": 1,
+              "column": 143,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "process",
+              "owner": "app.py",
+              "name": "AUTH_ISSUER"
+            },
+            {
+              "scope": "process",
+              "owner": "app.py",
+              "name": "AUTH_MODE"
+            }
+          ]
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "alias-absent-level-uses-truthy-default",
+      "family": "module-alias-truthy-default",
+      "oracle_defect": true,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 1,
+      "reference_last_line": [
+        "KeyError: 'TRACE_SINK'"
+      ],
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "defect",
+      "scanner_exit": 0,
+      "exact_read_span": true,
+      "findings": [
+        {
+          "fingerprint": "df62537e62e4965c88229b9858911c8655b4652224f1604a397c7d90dd0d37ef",
+          "rule": "CW001",
+          "rule_id": "python-environ-subscript",
+          "status": "proven_in_model",
+          "severity": "warning",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "app.py",
+              "start_byte": 90,
+              "end_byte": 118,
+              "line": 4,
+              "column": 12,
+              "revision": null
+            },
+            {
+              "path": "metadata.json",
+              "start_byte": 144,
+              "end_byte": 164,
+              "line": 1,
+              "column": 145,
+              "revision": null
+            },
+            {
+              "path": "metadata.json",
+              "start_byte": 247,
+              "end_byte": 267,
+              "line": 1,
+              "column": 248,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "process",
+              "owner": "app.py",
+              "name": "TRACE_LEVEL"
+            },
+            {
+              "scope": "process",
+              "owner": "app.py",
+              "name": "TRACE_SINK"
+            }
+          ]
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "alias-empty-level-suppresses-default",
+      "family": "module-alias-truthy-default",
+      "oracle_defect": false,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 0,
+      "reference_last_line": [],
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "clear",
+      "scanner_exit": 0,
+      "exact_read_span": false,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "case": "alias-default-accepts-empty-sink",
+      "family": "module-alias-truthy-default",
+      "oracle_defect": false,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 0,
+      "reference_last_line": [],
+      "key_only": "defect",
+      "regex": "clear",
+      "cir": "clear",
+      "scanner_exit": 0,
+      "exact_read_span": false,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "case": "alias-zero-level-requires-sink",
+      "family": "module-alias-truthy-default",
+      "oracle_defect": true,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 1,
+      "reference_last_line": [
+        "KeyError: 'TRACE_SINK'"
+      ],
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "defect",
+      "scanner_exit": 0,
+      "exact_read_span": true,
+      "findings": [
+        {
+          "fingerprint": "df62537e62e4965c88229b9858911c8655b4652224f1604a397c7d90dd0d37ef",
+          "rule": "CW001",
+          "rule_id": "python-environ-subscript",
+          "status": "proven_in_model",
+          "severity": "warning",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "app.py",
+              "start_byte": 90,
+              "end_byte": 118,
+              "line": 4,
+              "column": 12,
+              "revision": null
+            },
+            {
+              "path": "metadata.json",
+              "start_byte": 144,
+              "end_byte": 205,
+              "line": 1,
+              "column": 145,
+              "revision": null
+            },
+            {
+              "path": "metadata.json",
+              "start_byte": 288,
+              "end_byte": 308,
+              "line": 1,
+              "column": 289,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "process",
+              "owner": "app.py",
+              "name": "TRACE_LEVEL"
+            },
+            {
+              "scope": "process",
+              "owner": "app.py",
+              "name": "TRACE_SINK"
+            }
+          ]
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

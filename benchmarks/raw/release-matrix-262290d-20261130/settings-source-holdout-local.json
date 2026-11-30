@@ -1,0 +1,670 @@
+{
+  "schema_version": "configwitness-settings-source-holdout-receipt/1",
+  "timestamp_utc": "2026-11-30T02:51:06+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "pydantic": "2.11.7",
+  "pydantic_settings": "2.10.1",
+  "fixture_commit": "bf132ecdac68ee07ca81b30545e04700e8b2fc3c",
+  "fixture_sha256": "5a5ca22711e314e343fbb6b5e748eb1f9c73c55b16ff5893e073beb28ad2460b",
+  "binary_sha256": "4beeb24bdeca4b1a1f3e4054a735f0ca5731d62349fd1f74f32f448e6c7694ce",
+  "scanner_command": [
+    "configwitness",
+    "scan",
+    ".",
+    "--scenario",
+    "scenario.json",
+    "--format",
+    "json",
+    "--fail-on",
+    "never"
+  ],
+  "cases": 12,
+  "supported": 10,
+  "expected_unknown": 2,
+  "metrics": {
+    "key_only": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 5,
+      "tn": 5,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "unknown_rate": 0.0
+    },
+    "regex": {
+      "tp": 5,
+      "fp": 3,
+      "fn": 0,
+      "tn": 2,
+      "precision": 0.625,
+      "recall": 1.0,
+      "f1": 0.7692307692307693,
+      "unknown_rate": 0.0
+    },
+    "cir": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "tn": 5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unknown_rate": 0.0
+    }
+  },
+  "by_family": {
+    "alias-fallback": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unknown_rate": 0.0
+    },
+    "alias-name-isolation": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unknown_rate": 0.0
+    },
+    "boolean-value-validation": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unknown_rate": 0.0
+    },
+    "bounds-after-coercion": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unknown_rate": 0.0
+    },
+    "default-coercion": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unknown_rate": 0.0
+    },
+    "empty-source-filter": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unknown_rate": 0.0
+    },
+    "empty-source-selected": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unknown_rate": 0.0
+    },
+    "nullable-text-input": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unknown_rate": 0.0
+    },
+    "ordered-alias-validation": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unknown_rate": 0.0
+    },
+    "source-before-default-validation": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unknown_rate": 0.0
+    }
+  },
+  "passed": true,
+  "results": [
+    {
+      "case": "selected-env-replaces-invalid-default",
+      "family": "source-before-default-validation",
+      "expected_error": null,
+      "expected_scanner": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "clear",
+      "oracle_exit": 0,
+      "oracle": {
+        "value": 8,
+        "errors": []
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "known",
+        "value": {
+          "type": "integer",
+          "value": 8
+        }
+      },
+      "findings": []
+    },
+    {
+      "case": "invalid-primary-blocks-valid-legacy-alias",
+      "family": "ordered-alias-validation",
+      "expected_error": "int_parsing",
+      "expected_scanner": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "errors": [
+          [
+            [
+              "PRIMARY_PORT"
+            ],
+            "int_parsing"
+          ]
+        ]
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "unknown",
+        "reason": "unsupported"
+      },
+      "findings": [
+        {
+          "fingerprint": "7dbeed8d4ed89b371e7a1eee03cba70b5b10765bfe1487b8d2d0c5e68d6478ca",
+          "rule": "CW002",
+          "rule_id": "pydantic-declared-environment-format",
+          "status": "proven_in_model",
+          "severity": "error",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "settings.py",
+              "start_byte": 200,
+              "end_byte": 283,
+              "line": 5,
+              "column": 5,
+              "revision": null
+            },
+            {
+              "path": "environment.json",
+              "start_byte": 205,
+              "end_byte": 322,
+              "line": 10,
+              "column": 16,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "app_settings",
+              "owner": "settings.py#Settings",
+              "name": "port"
+            },
+            {
+              "scope": "process",
+              "owner": "settings.py",
+              "name": "PRIMARY_PORT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "absent-primary-uses-typed-legacy-alias",
+      "family": "alias-fallback",
+      "expected_error": null,
+      "expected_scanner": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "value": 12,
+        "errors": []
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "known",
+        "value": {
+          "type": "integer",
+          "value": 12
+        }
+      },
+      "findings": []
+    },
+    {
+      "case": "present-empty-alias-wins",
+      "family": "empty-source-selected",
+      "expected_error": "bool_parsing",
+      "expected_scanner": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "errors": [
+          [
+            [
+              "ENABLE_FEATURE"
+            ],
+            "bool_parsing"
+          ]
+        ]
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "unknown",
+        "reason": "unsupported"
+      },
+      "findings": [
+        {
+          "fingerprint": "da9d270666a5120f579e13b1f266a64f8709bd226b8e0e449ee817acb7423613",
+          "rule": "CW002",
+          "rule_id": "pydantic-declared-environment-format",
+          "status": "proven_in_model",
+          "severity": "error",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "settings.py",
+              "start_byte": 200,
+              "end_byte": 295,
+              "line": 5,
+              "column": 5,
+              "revision": null
+            },
+            {
+              "path": "environment.json",
+              "start_byte": 207,
+              "end_byte": 321,
+              "line": 10,
+              "column": 16,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "app_settings",
+              "owner": "settings.py#Settings",
+              "name": "enabled"
+            },
+            {
+              "scope": "process",
+              "owner": "settings.py",
+              "name": "ENABLE_FEATURE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "ignored-empty-allows-default",
+      "family": "empty-source-filter",
+      "expected_error": null,
+      "expected_scanner": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "value": false,
+        "errors": []
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "known",
+        "value": {
+          "type": "boolean",
+          "value": false
+        }
+      },
+      "findings": []
+    },
+    {
+      "case": "boolean-numeric-domain",
+      "family": "boolean-value-validation",
+      "expected_error": "bool_parsing",
+      "expected_scanner": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "errors": [
+          [
+            [
+              "diagnostics"
+            ],
+            "bool_parsing"
+          ]
+        ]
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "unknown",
+        "reason": "unsupported"
+      },
+      "findings": [
+        {
+          "fingerprint": "373f536a6829ade245416f6169206e6bea95f3b337d4fe1a6bb49de40585abaa",
+          "rule": "CW002",
+          "rule_id": "pydantic-declared-environment-format",
+          "status": "proven_in_model",
+          "severity": "error",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "settings.py",
+              "start_byte": 200,
+              "end_byte": 232,
+              "line": 5,
+              "column": 5,
+              "revision": null
+            },
+            {
+              "path": "environment.json",
+              "start_byte": 204,
+              "end_byte": 319,
+              "line": 10,
+              "column": 16,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "app_settings",
+              "owner": "settings.py#Settings",
+              "name": "diagnostics"
+            },
+            {
+              "scope": "process",
+              "owner": "settings.py",
+              "name": "DIAGNOSTICS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "upper-bound-after-decimal-coercion",
+      "family": "bounds-after-coercion",
+      "expected_error": "less_than_equal",
+      "expected_scanner": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "errors": [
+          [
+            [
+              "SERVICE_THREADS"
+            ],
+            "less_than_equal"
+          ]
+        ]
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "known",
+        "value": {
+          "type": "integer",
+          "value": 9
+        }
+      },
+      "findings": [
+        {
+          "fingerprint": "b06efc4172340fe613e48739c8c991de909d0a77f7a2d06a9f75c36d92254be3",
+          "rule": "CW002",
+          "rule_id": "pydantic-declared-environment-range",
+          "status": "proven_in_model",
+          "severity": "warning",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "settings.py",
+              "start_byte": 200,
+              "end_byte": 269,
+              "line": 5,
+              "column": 5,
+              "revision": null
+            },
+            {
+              "path": "environment.json",
+              "start_byte": 208,
+              "end_byte": 326,
+              "line": 10,
+              "column": 16,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "app_settings",
+              "owner": "settings.py#Settings",
+              "name": "concurrency"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "explicit-alias-excludes-field-name",
+      "family": "alias-name-isolation",
+      "expected_error": null,
+      "expected_scanner": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "clear",
+      "oracle_exit": 0,
+      "oracle": {
+        "value": 6,
+        "errors": []
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "known",
+        "value": {
+          "type": "integer",
+          "value": 6
+        }
+      },
+      "findings": []
+    },
+    {
+      "case": "string-default-coerces-with-ignored-empty",
+      "family": "default-coercion",
+      "expected_error": null,
+      "expected_scanner": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "value": 7,
+        "errors": []
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "known",
+        "value": {
+          "type": "integer",
+          "value": 7
+        }
+      },
+      "findings": []
+    },
+    {
+      "case": "nullable-type-keeps-textual-none-invalid",
+      "family": "nullable-text-input",
+      "expected_error": "bool_parsing",
+      "expected_scanner": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "errors": [
+          [
+            [
+              "probe_enabled"
+            ],
+            "bool_parsing"
+          ]
+        ]
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "unknown",
+        "reason": "unsupported"
+      },
+      "findings": [
+        {
+          "fingerprint": "04ae71bf8a8eeca89ce767e3dcc23c5a8a36dd9ba33ef417c1b295f9d95a22a8",
+          "rule": "CW002",
+          "rule_id": "pydantic-declared-environment-format",
+          "status": "proven_in_model",
+          "severity": "error",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "settings.py",
+              "start_byte": 200,
+              "end_byte": 240,
+              "line": 5,
+              "column": 5,
+              "revision": null
+            },
+            {
+              "path": "environment.json",
+              "start_byte": 206,
+              "end_byte": 324,
+              "line": 10,
+              "column": 16,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "app_settings",
+              "owner": "settings.py#Settings",
+              "name": "probe_enabled"
+            },
+            {
+              "scope": "process",
+              "owner": "settings.py",
+              "name": "PROBE_ENABLED"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "hidden-primary-makes-selected-alias-uncertain",
+      "family": "unknown-higher-priority-source",
+      "expected_error": "int_parsing",
+      "expected_scanner": "unknown",
+      "oracle_defect": true,
+      "cir": "unknown",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "clear",
+      "oracle_exit": 0,
+      "oracle": {
+        "errors": [
+          [
+            [
+              "PRIMARY_RETRIES"
+            ],
+            "int_parsing"
+          ]
+        ]
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "unknown",
+        "reason": "unavailable"
+      },
+      "findings": []
+    },
+    {
+      "case": "reference-int-exceeds-ir-range",
+      "family": "representational-uncertainty",
+      "expected_error": null,
+      "expected_scanner": "unknown",
+      "oracle_defect": false,
+      "cir": "unknown",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "clear",
+      "oracle_exit": 0,
+      "oracle": {
+        "value": 9223372036854775808,
+        "errors": []
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "unknown",
+        "reason": "unsupported"
+      },
+      "findings": []
+    }
+  ]
+}

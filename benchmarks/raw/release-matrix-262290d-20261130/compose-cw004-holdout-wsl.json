@@ -1,0 +1,524 @@
+{
+  "schema_version": "configwitness-compose-holdout-receipt/1",
+  "timestamp_utc": "2026-11-30T02:51:18+00:00",
+  "oracle": "2.40.3+ds1-0ubuntu1~24.04.1",
+  "fixture_commit": "e9eb415f7f83ce0cd5ba1575004f07a6ac7dd72a",
+  "source_commit": "262290d47e391251eeac21efbd64deb893ad09d6",
+  "native_compose_sha256": null,
+  "working_tree_dirty": true,
+  "fixture_sha256": "af6af6d100cfc64052a90d9436f1965013aa560e2b81a76082d0a48895023fea",
+  "binary_sha256": "4beeb24bdeca4b1a1f3e4054a735f0ca5731d62349fd1f74f32f448e6c7694ce",
+  "scope": {
+    "rule": "CW004",
+    "split": "holdout",
+    "source": "Repository-authored synthetic configurations"
+  },
+  "host": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "logical_cpus": 16,
+    "python": "3.12.10"
+  },
+  "commands": {
+    "reference": "docker compose --profile blue -f compose.json config --format json",
+    "scanner": "configwitness scan --scenario scenario.json --format json --fail-on never"
+  },
+  "summary": {
+    "all": {
+      "cases": 16,
+      "with_oracle_label": 15,
+      "metrics": {
+        "key_only": {
+          "tp": 7,
+          "fp": 3,
+          "fn": 3,
+          "tn": 2,
+          "precision": 0.7,
+          "recall": 0.7,
+          "f1": 0.7,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 6,
+          "fp": 3,
+          "fn": 4,
+          "tn": 2,
+          "precision": 0.6666666666666666,
+          "recall": 0.6,
+          "f1": 0.631578947368421,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 3,
+          "tn": 5,
+          "precision": 1.0,
+          "recall": 0.7,
+          "f1": 0.8235294117647058,
+          "unknown_rate": 0.2
+        }
+      }
+    },
+    "supported": {
+      "cases": 13,
+      "with_oracle_label": 12,
+      "metrics": {
+        "key_only": {
+          "tp": 4,
+          "fp": 3,
+          "fn": 3,
+          "tn": 2,
+          "precision": 0.5714285714285714,
+          "recall": 0.5714285714285714,
+          "f1": 0.5714285714285714,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 3,
+          "fp": 3,
+          "fn": 4,
+          "tn": 2,
+          "precision": 0.5,
+          "recall": 0.42857142857142855,
+          "f1": 0.46153846153846156,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "tn": 5,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        }
+      }
+    },
+    "family": {
+      "environment-file-selection": {
+        "cases": 5,
+        "with_oracle_label": 5,
+        "metrics": {
+          "key_only": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "tn": 1,
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666,
+            "unknown_rate": 0.0
+          },
+          "regex": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "tn": 1,
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666,
+            "unknown_rate": 0.0
+          },
+          "cir": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2,
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8,
+            "unknown_rate": 0.2
+          }
+        }
+      },
+      "profile-name-selection": {
+        "cases": 5,
+        "with_oracle_label": 4,
+        "metrics": {
+          "key_only": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "tn": 0,
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666,
+            "unknown_rate": 0.0
+          },
+          "regex": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 1,
+            "tn": 0,
+            "precision": 0.6666666666666666,
+            "recall": 0.6666666666666666,
+            "f1": 0.6666666666666666,
+            "unknown_rate": 0.0
+          },
+          "cir": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 1,
+            "tn": 1,
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8,
+            "unknown_rate": 0.25
+          }
+        }
+      },
+      "published-port-selection": {
+        "cases": 6,
+        "with_oracle_label": 6,
+        "metrics": {
+          "key_only": {
+            "tp": 3,
+            "fp": 1,
+            "fn": 1,
+            "tn": 1,
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1": 0.75,
+            "unknown_rate": 0.0
+          },
+          "regex": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 2,
+            "tn": 1,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714,
+            "unknown_rate": 0.0
+          },
+          "cir": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 1,
+            "tn": 2,
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571,
+            "unknown_rate": 0.16666666666666666
+          }
+        }
+      }
+    }
+  },
+  "thresholds": {
+    "precision": 0.9,
+    "recall": 0.8
+  },
+  "supported_metrics_passed": true,
+  "evaluation_complete": false,
+  "evidence_misses": [],
+  "execution_errors": [
+    "profile-alias-short-circuits"
+  ],
+  "cases": [
+    {
+      "case": "port-explicit-absent",
+      "family": "published-port-selection",
+      "supported": true,
+      "expected_defect": true,
+      "oracle_defect": true,
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "defect",
+      "has_expected_span": true,
+      "errors": [],
+      "oracle_exit": 1,
+      "scanner_exit": 0,
+      "finding_statuses": [
+        "proven_in_model"
+      ],
+      "compose_issues": [
+        "parse"
+      ]
+    },
+    {
+      "case": "port-explicit-empty",
+      "family": "published-port-selection",
+      "supported": true,
+      "expected_defect": true,
+      "oracle_defect": true,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "defect",
+      "has_expected_span": true,
+      "errors": [],
+      "oracle_exit": 1,
+      "scanner_exit": 0,
+      "finding_statuses": [
+        "proven_in_model"
+      ],
+      "compose_issues": [
+        "parse"
+      ]
+    },
+    {
+      "case": "port-explicit-present",
+      "family": "published-port-selection",
+      "supported": true,
+      "expected_defect": false,
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "clear",
+      "has_expected_span": false,
+      "errors": [],
+      "oracle_exit": 0,
+      "scanner_exit": 0,
+      "finding_statuses": [],
+      "compose_issues": []
+    },
+    {
+      "case": "port-default",
+      "family": "published-port-selection",
+      "supported": true,
+      "expected_defect": false,
+      "oracle_defect": false,
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "clear",
+      "has_expected_span": false,
+      "errors": [],
+      "oracle_exit": 0,
+      "scanner_exit": 0,
+      "finding_statuses": [],
+      "compose_issues": []
+    },
+    {
+      "case": "port-shadow-service-input",
+      "family": "published-port-selection",
+      "supported": true,
+      "expected_defect": true,
+      "oracle_defect": true,
+      "key_only": "defect",
+      "regex": "clear",
+      "cir": "defect",
+      "has_expected_span": true,
+      "errors": [],
+      "oracle_exit": 1,
+      "scanner_exit": 0,
+      "finding_statuses": [
+        "proven_in_model"
+      ],
+      "compose_issues": [
+        "parse"
+      ]
+    },
+    {
+      "case": "port-undisclosed",
+      "family": "published-port-selection",
+      "supported": false,
+      "expected_defect": true,
+      "oracle_defect": true,
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "unknown",
+      "has_expected_span": true,
+      "errors": [],
+      "oracle_exit": 1,
+      "scanner_exit": 0,
+      "finding_statuses": [
+        "inconclusive"
+      ],
+      "compose_issues": [
+        "parse"
+      ]
+    },
+    {
+      "case": "file-explicit-absent",
+      "family": "environment-file-selection",
+      "supported": true,
+      "expected_defect": true,
+      "oracle_defect": true,
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "defect",
+      "has_expected_span": true,
+      "errors": [],
+      "oracle_exit": 1,
+      "scanner_exit": 0,
+      "finding_statuses": [
+        "proven_in_model"
+      ],
+      "compose_issues": [
+        "parse"
+      ]
+    },
+    {
+      "case": "file-explicit-empty",
+      "family": "environment-file-selection",
+      "supported": true,
+      "expected_defect": true,
+      "oracle_defect": true,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "defect",
+      "has_expected_span": true,
+      "errors": [],
+      "oracle_exit": 1,
+      "scanner_exit": 0,
+      "finding_statuses": [
+        "proven_in_model"
+      ],
+      "compose_issues": [
+        "parse"
+      ]
+    },
+    {
+      "case": "file-explicit-present",
+      "family": "environment-file-selection",
+      "supported": true,
+      "expected_defect": false,
+      "oracle_defect": false,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "clear",
+      "has_expected_span": false,
+      "errors": [],
+      "oracle_exit": 0,
+      "scanner_exit": 0,
+      "finding_statuses": [],
+      "compose_issues": []
+    },
+    {
+      "case": "file-default",
+      "family": "environment-file-selection",
+      "supported": true,
+      "expected_defect": false,
+      "oracle_defect": false,
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "clear",
+      "has_expected_span": false,
+      "errors": [],
+      "oracle_exit": 0,
+      "scanner_exit": 0,
+      "finding_statuses": [],
+      "compose_issues": []
+    },
+    {
+      "case": "file-undisclosed",
+      "family": "environment-file-selection",
+      "supported": false,
+      "expected_defect": true,
+      "oracle_defect": true,
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "unknown",
+      "has_expected_span": true,
+      "errors": [],
+      "oracle_exit": 1,
+      "scanner_exit": 0,
+      "finding_statuses": [
+        "inconclusive"
+      ],
+      "compose_issues": [
+        "parse"
+      ]
+    },
+    {
+      "case": "profile-nested-absent",
+      "family": "profile-name-selection",
+      "supported": true,
+      "expected_defect": true,
+      "oracle_defect": true,
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "defect",
+      "has_expected_span": true,
+      "errors": [],
+      "oracle_exit": 1,
+      "scanner_exit": 0,
+      "finding_statuses": [
+        "proven_in_model"
+      ],
+      "compose_issues": [
+        "parse"
+      ]
+    },
+    {
+      "case": "profile-nested-empty",
+      "family": "profile-name-selection",
+      "supported": true,
+      "expected_defect": true,
+      "oracle_defect": true,
+      "key_only": "clear",
+      "regex": "clear",
+      "cir": "defect",
+      "has_expected_span": true,
+      "errors": [],
+      "oracle_exit": 1,
+      "scanner_exit": 0,
+      "finding_statuses": [
+        "proven_in_model"
+      ],
+      "compose_issues": [
+        "parse"
+      ]
+    },
+    {
+      "case": "profile-alias-short-circuits",
+      "family": "profile-name-selection",
+      "supported": true,
+      "expected_defect": false,
+      "oracle_defect": true,
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "defect",
+      "has_expected_span": true,
+      "errors": [
+        "reference_disagrees_with_frozen_label"
+      ],
+      "oracle_exit": 1,
+      "scanner_exit": 0,
+      "finding_statuses": [
+        "proven_in_model"
+      ],
+      "compose_issues": [
+        "parse"
+      ]
+    },
+    {
+      "case": "profile-nested-present",
+      "family": "profile-name-selection",
+      "supported": true,
+      "expected_defect": false,
+      "oracle_defect": false,
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "clear",
+      "has_expected_span": false,
+      "errors": [],
+      "oracle_exit": 0,
+      "scanner_exit": 0,
+      "finding_statuses": [],
+      "compose_issues": []
+    },
+    {
+      "case": "profile-undisclosed",
+      "family": "profile-name-selection",
+      "supported": false,
+      "expected_defect": true,
+      "oracle_defect": true,
+      "key_only": "defect",
+      "regex": "defect",
+      "cir": "unknown",
+      "has_expected_span": true,
+      "errors": [],
+      "oracle_exit": 1,
+      "scanner_exit": 0,
+      "finding_statuses": [
+        "inconclusive"
+      ],
+      "compose_issues": [
+        "parse"
+      ]
+    }
+  ]
+}

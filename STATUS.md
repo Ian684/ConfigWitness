@@ -4,6 +4,8 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 
 ## Latest verified results
 
+- One [release matrix](benchmarks/raw/release-matrix-262290d-20261130/matrix.json) reran every frozen evaluation set, CW001 through CW010 plus E03, against the same release CLI and both pinned Compose references. All 32 runs matched their expected outcome. The two historical CW004 sets keep their documented exit 2.
+
 - Prospective sets now exist for every rule family. New sets for CW003, CW005–CW007 and CW008 were frozen before running and checked against pinned Compose on Windows and Ubuntu-D. CW003 passed 8/8 and CW008 12/12 on their first runs. The CW005–CW007 set first scored recall 0.67 because its evaluator gave host bindings the wrong owner. After that fix it found 6/6 defects with exact evidence and cleared 7/7 legal cases. [Task rows CW-P10-40 to CW-P10-42](TASKS.md)
 
 - `coverage --junit` reads CW010 observations from JUnit XML. It was checked against real pytest 8.4.2 reports and an independent XML reading. Expected failures and parameter identifiers keep gaps inconclusive. [Support notes](docs/semantics/SUPPORT.md)
@@ -42,4 +44,4 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 - Automated E10 has verified evidence. The three-policy E05/E06 run replayed three optimal witnesses, two safe repairs and one correct refusal. The main remaining evaluation is broader independently split diagnostic coverage. [Experiment ledger](benchmarks/README.md)
 - Formal publication requires separate owner approval under AGENTS.md §13 after release acceptance.
 
-Run `python scripts/check.py` for the core gate. Follow the commands in [TASKS.md](TASKS.md) to rerun the browser, editor and package checks. Keep the exact binary and reference versions with each new receipt.
+Run `python scripts/check.py` for the core gate. Install `scripts/schema-requirements.txt` and `scripts/oracle-requirements.txt` first, or point `PYTHONPATH` at project-local copies. Follow the commands in [TASKS.md](TASKS.md) to rerun the browser, editor and package checks. Keep the exact binary and reference versions with each new receipt.

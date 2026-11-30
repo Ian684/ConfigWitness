@@ -1,0 +1,368 @@
+{
+  "schema_version": "configwitness-settings-source-holdout-receipt/1",
+  "timestamp_utc": "2026-11-30T02:51:09+00:00",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "pydantic": "2.11.7",
+  "pydantic_settings": "2.10.1",
+  "fixture_commit": "b6a40614860d943fe7580efeb80ef822d01bb2f3",
+  "fixture_sha256": "48e417fcbf7dbbb7fb8ce5e40269a5c10d0f79f2dd126609139c4ced8fb7c521",
+  "binary_sha256": "4beeb24bdeca4b1a1f3e4054a735f0ca5731d62349fd1f74f32f448e6c7694ce",
+  "scanner_command": [
+    "configwitness",
+    "scan",
+    ".",
+    "--scenario",
+    "scenario.json",
+    "--format",
+    "json",
+    "--fail-on",
+    "never"
+  ],
+  "cases": 6,
+  "supported": 6,
+  "expected_unknown": 0,
+  "metrics": {
+    "key_only": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "tn": 3,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "unknown_rate": 0.0
+    },
+    "regex": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 1,
+      "tn": 2,
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "f1": 0.6666666666666666,
+      "unknown_rate": 0.0
+    },
+    "cir": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unknown_rate": 0.0
+    }
+  },
+  "by_family": {
+    "explicit-alias-prefix-boundary": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unknown_rate": 0.0
+    },
+    "folded-namespaced-source-selection": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unknown_rate": 0.0
+    },
+    "windows-exact-alias-fallback": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unknown_rate": 0.0
+    }
+  },
+  "passed": true,
+  "results": [
+    {
+      "case": "win-exact-alias-unreachable-requires-fallback",
+      "family": "windows-exact-alias-fallback",
+      "expected_error": "int_parsing",
+      "expected_scanner": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "errors": [
+          [
+            [
+              "Mixed_Batch"
+            ],
+            "int_parsing"
+          ]
+        ]
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "unknown",
+        "reason": "unsupported"
+      },
+      "findings": [
+        {
+          "fingerprint": "3a455edcd36dd272c7a11f3c7a5e760663af05778d2abe16f55761271e0422ba",
+          "rule": "CW002",
+          "rule_id": "pydantic-declared-environment-format",
+          "status": "proven_in_model",
+          "severity": "error",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "settings.py",
+              "start_byte": 236,
+              "end_byte": 319,
+              "line": 5,
+              "column": 5,
+              "revision": null
+            },
+            {
+              "path": "environment.json",
+              "start_byte": 384,
+              "end_byte": 504,
+              "line": 20,
+              "column": 16,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "app_settings",
+              "owner": "settings.py#Settings",
+              "name": "batch"
+            },
+            {
+              "scope": "process",
+              "owner": "settings.py",
+              "name": "COMPAT_BATCH"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "win-exact-alias-unreachable-clears-invalid-preferred",
+      "family": "windows-exact-alias-fallback",
+      "expected_error": null,
+      "expected_scanner": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "clear",
+      "oracle_exit": 0,
+      "oracle": {
+        "value": 7,
+        "errors": []
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "known",
+        "value": {
+          "type": "integer",
+          "value": 7
+        }
+      },
+      "findings": []
+    },
+    {
+      "case": "win-folded-prefix-invalid-wins-over-bare-valid",
+      "family": "folded-namespaced-source-selection",
+      "expected_error": "int_parsing",
+      "expected_scanner": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "clear",
+      "oracle_exit": 0,
+      "oracle": {
+        "errors": [
+          [
+            [
+              "size"
+            ],
+            "int_parsing"
+          ]
+        ]
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "unknown",
+        "reason": "unsupported"
+      },
+      "findings": [
+        {
+          "fingerprint": "dfb317c9a1b0b880b07a045979513b7365e6c7ac7d05fb0b2db17cbad6920701",
+          "rule": "CW002",
+          "rule_id": "pydantic-declared-environment-format",
+          "status": "proven_in_model",
+          "severity": "error",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "settings.py",
+              "start_byte": 221,
+              "end_byte": 241,
+              "line": 5,
+              "column": 5,
+              "revision": null
+            },
+            {
+              "path": "environment.json",
+              "start_byte": 203,
+              "end_byte": 323,
+              "line": 10,
+              "column": 16,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "app_settings",
+              "owner": "settings.py#Settings",
+              "name": "size"
+            },
+            {
+              "scope": "process",
+              "owner": "settings.py",
+              "name": "BATCH_SIZE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "win-folded-prefix-valid-wins-over-bare-invalid",
+      "family": "folded-namespaced-source-selection",
+      "expected_error": null,
+      "expected_scanner": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "clear",
+      "oracle_exit": 0,
+      "oracle": {
+        "value": 7,
+        "errors": []
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "known",
+        "value": {
+          "type": "integer",
+          "value": 7
+        }
+      },
+      "findings": []
+    },
+    {
+      "case": "win-alias-bypasses-prefix-for-invalid-boolean",
+      "family": "explicit-alias-prefix-boundary",
+      "expected_error": "bool_parsing",
+      "expected_scanner": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "errors": [
+          [
+            [
+              "DATA_STREAM"
+            ],
+            "bool_parsing"
+          ]
+        ]
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "unknown",
+        "reason": "unsupported"
+      },
+      "findings": [
+        {
+          "fingerprint": "e5dbea7ff5ac9b48eb8b39f97bf5ce529c8ddb4f3a9392cb9f322830e3ef1537",
+          "rule": "CW002",
+          "rule_id": "pydantic-declared-environment-format",
+          "status": "proven_in_model",
+          "severity": "error",
+          "message": "Configuration violates the selected rule.",
+          "sources": [
+            {
+              "path": "settings.py",
+              "start_byte": 221,
+              "end_byte": 283,
+              "line": 5,
+              "column": 5,
+              "revision": null
+            },
+            {
+              "path": "environment.json",
+              "start_byte": 204,
+              "end_byte": 325,
+              "line": 10,
+              "column": 16,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "app_settings",
+              "owner": "settings.py#Settings",
+              "name": "streaming"
+            },
+            {
+              "scope": "process",
+              "owner": "settings.py",
+              "name": "DATA_STREAM"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "win-alias-bypasses-prefix-for-valid-boolean",
+      "family": "explicit-alias-prefix-boundary",
+      "expected_error": null,
+      "expected_scanner": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "key_only": "clear",
+      "regex": "defect",
+      "oracle_exit": 0,
+      "oracle": {
+        "value": true,
+        "errors": []
+      },
+      "scan_exit": 0,
+      "scanner_value": {
+        "state": "known",
+        "value": {
+          "type": "boolean",
+          "value": true
+        }
+      },
+      "findings": []
+    }
+  ]
+}

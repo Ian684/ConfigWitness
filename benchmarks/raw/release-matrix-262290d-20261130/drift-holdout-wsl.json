@@ -1,0 +1,671 @@
+{
+  "schema_version": "configwitness-drift-holdout-receipt/1",
+  "timestamp_utc": "2026-11-30T02:51:53+00:00",
+  "platform": {
+    "os": "Windows",
+    "release": "11",
+    "architecture": "AMD64",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "logical_cpus": 16,
+    "physical_memory_bytes": 34359738368
+  },
+  "python": "3.12.10",
+  "compose_build": "2.40.3+ds1-0ubuntu1~24.04.1",
+  "reference_version_exit": 0,
+  "fixture_commit": "aec6c8ee0ee9c6637c58a83dd7d23f5a06897d68",
+  "fixture_sha256": "a0ff8c3f2f315879ea4c8f9acbabdedabb1dcec729cdf555fac1e937d5f581ff",
+  "source_commit": "262290d47e391251eeac21efbd64deb893ad09d6",
+  "binary_sha256": "4beeb24bdeca4b1a1f3e4054a735f0ca5731d62349fd1f74f32f448e6c7694ce",
+  "thresholds": {
+    "precision": 0.9,
+    "recall": 0.8
+  },
+  "commands": {
+    "scanner": [
+      "configwitness",
+      "coverage",
+      "--root",
+      ".",
+      "--scenario",
+      "base.json",
+      "--compare-scenario",
+      "head.json",
+      "--drift-policy",
+      "drift.json"
+    ],
+    "reference": [
+      "docker",
+      "compose",
+      "-p",
+      "cw-drift-holdout",
+      "config",
+      "--format",
+      "json"
+    ]
+  },
+  "complete": true,
+  "source_exact": true,
+  "passed": true,
+  "all": {
+    "cases": 12,
+    "binary_labels": 10,
+    "scanner_unknown": 3,
+    "metrics": {
+      "key_only": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 6,
+        "tn": 4,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "unknown_rate": 0.0
+      },
+      "regex": {
+        "tp": 6,
+        "fp": 2,
+        "fn": 0,
+        "tn": 2,
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571428571428571,
+        "unknown_rate": 0.0
+      },
+      "cir": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 1,
+        "tn": 4,
+        "precision": 1.0,
+        "recall": 0.8333333333333334,
+        "f1": 0.9090909090909091,
+        "unknown_rate": 0.1
+      }
+    }
+  },
+  "supported": {
+    "cases": 9,
+    "binary_labels": 9,
+    "scanner_unknown": 0,
+    "metrics": {
+      "key_only": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 4,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "unknown_rate": 0.0
+      },
+      "regex": {
+        "tp": 5,
+        "fp": 2,
+        "fn": 0,
+        "tn": 2,
+        "precision": 0.7142857142857143,
+        "recall": 1.0,
+        "f1": 0.8333333333333334,
+        "unknown_rate": 0.0
+      },
+      "cir": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "tn": 4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unknown_rate": 0.0
+      }
+    }
+  },
+  "families": {
+    "directional-policy": {
+      "cases": 3,
+      "binary_labels": 3,
+      "scanner_unknown": 0,
+      "metrics": {
+        "key_only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "tn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        }
+      }
+    },
+    "literal-identity": {
+      "cases": 3,
+      "binary_labels": 3,
+      "scanner_unknown": 0,
+      "metrics": {
+        "key_only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 2,
+          "tn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        }
+      }
+    },
+    "scope-mapping": {
+      "cases": 3,
+      "binary_labels": 3,
+      "scanner_unknown": 0,
+      "metrics": {
+        "key_only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "tn": 2,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        }
+      }
+    },
+    "unavailable-evidence": {
+      "cases": 3,
+      "binary_labels": 1,
+      "scanner_unknown": 3,
+      "metrics": {
+        "key_only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "unknown_rate": 1.0
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "case": "service-move",
+      "family": "scope-mapping",
+      "frozen_oracle": "clear",
+      "expected": "clear",
+      "supported": true,
+      "oracle": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "key_only": "clear",
+      "regex": "defect",
+      "expected_locations": [
+        [
+          "base.compose.json",
+          6
+        ],
+        [
+          "head.compose.json",
+          6
+        ]
+      ],
+      "scan_exit": 0,
+      "locations": [],
+      "source_exact": null
+    },
+    {
+      "case": "runtime-region-drift",
+      "family": "scope-mapping",
+      "frozen_oracle": "defect",
+      "expected": "defect",
+      "supported": true,
+      "oracle": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "key_only": "clear",
+      "regex": "defect",
+      "expected_locations": [
+        [
+          "base.compose.json",
+          6
+        ],
+        [
+          "head.compose.json",
+          12
+        ]
+      ],
+      "scan_exit": 0,
+      "locations": [
+        [
+          "base.compose.json",
+          6
+        ],
+        [
+          "head.compose.json",
+          12
+        ]
+      ],
+      "source_exact": true
+    },
+    {
+      "case": "runtime-region-equivalence",
+      "family": "scope-mapping",
+      "frozen_oracle": "clear",
+      "expected": "clear",
+      "supported": true,
+      "oracle": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "key_only": "clear",
+      "regex": "defect",
+      "expected_locations": [
+        [
+          "base.compose.json",
+          6
+        ],
+        [
+          "head.compose.json",
+          6
+        ]
+      ],
+      "scan_exit": 0,
+      "locations": [],
+      "source_exact": null
+    },
+    {
+      "case": "migration-allowed",
+      "family": "directional-policy",
+      "frozen_oracle": "clear",
+      "expected": "clear",
+      "supported": true,
+      "oracle": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "key_only": "clear",
+      "regex": "clear",
+      "expected_locations": [
+        [
+          "base.compose.json",
+          6
+        ],
+        [
+          "head.compose.json",
+          6
+        ]
+      ],
+      "scan_exit": 0,
+      "locations": [],
+      "source_exact": null
+    },
+    {
+      "case": "migration-reversed",
+      "family": "directional-policy",
+      "frozen_oracle": "defect",
+      "expected": "defect",
+      "supported": true,
+      "oracle": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "key_only": "clear",
+      "regex": "defect",
+      "expected_locations": [
+        [
+          "base.compose.json",
+          6
+        ],
+        [
+          "head.compose.json",
+          6
+        ]
+      ],
+      "scan_exit": 0,
+      "locations": [
+        [
+          "base.compose.json",
+          6
+        ],
+        [
+          "head.compose.json",
+          6
+        ]
+      ],
+      "source_exact": true
+    },
+    {
+      "case": "allowance-for-different-target-value",
+      "family": "directional-policy",
+      "frozen_oracle": "defect",
+      "expected": "defect",
+      "supported": true,
+      "oracle": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "key_only": "clear",
+      "regex": "defect",
+      "expected_locations": [
+        [
+          "base.compose.json",
+          6
+        ],
+        [
+          "head.compose.json",
+          6
+        ]
+      ],
+      "scan_exit": 0,
+      "locations": [
+        [
+          "base.compose.json",
+          6
+        ],
+        [
+          "head.compose.json",
+          6
+        ]
+      ],
+      "source_exact": true
+    },
+    {
+      "case": "blank-namespace",
+      "family": "literal-identity",
+      "frozen_oracle": "defect",
+      "expected": "defect",
+      "supported": true,
+      "oracle": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "key_only": "clear",
+      "regex": "defect",
+      "expected_locations": [
+        [
+          "base.compose.json",
+          6
+        ],
+        [
+          "head.compose.json",
+          6
+        ]
+      ],
+      "scan_exit": 0,
+      "locations": [
+        [
+          "base.compose.json",
+          6
+        ],
+        [
+          "head.compose.json",
+          6
+        ]
+      ],
+      "source_exact": true
+    },
+    {
+      "case": "preserve-empty-marker",
+      "family": "literal-identity",
+      "frozen_oracle": "clear",
+      "expected": "clear",
+      "supported": true,
+      "oracle": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "key_only": "clear",
+      "regex": "clear",
+      "expected_locations": [
+        [
+          "base.compose.json",
+          6
+        ],
+        [
+          "head.compose.json",
+          6
+        ]
+      ],
+      "scan_exit": 0,
+      "locations": [],
+      "source_exact": null
+    },
+    {
+      "case": "fixed-width-protocol-code",
+      "family": "literal-identity",
+      "frozen_oracle": "defect",
+      "expected": "defect",
+      "supported": true,
+      "oracle": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "key_only": "clear",
+      "regex": "defect",
+      "expected_locations": [
+        [
+          "base.compose.json",
+          6
+        ],
+        [
+          "head.compose.json",
+          6
+        ]
+      ],
+      "scan_exit": 0,
+      "locations": [
+        [
+          "base.compose.json",
+          6
+        ],
+        [
+          "head.compose.json",
+          6
+        ]
+      ],
+      "source_exact": true
+    },
+    {
+      "case": "profile-removed-mapping",
+      "family": "unavailable-evidence",
+      "frozen_oracle": "unknown",
+      "expected": "unknown",
+      "supported": false,
+      "oracle": "unknown",
+      "oracle_defect": null,
+      "cir": "unknown",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "key_only": "clear",
+      "regex": "defect",
+      "expected_locations": [
+        [
+          "base.compose.json",
+          6
+        ],
+        [
+          "head.compose.json",
+          6
+        ]
+      ],
+      "scan_exit": 0,
+      "locations": [
+        [
+          "base.compose.json",
+          6
+        ]
+      ],
+      "source_exact": null
+    },
+    {
+      "case": "mapped-key-missing",
+      "family": "unavailable-evidence",
+      "frozen_oracle": "unknown",
+      "expected": "unknown",
+      "supported": false,
+      "oracle": "unknown",
+      "oracle_defect": null,
+      "cir": "unknown",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "key_only": "defect",
+      "regex": "unknown",
+      "expected_locations": [
+        [
+          "base.compose.json",
+          6
+        ]
+      ],
+      "scan_exit": 0,
+      "locations": [
+        [
+          "base.compose.json",
+          6
+        ]
+      ],
+      "source_exact": null
+    },
+    {
+      "case": "classified-rotation",
+      "family": "unavailable-evidence",
+      "frozen_oracle": "defect",
+      "expected": "unknown",
+      "supported": false,
+      "oracle": "defect",
+      "oracle_defect": true,
+      "cir": "unknown",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "key_only": "clear",
+      "regex": "defect",
+      "expected_locations": [
+        [
+          "base.compose.json",
+          6
+        ],
+        [
+          "head.compose.json",
+          6
+        ]
+      ],
+      "scan_exit": 0,
+      "locations": [
+        [
+          "base.compose.json",
+          6
+        ],
+        [
+          "head.compose.json",
+          6
+        ]
+      ],
+      "source_exact": null
+    }
+  ]
+}
