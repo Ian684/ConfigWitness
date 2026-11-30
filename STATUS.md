@@ -4,6 +4,8 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 
 ## Latest verified results
 
+- A [second prospective CW001 set](benchmarks/fixtures/PYTHON_GUARD_RELEASE_2.md) passed 12/12 on its first run with a release CLI built from `454086c`. It covers three new guard families. The frozen [boundary set](benchmarks/fixtures/PYTHON_GUARD_BOUNDARY_1.md) returned Unknown on all 12 unsupported-shape cases, with no silent clears. [Set 2 receipt](benchmarks/raw/python-guard-release-2-blind-c06cc20-windows-20261130.json) · [Boundary receipt](benchmarks/raw/python-guard-boundary-1-blind-8507c50-windows-20261130.json)
+
 - The new E03 cases passed both pinned Compose references and 40 total packaged CLI observations after making the scenario inputs explicit. The first and intermediate evaluator receipts are preserved. The exact Windows archive also passed automated E10 Studio acceptance. [E03 and E10 evidence](benchmarks/README.md)
 
 - The [prospective Windows CW002 set](benchmarks/raw/settings-platform-release-1-b6a4061-windows-20261129.json) passed all six frozen cases on the packaged `286005b` CLI against pinned Pydantic. Three defects and three legal controls matched across three source-selection families. The [historical rerun](benchmarks/raw/settings-source-regression-286005b-windows-20261129.json) also passed and retained two expected Unknown cases.
@@ -29,7 +31,7 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 
 ## Open gates
 
-- The 12-case CW001 guard split had eight passing scans and 50% proven recall in the [first packaged run](benchmarks/raw/python-guard-release-1-b64420f-blind-windows-20261129.json). The module default and bounded direct-call support now pass all 12 as [post-fix regressions](benchmarks/raw/python-guard-release-1-direct-call-regression-windows-20261129.json). Broader independent holdout verification remains open.
+- The 12-case CW001 guard split had eight passing scans and 50% proven recall in the [first packaged run](benchmarks/raw/python-guard-release-1-b64420f-blind-windows-20261129.json). The module default and bounded direct-call support now pass all 12 as [post-fix regressions](benchmarks/raw/python-guard-release-1-direct-call-regression-windows-20261129.json). A second frozen set of 12 cases then passed on its first run, and six unsupported shapes stayed Unknown. Coverage beyond these synthetic families remains open.
 
 - The original CW009 and release-1 blind receipts preserve their false candidates. Both sets pass their post-fix regressions, and broader independently split coverage remains open. [CW009 experiment ledger](benchmarks/README.md)
 - The newly frozen service env-file content family initially missed three required-input diagnostics. The corrected adapter retains the exact dotenv span and omits the error text. Both [Windows](benchmarks/raw/cw004-env-file-content-recheck-8fddc39-native-20261129.json) and [Ubuntu-D](benchmarks/raw/cw004-env-file-content-recheck-8fddc39-wsl-20261129.json) post-fix runs found all three defects and cleared all four legal cases. Independent evidence for additional families remains open.

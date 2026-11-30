@@ -1,0 +1,307 @@
+{
+  "schema_version": "configwitness-python-guard-boundary/1",
+  "fixture_commit": "8507c50262225a9d6e07f1381067c94e4774efa5",
+  "timestamp_utc": "2026-11-30T02:05:03+00:00",
+  "fixture_sha256": "c83970fb72818786de7a16fb8a17dfb1df427b78fb14b18181fea4152c617518",
+  "binary_sha256": "c0c3aba9eecf60ea90d23198770a033ad389d8e2e261fd28d7daf88d130398bd",
+  "python": "3.12.10",
+  "scanner_command": [
+    "scan",
+    ".",
+    "--scenario",
+    "scenario.json",
+    "--format",
+    "json",
+    "--fail-on",
+    "never"
+  ],
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+    "memory_bytes": 34359738368
+  },
+  "summary": {
+    "cases": 12,
+    "passed": 12,
+    "reference_agreed": 12,
+    "silently_cleared_defects": 0,
+    "outcomes": {
+      "defect": 0,
+      "unknown": 12,
+      "clear": 0,
+      "false_proven": 0
+    },
+    "by_family": {
+      "parameter-guard": 2,
+      "conditional-call": 2,
+      "decorated-function": 2,
+      "dynamic-key": 2,
+      "dynamic-default": 2,
+      "function-global-import": 2
+    }
+  },
+  "cases": [
+    {
+      "case": "parameter-enabled-missing",
+      "family": "parameter-guard",
+      "oracle_defect": true,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 1,
+      "reference_last_line": [
+        "KeyError: 'PARAM_DEST'"
+      ],
+      "scanner_exit": 0,
+      "outcome": "unknown",
+      "unsupported_source": true,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "case": "parameter-disabled",
+      "family": "parameter-guard",
+      "oracle_defect": false,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 0,
+      "reference_last_line": [],
+      "scanner_exit": 0,
+      "outcome": "unknown",
+      "unsupported_source": true,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "case": "conditional-enabled-missing",
+      "family": "conditional-call",
+      "oracle_defect": true,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 1,
+      "reference_last_line": [
+        "KeyError: 'COND_DEST'"
+      ],
+      "scanner_exit": 0,
+      "outcome": "unknown",
+      "unsupported_source": true,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "case": "conditional-disabled",
+      "family": "conditional-call",
+      "oracle_defect": false,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 0,
+      "reference_last_line": [],
+      "scanner_exit": 0,
+      "outcome": "unknown",
+      "unsupported_source": true,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "case": "decorated-missing",
+      "family": "decorated-function",
+      "oracle_defect": true,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 1,
+      "reference_last_line": [
+        "KeyError: 'CACHE_DEST'"
+      ],
+      "scanner_exit": 0,
+      "outcome": "unknown",
+      "unsupported_source": true,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "case": "decorated-provided",
+      "family": "decorated-function",
+      "oracle_defect": false,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 0,
+      "reference_last_line": [],
+      "scanner_exit": 0,
+      "outcome": "unknown",
+      "unsupported_source": true,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "case": "dynamic-key-default-prefix-missing",
+      "family": "dynamic-key",
+      "oracle_defect": true,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 1,
+      "reference_last_line": [
+        "KeyError: 'APP_DEST'"
+      ],
+      "scanner_exit": 0,
+      "outcome": "unknown",
+      "unsupported_source": true,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "case": "dynamic-key-default-prefix-provided",
+      "family": "dynamic-key",
+      "oracle_defect": false,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 0,
+      "reference_last_line": [],
+      "scanner_exit": 0,
+      "outcome": "unknown",
+      "unsupported_source": true,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "case": "dynamic-default-enabled-missing",
+      "family": "dynamic-default",
+      "oracle_defect": true,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 1,
+      "reference_last_line": [
+        "KeyError: 'RUN_DEST'"
+      ],
+      "scanner_exit": 0,
+      "outcome": "unknown",
+      "unsupported_source": false,
+      "findings": [
+        {
+          "fingerprint": "0c5b0999c0bdca7bf0acf5547f0ed0ca172f9a56b4fefe0ac16166b342182e6b",
+          "rule": "CW001",
+          "rule_id": "python-environ-subscript",
+          "status": "inconclusive",
+          "severity": "warning",
+          "message": "Available evidence cannot establish whether the rule holds.",
+          "sources": [
+            {
+              "path": "app.py",
+              "start_byte": 103,
+              "end_byte": 125,
+              "line": 5,
+              "column": 12,
+              "revision": null
+            },
+            {
+              "path": "metadata.json",
+              "start_byte": 386,
+              "end_byte": 406,
+              "line": 1,
+              "column": 387,
+              "revision": null
+            },
+            {
+              "path": "metadata.json",
+              "start_byte": 285,
+              "end_byte": 305,
+              "line": 1,
+              "column": 286,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "process",
+              "owner": "app.py",
+              "name": "RUN_DEST"
+            },
+            {
+              "scope": "process",
+              "owner": "app.py",
+              "name": "RUN_MODE"
+            }
+          ]
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "dynamic-default-disabled",
+      "family": "dynamic-default",
+      "oracle_defect": false,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 0,
+      "reference_last_line": [],
+      "scanner_exit": 0,
+      "outcome": "unknown",
+      "unsupported_source": false,
+      "findings": [
+        {
+          "fingerprint": "0c5b0999c0bdca7bf0acf5547f0ed0ca172f9a56b4fefe0ac16166b342182e6b",
+          "rule": "CW001",
+          "rule_id": "python-environ-subscript",
+          "status": "inconclusive",
+          "severity": "warning",
+          "message": "Available evidence cannot establish whether the rule holds.",
+          "sources": [
+            {
+              "path": "app.py",
+              "start_byte": 103,
+              "end_byte": 125,
+              "line": 5,
+              "column": 12,
+              "revision": null
+            },
+            {
+              "path": "metadata.json",
+              "start_byte": 344,
+              "end_byte": 364,
+              "line": 1,
+              "column": 345,
+              "revision": null
+            },
+            {
+              "path": "metadata.json",
+              "start_byte": 243,
+              "end_byte": 263,
+              "line": 1,
+              "column": 244,
+              "revision": null
+            }
+          ],
+          "keys": [
+            {
+              "scope": "process",
+              "owner": "app.py",
+              "name": "RUN_DEST"
+            },
+            {
+              "scope": "process",
+              "owner": "app.py",
+              "name": "RUN_MODE"
+            }
+          ]
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "global-import-missing",
+      "family": "function-global-import",
+      "oracle_defect": true,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 1,
+      "reference_last_line": [
+        "KeyError: 'GLOBAL_DEST'"
+      ],
+      "scanner_exit": 0,
+      "outcome": "unknown",
+      "unsupported_source": true,
+      "findings": [],
+      "passed": true
+    },
+    {
+      "case": "global-import-provided",
+      "family": "function-global-import",
+      "oracle_defect": false,
+      "reference_matches_frozen_label": true,
+      "reference_exit": 0,
+      "reference_last_line": [],
+      "scanner_exit": 0,
+      "outcome": "unknown",
+      "unsupported_source": true,
+      "findings": [],
+      "passed": true
+    }
+  ]
+}
