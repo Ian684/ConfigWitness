@@ -1,8 +1,10 @@
 
 # Changelog
 
-## 0.1.0 development
+## 0.1.0 preview
 
+- Added a release workflow that builds the four native archives and the VS Code extension and publishes a GitHub pre-release when a version tag is pushed.
+- Rewrote the README for first-time readers and added design notes, an evidence page and a usage guide.
 - Renamed the project from ConfigWitness to Confsequence. The executable is `confsequence`, the extension is `confsequence-dev.confsequence`, and output schema versions use the `confsequence-` prefix. Inputs with the previous `configwitness-` prefix are still accepted.
 - Text scan output, `explain` and HTML/Markdown reports name each finding's keys and source lines and use the JSON status names. Studio finding buttons include key names, and downloads and opened evidence are announced to screen readers.
 - Read CW010 test observations from a JUnit XML report with `coverage --junit`. Expected pytest failures and unmappable test identifiers keep coverage gaps inconclusive.

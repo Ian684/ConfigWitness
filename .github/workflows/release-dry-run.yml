@@ -1,6 +1,12 @@
 name: Release dry run
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: Archive version, such as 0.1.0 for a release
+        type: string
+        default: 0.1.0-dev
 permissions:
   contents: read
 jobs:
@@ -34,6 +40,7 @@ jobs:
       - name: Package and smoke
         env:
           RUSTUP_TOOLCHAIN: '1.100.0'
+          CW_RELEASE_VERSION: ${{ inputs.version }}
         shell: python
         run: |
           import hashlib
@@ -55,7 +62,8 @@ jobs:
           subprocess.check_call([sys.executable, 'scripts/inventory_dependency_licenses.py', '--out', str(inventory)])
           subprocess.check_call([sys.executable, 'scripts/prepare_dependency_notices.py', '--inventory', str(inventory),
                                  '--out-dir', str(notices)])
-          checksum = subprocess.check_output([sys.executable, 'scripts/package_dev.py', '--binary', str(binary),
+          version = (os.environ.get('CW_RELEASE_VERSION') or '0.1.0-dev').removeprefix('v')
+          checksum = subprocess.check_output([sys.executable, 'scripts/package_dev.py', '--binary', str(binary), '--version', version,
                                               '--platform', op+'-'+arch, '--third-party-notices', str(notices),
                                               '--out', str(output)], text=True).strip()
           digest, filename = checksum.split('  ', 1)

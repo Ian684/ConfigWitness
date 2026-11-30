@@ -1,50 +1,91 @@
 # Confsequence
 
-Trace where a configuration value came from, compare what a Git change actually does, and test the consequences offline.
+**Don't just diff configurations. Understand their consequences.**
 
-![Confsequence shows an optimal counterexample, its matching Git regression, the source chain, and a Docker-verified repair](docs/demo.gif)
+Confsequence is a local-first configuration analyzer for Docker Compose, dotenv, Dockerfile and Python/Pydantic projects. It traces where each setting really comes from, explains what a Git change does to effective values, finds the smallest combination of settings that breaks a rule, and proposes a fix that it verifies before showing it. Everything runs offline. There is no AI model or API key involved.
 
-The 24-second demo shows selected output from one synthetic run. Docker reproduces the failure and verifies the repaired configuration with the fallback setting preserved. [Terminal recording](docs/demo.cast) · [Verification receipt](benchmarks/raw/repair-demo-recording-confsequence-windows-wsl-20261130.json)
+![Confsequence finds an optimal counterexample, the Git change that caused it, a verified repair, and a Docker replay that confirms both](docs/demo.gif)
 
-From the extracted development archive, run the included synthetic project without installing dependencies.
+The 24-second demo is one real synthetic run: counterexample, the Git change behind it, the source chain, the repair patch, and a Docker replay that reproduces the failure and confirms the fix. [Terminal recording](docs/demo.cast)
+
+## Why
+
+A single value such as `API_PORT` can be set in a host shell, a `.env` file, a Compose `environment` block, an `env_file`, a Dockerfile `ENV` and a Pydantic default. Each layer has its own precedence and interpolation rules, and an empty string is not the same as an unset variable. A text diff shows which lines changed, not which effective values changed, and it cannot say whether a combination of settings will fail at runtime.
+
+Confsequence models those layers explicitly so it can answer five questions:
+
+1. Where does this value come from, and what did it override?
+2. What does this Git change actually do to effective values and their consumers?
+3. Which combination of settings violates a rule, with the fewest changes from today's configuration?
+4. What is the smallest edit that fixes it without breaking a protected rule?
+5. Does the failure, and the fix, reproduce in a real container?
+
+## Quickstart
+
+Download the archive for your platform from [Releases](https://github.com/Ian684/Confsequence/releases), extract it, and run the bundled synthetic project. On Windows PowerShell use `.\confsequence.exe`.
 
 ```console
-./confsequence demo
 ./confsequence scan fixtures/workspace
+./confsequence explain PORT --root fixtures/workspace --scope service:api
+./confsequence studio --root fixtures/workspace
 ```
 
-On Windows PowerShell, use `.\confsequence.exe` in place of `./confsequence`.
+`scan` lists findings with their keys and source lines, `explain` prints the full source chain, and `studio` opens a local browser UI. More commands are in the [usage guide](docs/USAGE.md). 繁體中文說明見[快速入門](docs/quickstart-zh-TW.md)。
 
-The archive includes the versioned schemas, Studio OpenAPI document, and a standard-library-only Python SDK. Run its example with the absolute path to the extracted executable.
+## How it works
 
-```console
-python3 sdk/python/example.py "$PWD/confsequence" fixtures/workspace
+```mermaid
+flowchart LR
+  A[Compose, dotenv,<br/>Dockerfile, Python,<br/>Pydantic sources] --> B[Version-pinned<br/>adapters]
+  B --> C[Configuration IR<br/>typed, scoped values<br/>with provenance and Unknown]
+  C --> D[Resolver and<br/>dependency graph]
+  D --> E[Rules CW001–CW010<br/>and semantic Git diff]
+  E --> F[Finite-domain search<br/>cost-minimal witness]
+  F --> G[Repair search<br/>protected rules]
+  G --> H[Independent check<br/>and Docker replay]
+  E --> I[CLI · Studio · VS Code<br/>MCP · SARIF]
 ```
 
-For PowerShell, pass `(Resolve-Path .\confsequence.exe)` as the executable argument.
+- **Typed configuration IR.** Every value carries its scope, type and source span. `Known("")`, missing, null and Unknown are different states. A host variable and a container variable with the same name are different keys.
+- **Version-pinned semantics.** Each adapter follows one pinned reference release (Compose 2.40.3, Pydantic Settings 2.10.1, CPython 3.12.10), and its behaviour is checked against that release. Anything outside the modelled subset stays Unknown instead of being guessed.
+- **Counterexamples, not warnings.** For a rule such as "cache enabled requires a fallback", the solver searches the declared finite domain for the violating assignment closest to the current configuration. A separate evaluator re-checks every witness against the full model.
+- **Verified repairs.** Candidate edits are limited to files the user allows. Each candidate is applied to a temporary copy and re-analysed. A candidate that breaks a protected rule is rejected, and if no safe edit exists the tool says so.
 
-Build from source with Rust 1.100.0 and the locked dependencies available locally.
+The [design notes](docs/DESIGN.md) cover each of these in more detail.
 
-```console
-cargo build --release --locked --offline -p confsequence
-cargo run --locked --offline -p confsequence -- demo
-cargo run --locked --offline -p confsequence -- scan fixtures/workspace
-```
+## Results
 
-Explore the same fixture with `explain PORT --root fixtures/workspace --scope service:api`, or run `counterexamples` to see a verified witness from a finite domain. For a committed repository, `diff BASE HEAD` reads Git objects without changing the working tree.
+All evaluation data is synthetic and written for this project. Each evaluation set was frozen in Git before its first run, and the first result is kept even when it was a failure.
 
-In the published-port control, the Git change from `9000:8000` to `9001:8000` changes only the host mapping. The semantic diff shows the host’s published-port entries changing while the container target and service settings remain stable. [Semantic diff receipt](benchmarks/raw/semantic-diff-linux-20261128.json)
+| What was measured | Result |
+|---|---|
+| Detection on prospective sets for every rule family, CW001–CW010 | 32/32 set and reference runs match on one release build |
+| CW005–CW007 contracts, values passed through six Compose routes | Precision 1.0, recall 1.0. Regex baseline F1 0.25 |
+| CW008 drift between two scenarios | Precision 1.0, recall 1.0. Regex baseline precision 0.71 |
+| CW001 guarded Python reads, first blind run of set 1 | Recall 0.5. Two missing features were found and fixed. Set 2 then passed 12/12 on its first run |
+| Unsupported Python shapes (dynamic keys, decorators, …) | 12/12 reported as Unknown, none silently cleared |
+| Semantics against pinned Compose, Pydantic, CPython and dotenv | 289 reference tests pass |
+| Solver against independent enumeration and Z3 | 144 of 144 results match. Z3 confirms the optimal cost on 24 satisfiable inputs |
+| Scan time, 10,000 keys with dense dependencies | 178 ms median on Windows, 171 ms on Linux |
+| Parser robustness | 800,000 deterministic mutations across eight parsers |
 
-`studio` opens a loopback workflow for configuration sources, graph evidence, findings, and report export. Static analysis and Studio run locally without an API key. `replay` is an explicit opt-in for the supported synthetic witness.
+The full evidence, including failed first runs, is in [evidence](docs/EVIDENCE.md).
 
-In Benchmark & Replay, load the built-in experiment receipts to inspect timings, reference runs and incomplete evaluations. Each receipt can be downloaded as the original JSON.
+## Interfaces
 
-After analyzing the Demo project, use Reports & Settings to download a PNG with the synthetic scan counts and source-backed findings.
+- **CLI** for scan, explain, graph, diff, counterexamples, repair, coverage and report. Output formats are text, JSON, SARIF, HTML and Markdown.
+- **Studio**, a local browser UI with ten views. It is keyboard accessible and listens only on loopback with a session token.
+- **VS Code extension** with Problems, hover, go-to-source, Git diff and witness and repair previews.
+- **MCP server** (stdio, read-only) for coding agents, a Python SDK, and a GitHub Actions SARIF example.
 
-The [GitHub Actions SARIF example](.github/workflows/sarif-example.yml) builds the CLI and produces a redacted report artifact with repository-relative source paths. Run it manually with `upload_code_scanning` to opt in to Code Scanning on the default branch.
+## Limitations
 
-To reuse a Studio draft in the CLI, download it from Scenario & Coverage and run `confsequence scenario --draft scenario-draft.json > scenario.json`. Pass `--base` with the scenario file used to launch Studio if you selected one. Use the result with `scan --scenario scenario.json` from the same workspace.
+- Python support is a static subset: direct `os.environ` and `os.getenv` reads, simple guards and common Pydantic Settings fields. Dynamic keys, decorators and other unsupported shapes are reported as Unknown.
+- Compose support covers a verified subset. `include`, `extends` and some profile cases stay Unknown.
+- Every evaluation uses synthetic projects. No corpus of real open-source projects has been measured.
+- Docker runtime replay is verified on Linux only. Usability was checked with a keyboard and accessibility-tree walkthrough, not with human participants or a screen reader.
+- This is a 0.1 preview built as a personal project. See [status](STATUS.md) for open items.
 
-See the [support matrix](docs/semantics/SUPPORT.md), [繁體中文快速入門](docs/quickstart-zh-TW.md), and [development status](STATUS.md). The current local artifacts are development builds.
+## License
 
-Confsequence is distributed under the [MIT License](LICENSE). CLI archives also include notices for the bundled dependencies.
+[MIT](LICENSE). Release archives include notices for bundled dependencies.

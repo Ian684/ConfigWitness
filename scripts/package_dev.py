@@ -28,6 +28,7 @@ QUICKSTART_DOCS = (
 STUDIO_NOTICES = "apps/studio/generated/studio.bundle.licenses.md"
 QUICKSTART_REFERENCES = (
     ".github/workflows/sarif-example.yml",
+    "docs/DESIGN.md", "docs/EVIDENCE.md", "docs/USAGE.md",
     "benchmarks/raw/compose-native-macos-20261128.json",
     "benchmarks/raw/compose-native-windows-20261128.json",
     "benchmarks/raw/repair-demo-recording-confsequence-windows-wsl-20261130.json",
@@ -82,6 +83,8 @@ def main():
     parser.add_argument("--platform", required=True, choices=["windows-x64", "linux-x64", "macos-x64", "macos-arm64"])
     parser.add_argument("--third-party-notices", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--version", default="0.1.0-dev",
+                        help="Archive version; a release version must match the executable's reported version")
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
     version = subprocess.check_output([binary, "doctor"], text=True).strip()
@@ -89,9 +92,11 @@ def main():
     expected_arch = {"x64":"x86_64","arm64":"aarch64"}[architecture]
     if not version.endswith(f"({expected_arch}-{operating_system})"):
         parser.error("The executable did not report the requested platform.")
+    if not args.version.endswith("-dev") and not version.startswith(f"Confsequence {args.version} "):
+        parser.error("The executable reports a different version than the requested release.")
     args.out.mkdir(parents=True, exist_ok=True)
     extension = "zip" if args.platform == "windows-x64" else "tar.gz"
-    destination = args.out / f"confsequence-0.1.0-dev-{args.platform}.{extension}"
+    destination = args.out / f"confsequence-{args.version}-{args.platform}.{extension}"
     make_archive(binary, destination, args.platform, args.third_party_notices)
     digest = hashlib.sha256(destination.read_bytes()).hexdigest()
     print(f"{digest}  {destination.name}")

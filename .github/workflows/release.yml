@@ -1,0 +1,56 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  package:
+    uses: ./.github/workflows/release-dry-run.yml
+    with:
+      version: ${{ github.ref_name }}
+  vsix:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+      - name: Package the VS Code extension
+        working-directory: extensions/vscode
+        run: npx --yes @vscode/vsce@4.1.1 package --no-dependencies --allow-missing-repository --out "../../confsequence-${GITHUB_REF_NAME#v}.vsix"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: confsequence-vsix
+          path: confsequence-*.vsix
+          if-no-files-found: error
+  publish:
+    needs: [package, vsix]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: confsequence-*
+          path: artifacts
+      - name: Collect release files
+        run: |
+          mkdir release
+          find artifacts -type f \( -name 'confsequence-*.zip' -o -name 'confsequence-*.tar.gz' -o -name 'confsequence-*.vsix' \) -exec cp {} release/ \;
+          cd release
+          sha256sum confsequence-* > SHA256SUMS
+          cat SHA256SUMS
+          test "$(ls confsequence-* | wc -l)" -eq 5
+      - name: Create the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --prerelease \
+            --title "Confsequence $TAG (preview)" --notes-file "docs/release-notes-${TAG}.md"
