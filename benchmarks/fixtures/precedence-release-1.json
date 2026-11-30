@@ -1,0 +1,33 @@
+{
+  "schema_version": "configwitness-precedence-holdout/1",
+  "source": "Repository-authored synthetic Compose settings",
+  "license": "MIT",
+  "split": "prospective-precedence-release-1",
+  "cases": [
+    {"id": "earlier-environment-over-later-file", "family": "cross-layer-attribute-precedence",
+     "layers": [{"environment": {"MODE": "explicit"}}, {"env_file": ["later.env"]}],
+     "files": {"later.env": "MODE=file\n"}, "host": {}, "selected": "explicit", "sources": ["later.env"]},
+    {"id": "later-environment-over-earlier-file", "family": "cross-layer-attribute-precedence",
+     "layers": [{"env_file": ["early.env"]}, {"environment": {"MODE": "explicit"}}],
+     "files": {"early.env": "MODE=file\n"}, "host": {}, "selected": "explicit", "sources": ["early.env"]},
+    {"id": "host-value-replaces-default", "family": "interpolated-host-value",
+     "layers": [{"env_file": ["base.env"], "environment": {"MODE": "${TIER:-low}"}}],
+     "files": {"base.env": "MODE=file\n"}, "host": {"TIER": "high"}, "selected": "high", "sources": ["base.env"]},
+    {"id": "empty-host-kept-by-unset-default", "family": "interpolated-host-value",
+     "layers": [{"env_file": ["base.env"], "environment": {"MODE": "${TIER-low}"}}],
+     "files": {"base.env": "MODE=file\n"}, "host": {"TIER": ""}, "selected": "", "sources": ["base.env"]},
+    {"id": "last-of-three-files-skips-middle", "family": "non-adjacent-file-order",
+     "layers": [{"env_file": ["first.env", "middle.env", "last.env"]}],
+     "files": {"first.env": "MODE=first\n", "middle.env": "OTHER=middle\n", "last.env": "MODE=last\n"},
+     "host": {}, "selected": "last", "sources": ["first.env"]},
+    {"id": "duplicate-key-inside-one-file", "family": "duplicate-key-in-file",
+     "layers": [{"env_file": ["base.env"]}],
+     "files": {"base.env": "MODE=first\nMODE=second\n"}, "host": {}, "selected": "second", "sources": ["base.env"]},
+    {"id": "list-value-keeps-separators", "family": "list-value-with-separators",
+     "layers": [{"env_file": ["base.env"], "environment": ["MODE=a b=c"]}],
+     "files": {"base.env": "MODE=file\n"}, "host": {}, "selected": "a b=c", "sources": ["base.env"]},
+    {"id": "unrelated-earlier-key-is-not-an-override", "family": "unrelated-key-control",
+     "layers": [{"environment": {"OTHER": "first"}}, {"environment": {"MODE": "only"}}],
+     "files": {}, "host": {}, "selected": "only", "sources": []}
+  ]
+}
