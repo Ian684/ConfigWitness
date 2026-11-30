@@ -1,4 +1,4 @@
-// Run against Chromium or Edge with Node.js 22+ and a built ConfigWitness binary.
+// Run against Chromium or Edge with Node.js 22+ and a built Confsequence binary.
 import assert from "node:assert/strict";
 import {execFileSync, spawn} from "node:child_process";
 import {once} from "node:events";
@@ -10,7 +10,7 @@ import {setTimeout as delay} from "node:timers/promises";
 import {fileURLToPath} from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const executable = process.platform === "win32" ? "configwitness.exe" : "configwitness";
+const executable = process.platform === "win32" ? "confsequence.exe" : "confsequence";
 const binary = resolve(process.env.CW_TEST_BIN ?? join(process.env.CARGO_TARGET_DIR ?? join(root, "target"), "debug", executable));
 const browser = process.env.CW_TEST_BROWSER;
 assert(browser, "Set CW_TEST_BROWSER to the path to Chromium, Chrome or Edge");
@@ -76,7 +76,7 @@ try {
   await writeFile(join(project, "wide_settings.py"),
     "from pydantic_settings import BaseSettings\n\nclass WideSettings(BaseSettings):\n    upper_limit: int = 9223372036854775807\n");
   const git = (...args) => execFileSync("git", [
-    "-c", "user.name=ConfigWitness fixture", "-c", "user.email=fixture@example.invalid",
+    "-c", "user.name=Confsequence fixture", "-c", "user.email=fixture@example.invalid",
     "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false", ...args
   ], {cwd: project, stdio: "ignore"});
   git("init", "-q");
@@ -372,7 +372,7 @@ try {
     try { return JSON.parse(await readFile(draftPath, "utf8")); }
     catch (error) { if (error.code !== "ENOENT") throw error; }
   }, "scenario draft download");
-  assert.equal(downloaded.schema_version, "configwitness-scenario-draft/1");
+  assert.equal(downloaded.schema_version, "confsequence-scenario-draft/1");
   assert.equal(downloaded.draft.id, "review-draft");
   await click("#main button", "Discard draft");
   const {root: draftDocument} = await cdp.command("DOM.getDocument");
@@ -391,7 +391,7 @@ try {
   await contains("#inspector", "with-declared-env.yaml:");
 
   const baseDraftPath = join(scratch, "comparison-base.json");
-  await writeFile(baseDraftPath, JSON.stringify({schema_version: "configwitness-scenario-draft/1", draft: {
+  await writeFile(baseDraftPath, JSON.stringify({schema_version: "confsequence-scenario-draft/1", draft: {
     id: "workspace", profiles: [], compose_files: ["comparison-base.yaml"], env_files: [],
     environment_ref: null, image_metadata_ref: null,
   }}));
@@ -425,7 +425,7 @@ try {
   await contains("#main", "Imported receipt");
   await contains("#main", "replay_confirmed");
   const malformedReceipt = join(scratch, "invalid-replay.json");
-  await writeFile(malformedReceipt, JSON.stringify({schema_version:"configwitness-replay/1", status:"replay_confirmed", reason:{nested:"invalid"}}));
+  await writeFile(malformedReceipt, JSON.stringify({schema_version:"confsequence-replay/1", status:"replay_confirmed", reason:{nested:"invalid"}}));
   const {nodeId: refreshedFile} = await cdp.command("DOM.querySelector", {nodeId:documentNode.nodeId, selector:'input[type="file"]'});
   await cdp.command("DOM.setFileInputFiles", {nodeId:refreshedFile, files:[malformedReceipt]});
   await contains("#status", "Invalid replay receipt");
@@ -455,7 +455,7 @@ try {
   await cdp.command("Browser.setDownloadBehavior", {behavior:"allow", downloadPath:scratch});
   await click("#main button", "SARIF");
   const sarif = await waitFor(async () => {
-    try { return await readFile(join(scratch, "configwitness.sarif"), "utf8"); }
+    try { return await readFile(join(scratch, "confsequence.sarif"), "utf8"); }
     catch (error) { if (error.code !== "ENOENT") throw error; }
   }, "SARIF download");
   const cliSarif = execFileSync(binary, ["scan", project, "--rules", join(fixtures, "repair.rules.json"), "--format", "sarif"], {encoding:"utf8"});
@@ -463,7 +463,7 @@ try {
   assert(!sarif.includes("workspace-example-canary"));
   await click("#main button", "JSON");
   const jsonReport = await waitFor(async () => {
-    try { return await readFile(join(scratch, "configwitness.json"), "utf8"); }
+    try { return await readFile(join(scratch, "confsequence.json"), "utf8"); }
     catch (error) { if (error.code !== "ENOENT") throw error; }
   }, "exact JSON report download");
   assert.match(jsonReport, /"value":\s*9223372036854775807[\s,}]/);
@@ -551,7 +551,7 @@ try {
   await page("Reports & Settings");
   await click("#main button", "Download demo PNG");
   const demoPng = await waitFor(async () => {
-    try { return await readFile(join(scratch, "configwitness-demo.png")); }
+    try { return await readFile(join(scratch, "confsequence-demo.png")); }
     catch (error) { if (error.code !== "ENOENT") throw error; }
   }, "synthetic demo PNG download");
   assert.equal(demoPng.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");

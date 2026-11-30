@@ -79,7 +79,7 @@ pub struct Definition {
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub enum CirVersion {
-    #[serde(rename = "configwitness-cir/1")]
+    #[serde(rename = "confsequence-cir/1", alias = "configwitness-cir/1")]
     V1,
 }
 
@@ -93,7 +93,7 @@ pub struct Cir {
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub enum ScenarioVersion {
-    #[serde(rename = "configwitness-scenario/1")]
+    #[serde(rename = "confsequence-scenario/1", alias = "configwitness-scenario/1")]
     V1,
 }
 

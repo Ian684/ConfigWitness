@@ -1,4 +1,4 @@
-use configwitness_core::{
+use confsequence_core::{
     Definition, EvidenceKind, KeyId, PrecedenceRules, RelativePath, Scalar, ScopeKind,
     StructuralFormat, parse_structure, resolve_definitions,
 };
@@ -27,7 +27,7 @@ fn main() -> Result<(), &'static str> {
     let value = document["cache_enabled"].as_bool().ok_or("Not a boolean")?;
     let definition = Definition {
         key,
-        value: configwitness_core::ConfigValue::Known {
+        value: confsequence_core::ConfigValue::Known {
             value: Scalar::Boolean(value),
         },
         source,

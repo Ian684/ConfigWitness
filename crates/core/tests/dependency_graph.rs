@@ -1,4 +1,4 @@
-use configwitness_core::{
+use confsequence_core::{
     DependencyEdge, DependencyGraph, DependencyKind, EvidenceKind, KeyId, LinkGuard, ScopeKind,
     SliceDirection, SourceSpan,
 };

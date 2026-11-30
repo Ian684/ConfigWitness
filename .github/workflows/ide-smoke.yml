@@ -40,7 +40,7 @@ jobs:
         with:
           python-version: '3.12.10'
       - run: rustup toolchain install 1.100.0 --profile minimal
-      - run: cargo +1.100.0 build --locked -p configwitness
+      - run: cargo +1.100.0 build --locked -p confsequence
       - name: Verify the pinned editor and run extension tests
         env:
           CW_EDITOR_VERSION: '1.148.0'
@@ -83,7 +83,7 @@ jobs:
                   archive.extractall(editor)
               code = editor / "Code.exe"
               headless = []
-              executable = "configwitness.exe"
+              executable = "confsequence.exe"
           elif host == "Darwin":
               subprocess.check_call(["ditto", "-x", "-k", str(payload), str(editor)])
               bundles = []
@@ -96,13 +96,13 @@ jobs:
                   raise SystemExit("Expected one Microsoft VS Code bundle")
               code = bundles[0]
               headless = []
-              executable = "configwitness"
+              executable = "confsequence"
           else:
               tools = ["xdotool", "x11-apps", "openbox"] if native_linux else []
               subprocess.check_call(["sudo", "apt-get", "-y", "install", str(payload), *tools])
               code = Path("/usr/share/code/code")
               headless = ["xvfb-run", "-a"]
-              executable = "configwitness"
+              executable = "confsequence"
           binary = Path(os.environ.get("CARGO_TARGET_DIR", "target")) / "debug" / executable
           with (temp / "ide-smoke.log").open("w", encoding="utf-8") as log:
               command = [*headless, sys.executable, "scripts/test_vscode.py", "--code", str(code), "--binary", str(binary)]

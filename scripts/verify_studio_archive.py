@@ -97,7 +97,7 @@ def main():
     if args.require_isolated_network and not isolated:
         parser.error("Run this check in a network namespace with only loopback")
     archive = args.archive.resolve(strict=True)
-    executable = "configwitness.exe" if os.name == "nt" else "configwitness"
+    executable = "confsequence.exe" if os.name == "nt" else "confsequence"
     content, _ = read_members(archive, executable, ())
     bundle = subprocess.check_output(["git", "show", f"{args.source_commit}:{BUNDLE}"], cwd=ROOT, timeout=10)
     with tempfile.TemporaryDirectory(prefix="cw-offline-studio-") as directory:
@@ -107,7 +107,7 @@ def main():
         if os.name != "nt":
             binary.chmod(0o700)
         checks = verify(binary, workspace, bundle)
-    result = {"schema_version": "configwitness-archive-studio-verification/1",
+    result = {"schema_version": "confsequence-archive-studio-verification/1",
               "source_commit": args.source_commit, "archive": archive.name,
               "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
               "binary_sha256": hashlib.sha256(content).hexdigest(),

@@ -10,7 +10,7 @@ export default defineConfig({
     license: {fileName: "studio.bundle.licenses.md"},
     lib: {
       entry: fileURLToPath(new URL("./studio.js", import.meta.url)),
-      name: "ConfigWitnessStudio",
+      name: "ConfsequenceStudio",
       formats: ["iife"],
       fileName: () => "studio.bundle.js",
     },

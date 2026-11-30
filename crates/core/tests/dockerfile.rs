@@ -1,4 +1,4 @@
-use configwitness_core::{
+use confsequence_core::{
     ConfigValue, DockerfileError, RelativePath, Scalar, UnknownReason, parse_dockerfile_env,
 };
 use std::collections::BTreeMap;

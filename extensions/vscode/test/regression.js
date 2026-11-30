@@ -8,17 +8,17 @@ const {runEditorCommands} = require("./editor_commands");
 exports.run = async function run() {
   const expected = JSON.parse(await fs.readFile(process.env.CW_VSCODE_REGRESSION, "utf8"));
   const [folder] = vscode.workspace.workspaceFolders;
-  const extension = vscode.extensions.getExtension("configwitness-dev.configwitness");
+  const extension = vscode.extensions.getExtension("confsequence-dev.confsequence");
   assert.ok(extension && vscode.workspace.isTrusted);
   await extension.activate();
-  await vscode.commands.executeCommand("configwitness.scan");
+  await vscode.commands.executeCommand("confsequence.scan");
   const composeUri = vscode.Uri.joinPath(folder.uri, "compose.yaml");
   const compose = await vscode.workspace.openTextDocument(composeUri);
   const offset = compose.getText().indexOf("${CACHE_ENABLED}");
   assert.ok(offset >= 0);
   const position = compose.positionAt(offset + 2);
   const diagnostics = vscode.languages.getDiagnostics(composeUri);
-  assert.ok(diagnostics.some((item) => item.source === "ConfigWitness" &&
+  assert.ok(diagnostics.some((item) => item.source === "Confsequence" &&
     item.code === "CW006" && item.range.start.line === position.line));
   const hover = await vscode.commands.executeCommand("vscode.executeHoverProvider", composeUri, position);
   const text = hover.flatMap(({contents}) => contents)
@@ -29,5 +29,5 @@ exports.run = async function run() {
   const sources = await vscode.commands.executeCommand("vscode.executeDefinitionProvider", composeUri, position);
   assert.ok(sources.some((item) => (item.targetUri ?? item.uri).toString() === sampleUri.toString()));
   await runEditorCommands(folder.uri.fsPath, sampleUri, expected);
-  console.log("ConfigWitness guarded regression matched the CLI in VS Code.");
+  console.log("Confsequence guarded regression matched the CLI in VS Code.");
 };

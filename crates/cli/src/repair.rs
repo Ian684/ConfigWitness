@@ -1,6 +1,6 @@
 use crate::{CommandResult, json, load_rules, load_scenario, read_input};
 use clap::Args;
-use configwitness_core::{
+use confsequence_core::{
     DomainBook, RelativePath, RepairError, RepairRequest, apply_repair, preview_repair,
 };
 use std::{io::Write, path::PathBuf};

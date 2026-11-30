@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-from configwitness import Client
+from confsequence import Client
 
 parser = argparse.ArgumentParser()
 parser.add_argument("binary", type=Path)

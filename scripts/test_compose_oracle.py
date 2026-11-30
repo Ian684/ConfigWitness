@@ -78,21 +78,21 @@ def spec(environment, **other):
 
 
 def workspace_binary():
-    executable = "configwitness.exe" if os.name == "nt" else "configwitness"
+    executable = "confsequence.exe" if os.name == "nt" else "confsequence"
     target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
     return Path(os.environ.get("CW_TEST_BIN", target / "debug" / executable)).resolve(strict=True)
 
 
 def scan_compose_fixture(directory, *, files=1, env_files=(), profiles=(), host_values=None, rules=None):
     scenario = {
-        "schema_version": "configwitness-scenario/1", "id": "reference", "platform": "linux",
+        "schema_version": "confsequence-scenario/1", "id": "reference", "platform": "linux",
         "compose_files": [f"compose-{index}.json" for index in range(files)],
         "env_files": list(env_files), "profiles": list(profiles), "versions": {"compose": PINS["compose"]},
         "assumptions": [], "secret_policy": "symbolic",
         "limits": {"files": 32, "bytes_per_file": 262144, "depth": 4},
     }
     if host_values is not None:
-        metadata = {"schema_version": "configwitness-environment/1", "bindings": [
+        metadata = {"schema_version": "confsequence-environment/1", "bindings": [
             {
                 "key": {"scope": "host_interpolation", "owner": "reference", "name": name},
                 "value": {"state": "missing"} if value is None else {
@@ -108,7 +108,7 @@ def scan_compose_fixture(directory, *, files=1, env_files=(), profiles=(), host_
                "--format", "json", "--fail-on", "never"]
     if rules is not None:
         rule_path = directory / "rules.json"
-        rule_path.write_text(json.dumps({"schema_version": "configwitness-rules/1", "rules": rules}),
+        rule_path.write_text(json.dumps({"schema_version": "confsequence-rules/1", "rules": rules}),
                              encoding="utf-8")
         command.extend(["--rules", rule_path])
     return json.loads(subprocess.check_output(command, cwd=ROOT, timeout=10))

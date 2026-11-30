@@ -1,5 +1,5 @@
 {
-  "schema_version": "configwitness-cir/1",
+  "schema_version": "confsequence-cir/1",
   "scenario_id": "demo",
   "definitions": [
     {

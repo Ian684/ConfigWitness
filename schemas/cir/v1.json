@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ConfigWitness CIR v1",
+  "title": "Confsequence CIR v1",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "configwitness-cir/1"
+      "const": "confsequence-cir/1"
     },
     "scenario_id": {
       "type": "string"

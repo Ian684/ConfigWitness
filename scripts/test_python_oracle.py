@@ -78,13 +78,13 @@ def test_declared_integer_cast_matches_cpython(settings_value, within_subset, tm
     scenario_path = tmp_path / "scenario.json"
     scenario_path.write_text(json.dumps(scenario), encoding="utf-8")
     (tmp_path / "environment.json").write_text(json.dumps({
-        "schema_version": "configwitness-environment/1", "bindings": [{
+        "schema_version": "confsequence-environment/1", "bindings": [{
             "key": {"scope": "process", "owner": "app.py", "name": "CW_ORACLE_PORT"},
             "value": {"state": "known", "value": {"type": "string", "value": settings_value}},
         }],
     }), encoding="utf-8")
     (tmp_path / "app.py").write_text('import os\nport = int(os.environ["CW_ORACLE_PORT"])\n', encoding="utf-8")
-    executable = "configwitness.exe" if os.name == "nt" else "configwitness"
+    executable = "confsequence.exe" if os.name == "nt" else "confsequence"
     target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
     binary = Path(os.environ.get("CW_TEST_BIN", target / "debug" / executable))
     result = json.loads(subprocess.check_output([

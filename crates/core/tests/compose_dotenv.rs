@@ -1,4 +1,4 @@
-use configwitness_core::{ConfigValue, RelativePath, Scalar, UnknownReason, parse_compose_dotenv};
+use confsequence_core::{ConfigValue, RelativePath, Scalar, UnknownReason, parse_compose_dotenv};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn string(value: &str) -> ConfigValue {

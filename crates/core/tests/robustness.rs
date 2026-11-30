@@ -1,4 +1,4 @@
-use configwitness_core::{
+use confsequence_core::{
     CoverageEvidence, RelativePath, SourceSpan, StructuralFormat, parse_compose_dotenv,
     parse_compose_yaml, parse_dockerfile_env, parse_python_env, parse_structure,
 };
@@ -192,7 +192,7 @@ fn parser_source_spans_slice_the_original_utf8_input() {
     );
 }
 
-const JUNIT_PLAN: &[u8] = br#"{"schema_version":"configwitness-coverage-evidence/1","scenario_id":"workspace","expected":["t.ok"],"complete":true}"#;
+const JUNIT_PLAN: &[u8] = br#"{"schema_version":"confsequence-coverage-evidence/1","scenario_id":"workspace","expected":["t.ok"],"complete":true}"#;
 
 fn vary_seed(name: &str, seed: &str, check_spans: impl Fn(&str) -> usize) {
     assert!(check_spans(seed) > 0, "seed produced no spans: {seed:?}");
@@ -243,7 +243,7 @@ fn vary_seed(name: &str, seed: &str, check_spans: impl Fn(&str) -> usize) {
 #[cfg(unix)]
 #[test]
 fn scanner_and_control_input_never_follow_an_outside_link() {
-    use configwitness_core::{Scenario, read_control_file, scan_workspace};
+    use confsequence_core::{Scenario, read_control_file, scan_workspace};
     use std::{fs, os::unix::fs::symlink, path::PathBuf};
 
     struct Scratch(PathBuf);
@@ -274,7 +274,7 @@ fn scanner_and_control_input_never_follow_an_outside_link() {
 #[cfg(windows)]
 #[test]
 fn scanner_keeps_directory_junctions_outside_the_workspace() {
-    use configwitness_core::{Scenario, WorkspaceError, scan_workspace};
+    use confsequence_core::{Scenario, WorkspaceError, scan_workspace};
     use std::{fs, path::PathBuf, process::Command};
 
     struct Scratch(PathBuf);

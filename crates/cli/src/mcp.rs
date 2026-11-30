@@ -1,6 +1,6 @@
 use crate::{CommandResult, load_rules, load_scenario, read_input};
 use clap::Args;
-use configwitness_core::{
+use confsequence_core::{
     DomainBook, KeyId, RelativePath, RepairRequest, Rule, RuleBook, Scenario, ScopeKind,
     SearchBudget, SliceDirection, WorkspaceScan, coverage, find_counterexamples, preview_repair,
     scan_demo, scan_workspace,
@@ -160,7 +160,7 @@ impl Service {
                 json!({
                     "protocolVersion":PROTOCOL,
                     "capabilities":{"tools":{"listChanged":false}},
-                    "serverInfo":{"name":"ConfigWitness","version":env!("CARGO_PKG_VERSION")},
+                    "serverInfo":{"name":"Confsequence","version":env!("CARGO_PKG_VERSION")},
                 })
             }
             "initialize" => return Some(error(id, -32602, "Invalid initialization")),

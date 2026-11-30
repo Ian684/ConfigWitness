@@ -343,7 +343,7 @@ async function applyRepair(rule, candidate) {
     status(error.message,true);
   }
 }
-const draftVersion = "configwitness-scenario-draft/1";
+const draftVersion = "confsequence-scenario-draft/1";
 function coverage() {
   if (!S.coverage) return root.append(empty(tr("Analyze a workspace first.","請先分析工作區。")));
   root.append(renderScenarioCoverage({
@@ -499,7 +499,7 @@ function downloadDemoSnapshot() {
   ctx.fillText(tr("SYNTHETIC DEMO","合成範例"), 56, 63);
   ctx.fillStyle = "#f0f4fc";
   ctx.font = "650 56px system-ui";
-  ctx.fillText("ConfigWitness", 52, 133);
+  ctx.fillText("Confsequence", 52, 133);
   overviewMetrics().forEach(([label, count], index) => {
     const x = 56 + 256 * index;
     ctx.fillStyle = "#131f34";
@@ -531,7 +531,7 @@ function downloadDemoSnapshot() {
     ctx.fillText(tr("No findings in this scan.","本次掃描沒有診斷。"), 56, 383);
   }
   canvas.toBlob((blob) => {
-    if (blob) download("configwitness-demo.png", blob, "image/png");
+    if (blob) download("confsequence-demo.png", blob, "image/png");
     else status(tr("PNG export is unavailable.","無法匯出 PNG。"), true);
   }, "image/png");
 }
@@ -560,7 +560,7 @@ async function exportReport(format) {
   try {
     const endpoint = "analyses/" + S.analysis + "/reports";
     const result = await api(format === "json" ? endpoint : endpoint + "/" + format, "GET", undefined, format === "json");
-    download("configwitness." + format, format === "json" ? result : result.content,
+    download("confsequence." + format, format === "json" ? result : result.content,
       format === "json" ? "application/json" : "text/" + (format === "sarif" ? "plain" : "html"));
   } catch (error) {
     status(error.message, true);

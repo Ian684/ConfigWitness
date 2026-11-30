@@ -1,4 +1,4 @@
-use configwitness_core::{
+use confsequence_core::{
     ConfigValue, DiagnosticStatus, RelativePath, RuleCode, Scalar, Scenario, ScopeKind,
     scan_workspace, scan_workspace_until,
 };
@@ -13,7 +13,7 @@ fn workspace_cancellation_takes_priority_over_opening_the_root() {
     );
     assert!(matches!(
         result,
-        Err(configwitness_core::WorkspaceError::Cancelled)
+        Err(confsequence_core::WorkspaceError::Cancelled)
     ));
 }
 
@@ -27,7 +27,7 @@ fn workspace_scan_unwinds_after_a_cancellation_checkpoint() {
     });
     assert!(matches!(
         result,
-        Err(configwitness_core::WorkspaceError::Cancelled)
+        Err(confsequence_core::WorkspaceError::Cancelled)
     ));
     assert_eq!(calls.get(), 4);
 }

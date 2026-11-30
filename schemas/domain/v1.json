@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ConfigWitness finite domain, version 1",
+  "title": "Confsequence finite domain, version 1",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -9,7 +9,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "configwitness-domain/1"
+      "const": "confsequence-domain/1"
     },
     "variables": {
       "type": "array",

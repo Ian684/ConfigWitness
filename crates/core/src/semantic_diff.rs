@@ -144,7 +144,7 @@ pub fn diff_git_with_rules_until(
     let findings = finding_changes(&base, &head);
     let constraints = constraint_changes(&base.checked_rules, &head.checked_rules)?;
     Ok(SemanticDiff {
-        schema_version: "configwitness-diff/1",
+        schema_version: "confsequence-diff/1",
         scenario_id: selected.id,
         base_revision,
         head_revision,

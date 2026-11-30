@@ -3,6 +3,7 @@
 
 ## 0.1.0 development
 
+- Renamed the project from ConfigWitness to Confsequence. The executable is `confsequence`, the extension is `confsequence-dev.confsequence`, and output schema versions use the `confsequence-` prefix. Inputs with the previous `configwitness-` prefix are still accepted.
 - Text scan output, `explain` and HTML/Markdown reports name each finding's keys and source lines and use the JSON status names. Studio finding buttons include key names, and downloads and opened evidence are announced to screen readers.
 - Read CW010 test observations from a JUnit XML report with `coverage --junit`. Expected pytest failures and unmappable test identifiers keep coverage gaps inconclusive.
 - Added a versioned configuration IR, bounded static parsers, scoped precedence, provenance, and dependency slicing.

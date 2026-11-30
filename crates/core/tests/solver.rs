@@ -1,4 +1,4 @@
-use configwitness_core::{
+use confsequence_core::{
     ConfigValue, DomainBook, FiniteVariable, RuleBook, Scalar, SearchBudget, SearchReason,
     SearchStatus, SearchStrategy, find_counterexamples, find_counterexamples_with_strategy,
     verify_witness,
@@ -6,14 +6,14 @@ use configwitness_core::{
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-const RULE: &str = r#"{"schema_version":"configwitness-rules/1","rules":[
+const RULE: &str = r#"{"schema_version":"confsequence-rules/1","rules":[
   {"id":"contract","code":"CW006","severity":"error",
    "requires":{"op":"or","terms":[
       {"op":"truthy","value":{"kind":"key","key":{"scope":"service","owner":"api","name":"CACHE"}}},
       {"op":"truthy","value":{"kind":"key","key":{"scope":"service","owner":"api","name":"FALLBACK"}}}
    ]}
   }]}"#;
-const DOMAIN: &str = r#"{"schema_version":"configwitness-domain/1",
+const DOMAIN: &str = r#"{"schema_version":"confsequence-domain/1",
  "variables":[
    {"key":{"scope":"service","owner":"api","name":"CACHE"},"weight":2,
     "values":[{"state":"known","value":{"type":"boolean","value":true}},{"state":"known","value":{"type":"boolean","value":false}}]},
@@ -106,8 +106,8 @@ fn slicing_keeps_assumptions_and_extends_the_witness_in_the_full_domain() {
     let required = extra("GATE");
     domain
         .assumptions
-        .push(configwitness_core::RuleExpr::Truthy {
-            value: configwitness_core::RuleValue::Key {
+        .push(confsequence_core::RuleExpr::Truthy {
+            value: confsequence_core::RuleValue::Key {
                 key: required.key.clone(),
             },
         });
@@ -166,16 +166,11 @@ fn search_distinguishes_unsat_infeasible_unknown_and_budget_exhaustion() {
     assert_eq!(limited.status, SearchStatus::Unknown);
     assert_eq!(limited.reason, Some(SearchReason::NodeLimit));
     let visits = std::cell::Cell::new(0);
-    let cancelled = configwitness_core::find_counterexamples_until(
-        &rule,
-        &domain,
-        &baseline,
-        budget(),
-        &|| {
+    let cancelled =
+        confsequence_core::find_counterexamples_until(&rule, &domain, &baseline, budget(), &|| {
             visits.set(visits.get() + 1);
             visits.get() >= 2
-        },
-    );
+        });
     assert_eq!(cancelled.reason, Some(SearchReason::Cancelled));
     assert!(!cancelled.complete);
     assert_eq!(cancelled.visited_nodes, 1);
@@ -197,7 +192,7 @@ fn search_distinguishes_unsat_infeasible_unknown_and_budget_exhaustion() {
     domain.variables[0].values.truncate(1);
     let unsat = find_counterexamples(&rule, &domain, &baseline, budget());
     assert_eq!(unsat.status, SearchStatus::Unsat);
-    domain.assumptions.push(configwitness_core::RuleExpr::Not {
+    domain.assumptions.push(confsequence_core::RuleExpr::Not {
         term: Box::new(rule.requires.clone()),
     });
     let infeasible = find_counterexamples(&rule, &domain, &baseline, budget());

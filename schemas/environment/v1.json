@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ConfigWitness environment declaration v1",
+  "title": "Confsequence environment declaration v1",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -9,7 +9,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "configwitness-environment/1"
+      "const": "confsequence-environment/1"
     },
     "bindings": {
       "type": "array",

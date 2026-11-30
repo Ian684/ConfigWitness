@@ -42,7 +42,7 @@ jobs:
       - name: Compare CW002 and CW010 with pinned references
         shell: bash
         run: |
-          cli="target/debug/configwitness"
+          cli="target/debug/confsequence"
           if [[ "$RUNNER_OS" == Windows ]]; then
             cli="$cli.exe"
           fi

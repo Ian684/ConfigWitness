@@ -12,7 +12,7 @@ use std::{
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize)]
 pub enum DomainVersion {
-    #[serde(rename = "configwitness-domain/1")]
+    #[serde(rename = "confsequence-domain/1", alias = "configwitness-domain/1")]
     V1,
 }
 

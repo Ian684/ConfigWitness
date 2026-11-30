@@ -17,7 +17,7 @@ WORKSPACE = ROOT / "fixtures" / "workspace"
 
 @pytest.fixture(scope="module")
 def binary():
-    executable = "configwitness.exe" if os.name == "nt" else "configwitness"
+    executable = "confsequence.exe" if os.name == "nt" else "confsequence"
     target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
     return Path(os.environ.get("CW_TEST_BIN", target / "debug" / executable)).resolve(strict=True)
 
@@ -143,7 +143,7 @@ def test_pydantic_declared_string_environment_precedence(binary, tmp_path, prima
 
     scenario_path = write_declared_settings_scenario(tmp_path)
     metadata = {
-        "schema_version": "configwitness-environment/1", "bindings": [{
+        "schema_version": "confsequence-environment/1", "bindings": [{
             "key": {"scope": "process", "owner": "settings.py", "name": name},
             "value": ({"state": "missing"} if value is None else
                       {"state": "redacted"} if value == "only-synthetic-canary" else
@@ -224,7 +224,7 @@ def test_pydantic_windows_exact_aliases_use_canonical_environment_keys(
     metadata = tmp_path / "environment.json"
 
     def scan(values):
-        metadata.write_text(json.dumps({"schema_version": "configwitness-environment/1", "bindings": [
+        metadata.write_text(json.dumps({"schema_version": "confsequence-environment/1", "bindings": [
             {"key": {"scope": "process", "owner": "settings.py", "name": name},
              "value": {"state": "missing"} if value is None else
              {"state": "known", "value": {"type": "string", "value": value}}}
@@ -306,7 +306,7 @@ def test_pydantic_declared_typed_environment(binary, tmp_path, declaration, raw,
         "state": "known", "value": {"type": "string", "value": raw},
     }
     (tmp_path / "environment.json").write_text(json.dumps({
-        "schema_version": "configwitness-environment/1", "bindings": [{
+        "schema_version": "confsequence-environment/1", "bindings": [{
             "key": {"scope": "process", "owner": "settings.py", "name": "SAMPLE"},
             "value": metadata_value,
         }],
@@ -381,7 +381,7 @@ def test_cw010_counts_observed_combinations(binary, tmp_path, observations, comp
     ]
     evidence = tmp_path / "observations.json"
     evidence.write_text(json.dumps({
-        "schema_version": "configwitness-coverage-evidence/1", "scenario_id": "workspace",
+        "schema_version": "confsequence-coverage-evidence/1", "scenario_id": "workspace",
         "expected": ["pass", "fail", "skip"], "complete": complete, "observations": rows,
     }), encoding="utf-8")
     report = json.loads(subprocess.check_output(

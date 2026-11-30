@@ -80,7 +80,7 @@ def main():
     missing = [item["name"] for item in dependencies if not (item["license_expression"] or item["declared_license_file"])]
     unverified = [f"{item['name']}@{item['version']}" for item in dependencies if not item["registry_archive_sha256"]]
     receipt = {
-        "schema_version": "configwitness-dependency-license-inventory/1",
+        "schema_version": "confsequence-dependency-license-inventory/1",
         "lockfile_sha256": hashlib.sha256(lockfile).hexdigest(),
         "targets": TARGETS,
         "scope": "Cargo normal and build dependency closure from the workspace roots",

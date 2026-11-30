@@ -1,11 +1,11 @@
-use configwitness_core::{
+use confsequence_core::{
     ConfigValue, DiagnosticStatus, KeyId, RuleBook, RuleError, Scalar, ScopeKind, UnknownReason,
     evaluate_rules,
 };
 use std::collections::BTreeMap;
 
 const CONTRACT: &str = r#"{
-  "schema_version":"configwitness-rules/1",
+  "schema_version":"confsequence-rules/1",
   "rules":[{
     "id":"cache-dependency",
     "code":"CW006",

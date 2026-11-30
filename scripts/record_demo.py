@@ -27,14 +27,14 @@ def render(trace, font_path, gif_path, cast_path):
         raise ValueError("Recording has an unexpected number of steps")
     frames = []
     events = [json.dumps({"version": 2, "width": 88, "height": 17,
-                         "title": "ConfigWitness verified synthetic run", "duration": sum(duration) / 1000})]
+                         "title": "Confsequence verified synthetic run", "duration": sum(duration) / 1000})]
     previous = 0
     for index, (command, output) in enumerate(trace):
         image = Image.new("RGB", (width,height), "#0b1323")
         drawing = ImageDraw.Draw(image)
         drawing.rounded_rectangle((17,14,width-18,height-16),13,fill="#101c31",outline="#2b3e5c",width=2)
         drawing.rectangle((20,50,width-20,52),fill="#2b3e5c")
-        drawing.text((33,22),"ConfigWitness  ·  selected terminal output",font=heading,fill="#cfe0fa")
+        drawing.text((33,22),"Confsequence  ·  selected terminal output",font=heading,fill="#cfe0fa")
         drawing.text((width-132,23),f"{index+1} / {len(trace)}",font=font,fill="#89abc6")
         y = 69
         for line in wrap(command, width=84, subsequent_indent="  "):

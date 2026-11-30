@@ -3,7 +3,7 @@ use std::process::Command;
 #[test]
 fn scan_and_explain_use_only_selected_workspace_sources() {
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/workspace");
-    let scan = Command::new(env!("CARGO_BIN_EXE_configwitness"))
+    let scan = Command::new(env!("CARGO_BIN_EXE_confsequence"))
         .args(["scan", fixture.to_str().unwrap(), "--format", "json"])
         .output()
         .unwrap();
@@ -24,7 +24,7 @@ fn scan_and_explain_use_only_selected_workspace_sources() {
         assert!(!text.contains(hidden), "{hidden}");
     }
     let parsed: serde_json::Value = serde_json::from_str(&text).unwrap();
-    assert_eq!(parsed["schema_version"], "configwitness-scan/1");
+    assert_eq!(parsed["schema_version"], "confsequence-scan/1");
     assert!(
         parsed["files"]
             .as_array()
@@ -32,7 +32,7 @@ fn scan_and_explain_use_only_selected_workspace_sources() {
             .iter()
             .any(|file| file["path"] == "nested/keep.toml")
     );
-    let explain = Command::new(env!("CARGO_BIN_EXE_configwitness"))
+    let explain = Command::new(env!("CARGO_BIN_EXE_confsequence"))
         .args([
             "explain",
             "PORT",
@@ -65,7 +65,7 @@ fn scan_and_explain_use_only_selected_workspace_sources() {
 #[test]
 fn graph_exports_focused_dot() {
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/workspace");
-    let graph = Command::new(env!("CARGO_BIN_EXE_configwitness"))
+    let graph = Command::new(env!("CARGO_BIN_EXE_confsequence"))
         .args([
             "graph",
             "--workspace",
@@ -91,9 +91,9 @@ fn graph_exports_focused_dot() {
 #[test]
 fn scan_exports_typed_findings_and_redacted_sarif() {
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/workspace");
-    let rules = fixture.join("configwitness.rules.json");
+    let rules = fixture.join("confsequence.rules.json");
     let scan = |format| {
-        let output = Command::new(env!("CARGO_BIN_EXE_configwitness"))
+        let output = Command::new(env!("CARGO_BIN_EXE_confsequence"))
             .args([
                 "scan",
                 fixture.to_str().unwrap(),
@@ -174,7 +174,7 @@ fn git_diff_distinguishes_comment_only_changes_from_effective_values() {
             .current_dir(&fixture.0)
             .args([
                 "-c",
-                "user.name=ConfigWitness Fixture",
+                "user.name=Confsequence Fixture",
                 "-c",
                 "user.email=fixture@example.invalid",
                 "-c",
@@ -217,7 +217,7 @@ fn git_diff_distinguishes_comment_only_changes_from_effective_values() {
     std::fs::write(&fixture_env, "HOST_PORT=1234\n").unwrap();
     let dirty_state = git(&["status", "--porcelain"]);
     let diff = |base, head| {
-        let result = Command::new(env!("CARGO_BIN_EXE_configwitness"))
+        let result = Command::new(env!("CARGO_BIN_EXE_confsequence"))
             .current_dir(&fixture.0)
             .args(["diff", base, head, "--format", "json"])
             .output()
@@ -274,11 +274,11 @@ fn git_diff_distinguishes_comment_only_changes_from_effective_values() {
     }));
     assert_eq!(git(&["status", "--porcelain"]), dirty_state);
     let checkpoints = std::cell::Cell::new(0);
-    let cancelled = configwitness_core::diff_git_with_rules_until(
+    let cancelled = confsequence_core::diff_git_with_rules_until(
         &fixture.0,
         "HEAD~1",
         "HEAD",
-        &configwitness_core::Scenario::working_tree(),
+        &confsequence_core::Scenario::working_tree(),
         &[],
         &|| {
             checkpoints.set(checkpoints.get() + 1);
@@ -287,7 +287,7 @@ fn git_diff_distinguishes_comment_only_changes_from_effective_values() {
     );
     assert!(matches!(
         cancelled,
-        Err(configwitness_core::GitDiffError::Cancelled)
+        Err(confsequence_core::GitDiffError::Cancelled)
     ));
     assert_eq!(git(&["status", "--porcelain"]), dirty_state);
     assert_eq!(
@@ -298,7 +298,7 @@ fn git_diff_distinguishes_comment_only_changes_from_effective_values() {
 
 #[test]
 fn offline_demo_reports_the_embedded_fixture_without_the_synthetic_secret() {
-    let binary = env!("CARGO_BIN_EXE_configwitness");
+    let binary = env!("CARGO_BIN_EXE_confsequence");
     let output = Command::new(binary)
         .args(["demo", "--format", "json"])
         .env_clear()
@@ -322,7 +322,7 @@ fn offline_demo_reports_the_embedded_fixture_without_the_synthetic_secret() {
 
 #[test]
 fn doctor_reports_build_platform_without_scanning() {
-    let output = Command::new(env!("CARGO_BIN_EXE_configwitness"))
+    let output = Command::new(env!("CARGO_BIN_EXE_confsequence"))
         .arg("doctor")
         .output()
         .unwrap();
@@ -331,7 +331,7 @@ fn doctor_reports_build_platform_without_scanning() {
     assert_eq!(
         String::from_utf8(output.stdout).unwrap(),
         format!(
-            "ConfigWitness {} ({}-{})\n",
+            "Confsequence {} ({}-{})\n",
             env!("CARGO_PKG_VERSION"),
             std::env::consts::ARCH,
             std::env::consts::OS
@@ -341,7 +341,7 @@ fn doctor_reports_build_platform_without_scanning() {
 
 #[test]
 fn counterexamples_runs_the_embedded_domain_without_loading_a_workspace() {
-    let output = Command::new(env!("CARGO_BIN_EXE_configwitness"))
+    let output = Command::new(env!("CARGO_BIN_EXE_confsequence"))
         .args([
             "counterexamples",
             "--rule",
@@ -357,7 +357,7 @@ fn counterexamples_runs_the_embedded_domain_without_loading_a_workspace() {
         String::from_utf8_lossy(&output.stderr)
     );
     let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
-    assert_eq!(report["schema_version"], "configwitness-witness/1");
+    assert_eq!(report["schema_version"], "confsequence-witness/1");
     assert_eq!(report["synthetic"], true);
     assert_eq!(report["queries"][0]["status"], "sat");
     assert_eq!(report["queries"][0]["optimal"], true);
@@ -371,7 +371,7 @@ fn counterexamples_runs_the_embedded_domain_without_loading_a_workspace() {
 #[test]
 fn report_and_coverage_are_redacted_and_replay_requires_opt_in() {
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/workspace");
-    let binary = env!("CARGO_BIN_EXE_configwitness");
+    let binary = env!("CARGO_BIN_EXE_confsequence");
     let html = Command::new(binary)
         .args([
             "report",
@@ -408,7 +408,7 @@ fn report_and_coverage_are_redacted_and_replay_requires_opt_in() {
 fn mcp_exposes_read_only_tools_and_respects_workspace_allowlist() {
     use std::io::Write;
     use std::process::Stdio;
-    let mut server = Command::new(env!("CARGO_BIN_EXE_configwitness"))
+    let mut server = Command::new(env!("CARGO_BIN_EXE_confsequence"))
         .arg("mcp")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -455,7 +455,7 @@ fn mcp_exposes_read_only_tools_and_respects_workspace_allowlist() {
 #[test]
 fn coverage_reports_declared_drift_and_observed_combinations_without_guessing() {
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/workspace");
-    let output = Command::new(env!("CARGO_BIN_EXE_configwitness"))
+    let output = Command::new(env!("CARGO_BIN_EXE_confsequence"))
         .current_dir(&fixture)
         .args([
             "coverage",
@@ -487,7 +487,7 @@ fn coverage_reports_declared_drift_and_observed_combinations_without_guessing() 
 
 #[test]
 fn unsupported_command_is_a_usage_error() {
-    let output = Command::new(env!("CARGO_BIN_EXE_configwitness"))
+    let output = Command::new(env!("CARGO_BIN_EXE_confsequence"))
         .arg("unsupported-subcommand")
         .output()
         .unwrap();
@@ -499,7 +499,7 @@ fn unsupported_command_is_a_usage_error() {
 fn text_output_names_keys_locations_and_plain_values() {
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/workspace");
     let run = |args: &[&str]| {
-        let output = Command::new(env!("CARGO_BIN_EXE_configwitness"))
+        let output = Command::new(env!("CARGO_BIN_EXE_confsequence"))
             .args(args)
             .output()
             .unwrap();

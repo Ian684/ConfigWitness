@@ -1,6 +1,6 @@
 
 {
-  "schema_version":"configwitness-drift-policy/1",
+  "schema_version":"confsequence-drift-policy/1",
   "base_scenario":"workspace","head_scenario":"testing",
   "pairs":[
     {"id":"service-port","base":{"scope":"service","owner":"api","name":"PORT"},"head":{"scope":"service","owner":"api","name":"PORT"}},

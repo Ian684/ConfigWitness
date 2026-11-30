@@ -76,7 +76,7 @@ def main():
     for checksum, content in files.items():
         (target / "rust" / f"{checksum}.txt").write_bytes(content)
     (target / "studio-bundle-licenses.md").write_bytes(studio)
-    report = {"schema_version": "configwitness-dependency-notice-review/1", "cargo_lock_sha256": lockfile,
+    report = {"schema_version": "confsequence-dependency-notice-review/1", "cargo_lock_sha256": lockfile,
               "rust_packages": len(reference), "distinct_rust_notice_files": len(files),
               "studio_notice_sha256": digest(studio), "rust": reference}
     (target / "notice-index.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

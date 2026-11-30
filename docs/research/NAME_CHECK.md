@@ -13,4 +13,6 @@ Checked on 2026-11-30 with public, unauthenticated lookups. This is a registry a
 
 `lllleolin-max/configwitness` was created on 2026-10-03 and last pushed on 2026-10-04. It is an MIT-licensed Python project with no stars. Its description is about explaining inherited fleet configuration conflicts and checking costed source-layer repairs, which is close to this project's purpose. Publishing under the same name could confuse users searching for either project.
 
+**Decision (2026-11-30):** the owner renamed the project to Confsequence. On the same day `confsequence` was unregistered on crates.io, PyPI and npm, and GitHub repository search returned no repositories with that name.
+
 Not done: trademark searches (for example USPTO and TIPO), domain availability, and any contact with the other repository's owner. The owner decides whether to keep the name before formal publication.

@@ -105,7 +105,7 @@ impl Finding {
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub enum RuleVersion {
-    #[serde(rename = "configwitness-rules/1")]
+    #[serde(rename = "confsequence-rules/1", alias = "configwitness-rules/1")]
     V1,
 }
 

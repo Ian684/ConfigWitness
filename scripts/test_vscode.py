@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the ConfigWitness extension and a native CLI in VS Code."""
+"""Exercise the Confsequence extension and a native CLI in VS Code."""
 
 import argparse
 import json
@@ -21,8 +21,8 @@ def launch_editor(code, binary, extension, workspace, temporary, rules, test_nam
     settings = profile / "User" / "settings.json"
     settings.parent.mkdir(parents=True)
     settings.write_text(json.dumps({
-        "configwitness.binaryPath": str(binary),
-        "configwitness.rulesPath": rules,
+        "confsequence.binaryPath": str(binary),
+        "confsequence.rulesPath": rules,
         "chat.disableAIFeatures": True,
         "chat.agentHost.enabled": False,
         "files.simpleDialog.enable": native_dialogs is None,
@@ -67,16 +67,16 @@ def launch_editor(code, binary, extension, workspace, temporary, rules, test_nam
 
 
 def verify_guarded_regression(code, binary, extension, workspace, diff, patch):
-    with tempfile.TemporaryDirectory(prefix="configwitness-vscode-regression-") as directory:
+    with tempfile.TemporaryDirectory(prefix="confsequence-vscode-regression-") as directory:
         launch_editor(code, binary, extension, workspace, Path(directory), "rules.json", "regression.js",
-                      ("ConfigWitness guarded regression matched the CLI in VS Code.",),
+                      ("Confsequence guarded regression matched the CLI in VS Code.",),
                       {"diff": diff, "patch": patch})
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--code", type=Path, required=True, help="VS Code executable")
-    parser.add_argument("--binary", type=Path, required=True, help="Native ConfigWitness CLI")
+    parser.add_argument("--binary", type=Path, required=True, help="Native Confsequence CLI")
     parser.add_argument("--extension", type=Path, default=SOURCE_EXTENSION,
                         help="Extension directory, including one installed from a VSIX")
     native = parser.add_mutually_exclusive_group()
@@ -96,9 +96,9 @@ def main():
     binary = args.binary.resolve(strict=True)
     extension = args.extension.resolve(strict=True)
 
-    with tempfile.TemporaryDirectory(prefix="configwitness-vscode-") as directory:
+    with tempfile.TemporaryDirectory(prefix="confsequence-vscode-") as directory:
         temporary = Path(directory)
-        workspace = temporary / "configwitness-smoke-workspace"
+        workspace = temporary / "confsequence-smoke-workspace"
         shutil.copytree(ROOT / "fixtures" / "workspace", workspace)
         rules = json.loads((workspace / "repair.rules.json").read_bytes())
         ide_rule = rules["rules"][0]
@@ -106,7 +106,7 @@ def main():
         ide_rule["requires"]["right"]["value"]["value"] = "8081"
         (workspace / "ide.rules.json").write_text(json.dumps(rules), encoding="utf-8")
         (temporary / "outside.rules.json").write_text(json.dumps(rules), encoding="utf-8")
-        git = ["git", "-C", str(workspace), "-c", "user.name=ConfigWitness fixture",
+        git = ["git", "-C", str(workspace), "-c", "user.name=Confsequence fixture",
                "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
                "-c", "core.autocrlf=false", "-c", "core.hooksPath=" + str(temporary / "disabled-hooks")]
         git_env = dict(os.environ, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
@@ -118,14 +118,14 @@ def main():
         subprocess.run([*git, "commit", "--quiet", "-m", "base"], env=git_env, check=True)
         sample.write_bytes(original)
         subprocess.run([*git, "commit", "--quiet", "-am", "head"], env=git_env, check=True)
-        messages = ("ConfigWitness save refresh passed.", "ConfigWitness editor commands passed.",
-                    "ConfigWitness extension smoke passed.")
+        messages = ("Confsequence save refresh passed.", "Confsequence editor commands passed.",
+                    "Confsequence extension smoke passed.")
         native_dialogs = None
         if args.native_linux_dialogs:
-            messages += ("ConfigWitness native Linux file dialogs passed.",)
+            messages += ("Confsequence native Linux file dialogs passed.",)
             native_dialogs = "linux"
         if args.native_macos_dialogs:
-            messages += ("ConfigWitness native macOS file dialogs passed.",)
+            messages += ("Confsequence native macOS file dialogs passed.",)
             native_dialogs = "macos"
         launch_editor(code, binary, extension, workspace, temporary, "ide.rules.json", "smoke.js",
                       messages, native_dialogs=native_dialogs)

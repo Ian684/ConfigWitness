@@ -1,6 +1,6 @@
 //! Time core resolution after a single low- or high-fanout edit.
 
-use configwitness_core::{
+use confsequence_core::{
     ConfigValue, Definition, EvidenceKind, Expression, IncrementalResolver, KeyId, ModelDefinition,
     ModelResolution, PrecedenceRules, Scalar, ScopeKind, SourceSpan, UpdateStats, resolve_model,
 };

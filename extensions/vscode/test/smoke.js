@@ -14,24 +14,24 @@ async function hoverText(uri, position) {
 
 exports.run = async function run() {
   assert.equal(vscode.workspace.isTrusted, true, "The synthetic development fixture must be trusted");
-  const extension = vscode.extensions.getExtension("configwitness-dev.configwitness");
-  assert.ok(extension, "ConfigWitness is visible to the extension host");
+  const extension = vscode.extensions.getExtension("confsequence-dev.confsequence");
+  assert.ok(extension, "Confsequence is visible to the extension host");
   await extension.activate();
-  await vscode.commands.executeCommand("configwitness.scan");
+  await vscode.commands.executeCommand("confsequence.scan");
   const findings = vscode.languages.getDiagnostics().flatMap(([, items]) => items);
-  assert.ok(findings.some((item) => item.source === "ConfigWitness" && item.code === "CW002"),
+  assert.ok(findings.some((item) => item.source === "Confsequence" && item.code === "CW002"),
     "The real CLI fixture reports a Pydantic default error in Problems");
   if (process.env.CW_VSCODE_SMOKE_WORKSPACE) {
-    assert.ok(findings.some((item) => item.source === "ConfigWitness" && item.code === "CW005"),
+    assert.ok(findings.some((item) => item.source === "Confsequence" && item.code === "CW005"),
       "The workspace rule reports a source-backed service port error in Problems");
   }
 
   const [folder] = vscode.workspace.workspaceFolders;
   if (process.env.CW_VSCODE_SMOKE_WORKSPACE) {
-    const settings = vscode.workspace.getConfiguration("configwitness", folder.uri);
+    const settings = vscode.workspace.getConfiguration("confsequence", folder.uri);
     const target = vscode.ConfigurationTarget.Workspace;
     const hasCustomFinding = () => vscode.languages.getDiagnostics().some(([, items]) =>
-      items.some((item) => item.source === "ConfigWitness" && item.code === "CW005"));
+      items.some((item) => item.source === "Confsequence" && item.code === "CW005"));
     async function expectCustomFinding(expected, message) {
       // Saving workspace settings may schedule a replacement scan while this command runs.
       const deadline = Date.now() + 6000;
@@ -41,13 +41,13 @@ exports.run = async function run() {
       assert.equal(hasCustomFinding(), expected, message);
     }
     await settings.update("rulesPath", "", target);
-    await vscode.commands.executeCommand("configwitness.scan");
+    await vscode.commands.executeCommand("confsequence.scan");
     await expectCustomFinding(false, "An empty setting preserves the plain scan");
     await settings.update("rulesPath", "../outside.rules.json", target);
-    await vscode.commands.executeCommand("configwitness.scan");
+    await vscode.commands.executeCommand("confsequence.scan");
     assert.equal(hasCustomFinding(), false, "A rule outside the workspace is refused");
     await settings.update("rulesPath", "ide.rules.json", target);
-    await vscode.commands.executeCommand("configwitness.scan");
+    await vscode.commands.executeCommand("confsequence.scan");
     await expectCustomFinding(true, "Restoring a workspace rule makes its finding visible");
   }
   const composeUri = vscode.Uri.joinPath(folder.uri, "compose.yaml");
@@ -74,7 +74,7 @@ exports.run = async function run() {
 
   if (process.env.CW_VSCODE_SMOKE_WORKSPACE) {
     assert.equal(folder.uri.toString(), vscode.Uri.file(process.env.CW_VSCODE_SMOKE_WORKSPACE).toString());
-    assert.equal(folder.name, "configwitness-smoke-workspace");
+    assert.equal(folder.name, "confsequence-smoke-workspace");
     const edit = new vscode.WorkspaceEdit();
     edit.replace(sampleUri, range, replacement);
     assert.ok(await vscode.workspace.applyEdit(edit));
@@ -88,7 +88,7 @@ exports.run = async function run() {
     } while (Date.now() < deadline);
     assert.match(hover, /host_interpolation:workspace[^\n]*8180/, "Saving a source refreshes the hover");
     assert.doesNotMatch(hover, /host_interpolation:workspace[^\n]*8080/);
-    console.log("ConfigWitness save refresh passed.");
+    console.log("Confsequence save refresh passed.");
     try {
       await runEditorCommands(folder.uri.fsPath, sampleUri);
     } catch (error) {
@@ -97,7 +97,7 @@ exports.run = async function run() {
       }
       throw error;
     }
-    console.log("ConfigWitness editor commands passed.");
+    console.log("Confsequence editor commands passed.");
   }
-  console.log("ConfigWitness extension smoke passed.");
+  console.log("Confsequence extension smoke passed.");
 };

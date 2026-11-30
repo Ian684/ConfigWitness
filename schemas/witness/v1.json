@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ConfigWitness witness report, version 1",
+  "title": "Confsequence witness report, version 1",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -12,7 +12,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "configwitness-witness/1"
+      "const": "confsequence-witness/1"
     },
     "scenario_id": {
       "oneOf": [

@@ -7,7 +7,7 @@ use axum::{
     response::Response,
 };
 use clap::Args;
-use configwitness_core::{
+use confsequence_core::{
     AnalysisReport, CoverageEvidence, DomainBook, DriftPolicy, RelativePath, RepairRequest, Rule,
     RuleBook, Scenario, SearchBudget, WorkspaceScan, apply_repair, coverage,
     diff_git_with_rules_until, find_counterexamples_until, preview_repair_until, sarif_report,
@@ -705,7 +705,7 @@ fn apply_candidate(studio: &Studio, body: &[u8]) -> (u16, Value) {
     };
     match apply_repair(root, &studio.scenario, request, &input.candidate) {
         Ok(receipt) => (200, json!(receipt)),
-        Err(configwitness_core::RepairError::Stale) => {
+        Err(confsequence_core::RepairError::Stale) => {
             (409, json!({"error":"The repair preview is stale"}))
         }
         Err(_) => (
@@ -810,7 +810,7 @@ impl Studio {
             }
         };
         Ok(
-            json!({"schema_version":"configwitness-witness/1","scenario_id":scenario_id,
+            json!({"schema_version":"confsequence-witness/1","scenario_id":scenario_id,
             "analysis_id":analysis_id,"synthetic":synthetic,"queries":queries}),
         )
     }

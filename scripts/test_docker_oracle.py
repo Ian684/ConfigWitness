@@ -100,7 +100,7 @@ def test_container_environment_precedence(tmp_path):
             expected_image.add("CW_DIRECT_ARG=local-default")
         assert {f"{key}={value}" for key, value in image.items()} == expected_image
         root = Path(__file__).resolve().parent.parent
-        executable = "configwitness.exe" if os.name == "nt" else "configwitness"
+        executable = "confsequence.exe" if os.name == "nt" else "confsequence"
         target = Path(os.environ.get("CARGO_TARGET_DIR", root / "target"))
         binary = Path(os.environ.get("CW_TEST_BIN", target / "debug" / executable)).resolve(strict=True)
         scanned = subprocess.check_output(

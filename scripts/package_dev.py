@@ -16,7 +16,7 @@ QUICKSTART_FIXTURE = tuple(f"fixtures/workspace/{name}" for name in (
     "scenario-environment.json", "scenario-image.json", "scenario-testing.json", "with-declared-env.yaml",
 ))
 DEVELOPER_ASSETS = (
-    "sdk/python/configwitness.py", "sdk/python/example.py", "docs/api/openapi.json",
+    "sdk/python/confsequence.py", "sdk/python/example.py", "docs/api/openapi.json",
     *(f"schemas/{name}/v1.json" for name in (
         "cir", "coverage-evidence", "domain", "drift-policy", "environment", "findings",
         "rules", "scenario", "scenario-draft", "witness",
@@ -57,7 +57,7 @@ def make_archive(binary: Path, destination: Path, platform: str, notices: Path):
              "docs/demo.cast", "STATUS.md", "SECURITY.md", "CHANGELOG.md", "LICENSE")
     filenames = [(name, ROOT / name) for name in (*names, *QUICKSTART_FIXTURE, *DEVELOPER_ASSETS)]
     files = [
-        ("configwitness.exe" if platform == "windows-x64" else "configwitness", binary),
+        ("confsequence.exe" if platform == "windows-x64" else "confsequence", binary),
         *filenames,
         *third_party_files(notices),
     ]
@@ -71,7 +71,7 @@ def make_archive(binary: Path, destination: Path, platform: str, notices: Path):
             for name, source in files:
                 content = source.read_bytes()
                 info = tarfile.TarInfo(name)
-                info.mode = 0o755 if name == "configwitness" else 0o644
+                info.mode = 0o755 if name == "confsequence" else 0o644
                 info.size = len(content)
                 package.addfile(info, io.BytesIO(content))
 
@@ -91,7 +91,7 @@ def main():
         parser.error("The executable did not report the requested platform.")
     args.out.mkdir(parents=True, exist_ok=True)
     extension = "zip" if args.platform == "windows-x64" else "tar.gz"
-    destination = args.out / f"configwitness-0.1.0-dev-{args.platform}.{extension}"
+    destination = args.out / f"confsequence-0.1.0-dev-{args.platform}.{extension}"
     make_archive(binary, destination, args.platform, args.third_party_notices)
     digest = hashlib.sha256(destination.read_bytes()).hexdigest()
     print(f"{digest}  {destination.name}")

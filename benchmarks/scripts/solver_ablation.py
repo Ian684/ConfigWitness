@@ -153,7 +153,7 @@ def build(source, target, cargo):
     ) if name in os.environ}
     env["CARGO_TARGET_DIR"] = str(target)
     env["CARGO_NET_OFFLINE"] = "true"
-    return subprocess.run([cargo, "build", "--release", "--locked", "--offline", "-p", "configwitness"],
+    return subprocess.run([cargo, "build", "--release", "--locked", "--offline", "-p", "confsequence"],
                           cwd=source, env=env, capture_output=True, timeout=300)
 
 
@@ -162,7 +162,7 @@ def collect(directory, revision, cargo, repetitions):
     solver = source / "crates/core/src/solver.rs"
     original = solver.read_text(encoding="utf-8")
     target = directory / "target"
-    exe = "configwitness.exe" if os.name == "nt" else "configwitness"
+    exe = "confsequence.exe" if os.name == "nt" else "confsequence"
     binary = target / "release" / exe
     builds = {}
     rows = []

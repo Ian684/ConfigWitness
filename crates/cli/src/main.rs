@@ -8,7 +8,7 @@ mod studio;
 mod studio_http;
 
 use clap::{Parser, Subcommand};
-use configwitness_core::{
+use confsequence_core::{
     Cir, DependencyEdge, DiagnosticStatus, GitDiffError, ImpactSlice, KeyId, Rule, RuleBook,
     Scenario, ScopeKind, Severity, SliceDirection, WorkspaceScan, diff_git_with_rules,
     sarif_report, scan_workspace,
@@ -142,7 +142,7 @@ enum FailOn {
 }
 
 impl FailOn {
-    fn matches(self, finding: &configwitness_core::Finding) -> bool {
+    fn matches(self, finding: &confsequence_core::Finding) -> bool {
         if !matches!(
             finding.status,
             DiagnosticStatus::ProvenInModel | DiagnosticStatus::RuntimeConfirmed
@@ -225,10 +225,10 @@ fn load_rules(path: Option<&Path>) -> Result<Vec<Rule>, &'static str> {
 }
 
 fn read_input(path: &Path) -> Result<Vec<u8>, &'static str> {
-    configwitness_core::read_control_file(path, 128 * 1024)
+    confsequence_core::read_control_file(path, 128 * 1024)
         .map(String::into_bytes)
         .map_err(|kind| match kind {
-            configwitness_core::WorkspaceIssueKind::Limit => "The selected file exceeds 128 KiB.",
+            confsequence_core::WorkspaceIssueKind::Limit => "The selected file exceeds 128 KiB.",
             _ => "Cannot read the selected ordinary UTF-8 file.",
         })
 }
@@ -236,16 +236,14 @@ fn read_input(path: &Path) -> Result<Vec<u8>, &'static str> {
 fn inspect(root: &Path, scenario: Option<&Path>) -> Result<WorkspaceScan, &'static str> {
     let scenario = load_scenario(scenario)?;
     scan_workspace(root, &scenario).map_err(|error| match error {
-        configwitness_core::WorkspaceError::RootUnavailable => {
-            "Cannot open the selected workspace."
-        }
-        configwitness_core::WorkspaceError::UnsupportedScenario => {
+        confsequence_core::WorkspaceError::RootUnavailable => "Cannot open the selected workspace.",
+        confsequence_core::WorkspaceError::UnsupportedScenario => {
             "Unsupported working-tree scenario."
         }
-        configwitness_core::WorkspaceError::AnalysisLimit => {
+        confsequence_core::WorkspaceError::AnalysisLimit => {
             "The analysis exceeded a resource limit."
         }
-        configwitness_core::WorkspaceError::Cancelled => "Analysis cancelled.",
+        confsequence_core::WorkspaceError::Cancelled => "Analysis cancelled.",
     })
 }
 
@@ -267,8 +265,8 @@ fn explain(
     #[derive(Serialize)]
     struct Explanation<'a> {
         key: &'a KeyId,
-        value: &'a configwitness_core::ConfigValue,
-        candidates: &'a [configwitness_core::ResolutionCandidate],
+        value: &'a confsequence_core::ConfigValue,
+        candidates: &'a [confsequence_core::ResolutionCandidate],
         upstream: Vec<DependencyEdge>,
     }
     let mut matches = Vec::new();
@@ -292,7 +290,7 @@ fn explain(
         OutputFormat::Json => json(
             output,
             &serde_json::json!({
-                "schema_version": "configwitness-explain/1", "analysis_id": report.analysis_id,
+                "schema_version": "confsequence-explain/1", "analysis_id": report.analysis_id,
                 "scenario_id": report.scenario_id, "matches": matches,
             }),
         )?,
@@ -305,8 +303,8 @@ fn explain(
                 writeln!(
                     output,
                     "{} = {}",
-                    configwitness_core::key_label(matched.key),
-                    configwitness_core::value_label(matched.value)
+                    confsequence_core::key_label(matched.key),
+                    confsequence_core::value_label(matched.value)
                 )
                 .map_err(|_| "Cannot write output.")?;
                 for candidate in matched.candidates {
@@ -315,7 +313,7 @@ fn explain(
                     writeln!(
                         output,
                         "  {} {}:{line}:{column} ({}, {})",
-                        configwitness_core::wire_name(&candidate.status),
+                        confsequence_core::wire_name(&candidate.status),
                         source.path,
                         candidate.definition.precedence_rule,
                         candidate.definition.adapter_version
@@ -327,8 +325,8 @@ fn explain(
                     writeln!(
                         output,
                         "  {} {} at {}:{line}:{column}",
-                        configwitness_core::wire_name(&edge.kind),
-                        configwitness_core::key_label(&edge.from),
+                        confsequence_core::wire_name(&edge.kind),
+                        confsequence_core::key_label(&edge.from),
                         edge.source.path
                     )
                     .map_err(|_| "Cannot write output.")?;
@@ -349,7 +347,7 @@ fn scope_matches(key: &KeyId, scope: Option<&str>) -> bool {
 }
 
 fn scope_name(scope: ScopeKind) -> &'static str {
-    configwitness_core::scope_label(scope)
+    confsequence_core::scope_label(scope)
 }
 
 fn run(command: Command, output: &mut impl Write) -> CommandResult {
@@ -365,7 +363,7 @@ fn run(command: Command, output: &mut impl Write) -> CommandResult {
         Command::Doctor => {
             writeln!(
                 output,
-                "ConfigWitness {} ({}-{})",
+                "Confsequence {} ({}-{})",
                 env!("CARGO_PKG_VERSION"),
                 std::env::consts::ARCH,
                 std::env::consts::OS
@@ -427,7 +425,7 @@ fn run(command: Command, output: &mut impl Write) -> CommandResult {
                         let keys = finding
                             .keys
                             .iter()
-                            .map(configwitness_core::key_label)
+                            .map(confsequence_core::key_label)
                             .collect::<Vec<_>>()
                             .join(", ");
                         let sources = finding
@@ -440,7 +438,7 @@ fn run(command: Command, output: &mut impl Write) -> CommandResult {
                             output,
                             "{:?} {} · {} · {keys} · {sources}",
                             finding.rule,
-                            configwitness_core::wire_name(&finding.status),
+                            confsequence_core::wire_name(&finding.status),
                             finding.rule.title()
                         )
                         .map_err(|_| "Cannot write output.")?;
@@ -449,7 +447,7 @@ fn run(command: Command, output: &mut impl Write) -> CommandResult {
                         writeln!(
                             output,
                             "Coverage issue: {} {}",
-                            configwitness_core::wire_name(&issue.kind),
+                            confsequence_core::wire_name(&issue.kind),
                             issue.path.as_ref().map_or("", |path| path.as_str())
                         )
                         .map_err(|_| "Cannot write output.")?;
@@ -514,7 +512,7 @@ fn run(command: Command, output: &mut impl Write) -> CommandResult {
                 GraphFormat::Json => json(
                     output,
                     &serde_json::json!({
-                        "schema_version": "configwitness-graph/1", "analysis_id": report.analysis_id,
+                        "schema_version": "confsequence-graph/1", "analysis_id": report.analysis_id,
                         "nodes": keys, "edges": report.dependencies, "cycles": graph.cycles(), "slices": slices,
                     }),
                 )?,

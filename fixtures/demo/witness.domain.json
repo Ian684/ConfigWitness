@@ -1,6 +1,6 @@
 
 {
-  "schema_version": "configwitness-domain/1",
+  "schema_version": "confsequence-domain/1",
   "variables": [
     {
       "key": {"scope": "service", "owner": "api", "name": "CACHE_ENABLED"},

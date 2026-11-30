@@ -1,6 +1,6 @@
 
 {
-  "schema_version":"configwitness-environment/1",
+  "schema_version":"confsequence-environment/1",
   "processes":[{"path":"app.py","service":"api"}],
   "bindings":[
     {"key":{"scope":"host_interpolation","owner":"testing","name":"HOST_PORT"},"value":{"state":"known","value":{"type":"string","value":"9090"}}},

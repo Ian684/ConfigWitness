@@ -55,7 +55,7 @@ pub fn apply_repair(
             .open_dir_nofollow(component)
             .map_err(|_| RepairError::Stale)?;
     }
-    let (lock, handle) = Created::open(&directory, ".configwitness-repair.lock".to_owned())?;
+    let (lock, handle) = Created::open(&directory, ".confsequence-repair.lock".to_owned())?;
     drop(handle);
     let metadata = directory
         .symlink_metadata(base)
@@ -67,8 +67,8 @@ pub fn apply_repair(
     let mut replacement_file = prepared.source.clone();
     replacement_file.replace_range(range, &replacement);
 
-    let temporary_name = format!(".configwitness-{}.tmp", &candidate_id[..16]);
-    let backup_name = format!(".configwitness-{}.bak", &candidate_id[..16]);
+    let temporary_name = format!(".confsequence-{}.tmp", &candidate_id[..16]);
+    let backup_name = format!(".confsequence-{}.bak", &candidate_id[..16]);
     let path_for = |name: &str| {
         RelativePath::new(if parent.is_empty() {
             name.to_owned()
@@ -104,7 +104,7 @@ pub fn apply_repair(
     backup.keep();
     drop(lock);
     Ok(AppliedRepair {
-        schema_version: "configwitness-repair-apply/1",
+        schema_version: "confsequence-repair-apply/1",
         candidate_id: candidate.id,
         path: prepared.path,
         backup: backup_path,

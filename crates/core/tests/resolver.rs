@@ -1,4 +1,4 @@
-use configwitness_core::{
+use confsequence_core::{
     CandidateStatus, ConfigValue, Definition, EvidenceKind, KeyId, PrecedenceRules, Scalar,
     ScopeKind, SourceSpan, UnknownReason, resolve_definitions,
 };

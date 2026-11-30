@@ -165,7 +165,7 @@ fn build_repair_until(
         .find(|rule| rule.id == rule_id)
         .ok_or(RepairError::Input)?;
     let mut report = RepairReport {
-        schema_version: "configwitness-repair/1",
+        schema_version: "confsequence-repair/1",
         scenario_id: scenario.id.clone(),
         base_analysis_id: before.analysis_id.clone(),
         rule_id: rule.id.clone(),

@@ -79,7 +79,7 @@ def test_cw010_reads_a_pytest_junit_report(tmp_path, parametrized):
     observed = independent(report)
     assert observed.get("test_app.test_xfail") == "unknown"
     assert observed.get("test_app.test_skip") == "skipped"
-    plan = {"schema_version": "configwitness-coverage-evidence/1", "scenario_id": "workspace",
+    plan = {"schema_version": "confsequence-coverage-evidence/1", "scenario_id": "workspace",
             "expected": EXPECTED, "complete": True}
     (tmp_path / "plan.json").write_text(json.dumps(plan), encoding="ascii")
     scanned = subprocess.run([workspace_binary(), "coverage", "--root", ".", "--observations", "plan.json",

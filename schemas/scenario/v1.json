@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ConfigWitness Scenario v1",
+  "title": "Confsequence Scenario v1",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "configwitness-scenario/1"
+      "const": "confsequence-scenario/1"
     },
     "id": {
       "type": "string"

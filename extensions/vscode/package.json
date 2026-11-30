@@ -1,7 +1,7 @@
 {
-  "name": "configwitness",
-  "displayName": "ConfigWitness",
-  "publisher": "configwitness-dev",
+  "name": "confsequence",
+  "displayName": "Confsequence",
+  "publisher": "confsequence-dev",
   "description": "Read local configuration evidence, Git changes, and repair previews.",
   "version": "0.1.0",
   "license": "MIT",
@@ -26,36 +26,36 @@
   "contributes": {
     "commands": [
       {
-        "command": "configwitness.scan",
+        "command": "confsequence.scan",
         "title": "Scan Workspace",
-        "category": "ConfigWitness"
+        "category": "Confsequence"
       },
       {
-        "command": "configwitness.diff",
+        "command": "confsequence.diff",
         "title": "Compare Git Revisions",
-        "category": "ConfigWitness"
+        "category": "Confsequence"
       },
       {
-        "command": "configwitness.witness",
+        "command": "confsequence.witness",
         "title": "Search Counterexamples",
-        "category": "ConfigWitness"
+        "category": "Confsequence"
       },
       {
-        "command": "configwitness.repair",
+        "command": "confsequence.repair",
         "title": "Preview Repair",
-        "category": "ConfigWitness"
+        "category": "Confsequence"
       }
     ],
     "configuration": {
-      "title": "ConfigWitness",
+      "title": "Confsequence",
       "properties": {
-        "configwitness.binaryPath": {
+        "confsequence.binaryPath": {
           "type": "string",
           "scope": "application",
           "default": "",
-          "description": "Absolute path to the installed ConfigWitness CLI. Leave empty to search the process PATH."
+          "description": "Absolute path to the installed Confsequence CLI. Leave empty to search the process PATH."
         },
-        "configwitness.rulesPath": {
+        "confsequence.rulesPath": {
           "type": "string",
           "scope": "resource",
           "default": "",

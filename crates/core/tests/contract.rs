@@ -1,28 +1,28 @@
-use configwitness_core::{ConfigValue, Scalar, SourceSpan};
+use confsequence_core::{ConfigValue, Scalar, SourceSpan};
 
 #[test]
 fn synthetic_artifacts_validate_versions_limits_and_source_coordinates() {
     let scenario_wire = include_str!("../../../fixtures/demo/scenario.json");
-    let scenario: configwitness_core::Scenario = serde_json::from_str(scenario_wire).unwrap();
+    let scenario: confsequence_core::Scenario = serde_json::from_str(scenario_wire).unwrap();
     let cir_wire = include_str!("../../../fixtures/demo/cir.json");
-    let cir: configwitness_core::Cir = serde_json::from_str(cir_wire).unwrap();
+    let cir: confsequence_core::Cir = serde_json::from_str(cir_wire).unwrap();
     assert_eq!(cir.scenario_id, scenario.id);
     assert_eq!(scenario.env_files[0].as_str(), ".env.example");
     assert!(
-        serde_json::from_str::<configwitness_core::Scenario>(
-            &scenario_wire.replace("configwitness-scenario/1", "configwitness-scenario/99")
+        serde_json::from_str::<confsequence_core::Scenario>(
+            &scenario_wire.replace("confsequence-scenario/1", "confsequence-scenario/99")
         )
         .is_err()
     );
     assert!(
-        serde_json::from_str::<configwitness_core::Scenario>(
+        serde_json::from_str::<confsequence_core::Scenario>(
             &scenario_wire.replace("\"depth\": 12", "\"depth\": 0")
         )
         .is_err()
     );
     assert!(
-        serde_json::from_str::<configwitness_core::Cir>(
-            &cir_wire.replace("configwitness-cir/1", "configwitness-cir/99")
+        serde_json::from_str::<confsequence_core::Cir>(
+            &cir_wire.replace("confsequence-cir/1", "confsequence-cir/99")
         )
         .is_err()
     );
@@ -40,7 +40,7 @@ fn synthetic_artifacts_validate_versions_limits_and_source_coordinates() {
     assert!(!format!("{cir:?}").contains(secret));
     assert!(!serde_json::to_string(&cir).unwrap().contains(secret));
     assert_eq!(
-        serde_json::from_str::<configwitness_core::Cir>(&serde_json::to_string(&cir).unwrap())
+        serde_json::from_str::<confsequence_core::Cir>(&serde_json::to_string(&cir).unwrap())
             .unwrap(),
         cir
     );
@@ -55,7 +55,7 @@ fn explicit_value_states_survive_wire_round_trip() {
         ConfigValue::Missing {},
         ConfigValue::Null {},
         ConfigValue::Unknown {
-            reason: configwitness_core::UnknownReason::Unsupported,
+            reason: confsequence_core::UnknownReason::Unsupported,
         },
         ConfigValue::Redacted {},
     ];

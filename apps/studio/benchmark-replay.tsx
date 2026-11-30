@@ -53,7 +53,7 @@ const replayStates = new Set(["model_confirmed", "replay_confirmed", "replay_not
 export function parseReplayReceipt(text: string) {
   const receipt: unknown = JSON.parse(text);
   if (!receipt || typeof receipt !== "object" || !("schema_version" in receipt)
-    || receipt.schema_version !== "configwitness-replay/1" || !("status" in receipt)
+    || !["confsequence-replay/1", "configwitness-replay/1"].includes(String(receipt.schema_version)) || !("status" in receipt)
     || typeof receipt.status !== "string" || !replayStates.has(receipt.status)) {
     throw new Error("Invalid replay receipt");
   }

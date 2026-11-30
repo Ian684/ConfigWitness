@@ -35,7 +35,7 @@ pub struct AnalysisReport<'a> {
 impl<'a> AnalysisReport<'a> {
     pub fn new(analysis: &'a WorkspaceScan) -> Self {
         Self {
-            schema_version: "configwitness-report/1",
+            schema_version: "confsequence-report/1",
             analysis,
             coverage: coverage(analysis),
         }
@@ -45,10 +45,10 @@ impl<'a> AnalysisReport<'a> {
         let mut page = String::from(
             "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\
              <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\
-             <title>ConfigWitness analysis</title><style>body{font:16px system-ui;max-width:72rem;margin:2rem auto;padding:0 1rem;\
+             <title>Confsequence analysis</title><style>body{font:16px system-ui;max-width:72rem;margin:2rem auto;padding:0 1rem;\
              color:#17253a;background:#f8fafc}table{border-collapse:collapse;width:100%;background:white}td,th{border-bottom:1px solid #d5dee8;\
              padding:.65rem;text-align:left;overflow-wrap:anywhere}code{overflow-wrap:anywhere}th{background:#eaf0f7}</style>\
-             <main><h1>ConfigWitness analysis</h1>",
+             <main><h1>Confsequence analysis</h1>",
         );
         let _ = write!(
             page,
@@ -108,7 +108,7 @@ impl<'a> AnalysisReport<'a> {
     pub fn markdown(&self) -> String {
         let counts = &self.coverage.values;
         let mut content = format!(
-            "# ConfigWitness analysis\n\nScenario {}\n\nAnalysis {}\n\n{} files, {} known values, {} unknown values, {} redacted values.\n\n## Findings\n\n",
+            "# Confsequence analysis\n\nScenario {}\n\nAnalysis {}\n\n{} files, {} known values, {} unknown values, {} redacted values.\n\n## Findings\n\n",
             markdown(&self.analysis.scenario_id),
             markdown(&self.analysis.analysis_id),
             self.analysis.files.len(),
@@ -221,7 +221,7 @@ pub fn coverage(scan: &WorkspaceScan) -> Coverage<'_> {
         }
     }
     Coverage {
-        schema_version: "configwitness-coverage/1",
+        schema_version: "confsequence-coverage/1",
         analysis_id: &scan.analysis_id,
         scenario_id: &scan.scenario_id,
         files,

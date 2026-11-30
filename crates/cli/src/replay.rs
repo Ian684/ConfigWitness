@@ -1,6 +1,6 @@
 use crate::{CommandResult, json, read_input};
 use clap::Args;
-use configwitness_core::{ConfigValue, DomainBook, RuleBook, Scalar, Witness, verify_witness};
+use confsequence_core::{ConfigValue, DomainBook, RuleBook, Scalar, Witness, verify_witness};
 use serde::Serialize;
 use std::{
     collections::BTreeMap,
@@ -69,7 +69,7 @@ fn replay(
     runtime: Option<&'static str>,
 ) -> Replay {
     Replay {
-        schema_version: "configwitness-replay/1",
+        schema_version: "confsequence-replay/1",
         status,
         reason,
         runtime,
@@ -80,8 +80,11 @@ fn replay(
 
 fn trusted_assignment(bytes: &[u8]) -> Option<[bool; 2]> {
     let report: serde_json::Value = serde_json::from_slice(bytes).ok()?;
-    if report["schema_version"] != "configwitness-witness/1"
-        || report["synthetic"] != true
+    let version = report["schema_version"].as_str()?;
+    if !matches!(
+        version,
+        "confsequence-witness/1" | "configwitness-witness/1"
+    ) || report["synthetic"] != true
         || report["scenario_id"] != "synthetic-cache"
         || !report["analysis_id"].is_null()
     {

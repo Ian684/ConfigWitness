@@ -1,6 +1,6 @@
 
 {
-  "schema_version":"configwitness-coverage-evidence/1",
+  "schema_version":"confsequence-coverage-evidence/1",
   "scenario_id":"workspace",
   "expected":["cli-scan","runtime-process-config"],
   "observations":[{"id":"cli-scan","outcome":"passed"}],

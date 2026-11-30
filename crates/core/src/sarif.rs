@@ -49,7 +49,7 @@ pub fn sarif_report<'a>(
                 "kind": kind,
                 "level": level,
                 "message": { "text": finding.message },
-                "partialFingerprints": { "configwitness/v1": finding.fingerprint },
+                "partialFingerprints": { "confsequence/v1": finding.fingerprint },
                 "properties": { "diagnosticStatus": finding.status },
             });
             if !locations.is_empty() {
@@ -71,7 +71,7 @@ pub fn sarif_report<'a>(
         "version": "2.1.0",
         "runs": [{
             "tool": { "driver": {
-                "name": "ConfigWitness",
+                "name": "Confsequence",
                 "version": env!("CARGO_PKG_VERSION"),
                 "rules": rules
             }},

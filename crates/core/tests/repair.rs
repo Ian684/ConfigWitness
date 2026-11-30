@@ -1,10 +1,10 @@
-use configwitness_core::{
+use confsequence_core::{
     DomainBook, RelativePath, RepairError, RepairRequest, RepairStatus, RuleBook, Scenario,
     apply_repair, preview_repair, preview_repair_until,
 };
 use std::path::Path;
 
-const RULES: &str = r#"{"schema_version":"configwitness-rules/1","rules":[
+const RULES: &str = r#"{"schema_version":"confsequence-rules/1","rules":[
   {"id":"published-port","code":"CW005","severity":"warning","requires":{
     "op":"compare","operation":"equal",
     "left":{"kind":"key","key":{"scope":"service","owner":"api","name":"PORT"}},
@@ -17,7 +17,7 @@ const RULES: &str = r#"{"schema_version":"configwitness-rules/1","rules":[
   }}
 ]}"#;
 
-const DOMAIN: &str = r#"{"schema_version":"configwitness-domain/1","variables":[
+const DOMAIN: &str = r#"{"schema_version":"confsequence-domain/1","variables":[
   {"key":{"scope":"host_interpolation","owner":"workspace","name":"HOST_PORT"},
    "weight":2,"values":[{"state":"known","value":{"type":"string","value":"9080"}}]}
 ]}"#;
@@ -62,7 +62,7 @@ fn preview_refuses_a_candidate_that_breaks_a_protected_threshold() {
     let mut rules = workbook.rules;
     let mut guard = rules[0].clone();
     guard.id = "keep-port".into();
-    guard.requires = configwitness_core::RuleExpr::Not {
+    guard.requires = confsequence_core::RuleExpr::Not {
         term: Box::new(guard.requires),
     };
     rules.push(guard);
@@ -94,7 +94,7 @@ fn apply_rejects_a_stale_preview_and_preserves_a_backup_of_the_selected_bytes() 
         }
     }
     let root = Scratch(
-        std::env::temp_dir().join(format!("configwitness-repair-test-{}", std::process::id())),
+        std::env::temp_dir().join(format!("confsequence-repair-test-{}", std::process::id())),
     );
     std::fs::create_dir(&root.0).unwrap();
     let path = RelativePath::new(".env.example").unwrap();
@@ -135,5 +135,5 @@ fn apply_rejects_a_stale_preview_and_preserves_a_backup_of_the_selected_bytes() 
         before
     );
     assert_eq!(result.after_analysis_id, candidate.after_analysis_id);
-    assert!(!root.0.join(".configwitness-repair.lock").exists());
+    assert!(!root.0.join(".confsequence-repair.lock").exists());
 }

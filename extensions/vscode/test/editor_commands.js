@@ -103,7 +103,7 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
   }
 
   try {
-    const diff = vscode.commands.executeCommand("configwitness.diff");
+    const diff = vscode.commands.executeCommand("confsequence.diff");
     await answer("Base revision");
     await answer("Head revision");
     await diff;
@@ -113,7 +113,7 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
     if (expected) {
       assert.deepEqual(diffReport, expected.diff, "The editor and CLI report the same Git findings");
       const before = await fs.readFile(sampleUri.fsPath);
-      const repair = vscode.commands.executeCommand("configwitness.repair");
+      const repair = vscode.commands.executeCommand("confsequence.repair");
       await answer("Select rules", path.join(workspace, "rules.json"));
       await answer("Select repair domain", path.join(workspace, "domain.json"));
       await answer("Finding or rule identifier", "cache-or-fallback");
@@ -134,7 +134,7 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
       transition === "new" && head?.rule_id === "ide-api-port" && head.sources.length > 0),
     "The Git comparison applies the same configured workspace rule");
 
-    const cancelled = vscode.commands.executeCommand("configwitness.witness");
+    const cancelled = vscode.commands.executeCommand("confsequence.witness");
     await answer("Select rules", undefined, "Escape");
     await finish(cancelled, "cancelled witness command");
     assert.equal(vscode.window.activeTextEditor.document, diffDocument);
@@ -147,7 +147,7 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
     domain.variables[0].values[0].value.value = "8180";
     await fs.writeFile(witnessDomain, JSON.stringify(domain), {flag: "wx"});
 
-    const witness = vscode.commands.executeCommand("configwitness.witness");
+    const witness = vscode.commands.executeCommand("confsequence.witness");
     await answer("Select rules", ruleFile);
     await answer("Select finite domain", witnessDomain);
     await finish(witness, "witness command after native input");
@@ -184,7 +184,7 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
     }
 
     const before = await fs.readFile(sampleUri.fsPath);
-    const repair = vscode.commands.executeCommand("configwitness.repair");
+    const repair = vscode.commands.executeCommand("confsequence.repair");
     await answer("Select rules", ruleFile);
     await answer("Select repair domain", repairDomain);
     await answer("Finding or rule identifier", "published-port");
@@ -195,7 +195,7 @@ async function runEditorCommands(workspace, sampleUri, expected = null) {
     assert.match(preview.getText(), /^\+HOST_PORT=9080\r?$/m);
     assert.deepEqual(await fs.readFile(sampleUri.fsPath), before);
     if (nativeDialogs) {
-      console.log(`ConfigWitness native ${nativeDialogs === "macos" ? "macOS" : "Linux"} file dialogs passed.`);
+      console.log(`Confsequence native ${nativeDialogs === "macos" ? "macOS" : "Linux"} file dialogs passed.`);
     }
   } finally {
     socket.close();

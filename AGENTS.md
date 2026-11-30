@@ -1,6 +1,6 @@
-# AGENTS.md — ConfigWitness v1.0 開發契約
+# AGENTS.md — Confsequence v1.0 開發契約
 
-> Working name: ConfigWitness（發布前查名稱、套件與商標衝突）。
+> Name: Confsequence（2026-11-30 擁有者決定由 ConfigWitness 改名；商標檢索仍待完成）。
 > Product: The local-first configuration compiler and counterexample engine.
 > Tagline: Don't just diff configurations. Understand their consequences.
 > 本文件由人類制定。不可自行降低驗收門檻、擴張權限或改變產品目標。
@@ -37,7 +37,7 @@
 
 V1.0 交付：Rust CLI、獨立核心 library、版本化 CIR schema、內建 demo、設定來源與語意 diff、跨層 graph、規則/反例/修復、可選隔離重播、本機 Web Studio、VS Code extension、GitHub Actions/SARIF、唯讀 MCP server、SDK/adapter 範例、benchmark、英文 README 與繁中指南、可打包三平台 binaries。VS Code/MCP 使用同一核心，無第二套規則。MCP 只供使用者選擇的外部 client 查詢，不是開發時啟動第二個 Agent 的理由。
 
-最短操作路徑：安裝 → `configwitness demo`（內建虛構專案）→ `scan .` → `explain API_PORT --scope service:api` → `diff main HEAD` → `counterexamples` → `repair` 預覽 → 可選本機驗證 → `studio` 查看結果 → 匯出報告。目標是 README 首屏 10 秒理解，安裝完成後 60 秒得到第一份離線診斷；均須實測。任何 demo 與真實資料明確區分。預設只讀，修復預設只生成 patch。
+最短操作路徑：安裝 → `confsequence demo`（內建虛構專案）→ `scan .` → `explain API_PORT --scope service:api` → `diff main HEAD` → `counterexamples` → `repair` 預覽 → 可選本機驗證 → `studio` 查看結果 → 匯出報告。目標是 README 首屏 10 秒理解，安裝完成後 60 秒得到第一份離線診斷；均須實測。任何 demo 與真實資料明確區分。預設只讀，修復預設只生成 patch。
 
 非目標：通用配置管理器、部署工具、密碼掃描服務、任意 Python 程式全域正確性證明、取代 Compose/Pydantic 官方 resolver、直接修復生產環境。不能保證任意配置可解、反例一定是 runtime bug，或所有影響都可從靜態分析得知。
 
@@ -48,7 +48,7 @@ Rust stable workspace；鎖定 MSRV 與 Cargo.lock。Serde/serde_json、clap、p
 建議目錄（依 ADR 調整）：
 
 ```text
-ConfigWitness/
+Confsequence/
   AGENTS.md  STATUS.md  TASKS.md  ROADMAP.md  DECISIONS.md
   KNOWN_ISSUES.md  README.md  LICENSE  SECURITY.md
   crates/{cir,parser,adapters,resolver,graph,analysis,solver,repair,runner,report,cli,server,mcp}/
@@ -160,19 +160,19 @@ Explain 輸出必須包含 selected value（遮蔽）、完整來源鏈、被覆
 預定 CLI（實作後才對外宣稱可用；`--help` 及文件一致）：
 
 ```text
-configwitness demo [--format json]
-configwitness scan [ROOT] [--scenario FILE] [--format text|json|sarif]
-configwitness explain KEY --scope SCOPE [--scenario FILE]
-configwitness graph [--root KEY] [--format json|dot]
-configwitness diff BASE HEAD [--scenario FILE] [--format json|sarif]
-configwitness counterexamples [--rule ID] [--max-results N] [--timeout SEC]
-configwitness repair [--finding ID] [--apply]
-configwitness replay WITNESS --allow-execution
-configwitness coverage [--scenario FILE]
-configwitness report [--format html|json|markdown] [--out PATH]
-configwitness studio [--port PORT]
-configwitness mcp
-configwitness doctor
+confsequence demo [--format json]
+confsequence scan [ROOT] [--scenario FILE] [--format text|json|sarif]
+confsequence explain KEY --scope SCOPE [--scenario FILE]
+confsequence graph [--root KEY] [--format json|dot]
+confsequence diff BASE HEAD [--scenario FILE] [--format json|sarif]
+confsequence counterexamples [--rule ID] [--max-results N] [--timeout SEC]
+confsequence repair [--finding ID] [--apply]
+confsequence replay WITNESS --allow-execution
+confsequence coverage [--scenario FILE]
+confsequence report [--format html|json|markdown] [--out PATH]
+confsequence studio [--port PORT]
+confsequence mcp
+confsequence doctor
 ```
 
 `scan` 默認唯讀不執行 target；相對路徑及範圍明確。exit 0 成功且無達門檻 finding；1 有達門檻 finding；2 參數/環境/執行錯誤；3 分析不完整且 strict 模式要求完整。求解 SAT/UNSAT/UNKNOWN 是結果資料，不混作程序崩潰；各 command exit 定義寫 CONTRACT。stdout JSON 無 progress noise，stderr 診斷遮蔽。`--fail-on` 與 `--strict` 可供 CI 選擇，預設不把候選/unknown 當 proven。支援 deterministic JSON、schema_version、analysis_id、scenario_id、tool/adapter versions、summary、findings、limitations、stats、source refs；SARIF 需正確 ruleId/location/severity 且不輸出秘密，fingerprint 穩定。匯出 HTML 預設 self-contained、無外部 script/trackers、內容 escape。
@@ -264,7 +264,7 @@ Local-first 預設無網路/遙測、無登入。秘密只在必要且授權的�
 
 ## 14. 啟動指令（供人類與 Agent）
 
-人類：將本檔放在 ConfigWitness 根目錄，啟動一個 Codex 或 Claude Code，要求「請從磁碟完整讀取 AGENTS.md 至 END；依規格檢查環境並從第一個未驗證任務直接開始實作，持續直到本次可用額度/權限限制，保存證據與下一步。不使用其他 Agent 或額外 AI API。」Claude Code 可依使用者授權建立極短 CLAUDE.md 指向本文件，不複製完整規格。若自動指令讀取大小有限，必須透過檔案工具分段讀取後半部；不以自動注入文字作唯一來源。
+人類：將本檔放在 Confsequence 根目錄，啟動一個 Codex 或 Claude Code，要求「請從磁碟完整讀取 AGENTS.md 至 END；依規格檢查環境並從第一個未驗證任務直接開始實作，持續直到本次可用額度/權限限制，保存證據與下一步。不使用其他 Agent 或額外 AI API。」Claude Code 可依使用者授權建立極短 CLAUDE.md 指向本文件，不複製完整規格。若自動指令讀取大小有限，必須透過檔案工具分段讀取後半部；不以自動注入文字作唯一來源。
 
 Agent：若目前是空 repo，先建立 STATUS.md、TASKS.md、ROADMAP.md、DECISIONS.md、KNOWN_ISSUES.md，進行 P0；若已有成果，先驗證再接續，禁止重建。每次停止前輸出已 verified 的功能、實際測試、未通過/阻塞、下一步；不承諾背景執行。
 

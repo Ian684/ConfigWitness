@@ -16,7 +16,7 @@ from run import ROOT, memory_total
 PARSERS = {"compose-dotenv", "compose-yaml", "dockerfile", "python-env", "json", "yaml", "toml", "junit"}
 TIMEOUT_SECONDS = 180
 COMMAND = [
-    "cargo", "test", "--locked", "--offline", "-p", "configwitness-core", "--test", "robustness",
+    "cargo", "test", "--locked", "--offline", "-p", "confsequence-core", "--test", "robustness",
     "parser_source_spans_slice_the_original_utf8_input", "--", "--exact", "--nocapture",
 ]
 

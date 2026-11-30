@@ -30,7 +30,7 @@ jobs:
           name: parser-mutation-${{ runner.os }}-${{ runner.arch }}
           path: ${{ runner.temp }}/parser-mutation.json
           if-no-files-found: ignore
-      - run: cargo +1.100.0 build --release --locked --offline -p configwitness
+      - run: cargo +1.100.0 build --release --locked --offline -p confsequence
       - name: Package and smoke
         env:
           RUSTUP_TOOLCHAIN: '1.100.0'
@@ -47,7 +47,7 @@ jobs:
           op = {'Darwin':'macos','Linux':'linux','Windows':'windows'}[platform.system()]
           arch = {'x86_64':'x64','amd64':'x64','arm64':'arm64','aarch64':'arm64'}[platform.machine().lower()]
           build_dir = pathlib.Path(os.environ.get('CARGO_TARGET_DIR', 'target')) / 'release'
-          binary = build_dir / ('configwitness.exe' if os.name == 'nt' else 'configwitness')
+          binary = build_dir / ('confsequence.exe' if os.name == 'nt' else 'confsequence')
           output = pathlib.Path(os.environ.get('CW_DRY_RUN_OUT', 'dist'))
           temporary = pathlib.Path(os.environ['RUNNER_TEMP'])
           inventory = temporary / 'dependency-licenses.json'
@@ -72,9 +72,9 @@ jobs:
               manifest.write(checksum + '\n')
       - uses: actions/upload-artifact@v4
         with:
-          name: configwitness-${{ runner.os }}-${{ runner.arch }}
+          name: confsequence-${{ runner.os }}-${{ runner.arch }}
           path: |
-            dist/configwitness-*
+            dist/confsequence-*
             dist/SHA256SUMS
           if-no-files-found: error
       - uses: actions/upload-artifact@v4

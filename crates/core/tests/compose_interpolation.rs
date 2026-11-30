@@ -1,4 +1,4 @@
-use configwitness_core::{
+use confsequence_core::{
     ComposeInterpolationError, ConfigValue, Scalar, UnknownReason, interpolate_compose,
 };
 use std::collections::BTreeMap;

@@ -1,6 +1,6 @@
 
 {
-  "schema_version": "configwitness-rules/1",
+  "schema_version": "confsequence-rules/1",
   "rules": [
     {
       "id": "cache-or-fallback",

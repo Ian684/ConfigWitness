@@ -29,7 +29,7 @@ def main():
         raise RuntimeError("The advisory service returned an incomplete response")
     matched = [{**package,"advisories":[entry["id"] for entry in result["vulns"]]}
                for package,result in zip(packages,results,strict=True) if result.get("vulns")]
-    receipt = {"schema_version":"configwitness-dependency-audit/1",
+    receipt = {"schema_version":"confsequence-dependency-audit/1",
                "timestamp_utc":datetime.now(timezone.utc).isoformat(timespec="seconds"),
                "database":"OSV","lockfile_sha256":hashlib.sha256(lockfile).hexdigest(),
                "queried_registry_packages":len(packages),"matched_packages":matched}

@@ -1,4 +1,4 @@
-use configwitness_core::{ConfigValue, RelativePath, Scalar, parse_python_env};
+use confsequence_core::{ConfigValue, RelativePath, Scalar, parse_python_env};
 
 #[test]
 fn pydantic_records_ordered_alias_choices_and_empty_env_policy() {

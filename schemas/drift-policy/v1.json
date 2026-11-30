@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ConfigWitness explicit drift policy v1",
+  "title": "Confsequence explicit drift policy v1",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,7 +11,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "configwitness-drift-policy/1"
+      "const": "confsequence-drift-policy/1"
     },
     "base_scenario": {
       "type": "string",

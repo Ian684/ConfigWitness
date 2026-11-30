@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ConfigWitness findings array, version 1",
+  "title": "Confsequence findings array, version 1",
   "type": "array",
   "items": {
     "type": "object",

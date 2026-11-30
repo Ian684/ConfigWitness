@@ -18,7 +18,10 @@ pub struct CoverageEvidence {
 
 #[derive(Debug, Deserialize)]
 enum CoverageVersion {
-    #[serde(rename = "configwitness-coverage-evidence/1")]
+    #[serde(
+        rename = "confsequence-coverage-evidence/1",
+        alias = "configwitness-coverage-evidence/1"
+    )]
     V1,
 }
 
@@ -173,7 +176,10 @@ pub struct DriftPolicy {
 
 #[derive(Debug, Deserialize)]
 enum DriftVersion {
-    #[serde(rename = "configwitness-drift-policy/1")]
+    #[serde(
+        rename = "confsequence-drift-policy/1",
+        alias = "configwitness-drift-policy/1"
+    )]
     V1,
 }
 

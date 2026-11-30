@@ -1,4 +1,4 @@
-use configwitness_core::{
+use confsequence_core::{
     RelativePath, StructuralError, StructuralFormat as F, StructuralKind as K, StructuralPath as P,
     parse_structure,
 };

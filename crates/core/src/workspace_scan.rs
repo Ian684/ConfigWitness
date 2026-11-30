@@ -331,7 +331,7 @@ pub(crate) fn scan_inventory_until(
     let values = resolve_definitions(&analysis.definitions, &analysis.rules, &BTreeSet::new())
         .map_err(|_| WorkspaceError::AnalysisLimit)?;
     let mut output = WorkspaceScan {
-        schema_version: "configwitness-scan/1",
+        schema_version: "confsequence-scan/1",
         scenario_id: scenario.id.clone(),
         analysis_id: String::new(),
         files: analysis.files.into_values().collect(),

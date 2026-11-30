@@ -1,6 +1,6 @@
 use crate::{CommandResult, inspect, json, load_rules, read_input};
 use clap::{Args, ValueEnum};
-use configwitness_core::{AnalysisReport, CoverageEvidence, DriftPolicy, WorkspaceScan, coverage};
+use confsequence_core::{AnalysisReport, CoverageEvidence, DriftPolicy, WorkspaceScan, coverage};
 use std::{
     fs::OpenOptions,
     io::{BufWriter, Write},

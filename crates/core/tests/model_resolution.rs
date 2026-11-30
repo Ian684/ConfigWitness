@@ -1,4 +1,4 @@
-use configwitness_core::{
+use confsequence_core::{
     CandidateStatus, ConfigValue, Definition, EvidenceKind, Expression, KeyId, ModelDefinition,
     PrecedenceRules, Predicate, Scalar, ScopeKind, SourceSpan, UnknownReason, resolve_model,
 };
@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 #[test]
 fn incremental_resolution_matches_full_rebuild_after_edits_removal_and_new_cycles() {
-    use configwitness_core::IncrementalResolver;
+    use confsequence_core::IncrementalResolver;
     let a = record("A", "base", string("before"));
     let mut b = record("B", "base", ConfigValue::Missing {});
     b.expression = Some(Expression::Ref(key("A")));
@@ -59,7 +59,7 @@ fn incremental_resolution_matches_full_rebuild_after_edits_removal_and_new_cycle
 
 #[test]
 fn incremental_resolution_rechecks_the_budget_when_the_graph_is_unchanged() {
-    use configwitness_core::IncrementalResolver;
+    use confsequence_core::IncrementalResolver;
     let a = record("A", "base", string("input"));
     let mut b = record("B", "base", ConfigValue::Missing {});
     b.expression = Some(Expression::Ref(key("A")));

@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "ConfigWitness Studio local API",
+    "title": "Confsequence Studio local API",
     "version": "1.0.0-draft"
   },
   "servers": [

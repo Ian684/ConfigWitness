@@ -1,6 +1,6 @@
 //! Compare scoped resolution and source attribution on deterministic models.
 
-use configwitness_core::{
+use confsequence_core::{
     CandidateStatus, Comparison, ConfigValue, Definition, DiagnosticStatus, EvidenceKind, KeyId,
     PrecedenceRules, Rule, RuleCode, RuleExpr, RuleValue, Scalar, ScopeKind, Severity, SourceSpan,
     evaluate_rules, resolve_definitions,

@@ -181,7 +181,7 @@ mod tests {
             source: SourceSpan::new(path, 0, 1, 1, 1).unwrap(),
         };
         let scan = WorkspaceScan {
-            schema_version: "configwitness-scan/1",
+            schema_version: "confsequence-scan/1",
             scenario_id: "test".to_owned(),
             analysis_id: String::new(),
             files: Vec::new(),

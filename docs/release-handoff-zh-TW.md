@@ -1,20 +1,20 @@
-# ConfigWitness V1.0 驗收交接
+# Confsequence V1.0 驗收交接
 
 目前交付的是可驗證的開發版。MIT 授權和 Ian684 署名已確認。四平台安裝包與 VSIX 的來源版本和 SHA-256 要一起比對，最後以[驗收總表](acceptance.md)及[專案規格](../AGENTS.md)判定正式發布條件。
 
 ## 已備妥的資料
 
-- 四平台 CLI 安裝包已下載並核對，來源是 `286005b`。CLI、已安裝驗證的 VSIX 和 `SHA256SUMS` 放在 `dist/v1-acceptance-prep-20261129/cw009-release-1/archives/`。Linux 也用同一個套件在只有 loopback 的環境中重跑 Studio、SDK 和修復。[GitHub Actions 封裝紀錄](https://github.com/Ian684/ConfigWitness/actions/runs/46271212742) · [安裝包收據](../benchmarks/raw/package-license-verification-286005b-20261129.json)
+- 四平台 CLI 安裝包已下載並核對，來源是 `286005b`。CLI、已安裝驗證的 VSIX 和 `SHA256SUMS` 放在 `dist/v1-acceptance-prep-20261129/cw009-release-1/archives/`。Linux 也用同一個套件在只有 loopback 的環境中重跑 Studio、SDK 和修復。[GitHub Actions 封裝紀錄](https://github.com/Ian684/Confsequence/actions/runs/46271212742) · [安裝包收據](../benchmarks/raw/package-license-verification-286005b-20261129.json)
 - 更新後的 `github-release-draft.md` 放在 `dist/v1-acceptance-prep-20261129/cw009-release-1/`，內含已核對的檔名和雜湊。下載的 Windows 執行檔也用已安裝的 VSIX 與 Ubuntu-D Docker 重跑修復。[跨介面實測](../benchmarks/raw/package-license-verification-286005b-20261129.json)
-- 上層 `dist/v1-acceptance-prep-20261129/` 的 `configwitness-manual-fixture.zip` 包含合成 Compose、環境樣本、規則、有限域和 CLI 實測的參考 JSON。`manual-fixture-SHA256SUMS` 記錄測試包的雜湊。只操作解壓出的 `manual-fixture`。
-- `cw009-release-1/configwitness-macos-manual-review.zip` 已更新到 `286005b`，內含兩種 Mac 架構的 CLI、VSIX、合成測試資料、操作說明與回報表。`cw009-release-1/macos-manual-review-SHA256SUMS` 記錄外層 ZIP 的雜湊，ZIP 內也附每個檔案的雜湊。
+- 上層 `dist/v1-acceptance-prep-20261129/` 的 `confsequence-manual-fixture.zip` 包含合成 Compose、環境樣本、規則、有限域和 CLI 實測的參考 JSON。`manual-fixture-SHA256SUMS` 記錄測試包的雜湊。只操作解壓出的 `manual-fixture`。
+- `cw009-release-1/confsequence-macos-manual-review.zip` 已更新到 `286005b`，內含兩種 Mac 架構的 CLI、VSIX、合成測試資料、操作說明與回報表。`cw009-release-1/macos-manual-review-SHA256SUMS` 記錄外層 ZIP 的雜湊，ZIP 內也附每個檔案的雜湊。
 - [實驗清單](../benchmarks/README.md)索引原始資料、固定版本和重跑方式。[本輪驗收收據](../benchmarks/raw/v1-acceptance-prep-bc0315e-20261129.json)匯總可核對的結果。[專案狀態](../STATUS.md)記錄仍未通過的驗收。
 
 ## 真人無障礙測試
 
 使用現成的螢幕閱讀器，例如 Windows Narrator 或 macOS VoiceOver。瀏覽器使用舒適的視窗大小即可。測試中請保留鍵盤焦點和朗讀結果，若停在某個操作就記錄步驟與聽到的內容。
 
-1. 用這次的 CLI 執行 `configwitness studio`，打開終端機顯示的本機網址。用 Tab、Shift+Tab 和 Enter 選擇 Demo，再按 **Analyze**。記錄是否能找到 Workspace 控制項，以及分析完成後是否聽到狀態更新。
+1. 用這次的 CLI 執行 `confsequence studio`，打開終端機顯示的本機網址。用 Tab、Shift+Tab 和 Enter 選擇 Demo，再按 **Analyze**。記錄是否能找到 Workspace 控制項，以及分析完成後是否聽到狀態更新。
 2. 開啟 **Findings Inspector**，用鍵盤選一筆診斷並打開來源證據。記錄朗讀是否包含來源檔名，以及關閉證據後焦點是否回到原先按鈕。
 3. 開啟 **Reports & Settings**，用鍵盤找到報告匯出控制項並下載。記錄是否能辨別每個匯出格式、完成下載及返回主畫面。
 
@@ -22,11 +22,11 @@
 
 ## macOS 原生檔案對話框
 
-GitHub Actions 上的 Apple Silicon 和 Intel 已在同一輪通過取消、選取規則與有限域檔案、核對另存的 JSON，以及唯讀修復預覽。以下步驟留作人工複測。[Apple Silicon 結果](https://github.com/Ian684/ConfigWitness/actions/runs/46273960639/job/141380882300) · [Intel 結果](https://github.com/Ian684/ConfigWitness/actions/runs/46273960639/job/141380882261)
+GitHub Actions 上的 Apple Silicon 和 Intel 已在同一輪通過取消、選取規則與有限域檔案、核對另存的 JSON，以及唯讀修復預覽。以下步驟留作人工複測。[Apple Silicon 結果](https://github.com/Ian684/Confsequence/actions/runs/46273960639/job/141380882300) · [Intel 結果](https://github.com/Ian684/Confsequence/actions/runs/46273960639/job/141380882261)
 
-Windows 與 [Linux](https://github.com/Ian684/ConfigWitness/actions/runs/46170815383/job/141058611473) 的原生對話框已驗證。這一段只需在有 VS Code 的 macOS 圖形桌面執行。使用已核對 SHA-256 的 CLI 和 VSIX。打開解壓出的 `manual-fixture`，信任該合成資料夾，將 `configwitness.binaryPath` 指向解壓的 CLI，並將 `files.simpleDialog.enable` 設為 `false`。測試時請用隔離的 VS Code 測試設定檔。
+Windows 與 [Linux](https://github.com/Ian684/Confsequence/actions/runs/46170815383/job/141058611473) 的原生對話框已驗證。這一段只需在有 VS Code 的 macOS 圖形桌面執行。使用已核對 SHA-256 的 CLI 和 VSIX。打開解壓出的 `manual-fixture`，信任該合成資料夾，將 `confsequence.binaryPath` 指向解壓的 CLI，並將 `files.simpleDialog.enable` 設為 `false`。測試時請用隔離的 VS Code 測試設定檔。
 
-1. 從命令面板執行 **ConfigWitness: Search Counterexamples**。原生規則選檔一出現就按 Esc 或 Cancel，確認畫面沒有新增反例報告。
+1. 從命令面板執行 **Confsequence: Search Counterexamples**。原生規則選檔一出現就按 Esc 或 Cancel，確認畫面沒有新增反例報告。
 2. 再執行一次，讓規則對話框選 `repair.rules.json`，有限域對話框選 `witness.domain.json`。應看到 `published-port`、SAT、`8180` 和最小成本 `2`。
 3. 用原生 **Save As** 另存為 `native-witness-result.json`。確認可讀為 JSON，`published-port` 的狀態、成本和指派值與 `expected-witness.json` 相同。檔名可以不同。
 
@@ -34,7 +34,7 @@ Windows 與 [Linux](https://github.com/Ian684/ConfigWitness/actions/runs/4617081
 
 ```text
 平台／版本：
-ConfigWitness 安裝包 SHA-256：
+Confsequence 安裝包 SHA-256：
 VS Code／瀏覽器版本：
 閱讀器與模式（若有）：
 Studio 步驟 1／2／3：

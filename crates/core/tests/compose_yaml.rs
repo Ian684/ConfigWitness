@@ -1,4 +1,4 @@
-use configwitness_core::{ComposeYamlError, ConfigValue, RelativePath, Scalar, parse_compose_yaml};
+use confsequence_core::{ComposeYamlError, ConfigValue, RelativePath, Scalar, parse_compose_yaml};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[test]
@@ -26,7 +26,7 @@ fn compose_tracks_fallback_controls_and_their_active_inputs() {
 
 #[test]
 fn compose_container_environment_models_image_defaults_and_run_overrides() {
-    use configwitness_core::{
+    use confsequence_core::{
         ComposeBinding, SourceSpan, UnknownReason, parse_dockerfile_env,
         resolve_container_environment,
     };
@@ -127,7 +127,7 @@ fn compose_does_not_copy_sensitive_host_values_into_another_name() {
 fn later_env_file_metadata_replaces_a_duplicate_without_moving_it() {
     let a = RelativePath::new("base.yml").unwrap();
     let b = RelativePath::new("override.yml").unwrap();
-    let model = configwitness_core::parse_compose_files(
+    let model = confsequence_core::parse_compose_files(
         &[
             (&a, "services: {api: {env_file: [a.env, b.env]}}"),
             (
@@ -163,7 +163,7 @@ fn long_ports_merge_by_ip_target_published_and_protocol() {
     let layer = RelativePath::new("override.yml").unwrap();
     let first = "services: {api: {ports: [{target: 8080, published: \"9090\", name: former}, {target: 5353, published: \"8053-8055\", protocol: udp, host_ip: \"127.0.0.1\"}]}}";
     let last = "services: {api: {ports: [{target: 8080, published: \"9090\", name: current, app_protocol: http}, {target: 8080, published: \"9090\", protocol: udp}, {target: 8080, published: \"9090\", host_ip: \"127.0.0.1\"}]}}";
-    let doc = configwitness_core::parse_compose_files(
+    let doc = confsequence_core::parse_compose_files(
         &[(&base, first), (&layer, last)],
         &BTreeMap::new(),
         4096,
@@ -322,7 +322,7 @@ fn resolve_supplied_env_file_reports_expansion_limit() {
 
 #[test]
 fn compose_interpolates_each_document_before_merging_environment() {
-    use configwitness_core::parse_compose_files;
+    use confsequence_core::parse_compose_files;
     let base = RelativePath::new("base.yaml").unwrap();
     let override_file = RelativePath::new("override.yaml").unwrap();
     let host = BTreeMap::new();

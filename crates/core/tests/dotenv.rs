@@ -1,4 +1,4 @@
-use configwitness_core::{ConfigValue, RelativePath, Scalar, parse_python_dotenv};
+use confsequence_core::{ConfigValue, RelativePath, Scalar, parse_python_dotenv};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(serde::Deserialize)]

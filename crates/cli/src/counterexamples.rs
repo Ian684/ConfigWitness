@@ -1,6 +1,6 @@
 use crate::{CommandResult, inspect, json, read_input};
 use clap::{Args, ValueEnum};
-use configwitness_core::{
+use confsequence_core::{
     DomainBook, RuleBook, SearchBudget, SearchStrategy, find_counterexamples_with_strategy,
 };
 use serde::Serialize;
@@ -45,7 +45,7 @@ struct WitnessReport {
     scenario_id: Option<String>,
     analysis_id: Option<String>,
     synthetic: bool,
-    queries: Vec<configwitness_core::SearchReport>,
+    queries: Vec<confsequence_core::SearchReport>,
 }
 
 pub(crate) fn run(args: CounterexampleArgs, output: &mut impl Write) -> CommandResult {
@@ -119,7 +119,7 @@ pub(crate) fn run(args: CounterexampleArgs, output: &mut impl Write) -> CommandR
     json(
         output,
         &WitnessReport {
-            schema_version: "configwitness-witness/1",
+            schema_version: "confsequence-witness/1",
             scenario_id,
             analysis_id,
             synthetic,

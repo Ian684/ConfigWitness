@@ -1,4 +1,4 @@
-name: ConfigWitness SARIF example
+name: Confsequence SARIF example
 on:
   pull_request:
     paths:
@@ -24,12 +24,12 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install 1.100.0 --profile minimal
       - run: cargo +1.100.0 fetch --locked
-      - run: cargo +1.100.0 build --release --locked --offline -p configwitness
+      - run: cargo +1.100.0 build --release --locked --offline -p confsequence
       - name: Generate and check the redacted report
         shell: bash
         run: |
-          "${CARGO_TARGET_DIR:-target}/release/configwitness" scan . --format sarif --fail-on never > "$RUNNER_TEMP/configwitness.sarif"
-          python3 - "$RUNNER_TEMP/configwitness.sarif" <<'PY'
+          "${CARGO_TARGET_DIR:-target}/release/confsequence" scan . --format sarif --fail-on never > "$RUNNER_TEMP/confsequence.sarif"
+          python3 - "$RUNNER_TEMP/confsequence.sarif" <<'PY'
           import json
           from pathlib import Path
           import sys
@@ -48,8 +48,8 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: configwitness-sarif
-          path: ${{ runner.temp }}/configwitness.sarif
+          name: confsequence-sarif
+          path: ${{ runner.temp }}/confsequence.sarif
           if-no-files-found: error
 
   code-scanning:
@@ -66,9 +66,9 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: configwitness-sarif
+          name: confsequence-sarif
           path: sarif-output
       - uses: github/codeql-action/upload-sarif@v4
         with:
-          sarif_file: sarif-output/configwitness.sarif
-          category: configwitness
+          sarif_file: sarif-output/confsequence.sarif
+          category: confsequence

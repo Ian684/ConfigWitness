@@ -1,4 +1,4 @@
-use configwitness_core::{
+use confsequence_core::{
     ConfigValue, PythonCast, PythonReadKind, RelativePath, Scalar, UnknownReason, parse_python_env,
 };
 

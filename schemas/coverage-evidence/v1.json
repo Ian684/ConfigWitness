@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ConfigWitness observed coverage evidence v1",
+  "title": "Confsequence observed coverage evidence v1",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,7 +11,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "configwitness-coverage-evidence/1"
+      "const": "confsequence-coverage-evidence/1"
     },
     "scenario_id": {
       "type": "string",

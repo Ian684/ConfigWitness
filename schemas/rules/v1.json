@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "ConfigWitness typed rules, version 1",
+  "title": "Confsequence typed rules, version 1",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -9,7 +9,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "configwitness-rules/1"
+      "const": "confsequence-rules/1"
     },
     "rules": {
       "type": "array",

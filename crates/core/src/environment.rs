@@ -16,7 +16,10 @@ struct Input {
 
 #[derive(Deserialize)]
 enum Version {
-    #[serde(rename = "configwitness-environment/1")]
+    #[serde(
+        rename = "confsequence-environment/1",
+        alias = "configwitness-environment/1"
+    )]
     V1,
 }
 

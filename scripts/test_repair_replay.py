@@ -81,7 +81,7 @@ def main():
 
 
 def run(binary, wsl_distro, capture=None, editor=None):
-    with tempfile.TemporaryDirectory(prefix="configwitness-e2e-") as directory:
+    with tempfile.TemporaryDirectory(prefix="confsequence-e2e-") as directory:
         root = Path(directory)
         git_env = dict(os.environ, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
 
@@ -110,7 +110,7 @@ def run(binary, wsl_distro, capture=None, editor=None):
                     "right":{"kind":"literal","value":{"type":"string","value":literal}}}
 
         rules = {
-            "schema_version":"configwitness-rules/1",
+            "schema_version":"confsequence-rules/1",
             "rules":[
                 {"id":"cache-or-fallback","code":"CW006","severity":"error",
                  "when":equals("RUNTIME_MODE","live"),
@@ -119,10 +119,10 @@ def run(binary, wsl_distro, capture=None, editor=None):
                  "requires":equals("FALLBACK_ENABLED","0")},
             ],
         }
-        domain = {"schema_version":"configwitness-domain/1","variables":[
+        domain = {"schema_version":"confsequence-domain/1","variables":[
             {"key":key("host_interpolation","workspace","CACHE_ENABLED"),"weight":2,
              "values":[{"state":"known","value":{"type":"string","value":"1"}}]}]}
-        witness_domain = {"schema_version":"configwitness-domain/1","variables":[
+        witness_domain = {"schema_version":"confsequence-domain/1","variables":[
             {"key":key("service","api",name),"weight":weight,
              "values":[{"state":"known","value":{"type":"string","value":value}} for value in ("0","1")]}
             for name, weight in (("CACHE_ENABLED", 2), ("FALLBACK_ENABLED", 3))]}
@@ -159,7 +159,7 @@ def run(binary, wsl_distro, capture=None, editor=None):
             assignment = {
                 entry["key"]["name"]: entry["value"]["value"]["value"] for entry in chosen["assignment"]
             }
-            capture(("configwitness", *witness_args),
+            capture(("confsequence", *witness_args),
                     f"Counterexample from the clean baseline: {query['status'].upper()}\n"
                     f"Optimal cost: {chosen['cost']}\n"
                     + "\n".join(f"service:api {key}={value}" for key, value in assignment.items()) + "\n")
@@ -177,11 +177,11 @@ def run(binary, wsl_distro, capture=None, editor=None):
             )
             changed = [line for line in edit.splitlines() if line.startswith(("+CACHE_", "-CACHE_"))]
             assert changed == ["-CACHE_ENABLED=1", "+CACHE_ENABLED=0"]
-            capture(("configwitness", *diff_args),
+            capture(("confsequence", *diff_args),
                     "Committed change in .env.example\n" + "\n".join(changed)
                     + f"\nNew {finding['rule']}  {finding['rule_id']}\n")
             explain_args = ("explain", "CACHE_ENABLED", "--scope", "service:api")
-            capture(("configwitness", *explain_args), cli_bytes(*explain_args).decode("utf-8"))
+            capture(("confsequence", *explain_args), cli_bytes(*explain_args).decode("utf-8"))
         witness = cli("counterexamples")
         demo_witness = witness["queries"][0]["witnesses"][0]
         flags = ("CACHE_ENABLED", "FALLBACK_ENABLED")
@@ -211,7 +211,7 @@ def run(binary, wsl_distro, capture=None, editor=None):
             interfaces["vscode"] = ["problems", "scoped_hover", "definition", "git_diff", "repair_preview"]
         assert sample.read_bytes()==b"CACHE_ENABLED=0\nFALLBACK_ENABLED=0\n"
         if capture:
-            capture(("configwitness", *repair_args), candidate["patch"])
+            capture(("confsequence", *repair_args), candidate["patch"])
         applied = cli(*repair_args,"--apply","--candidate",candidate["id"])
         assert (root/applied["backup"]).read_bytes()==b"CACHE_ENABLED=0\nFALLBACK_ENABLED=0\n"
         assert sample.read_bytes()==b"CACHE_ENABLED=1\nFALLBACK_ENABLED=0\n"
@@ -229,11 +229,11 @@ def run(binary, wsl_distro, capture=None, editor=None):
         assert replay["status"]=="replay_confirmed", replay
         assert replay["repair_status"]=="replay_confirmed", replay
         if capture:
-            capture(("configwitness", *replay_args),
+            capture(("confsequence", *replay_args),
                     f"Docker Engine {replay['runtime']}\n"
                     f"Original failure: {replay['status']}\nRepair verification: {replay['repair_status']}\n"
                     f"Oracle: {replay['oracle']}\n")
-        return {"schema_version":"configwitness-repair-evaluation/1",
+        return {"schema_version":"confsequence-repair-evaluation/1",
                   "binary_sha256":hashlib.sha256(binary.read_bytes()).hexdigest(),
                   "fixture":"synthetic-cache-or-fallback","diff_new_finding":"CW006",
                   "baseline_analysis":baseline["analysis_id"],

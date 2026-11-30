@@ -191,3 +191,7 @@ Bind the reference platform, CPython and Pydantic versions to the frozen manifes
 ## ADR-038 · Prove required returns in a bounded direct Python call
 
 Require an immediate direct zero-argument invocation and validate the full supported function body without executing it. Store reachability evidence internally for the returned read while retaining its lexical function scope. Optional guard reads use their known defaults only when the input is explicitly missing. Retain the initial frozen failure and the subsequent known-case regressions.
+
+## ADR-039 · 2026-11-30 · Rename ConfigWitness to Confsequence
+
+The owner chose the name Confsequence after a registry check found another public repository named `configwitness` with a closely related purpose ([name check](docs/research/NAME_CHECK.md)). Crates, the executable, the VS Code extension, the SDK module, schemas, output schema versions, documents and workflows use the new name. Every input format still accepts its previous `configwitness-*/1` schema version as an alias, so frozen evaluators and saved drafts keep working. Historical receipts, frozen fixtures and evaluators, the recorded demo, TASKS, earlier ADRs and the verification history keep the old name because they record what ran. A trademark search is still outstanding.

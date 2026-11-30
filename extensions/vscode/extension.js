@@ -22,8 +22,8 @@ function sourceLocation(folder, span) {
   return new vscode.Location(vscode.Uri.file(file), new vscode.Position(span.line-1,0));
 }
 async function binaryFor(folder) {
-  const configured = vscode.workspace.getConfiguration("configwitness").get("binaryPath");
-  const name = process.platform === "win32" ? "configwitness.exe" : "configwitness";
+  const configured = vscode.workspace.getConfiguration("confsequence").get("binaryPath");
+  const name = process.platform === "win32" ? "confsequence.exe" : "confsequence";
   if (configured && !path.isAbsolute(configured)) throw new Error("The CLI setting must be an absolute path.");
   const candidates = configured ? [configured] :
     (process.env.PATH || "").split(path.delimiter).filter(path.isAbsolute).map((dir)=>path.join(dir,name));
@@ -34,10 +34,10 @@ async function binaryFor(folder) {
       if (!contained(root,executable) && (await fs.stat(executable)).isFile()) return executable;
     } catch { /* The selected entry may not exist. */ }
   }
-  throw new Error("Install the CLI or set ConfigWitness: Binary Path.");
+  throw new Error("Install the CLI or set Confsequence: Binary Path.");
 }
 async function workspaceRules(folder) {
-  const configured = vscode.workspace.getConfiguration("configwitness", folder.uri).get("rulesPath");
+  const configured = vscode.workspace.getConfiguration("confsequence", folder.uri).get("rulesPath");
   if (!configured) return [];
   try {
     const root = await fs.realpath(folder.uri.fsPath);
@@ -47,7 +47,7 @@ async function workspaceRules(folder) {
       if (contained(root, file) && (await fs.stat(file)).isFile()) return ["--rules", file];
     }
   } catch { /* Invalid or unavailable rule files share the same setting error. */ }
-  throw new Error("ConfigWitness: Rules Path must identify a rule file inside the workspace.");
+  throw new Error("Confsequence: Rules Path must identify a rule file inside the workspace.");
 }
 async function execute(folder,args,signal) {
   if (!vscode.workspace.isTrusted || folder.uri.scheme!=="file") throw new Error("Select a trusted local workspace.");
@@ -59,7 +59,7 @@ async function execute(folder,args,signal) {
     return JSON.parse(result.stdout);
   } catch (error) {
     if (error.name === "AbortError") throw error;
-    throw new Error("ConfigWitness did not return an analysis for the selected inputs.");
+    throw new Error("Confsequence did not return an analysis for the selected inputs.");
   }
 }
 function shown(value) {
@@ -73,14 +73,14 @@ function severity(finding) {
 }
 function activate(context) {
   const scanned=new Map(), running=new Map(), timers=new Map();
-  const diagnostics=vscode.languages.createDiagnosticCollection("ConfigWitness");
+  const diagnostics=vscode.languages.createDiagnosticCollection("Confsequence");
   context.subscriptions.push(diagnostics,{dispose(){
     for(const timer of timers.values())clearTimeout(timer);
     for(const controller of running.values())controller.abort();
   }});
 
   async function selected() {
-    if (!vscode.workspace.isTrusted) throw new Error("Trust the workspace before using ConfigWitness.");
+    if (!vscode.workspace.isTrusted) throw new Error("Trust the workspace before using Confsequence.");
     const document=vscode.window.activeTextEditor?.document;
     const folder=document?vscode.workspace.getWorkspaceFolder(document.uri):undefined;
     if(folder)return folder;
@@ -109,7 +109,7 @@ function activate(context) {
             if (!location) continue;
             const position=location.range.start;
             const diagnostic=new vscode.Diagnostic(new vscode.Range(position.line,0,position.line,1),finding.message,severity(finding));
-            diagnostic.source="ConfigWitness";
+            diagnostic.source="Confsequence";
             diagnostic.code=finding.rule;
             const uri=location.uri.toString();
             if(!grouped.has(uri))grouped.set(uri,[location.uri,[]]);
@@ -123,7 +123,7 @@ function activate(context) {
     }
   }
   function guarded(name, operation) {
-    context.subscriptions.push(vscode.commands.registerCommand("configwitness."+name,async()=>{
+    context.subscriptions.push(vscode.commands.registerCommand("confsequence."+name,async()=>{
       try { const folder=await selected(); if(folder)await operation(folder); }
       catch(error){if(error.name!=="AbortError")vscode.window.showErrorMessage(error.message);}
     }));

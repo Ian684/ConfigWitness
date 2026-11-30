@@ -1,5 +1,5 @@
 [package]
-name = "configwitness"
+name = "confsequence"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,7 +12,7 @@ getrandom = "=0.4.3"
 hyper = { version = "1.9", features = ["http1", "server"] }
 hyper-util = { version = "0.1", features = ["service", "tokio"] }
 tokio = { version = "1", features = ["io-util", "net", "rt-multi-thread", "sync", "time"] }
-configwitness-core = { path = "../core" }
+confsequence-core = { path = "../core" }
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true

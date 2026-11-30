@@ -18,7 +18,7 @@ FIXTURE = ROOT / "fixtures" / "workspace"
 
 def binary_path():
     target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
-    default_binary = target / "debug" / ("configwitness.exe" if os.name == "nt" else "configwitness")
+    default_binary = target / "debug" / ("confsequence.exe" if os.name == "nt" else "confsequence")
     return Path(os.environ.get("CW_TEST_BIN", default_binary))
 
 
@@ -157,7 +157,7 @@ def test_studio_session_guard_and_real_analysis():
                    and item["value"]["value"]["value"] == "9090" for item in drafted["values"])
         assert call("/api/v1/scenario-drafts", "POST", {**draft, "root": "../"})[0] == 400
         assert call("/api/v1/scenario-drafts", "POST", {**draft, "env_files": ["../outside.env"]})[0] == 400
-        document = {"schema_version":"configwitness-scenario-draft/1", "draft":draft}
+        document = {"schema_version":"confsequence-scenario-draft/1", "draft":draft}
         code, data = call("/api/v1/scenario-drafts/document", "POST", document)
         assert code == 200
         assert json.loads(data) == document
@@ -186,7 +186,7 @@ def test_studio_session_guard_and_real_analysis():
             assert status == 200
             source = ROOT / "benchmarks" / "raw" / (entry["id"] + ".json")
             assert response == source.read_bytes()
-            assert json.loads(response)["schema_version"].startswith("configwitness-")
+            assert json.loads(response)["schema_version"].startswith(("confsequence-", "configwitness-"))
         assert call("/api/v1/benchmark-receipts/not-a-receipt")[0] == 404
         assert call("/api/v1/documentation", authorized=False)[0] == 401
         status, response = call("/api/v1/documentation")
@@ -253,7 +253,7 @@ def test_studio_draft_cli_interchange(tmp_path):
         draft.update(id="testing", compose_files=["with-declared-env.yaml"],
                      env_files=["declared.env"], environment_ref="scenario-environment.json",
                      image_metadata_ref="scenario-image.json")
-        document = {"schema_version": "configwitness-scenario-draft/1", "draft": draft}
+        document = {"schema_version": "confsequence-scenario-draft/1", "draft": draft}
         status, data = call("/api/v1/scenario-drafts/document", "POST", document)
         assert status == 200
         draft_path = tmp_path / "download.json"

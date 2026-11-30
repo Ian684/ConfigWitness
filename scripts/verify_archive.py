@@ -68,7 +68,7 @@ def main():
     args = parser.parse_args()
     archive = args.archive.resolve(strict=True)
     windows = os.name == "nt"
-    executable = "configwitness.exe" if windows else "configwitness"
+    executable = "confsequence.exe" if windows else "confsequence"
     started = time.perf_counter()
     bundled_fixture = args.verify_bundled_fixture or args.verify_sdk
     asset_names = QUICKSTART_FIXTURE if bundled_fixture else ()
@@ -80,7 +80,7 @@ def main():
     links = verify_doc_links(archive, {name: assets[name] for name in QUICKSTART_DOCS}) if args.verify_docs else None
     if args.verify_docs:
         assert b"## react-dom" in assets[STUDIO_NOTICES] and b"MIT License" in assets[STUDIO_NOTICES]
-    with tempfile.TemporaryDirectory(prefix="configwitness-archive-smoke-") as directory:
+    with tempfile.TemporaryDirectory(prefix="confsequence-archive-smoke-") as directory:
         binary = Path(directory) / executable
         binary.write_bytes(content)
         if not windows:
@@ -105,7 +105,7 @@ def main():
         architecture = {"amd64":"x86_64","arm64":"aarch64"}.get(platform.machine().lower(),platform.machine().lower())
         operating_system = {"darwin":"macos"}.get(platform.system().lower(),platform.system().lower())
         assert doctor.endswith(f"({architecture}-{operating_system})")
-        assert json.loads(demo)["schema_version"]=="configwitness-cir/1"
+        assert json.loads(demo)["schema_version"]=="confsequence-cir/1"
 
         fixture = Path(directory) / ("fixtures/workspace" if bundled_fixture else "sample")
         expected_source = "settings example.py" if bundled_fixture else "settings.py"

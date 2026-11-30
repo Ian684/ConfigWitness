@@ -1,6 +1,6 @@
 use crate::{CommandResult, json, load_scenario, read_input};
 use clap::Args;
-use configwitness_core::{RelativePath, Scenario, validate_scenario};
+use confsequence_core::{RelativePath, Scenario, validate_scenario};
 use serde::{Deserialize, Serialize};
 use std::{io::Write, path::PathBuf};
 
@@ -34,7 +34,10 @@ pub(crate) struct ScenarioDraftDocument {
 
 #[derive(Deserialize, Serialize)]
 enum ScenarioDraftVersion {
-    #[serde(rename = "configwitness-scenario-draft/1")]
+    #[serde(
+        rename = "confsequence-scenario-draft/1",
+        alias = "configwitness-scenario-draft/1"
+    )]
     V1,
 }
 
