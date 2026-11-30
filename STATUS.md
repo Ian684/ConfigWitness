@@ -37,6 +37,13 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 
 ## Open gates
 
+Waiting on the owner:
+
+- Dispatch the hosted `Release dry run` and `VS Code smoke` workflows for the current `main`. Starting them needs GitHub credentials, which the agent does not read.
+- Decide on the project name. A different public repository already uses `configwitness` for a closely related purpose. [Name check](docs/research/NAME_CHECK.md)
+- Run the human E10 session and a manual screen-reader review, following the [operator handoff](docs/release-handoff-zh-TW.md).
+- Approve formal publication after these gates.
+
 - The 12-case CW001 guard split had eight passing scans and 50% proven recall in the [first packaged run](benchmarks/raw/python-guard-release-1-b64420f-blind-windows-20261129.json). The module default and bounded direct-call support now pass all 12 as [post-fix regressions](benchmarks/raw/python-guard-release-1-direct-call-regression-windows-20261129.json). A second frozen set of 12 cases then passed on its first run, and six unsupported shapes stayed Unknown. Coverage beyond these synthetic families remains open.
 
 - The original CW009 and release-1 blind receipts preserve their false candidates. Both sets pass their post-fix regressions, and broader independently split coverage remains open. [CW009 experiment ledger](benchmarks/README.md)
