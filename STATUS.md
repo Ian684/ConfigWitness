@@ -1,6 +1,6 @@
 # Status
 
-Confsequence is a tested development build. V1.0 acceptance is open. The [acceptance ledger](docs/acceptance.md), [tasks](TASKS.md) and [verification history](docs/verification-history.md) link to the full evidence.
+Confsequence 0.1.0 is a published preview and a finished portfolio project. The full AGENTS.md V1.0 gate is not claimed: there is no real-project corpus and no human usability study. The [acceptance ledger](docs/acceptance.md), [tasks](TASKS.md) and [verification history](docs/verification-history.md) link to the full evidence.
 
 ## Latest verified results
 
