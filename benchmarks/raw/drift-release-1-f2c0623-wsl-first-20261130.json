@@ -1,0 +1,924 @@
+{
+  "schema_version": "configwitness-drift-release-receipt/1",
+  "compose_build": "2.40.3+ds1-0ubuntu1~24.04.1",
+  "timestamp_utc": "2026-11-30T02:39:20+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "fixture_commit": "f2c0623dc14326c1070005b4f46c6dcf7fa94b5b",
+  "fixture_sha256": "d8269192847107ab2a9352a2ca831972ec55afa5119075f3d1ddafe52679c528",
+  "source_commit": "f2c0623dc14326c1070005b4f46c6dcf7fa94b5b",
+  "binary_sha256": "c0c3aba9eecf60ea90d23198770a033ad389d8e2e261fd28d7daf88d130398bd",
+  "thresholds": {
+    "precision": 0.9,
+    "recall": 0.8
+  },
+  "commands": {
+    "scanner": [
+      "configwitness",
+      "coverage",
+      "--root",
+      ".",
+      "--scenario",
+      "base.json",
+      "--compare-scenario",
+      "head.json",
+      "--drift-policy",
+      "drift.json"
+    ]
+  },
+  "complete": true,
+  "source_exact": true,
+  "passed": true,
+  "all": {
+    "cases": 12,
+    "binary_labels": 12,
+    "scanner_unknown": 1,
+    "metrics": {
+      "key_only": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 6,
+        "tn": 6,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "unknown_rate": 0.0
+      },
+      "regex": {
+        "tp": 6,
+        "fp": 2,
+        "fn": 0,
+        "tn": 4,
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571428571428571,
+        "unknown_rate": 0.0
+      },
+      "cir": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 1,
+        "tn": 6,
+        "precision": 1.0,
+        "recall": 0.8333333333333334,
+        "f1": 0.9090909090909091,
+        "unknown_rate": 0.08333333333333333
+      }
+    }
+  },
+  "supported": {
+    "cases": 11,
+    "binary_labels": 11,
+    "scanner_unknown": 0,
+    "metrics": {
+      "key_only": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "tn": 6,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "unknown_rate": 0.0
+      },
+      "regex": {
+        "tp": 5,
+        "fp": 2,
+        "fn": 0,
+        "tn": 4,
+        "precision": 0.7142857142857143,
+        "recall": 1.0,
+        "f1": 0.8333333333333334,
+        "unknown_rate": 0.0
+      },
+      "cir": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "tn": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "unknown_rate": 0.0
+      }
+    }
+  },
+  "mechanisms": {
+    "service-env-file": {
+      "cases": 2,
+      "binary_labels": 2,
+      "scanner_unknown": 0,
+      "metrics": {
+        "key_only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "tn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        }
+      }
+    },
+    "declared-host-input": {
+      "cases": 2,
+      "binary_labels": 2,
+      "scanner_unknown": 0,
+      "metrics": {
+        "key_only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "tn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        }
+      }
+    },
+    "default-for-missing-host": {
+      "cases": 1,
+      "binary_labels": 1,
+      "scanner_unknown": 0,
+      "metrics": {
+        "key_only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 0,
+          "tn": 0,
+          "precision": 0.0,
+          "recall": null,
+          "f1": 0.0,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "unknown_rate": 0.0
+        }
+      }
+    },
+    "layered-compose-files": {
+      "cases": 2,
+      "binary_labels": 2,
+      "scanner_unknown": 0,
+      "metrics": {
+        "key_only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "tn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        }
+      }
+    },
+    "directed-allowance": {
+      "cases": 2,
+      "binary_labels": 2,
+      "scanner_unknown": 0,
+      "metrics": {
+        "key_only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "tn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        }
+      }
+    },
+    "list-environment": {
+      "cases": 2,
+      "binary_labels": 2,
+      "scanner_unknown": 0,
+      "metrics": {
+        "key_only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "tn": 1,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        }
+      }
+    },
+    "undeclared-host-input": {
+      "cases": 1,
+      "binary_labels": 1,
+      "scanner_unknown": 1,
+      "metrics": {
+        "key_only": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "unknown_rate": 0.0
+        },
+        "regex": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "unknown_rate": 0.0
+        },
+        "cir": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 1,
+          "tn": 0,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "unknown_rate": 1.0
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "case": "env-file-base-drifts",
+      "mechanism": "service-env-file",
+      "frozen_oracle": "defect",
+      "expected": "defect",
+      "supported": true,
+      "oracle": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "rendered_values": [
+        "west",
+        "east"
+      ],
+      "key_only": "clear",
+      "regex": "defect",
+      "scan_exit": 0,
+      "findings": [
+        {
+          "fingerprint": "9dd79ab1ed1df3a0462603d10a49dc11be4803be534514d3a6f76d51a86798b5",
+          "keys": [
+            {
+              "name": "REGION",
+              "owner": "api",
+              "scope": "service"
+            },
+            {
+              "name": "REGION",
+              "owner": "api",
+              "scope": "service"
+            }
+          ],
+          "message": "Configuration violates the selected rule.",
+          "rule": "CW008",
+          "rule_id": "env-file-base-drifts",
+          "severity": "warning",
+          "sources": [
+            {
+              "column": 1,
+              "end_byte": 11,
+              "line": 1,
+              "path": "base.api.env",
+              "revision": null,
+              "start_byte": 0
+            },
+            {
+              "column": 65,
+              "end_byte": 85,
+              "line": 2,
+              "path": "head.compose.json",
+              "revision": null,
+              "start_byte": 79
+            }
+          ],
+          "status": "proven_in_model"
+        }
+      ],
+      "covered_evidence": [
+        [
+          "base.api.env",
+          1
+        ],
+        [
+          "head.compose.json",
+          2
+        ]
+      ],
+      "source_exact": true
+    },
+    {
+      "case": "env-file-base-matches",
+      "mechanism": "service-env-file",
+      "frozen_oracle": "clear",
+      "expected": "clear",
+      "supported": true,
+      "oracle": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "rendered_values": [
+        "west",
+        "west"
+      ],
+      "key_only": "clear",
+      "regex": "clear",
+      "scan_exit": 0,
+      "findings": [],
+      "covered_evidence": [],
+      "source_exact": null
+    },
+    {
+      "case": "declared-host-drifts",
+      "mechanism": "declared-host-input",
+      "frozen_oracle": "defect",
+      "expected": "defect",
+      "supported": true,
+      "oracle": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "rendered_values": [
+        "west",
+        "east"
+      ],
+      "key_only": "clear",
+      "regex": "defect",
+      "scan_exit": 0,
+      "findings": [
+        {
+          "fingerprint": "ade642ce242381f250f40e118f23cb2601c6b3cfff3050486189059da6d5bbab",
+          "keys": [
+            {
+              "name": "REGION",
+              "owner": "api",
+              "scope": "service"
+            },
+            {
+              "name": "REGION",
+              "owner": "api",
+              "scope": "service"
+            }
+          ],
+          "message": "Configuration violates the selected rule.",
+          "rule": "CW008",
+          "rule_id": "declared-host-drifts",
+          "severity": "warning",
+          "sources": [
+            {
+              "column": 65,
+              "end_byte": 85,
+              "line": 2,
+              "path": "base.compose.json",
+              "revision": null,
+              "start_byte": 79
+            },
+            {
+              "column": 65,
+              "end_byte": 97,
+              "line": 2,
+              "path": "head.compose.json",
+              "revision": null,
+              "start_byte": 79
+            }
+          ],
+          "status": "proven_in_model"
+        }
+      ],
+      "covered_evidence": [
+        [
+          "base.compose.json",
+          2
+        ],
+        [
+          "head.compose.json",
+          2
+        ]
+      ],
+      "source_exact": true
+    },
+    {
+      "case": "declared-host-matches",
+      "mechanism": "declared-host-input",
+      "frozen_oracle": "clear",
+      "expected": "clear",
+      "supported": true,
+      "oracle": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "rendered_values": [
+        "west",
+        "west"
+      ],
+      "key_only": "clear",
+      "regex": "defect",
+      "scan_exit": 0,
+      "findings": [],
+      "covered_evidence": [],
+      "source_exact": null
+    },
+    {
+      "case": "default-for-missing-host-matches",
+      "mechanism": "default-for-missing-host",
+      "frozen_oracle": "clear",
+      "expected": "clear",
+      "supported": true,
+      "oracle": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "rendered_values": [
+        "west",
+        "west"
+      ],
+      "key_only": "clear",
+      "regex": "defect",
+      "scan_exit": 0,
+      "findings": [],
+      "covered_evidence": [],
+      "source_exact": null
+    },
+    {
+      "case": "override-file-drifts",
+      "mechanism": "layered-compose-files",
+      "frozen_oracle": "defect",
+      "expected": "defect",
+      "supported": true,
+      "oracle": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "rendered_values": [
+        "west",
+        "east"
+      ],
+      "key_only": "clear",
+      "regex": "defect",
+      "scan_exit": 0,
+      "findings": [
+        {
+          "fingerprint": "f445ea3a3255c6b900e1ae04b9fd9d0a11da643b60ec244328735484febbe77e",
+          "keys": [
+            {
+              "name": "REGION",
+              "owner": "api",
+              "scope": "service"
+            },
+            {
+              "name": "REGION",
+              "owner": "api",
+              "scope": "service"
+            }
+          ],
+          "message": "Configuration violates the selected rule.",
+          "rule": "CW008",
+          "rule_id": "override-file-drifts",
+          "severity": "warning",
+          "sources": [
+            {
+              "column": 65,
+              "end_byte": 85,
+              "line": 2,
+              "path": "base.compose.json",
+              "revision": null,
+              "start_byte": 79
+            },
+            {
+              "column": 35,
+              "end_byte": 55,
+              "line": 2,
+              "path": "head.override.json",
+              "revision": null,
+              "start_byte": 49
+            }
+          ],
+          "status": "proven_in_model"
+        }
+      ],
+      "covered_evidence": [
+        [
+          "base.compose.json",
+          2
+        ],
+        [
+          "head.override.json",
+          2
+        ]
+      ],
+      "source_exact": true
+    },
+    {
+      "case": "override-file-restores",
+      "mechanism": "layered-compose-files",
+      "frozen_oracle": "clear",
+      "expected": "clear",
+      "supported": true,
+      "oracle": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "rendered_values": [
+        "west",
+        "west"
+      ],
+      "key_only": "clear",
+      "regex": "clear",
+      "scan_exit": 0,
+      "findings": [],
+      "covered_evidence": [],
+      "source_exact": null
+    },
+    {
+      "case": "allowed-transition-through-env-file",
+      "mechanism": "directed-allowance",
+      "frozen_oracle": "clear",
+      "expected": "clear",
+      "supported": true,
+      "oracle": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "rendered_values": [
+        "west",
+        "east"
+      ],
+      "key_only": "clear",
+      "regex": "clear",
+      "scan_exit": 0,
+      "findings": [],
+      "covered_evidence": [],
+      "source_exact": null
+    },
+    {
+      "case": "reverse-transition-not-allowed",
+      "mechanism": "directed-allowance",
+      "frozen_oracle": "defect",
+      "expected": "defect",
+      "supported": true,
+      "oracle": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "rendered_values": [
+        "east",
+        "west"
+      ],
+      "key_only": "clear",
+      "regex": "defect",
+      "scan_exit": 0,
+      "findings": [
+        {
+          "fingerprint": "c64babcc1f0adec55ccb9623f0f18a2f4ae36c49c8572f53402387355bb4ae0c",
+          "keys": [
+            {
+              "name": "REGION",
+              "owner": "api",
+              "scope": "service"
+            },
+            {
+              "name": "REGION",
+              "owner": "api",
+              "scope": "service"
+            }
+          ],
+          "message": "Configuration violates the selected rule.",
+          "rule": "CW008",
+          "rule_id": "reverse-transition-not-allowed",
+          "severity": "warning",
+          "sources": [
+            {
+              "column": 1,
+              "end_byte": 11,
+              "line": 1,
+              "path": "base.api.env",
+              "revision": null,
+              "start_byte": 0
+            },
+            {
+              "column": 65,
+              "end_byte": 85,
+              "line": 2,
+              "path": "head.compose.json",
+              "revision": null,
+              "start_byte": 79
+            }
+          ],
+          "status": "proven_in_model"
+        }
+      ],
+      "covered_evidence": [
+        [
+          "base.api.env",
+          1
+        ],
+        [
+          "head.compose.json",
+          2
+        ]
+      ],
+      "source_exact": true
+    },
+    {
+      "case": "cross-owner-list-matches",
+      "mechanism": "list-environment",
+      "frozen_oracle": "clear",
+      "expected": "clear",
+      "supported": true,
+      "oracle": "clear",
+      "oracle_defect": false,
+      "cir": "clear",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "rendered_values": [
+        "west",
+        "west"
+      ],
+      "key_only": "clear",
+      "regex": "clear",
+      "scan_exit": 0,
+      "findings": [],
+      "covered_evidence": [],
+      "source_exact": null
+    },
+    {
+      "case": "cross-owner-list-drifts",
+      "mechanism": "list-environment",
+      "frozen_oracle": "defect",
+      "expected": "defect",
+      "supported": true,
+      "oracle": "defect",
+      "oracle_defect": true,
+      "cir": "defect",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "rendered_values": [
+        "west",
+        "north"
+      ],
+      "key_only": "clear",
+      "regex": "defect",
+      "scan_exit": 0,
+      "findings": [
+        {
+          "fingerprint": "863a78aebdea3d3313de20d40b2e1951028637bc912f24f1e7d86245969d2c8d",
+          "keys": [
+            {
+              "name": "REGION",
+              "owner": "api",
+              "scope": "service"
+            },
+            {
+              "name": "ZONE",
+              "owner": "worker",
+              "scope": "service"
+            }
+          ],
+          "message": "Configuration violates the selected rule.",
+          "rule": "CW008",
+          "rule_id": "cross-owner-list-drifts",
+          "severity": "warning",
+          "sources": [
+            {
+              "column": 65,
+              "end_byte": 85,
+              "line": 2,
+              "path": "base.compose.json",
+              "revision": null,
+              "start_byte": 79
+            },
+            {
+              "column": 58,
+              "end_byte": 84,
+              "line": 2,
+              "path": "head.compose.json",
+              "revision": null,
+              "start_byte": 72
+            }
+          ],
+          "status": "proven_in_model"
+        }
+      ],
+      "covered_evidence": [
+        [
+          "base.compose.json",
+          2
+        ],
+        [
+          "head.compose.json",
+          2
+        ]
+      ],
+      "source_exact": true
+    },
+    {
+      "case": "undeclared-host-stays-unknown",
+      "mechanism": "undeclared-host-input",
+      "frozen_oracle": "defect",
+      "expected": "unknown",
+      "supported": false,
+      "oracle": "defect",
+      "oracle_defect": true,
+      "cir": "unknown",
+      "errors": [],
+      "base_reference_exit": 0,
+      "head_reference_exit": 0,
+      "rendered_values": [
+        "west",
+        ""
+      ],
+      "key_only": "clear",
+      "regex": "defect",
+      "scan_exit": 0,
+      "findings": [
+        {
+          "fingerprint": "8d6b6b1b9a3513ab434ea5f40c147cfd2aedc4696374fc2ccefaf28480d4b0f5",
+          "keys": [
+            {
+              "name": "REGION",
+              "owner": "api",
+              "scope": "service"
+            },
+            {
+              "name": "REGION",
+              "owner": "api",
+              "scope": "service"
+            }
+          ],
+          "message": "Available evidence cannot establish whether the rule holds.",
+          "rule": "CW008",
+          "rule_id": "undeclared-host-stays-unknown",
+          "severity": "warning",
+          "sources": [
+            {
+              "column": 65,
+              "end_byte": 85,
+              "line": 2,
+              "path": "base.compose.json",
+              "revision": null,
+              "start_byte": 79
+            },
+            {
+              "column": 65,
+              "end_byte": 97,
+              "line": 2,
+              "path": "head.compose.json",
+              "revision": null,
+              "start_byte": 79
+            }
+          ],
+          "status": "inconclusive"
+        }
+      ],
+      "covered_evidence": [],
+      "source_exact": null
+    }
+  ]
+}

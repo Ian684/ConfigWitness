@@ -1,3 +1,4 @@
+use crate::junit::{self, JunitSummary};
 use crate::{
     ConfigValue, DiagnosticStatus, Finding, KeyId, RuleCode, Scalar, Severity, SourceSpan,
     WorkspaceScan,
@@ -35,6 +36,9 @@ pub enum ObservationOutcome {
     Passed,
     Failed,
     Skipped,
+    /// A runner record that cannot establish whether the test executed.
+    #[serde(skip_deserializing)]
+    Unknown,
 }
 
 #[derive(Debug, Serialize)]
@@ -43,10 +47,37 @@ pub struct CoverageCheck {
     pub executed_combinations: Option<usize>,
     pub complete: bool,
     pub findings: Vec<Finding>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub junit: Option<JunitSummary>,
 }
 
 impl CoverageEvidence {
     pub fn parse_json(bytes: &[u8]) -> Result<Self, &'static str> {
+        Self::parse(bytes, false)
+    }
+
+    /// Parse a plan whose observations come from a JUnit report.
+    ///
+    /// The plan supplies the expected identifiers and states whether the report
+    /// covers the complete run. Inline observations are not allowed.
+    pub fn parse_junit_plan(
+        plan: &[u8],
+        report: &str,
+        report_path: &str,
+    ) -> Result<(Self, JunitSummary), &'static str> {
+        let mut evidence = Self::parse(plan, true)?;
+        if evidence.observations.is_some() {
+            return Err("Use either inline observations or a JUnit report.");
+        }
+        let read = junit::read(report, report_path, valid_id)?;
+        if read.summary.unmapped > 0 {
+            evidence.complete = false;
+        }
+        evidence.observations = Some(read.observations);
+        Ok((evidence, read.summary))
+    }
+
+    fn parse(bytes: &[u8], junit: bool) -> Result<Self, &'static str> {
         if bytes.len() > 128 * 1024 {
             return Err("Coverage evidence exceeds the input limit.");
         }
@@ -68,7 +99,7 @@ impl CoverageEvidence {
                         .len()
                         != items.len()
             })
-            || (evidence.complete && evidence.observations.is_none())
+            || (evidence.complete && evidence.observations.is_none() && !junit)
         {
             return Err("Invalid coverage case identifiers or completeness.");
         }
@@ -83,7 +114,12 @@ impl CoverageEvidence {
         let executed = self.observations.as_ref().map(|items| {
             items
                 .iter()
-                .filter(|item| item.outcome != ObservationOutcome::Skipped)
+                .filter(|item| {
+                    matches!(
+                        item.outcome,
+                        ObservationOutcome::Passed | ObservationOutcome::Failed
+                    )
+                })
                 .map(|item| &item.id)
                 .collect::<BTreeSet<_>>()
         });
@@ -94,17 +130,19 @@ impl CoverageEvidence {
             if executed.as_ref().is_some_and(|items| items.contains(id)) {
                 continue;
             }
-            let sources = self
+            let observed = self
                 .observations
                 .as_ref()
-                .and_then(|items| items.iter().find(|item| item.id == *id))
+                .and_then(|items| items.iter().find(|item| item.id == *id));
+            let unknown = observed.is_some_and(|item| item.outcome == ObservationOutcome::Unknown);
+            let sources = observed
                 .and_then(|item| item.source.clone())
                 .into_iter()
                 .collect();
             findings.push(Finding::new(
                 RuleCode::CW010,
                 id,
-                if self.complete {
+                if self.complete && !unknown {
                     DiagnosticStatus::ProvenInModel
                 } else {
                     DiagnosticStatus::Inconclusive
@@ -119,6 +157,7 @@ impl CoverageEvidence {
             executed_combinations: measured,
             complete: self.complete,
             findings,
+            junit: None,
         })
     }
 }

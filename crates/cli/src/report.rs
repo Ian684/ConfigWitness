@@ -15,6 +15,9 @@ pub(crate) struct CoverageArgs {
     scenario: Option<PathBuf>,
     #[arg(long)]
     observations: Option<PathBuf>,
+    /// JUnit XML report whose test cases supply the observations for the plan.
+    #[arg(long, requires = "observations")]
+    junit: Option<PathBuf>,
     #[arg(long, requires = "drift_policy")]
     compare_scenario: Option<PathBuf>,
     #[arg(long, requires = "compare_scenario")]
@@ -47,7 +50,19 @@ pub(crate) fn coverage_command(args: CoverageArgs, output: &mut impl Write) -> C
     let mut result =
         serde_json::to_value(coverage(&scan)).map_err(|_| "Cannot encode coverage.")?;
     if let Some(path) = args.observations {
-        let check = CoverageEvidence::parse_json(&read_input(&path)?)?.evaluate(&scan)?;
+        let plan = read_input(&path)?;
+        let check = match args.junit {
+            Some(report) => {
+                let label = junit_label(&report);
+                let text = String::from_utf8(read_input(&report)?)
+                    .map_err(|_| "Cannot read the selected ordinary UTF-8 file.")?;
+                let (evidence, summary) = CoverageEvidence::parse_junit_plan(&plan, &text, &label)?;
+                let mut check = evidence.evaluate(&scan)?;
+                check.junit = Some(summary);
+                check
+            }
+            None => CoverageEvidence::parse_json(&plan)?.evaluate(&scan)?,
+        };
         result["observed_test_coverage"] = serde_json::json!(check.executed_combinations);
         result["observations"] =
             serde_json::to_value(check).map_err(|_| "Cannot encode coverage evidence.")?;
@@ -60,6 +75,23 @@ pub(crate) fn coverage_command(args: CoverageArgs, output: &mut impl Write) -> C
     }
     json(output, &result)?;
     Ok(0)
+}
+
+/// Name report spans with the given relative path, or only the file name.
+fn junit_label(path: &std::path::Path) -> String {
+    let text = path.to_string_lossy().replace('\\', "/");
+    let portable = path.is_relative()
+        && !text
+            .split('/')
+            .any(|part| part.is_empty() || part == "." || part == "..");
+    if portable {
+        text
+    } else {
+        path.file_name().map_or_else(
+            || "junit.xml".to_owned(),
+            |name| name.to_string_lossy().into_owned(),
+        )
+    }
 }
 
 pub(crate) fn report_command(args: ReportArgs, output: &mut impl Write) -> CommandResult {

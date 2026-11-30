@@ -6,6 +6,7 @@ mod dockerfile;
 mod dotenv;
 mod environment;
 mod git_snapshot;
+mod junit;
 mod location;
 mod model;
 mod model_resolution;
@@ -37,6 +38,7 @@ pub use dependency_graph::{
 pub use dockerfile::{DockerEnv, DockerEnvBinding, DockerfileError, parse_dockerfile_env};
 pub use dotenv::{DotenvBinding, DotenvDocument, parse_compose_dotenv, parse_python_dotenv};
 pub use git_snapshot::{GitDiffError, SyntaxChange};
+pub use junit::JunitSummary;
 pub use location::{RelativePath, SourceSpan};
 pub use model::*;
 pub use model_resolution::{

@@ -4,6 +4,10 @@ ConfigWitness is a tested development build. V1.0 acceptance is open. The [accep
 
 ## Latest verified results
 
+- Prospective sets now exist for every rule family. New sets for CW003, CW005–CW007 and CW008 were frozen before running and checked against pinned Compose on Windows and Ubuntu-D. CW003 passed 8/8 and CW008 12/12 on their first runs. The CW005–CW007 set first scored recall 0.67 because its evaluator gave host bindings the wrong owner. After that fix it found 6/6 defects with exact evidence and cleared 7/7 legal cases. [Task rows CW-P10-40 to CW-P10-42](TASKS.md)
+
+- `coverage --junit` reads CW010 observations from JUnit XML. It was checked against real pytest 8.4.2 reports and an independent XML reading. Expected failures and parameter identifiers keep gaps inconclusive. [Support notes](docs/semantics/SUPPORT.md)
+
 - A [second prospective CW001 set](benchmarks/fixtures/PYTHON_GUARD_RELEASE_2.md) passed 12/12 on its first run with a release CLI built from `454086c`. It covers three new guard families. The frozen [boundary set](benchmarks/fixtures/PYTHON_GUARD_BOUNDARY_1.md) returned Unknown on all 12 unsupported-shape cases, with no silent clears. [Set 2 receipt](benchmarks/raw/python-guard-release-2-blind-c06cc20-windows-20261130.json) · [Boundary receipt](benchmarks/raw/python-guard-boundary-1-blind-8507c50-windows-20261130.json)
 
 - The new E03 cases passed both pinned Compose references and 40 total packaged CLI observations after making the scenario inputs explicit. The first and intermediate evaluator receipts are preserved. The exact Windows archive also passed automated E10 Studio acceptance. [E03 and E10 evidence](benchmarks/README.md)

@@ -3,6 +3,7 @@
 
 ## 0.1.0 development
 
+- Read CW010 test observations from a JUnit XML report with `coverage --junit`. Expected pytest failures and unmappable test identifiers keep coverage gaps inconclusive.
 - Added a versioned configuration IR, bounded static parsers, scoped precedence, provenance, and dependency slicing.
 - Added read-only working-tree analysis, committed-revision comparison, typed findings, finite-domain witnesses, sample repair preview, and redacted reports.
 - Added an opt-in synthetic replay, loopback Studio, read-only MCP, VS Code integration, and SDK examples.
