@@ -1,6 +1,6 @@
 use configwitness_core::{
-    RelativePath, SourceSpan, StructuralFormat, parse_compose_dotenv, parse_compose_yaml,
-    parse_dockerfile_env, parse_python_env, parse_structure,
+    CoverageEvidence, RelativePath, SourceSpan, StructuralFormat, parse_compose_dotenv,
+    parse_compose_yaml, parse_dockerfile_env, parse_python_env, parse_structure,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -24,6 +24,7 @@ fn bounded_parsers_survive_seeded_malformed_unicode_and_boundary_inputs() {
         let _ = parse_compose_yaml(&input, &path, &empty, 4096);
         let _ = parse_dockerfile_env(&input, &path, "final", &empty, 4096);
         let _ = parse_python_env(&input, &path, 4096);
+        let _ = CoverageEvidence::parse_junit_plan(JUNIT_PLAN, &input, "synthetic.txt");
         for format in [
             StructuralFormat::Json,
             StructuralFormat::Yaml,
@@ -167,7 +168,31 @@ fn parser_source_spans_slice_the_original_utf8_input() {
             count
         });
     }
+    vary_seed(
+        "junit",
+        "<?xml version=\"1.0\"?>\r\n<testsuite name=\"t\"><testcase classname=\"t\" name=\"ok\"/>\r\n<testcase name=\"skip\"><skipped message=\"\u{1f9ea} &amp; x\"/></testcase><!-- c --></testsuite>\r\n",
+        |input| {
+            let Ok((evidence, _)) =
+                CoverageEvidence::parse_junit_plan(JUNIT_PLAN, input, "synthetic.txt")
+            else {
+                return 0;
+            };
+            let mut count = 0;
+            for span in evidence
+                .observations
+                .iter()
+                .flatten()
+                .filter_map(|item| item.source.as_ref())
+            {
+                check(input, span);
+                count += 1;
+            }
+            count
+        },
+    );
 }
+
+const JUNIT_PLAN: &[u8] = br#"{"schema_version":"configwitness-coverage-evidence/1","scenario_id":"workspace","expected":["t.ok"],"complete":true}"#;
 
 fn vary_seed(name: &str, seed: &str, check_spans: impl Fn(&str) -> usize) {
     assert!(check_spans(seed) > 0, "seed produced no spans: {seed:?}");

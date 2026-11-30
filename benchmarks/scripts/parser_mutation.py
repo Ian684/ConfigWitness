@@ -13,7 +13,7 @@ import time
 from run import ROOT, memory_total
 
 
-PARSERS = {"compose-dotenv", "compose-yaml", "dockerfile", "python-env", "json", "yaml", "toml"}
+PARSERS = {"compose-dotenv", "compose-yaml", "dockerfile", "python-env", "json", "yaml", "toml", "junit"}
 TIMEOUT_SECONDS = 180
 COMMAND = [
     "cargo", "test", "--locked", "--offline", "-p", "configwitness-core", "--test", "robustness",
