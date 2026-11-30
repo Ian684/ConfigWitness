@@ -85,9 +85,9 @@ def main():
         for reference in references:
             label = "native" if "--compose" in reference else "wsl" if reference else "local"
             receipt = out / f"{name}-{label}.json"
-            argv = [sys.executable, *command[:1], *command[1:], "--binary", str(binary), *reference, "--out", str(receipt)]
+            argv = [sys.executable, str(SCRIPTS / command[0]), *command[1:], "--binary", str(binary), *reference, "--out", str(receipt)]
             started = time.monotonic()
-            result = subprocess.run(argv, cwd=SCRIPTS, env=env, capture_output=True, timeout=1800)
+            result = subprocess.run(argv, cwd=ROOT, env=env, capture_output=True, timeout=1800)
             rows.append({"rule": rule, "set": name, "reference": label, "exit": result.returncode,
                          "expected_exit": expected, "matched": result.returncode == expected,
                          "seconds": round(time.monotonic() - started, 1),
