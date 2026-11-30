@@ -1,0 +1,7 @@
+# CW001 prospective guarded required-read evaluation, set 2
+
+Freeze the cases, synthetic source and evaluator in one commit before executing either reference or scanner. The method matches [set 1](PYTHON_GUARD_RELEASE_1.md): CPython 3.12.10 runs each registered program in a clean isolated process with the declared environment, and only a matching `KeyError` counts as the authored defect. ConfigWitness scans the same source and process snapshot. A defect case requires one proven CW001 with the exact source line and missing key bytes. A legal case requires no proven or inconclusive CW001.
+
+The three families were chosen from the documented Python support claims in `docs/semantics/SUPPORT.md`, not from the scanner source: a `from os import environ` binding with an empty default guard, a negated guard whose required read is in the `else` branch, and a module alias whose truthy literal default enables the required read. None of these compound programs appear in set 1. Each family has two defects and two legal cases, including the text values `"0"`, `"no"` and `" "`, which are truthy in Python.
+
+Keep cases from each family together and retain the first result even if a later fix passes. Report per-family and overall precision, recall, F1 and Unknown rate next to a name-only baseline and a regex baseline that ignores guard evaluation. The regex baseline in this set also matches a bare `environ[...]` subscript, so the `from` import family is not cleared by syntax alone.

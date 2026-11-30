@@ -1,0 +1,36 @@
+{
+  "license": "MIT",
+  "split": "prospective-guarded-required-read-2",
+  "python": "3.12.10",
+  "programs": {
+    "from-import-environ-guard": "from os import environ\nflag = environ.get('FEATURE_FLAG', '')\nif flag:\n    endpoint = environ['FEATURE_URL']\n",
+    "negated-guard-else": "import os\nmode = os.getenv('AUTH_MODE')\nif not mode:\n    issuer = 'anonymous'\nelse:\n    issuer = os.environ['AUTH_ISSUER']\n",
+    "module-alias-truthy-default": "import os as system\nlevel = system.environ.get('TRACE_LEVEL', 'off')\nif level:\n    sink = system.environ['TRACE_SINK']\n"
+  },
+  "cases": [
+    {"id": "from-flag-absent-uses-empty-default", "family": "from-import-environ-guard",
+     "declare": ["FEATURE_FLAG", "FEATURE_URL"], "env": {}, "required": null},
+    {"id": "from-zero-text-is-truthy", "family": "from-import-environ-guard",
+     "declare": ["FEATURE_FLAG", "FEATURE_URL"], "env": {"FEATURE_FLAG": "0"}, "required": "FEATURE_URL", "line": 4},
+    {"id": "from-enabled-accepts-empty-url", "family": "from-import-environ-guard",
+     "declare": ["FEATURE_FLAG", "FEATURE_URL"], "env": {"FEATURE_FLAG": "1", "FEATURE_URL": ""}, "required": null},
+    {"id": "from-no-text-requires-url", "family": "from-import-environ-guard",
+     "declare": ["FEATURE_FLAG", "FEATURE_URL"], "env": {"FEATURE_FLAG": "no"}, "required": "FEATURE_URL", "line": 4},
+    {"id": "negated-absent-mode-is-anonymous", "family": "negated-guard-else",
+     "declare": ["AUTH_MODE", "AUTH_ISSUER"], "env": {}, "required": null},
+    {"id": "negated-mode-requires-issuer", "family": "negated-guard-else",
+     "declare": ["AUTH_MODE", "AUTH_ISSUER"], "env": {"AUTH_MODE": "oidc"}, "required": "AUTH_ISSUER", "line": 6},
+    {"id": "negated-empty-mode-is-anonymous", "family": "negated-guard-else",
+     "declare": ["AUTH_MODE", "AUTH_ISSUER"], "env": {"AUTH_MODE": ""}, "required": null},
+    {"id": "negated-space-mode-is-truthy", "family": "negated-guard-else",
+     "declare": ["AUTH_MODE", "AUTH_ISSUER"], "env": {"AUTH_MODE": " "}, "required": "AUTH_ISSUER", "line": 6},
+    {"id": "alias-absent-level-uses-truthy-default", "family": "module-alias-truthy-default",
+     "declare": ["TRACE_LEVEL", "TRACE_SINK"], "env": {}, "required": "TRACE_SINK", "line": 4},
+    {"id": "alias-empty-level-suppresses-default", "family": "module-alias-truthy-default",
+     "declare": ["TRACE_LEVEL", "TRACE_SINK"], "env": {"TRACE_LEVEL": ""}, "required": null},
+    {"id": "alias-default-accepts-empty-sink", "family": "module-alias-truthy-default",
+     "declare": ["TRACE_LEVEL", "TRACE_SINK"], "env": {"TRACE_SINK": ""}, "required": null},
+    {"id": "alias-zero-level-requires-sink", "family": "module-alias-truthy-default",
+     "declare": ["TRACE_LEVEL", "TRACE_SINK"], "env": {"TRACE_LEVEL": "0"}, "required": "TRACE_SINK", "line": 4}
+  ]
+}
