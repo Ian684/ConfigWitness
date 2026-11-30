@@ -334,7 +334,11 @@ try {
     return badges.length > 0 && badges.every((item) => item.textContent === "proven in model");
   }), "the proven-finding filter");
   await field('select[aria-label="Finding status"]', "");
-  await click("#main button", "CW005 · published-port");
+  await waitFor(() => evaluate(() => {
+    const node = [...document.querySelectorAll("#main button")]
+      .find((node) => /^CW005 · published-port · \S/.test(node.textContent.trim()));
+    if (node && node.getClientRects().length) { node.click(); return true; }
+  }), "finding button with its key");
   await contains("#inspector", "published-port");
   await page("Counterexample Lab");
   await field('input[aria-label="Rule identifier (optional)"]', "", "input");

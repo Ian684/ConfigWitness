@@ -30,6 +30,8 @@ nav [aria-current=page]{color:var(--ink);background:var(--card);border-color:var
 .control{display:flex;gap:.55rem;align-items:center;color:var(--muted)}
 .status{padding:.35rem 2rem;color:var(--muted);min-height:2rem}
 .status[data-error=true]{color:var(--red)}
+.status-line{display:flex;align-items:center;gap:.5rem}.status-line .status{flex:1}#status-actions:not(:empty){padding-right:2rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .view{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:1.35rem;padding:.75rem 2rem 2.25rem}
 main{min-width:0}
 #inspector{background:var(--panel);border:1px solid var(--line);border-radius:.9rem;min-width:0;width:min(23vw,300px);padding:1rem;position:sticky;top:1rem;overflow-wrap:anywhere}

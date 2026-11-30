@@ -1,4 +1,6 @@
-use crate::{ConfigValue, WorkspaceFileKind, WorkspaceIssue, WorkspaceScan};
+use crate::{
+    ConfigValue, KeyId, Scalar, ScopeKind, WorkspaceFileKind, WorkspaceIssue, WorkspaceScan,
+};
 use serde::Serialize;
 use std::{collections::BTreeMap, fmt::Write};
 
@@ -63,15 +65,22 @@ impl<'a> AnalysisReport<'a> {
             counts.unknown,
             counts.redacted
         );
-        page.push_str("<h2>Findings</h2><table><thead><tr><th>Rule</th><th>Status</th><th>Severity</th><th>Source</th></tr></thead><tbody>");
+        page.push_str("<h2>Findings</h2><table><thead><tr><th>Rule</th><th>Status</th><th>Severity</th><th>Keys</th><th>Source</th></tr></thead><tbody>");
         for finding in &self.analysis.findings {
+            let keys = finding
+                .keys
+                .iter()
+                .map(key_label)
+                .collect::<Vec<_>>()
+                .join(", ");
             let _ = write!(
                 page,
-                "<tr><td>{:?} {}</td><td>{:?}</td><td>{:?}</td><td>",
+                "<tr><td>{:?} {}</td><td>{}</td><td>{}</td><td><code>{}</code></td><td>",
                 finding.rule,
                 html(finding.rule_id.as_str()),
-                finding.status,
-                finding.severity
+                html(&wire_name(&finding.status)),
+                html(&wire_name(&finding.severity)),
+                html(&keys)
             );
             for source in &finding.sources {
                 let _ = write!(
@@ -87,8 +96,8 @@ impl<'a> AnalysisReport<'a> {
         for issue in self.coverage.issues {
             let _ = write!(
                 page,
-                "<li>{:?} {}</li>",
-                issue.kind,
+                "<li>{} {}</li>",
+                html(&wire_name(&issue.kind)),
                 html(issue.path.as_ref().map_or("", |path| path.as_str()))
             );
         }
@@ -110,11 +119,19 @@ impl<'a> AnalysisReport<'a> {
         for finding in &self.analysis.findings {
             let _ = writeln!(
                 content,
-                "- {:?} {} · {:?} · {:?}",
+                "- {:?} {} · {} · {} · {}",
                 finding.rule,
                 markdown(&finding.rule_id),
-                finding.status,
-                finding.severity
+                wire_name(&finding.status),
+                wire_name(&finding.severity),
+                markdown(
+                    &finding
+                        .keys
+                        .iter()
+                        .map(key_label)
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )
             );
             for source in &finding.sources {
                 let _ = writeln!(
@@ -129,13 +146,61 @@ impl<'a> AnalysisReport<'a> {
         for issue in self.coverage.issues {
             let _ = writeln!(
                 content,
-                "- {:?} {}",
-                issue.kind,
+                "- {} {}",
+                wire_name(&issue.kind),
                 markdown(issue.path.as_ref().map_or("", |path| path.as_str()))
             );
         }
         content.push_str("\nObserved test coverage is unknown.\n");
         content
+    }
+}
+
+/// The serialized name of a unit enum value, as it appears in JSON output.
+pub fn wire_name<T: Serialize + ?Sized>(value: &T) -> String {
+    serde_json::to_value(value)
+        .ok()
+        .and_then(|value| value.as_str().map(str::to_owned))
+        .unwrap_or_else(|| "unknown".to_owned())
+}
+
+/// The scope name accepted by `--scope`, such as `host-interpolation`.
+pub fn scope_label(scope: ScopeKind) -> &'static str {
+    match scope {
+        ScopeKind::Project => "project",
+        ScopeKind::HostInterpolation => "host-interpolation",
+        ScopeKind::Service => "service",
+        ScopeKind::ContainerRuntime => "container-runtime",
+        ScopeKind::Process => "process",
+        ScopeKind::AppSettings => "app-settings",
+        ScopeKind::Function => "function",
+    }
+}
+
+/// A key as `scope:owner NAME`.
+pub fn key_label(key: &KeyId) -> String {
+    format!("{}:{} {}", scope_label(key.scope), key.owner, key.name)
+}
+
+/// A value for people to read. Redacted values stay hidden.
+pub fn value_label(value: &ConfigValue) -> String {
+    match value {
+        ConfigValue::Known {
+            value: Scalar::String(text),
+        } => serde_json::to_string(text).unwrap_or_else(|_| "\"\"".to_owned()),
+        ConfigValue::Known {
+            value: Scalar::Integer(number),
+        } => number.to_string(),
+        ConfigValue::Known {
+            value: Scalar::Boolean(flag),
+        } => flag.to_string(),
+        ConfigValue::Missing {} => "missing".to_owned(),
+        ConfigValue::Null {} => "null".to_owned(),
+        ConfigValue::Unknown { reason } => format!("unknown ({})", wire_name(reason)),
+        ConfigValue::Conflict { definitions } => {
+            format!("conflict ({} definitions)", definitions.len())
+        }
+        ConfigValue::Redacted {} => "redacted".to_owned(),
     }
 }
 

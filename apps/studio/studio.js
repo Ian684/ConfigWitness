@@ -68,6 +68,7 @@ function hideInspector() {
 function inspect(evidence) {
   if (root.contains(document.activeElement)) inspectorReturn = document.activeElement;
   else if (side.hidden) inspectorReturn = root;
+  window.setTimeout(() => announce(tr("Evidence shown: ","已顯示證據：") + (byId("inspector-title")?.textContent || "")), 0);
   renderEvidenceInspector(side, evidence, S.language, () => {
     const focus = inspectorReturn?.isConnected ? inspectorReturn : root;
     hideInspector();
@@ -78,7 +79,14 @@ function status(message, bad = false, canCancel = true) {
   const line = byId("status");
   line.dataset.error = String(bad);
   line.textContent = message;
-  if (S.job && canCancel) line.append(" ", button(tr("Cancel","取消"), () => cancel().catch((error) => status(error.message,true))));
+  const actions = byId("status-actions");
+  actions.replaceChildren();
+  if (S.job && canCancel) actions.append(button(tr("Cancel","取消"), () => cancel().catch((error) => status(error.message,true))));
+}
+function announce(message) {
+  const region = byId("announce");
+  region.textContent = "";
+  window.setTimeout(() => { region.textContent = message; }, 50);
 }
 async function api(path, method = "GET", body, asText = false) {
   const headers = {"Authorization":"Bearer " + session};
@@ -472,6 +480,7 @@ function download(name, data, type) {
   const link=element("a",{href:url,download:name});
   document.body.append(link);link.click();link.remove();
   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+  announce(tr("Downloaded ","已下載 ") + name);
 }
 
 function downloadDemoSnapshot() {

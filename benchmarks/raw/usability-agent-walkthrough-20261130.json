@@ -1,0 +1,39 @@
+{
+  "schema_version": "configwitness-usability-walkthrough/1",
+  "date": "2026-11-30",
+  "operator": "Claude Code agent at the owner's request; not a human participant",
+  "platform": "Windows 11 x64, Edge in the Claude desktop browser pane, Studio on 127.0.0.1",
+  "package": "configwitness-0.1.0-dev-windows-x64.zip built by scripts/package_dev.py from source 386197e and extracted into an empty folder",
+  "cli_tasks": [
+    {"task": "configwitness demo", "exit": 0, "ms": 443, "observation": "Prints one DEMO line with no next step."},
+    {"task": "configwitness scan fixtures/workspace", "exit": 0, "ms": 86, "observation": "Findings listed rule and status only, with no key or file location. Status used Rust names such as ProvenInModel. Fixed."},
+    {"task": "configwitness explain PORT --root fixtures/workspace --scope service:api", "exit": 0, "ms": 70, "observation": "Value printed as Known { value: String(\"8080\") }. Fixed to \"8080\"."},
+    {"task": "configwitness counterexamples", "exit": 0, "ms": 55, "observation": "JSON only; shows the built-in synthetic witness from any directory."},
+    {"task": "configwitness repair ... --finding published-port --allow .env.example", "exit": 0, "ms": 56, "observation": "Verified patch HOST_PORT 8080 -> 9080 shown as JSON."},
+    {"task": "configwitness report --format html --out report.html", "exit": 0, "ms": 57, "observation": "Findings table had no keys and showed ProvenInModel and UnsupportedSource. Fixed."},
+    {"task": "configwitness scan --format sarif", "exit": 0, "ms": 57, "observation": "Valid SARIF with repository-relative paths."}
+  ],
+  "studio_tasks": [
+    {"step": "1. Keyboard to Workspace, Analyze", "result": "passed",
+     "observation": "Tab order: skip link, ten views, Workspace select labelled Workspace, search, Analyze. The polite status region announced running then complete. The Cancel button was inside the status region and would be read as part of it. Fixed by moving it out."},
+    {"step": "2. Findings Inspector, open and close evidence", "result": "passed",
+     "observation": "Opening the view focuses main. Two findings had identical names (CW003 · comparable-precedence). The evidence panel opened without an announcement. Close returns focus to the finding. Fixed: buttons include key names and a separate polite region announces the evidence."},
+    {"step": "3. Reports & Settings export", "result": "passed",
+     "observation": "HTML download produced configwitness.html. Export buttons were named only JSON, HTML, SARIF and the download was not announced. Fixed: names such as Export HTML report and a Downloaded announcement."}
+  ],
+  "retest": {
+    "studio_steps": "All three steps repeated on the rebuilt CLI: distinct finding names, Evidence shown and Downloaded announcements, status without Cancel text, HTML report with a Keys column.",
+    "commands": [
+      "cargo test -p configwitness --test cli",
+      "node scripts/test_studio_browser.mjs with Edge 158 (run from PowerShell; the Bash sandbox stops headless Edge)",
+      "python -m pytest -q scripts/test_studio.py",
+      "python scripts/check.py"
+    ],
+    "results": "All passed. The browser smoke needed one update: it matched the old exact finding label."
+  },
+  "not_covered": [
+    "No screen reader was used, so actual speech output was not heard.",
+    "Timings are machine timings of an agent, not human task times.",
+    "macOS native dialogs were not repeated."
+  ]
+}

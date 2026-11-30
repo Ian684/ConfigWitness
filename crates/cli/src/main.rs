@@ -304,11 +304,9 @@ fn explain(
             for matched in matches {
                 writeln!(
                     output,
-                    "{}:{} {} = {:?}",
-                    scope_name(matched.key.scope),
-                    matched.key.owner,
-                    matched.key.name,
-                    matched.value
+                    "{} = {}",
+                    configwitness_core::key_label(matched.key),
+                    configwitness_core::value_label(matched.value)
                 )
                 .map_err(|_| "Cannot write output.")?;
                 for candidate in matched.candidates {
@@ -316,8 +314,8 @@ fn explain(
                     let (line, column) = source.line_column();
                     writeln!(
                         output,
-                        "  {:?} {}:{line}:{column} ({}, {})",
-                        candidate.status,
+                        "  {} {}:{line}:{column} ({}, {})",
+                        configwitness_core::wire_name(&candidate.status),
                         source.path,
                         candidate.definition.precedence_rule,
                         candidate.definition.adapter_version
@@ -328,11 +326,9 @@ fn explain(
                     let (line, column) = edge.source.line_column();
                     writeln!(
                         output,
-                        "  {:?} {}:{} {} at {}:{line}:{column}",
-                        edge.kind,
-                        scope_name(edge.from.scope),
-                        edge.from.owner,
-                        edge.from.name,
+                        "  {} {} at {}:{line}:{column}",
+                        configwitness_core::wire_name(&edge.kind),
+                        configwitness_core::key_label(&edge.from),
                         edge.source.path
                     )
                     .map_err(|_| "Cannot write output.")?;
@@ -353,15 +349,7 @@ fn scope_matches(key: &KeyId, scope: Option<&str>) -> bool {
 }
 
 fn scope_name(scope: ScopeKind) -> &'static str {
-    match scope {
-        ScopeKind::Project => "project",
-        ScopeKind::HostInterpolation => "host-interpolation",
-        ScopeKind::Service => "service",
-        ScopeKind::ContainerRuntime => "container-runtime",
-        ScopeKind::Process => "process",
-        ScopeKind::AppSettings => "app-settings",
-        ScopeKind::Function => "function",
-    }
+    configwitness_core::scope_label(scope)
 }
 
 fn run(command: Command, output: &mut impl Write) -> CommandResult {
@@ -424,10 +412,11 @@ fn run(command: Command, output: &mut impl Write) -> CommandResult {
                 ScanFormat::Text => {
                     writeln!(
                         output,
-                        "{} files, {} scoped keys, {} coverage issues.",
+                        "{} files, {} scoped keys, {} coverage issue{}.",
                         report.files.len(),
                         report.values.len(),
-                        report.issues.len()
+                        report.issues.len(),
+                        if report.issues.len() == 1 { "" } else { "s" }
                     )
                     .map_err(|_| "Cannot write output.")?;
                     if let Some(example) = &report.example_environment {
@@ -435,12 +424,33 @@ fn run(command: Command, output: &mut impl Write) -> CommandResult {
                             .map_err(|_| "Cannot write output.")?;
                     }
                     for finding in &report.findings {
+                        let keys = finding
+                            .keys
+                            .iter()
+                            .map(configwitness_core::key_label)
+                            .collect::<Vec<_>>()
+                            .join(", ");
+                        let sources = finding
+                            .sources
+                            .iter()
+                            .map(|source| format!("{}:{}", source.path, source.line_column().0))
+                            .collect::<Vec<_>>()
+                            .join(", ");
                         writeln!(
                             output,
-                            "{:?} {:?} · {}",
+                            "{:?} {} · {} · {keys} · {sources}",
                             finding.rule,
-                            finding.status,
+                            configwitness_core::wire_name(&finding.status),
                             finding.rule.title()
+                        )
+                        .map_err(|_| "Cannot write output.")?;
+                    }
+                    for issue in &report.issues {
+                        writeln!(
+                            output,
+                            "Coverage issue: {} {}",
+                            configwitness_core::wire_name(&issue.kind),
+                            issue.path.as_ref().map_or("", |path| path.as_str())
                         )
                         .map_err(|_| "Cannot write output.")?;
                     }

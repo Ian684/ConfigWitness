@@ -23,7 +23,8 @@
         <label class="search"><span aria-hidden="true">⌕</span><input type="search" id="global-search" aria-label="Search configuration" placeholder="Search keys, services, files"></label>
         <button id="analyze" class="primary">Analyze</button>
       </header>
-      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <div class="status-line"><div id="status" class="status" role="status" aria-live="polite"></div><span id="status-actions"></span></div>
+      <div id="announce" class="sr-only" role="status" aria-live="polite"></div>
       <section class="view">
         <main id="main" tabindex="-1"></main>
         <aside id="inspector" aria-labelledby="inspector-title" hidden></aside>

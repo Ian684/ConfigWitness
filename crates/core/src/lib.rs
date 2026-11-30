@@ -54,7 +54,10 @@ pub use repair::{
     preview_repair, preview_repair_until,
 };
 pub use repair_apply::{AppliedRepair, apply_repair};
-pub use report::{AnalysisReport, Coverage, ValueCoverage, coverage};
+pub use report::{
+    AnalysisReport, Coverage, ValueCoverage, coverage, key_label, scope_label, value_label,
+    wire_name,
+};
 pub use resolver::{
     CandidateStatus, PrecedenceRules, Resolution, ResolutionCandidate, ResolverError,
     resolve_definitions,

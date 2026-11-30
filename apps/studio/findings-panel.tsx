@@ -8,6 +8,7 @@ interface Finding {
   status: string;
   severity: string;
   sources: readonly {path: string; line: number}[];
+  keys?: readonly {name: string}[];
 }
 
 interface FindingsProps {
@@ -40,7 +41,9 @@ function FindingsPanel({findings, filter, language, onFilter, onSelect}: Finding
           <tbody>{visible.map((finding) => {
             const first = finding.sources[0];
             return <tr key={finding.fingerprint}>
-              <td><button type="button" onClick={() => onSelect(finding)}>{finding.rule} · {finding.rule_id}</button></td>
+              <td><button type="button" aria-controls="inspector" onClick={() => onSelect(finding)}>
+                {finding.rule} · {finding.rule_id}{finding.keys?.length ? " · " + finding.keys.map((key) => key.name).join(", ") : ""}
+              </button></td>
               <td><span className={"state " + finding.status}>{finding.status.replaceAll("_", " ")}</span></td>
               <td>{finding.severity}</td>
               <td>{first ? first.path + ":" + first.line : "—"}</td>

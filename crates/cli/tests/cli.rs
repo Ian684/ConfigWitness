@@ -494,3 +494,47 @@ fn unsupported_command_is_a_usage_error() {
     assert_eq!(output.status.code(), Some(2));
     assert!(output.stdout.is_empty());
 }
+
+#[test]
+fn text_output_names_keys_locations_and_plain_values() {
+    let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/workspace");
+    let run = |args: &[&str]| {
+        let output = Command::new(env!("CARGO_BIN_EXE_configwitness"))
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        String::from_utf8(output.stdout).unwrap()
+    };
+    let root = fixture.to_str().unwrap();
+    let scan = run(&["scan", root]);
+    for internal in [
+        "ProvenInModel",
+        "Inconclusive ·",
+        "UnsupportedSource",
+        "coverage issues.",
+    ] {
+        assert!(!scan.contains(internal), "{internal} in {scan}");
+    }
+    assert!(scan.contains("CW002 proven"), "{scan}");
+    assert!(scan.contains("settings example.py:6"), "{scan}");
+    assert!(scan.contains("app-settings:"), "{scan}");
+    assert!(scan.contains("1 coverage issue"), "{scan}");
+    let explain = run(&["explain", "PORT", "--root", root, "--scope", "service:api"]);
+    assert!(explain.contains("service:api PORT = \"8080\""), "{explain}");
+    assert!(!explain.contains("Known {"), "{explain}");
+    assert!(
+        explain.contains("  selected compose.yaml:5:13"),
+        "{explain}"
+    );
+    let report = run(&["report", "--root", root, "--format", "markdown"]);
+    assert!(
+        !report.contains("ProvenInModel") && !report.contains("UnsupportedSource"),
+        "{report}"
+    );
+    assert!(report.contains("proven"), "{report}");
+}

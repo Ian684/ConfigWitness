@@ -50,7 +50,9 @@ function ReportsSettings(props: ReportsSettingsProps) {
     <section className="card">
       <h2>{tr("Export", "匯出")}</h2>
       {hasAnalysis ? <div className="filters">
-        {formats.map((format) => <button type="button" key={format} onClick={() => props.onExport(format)}>{format.toUpperCase()}</button>)}
+        {formats.map((format) => <button type="button" key={format}
+          aria-label={tr("Export " + format.toUpperCase() + " report", "匯出 " + format.toUpperCase() + " 報告")}
+          onClick={() => props.onExport(format)}>{format.toUpperCase()}</button>)}
         {canExportDemo && <button type="button" onClick={props.onExportDemo}>{tr("Download demo PNG", "下載範例 PNG")}</button>}
       </div> : <p className="empty">{tr("Analyze a workspace first.", "請先分析工作區。")}</p>}
     </section>

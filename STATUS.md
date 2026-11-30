@@ -41,7 +41,7 @@ Waiting on the owner:
 
 - Dispatch the hosted `Release dry run` and `VS Code smoke` workflows for the current `main`. Starting them needs GitHub credentials, which the agent does not read.
 - Decide on the project name. A different public repository already uses `configwitness` for a closely related purpose. [Name check](docs/research/NAME_CHECK.md)
-- Run the human E10 session and a manual screen-reader review, following the [operator handoff](docs/release-handoff-zh-TW.md).
+- Run the human E10 session and a manual screen-reader review, following the [operator handoff](docs/release-handoff-zh-TW.md). An [agent-operated walkthrough](benchmarks/raw/usability-agent-walkthrough-20261130.json) already covered the same steps by keyboard and fixed seven issues; it does not replace listening with a screen reader.
 - Approve formal publication after these gates.
 
 - The 12-case CW001 guard split had eight passing scans and 50% proven recall in the [first packaged run](benchmarks/raw/python-guard-release-1-b64420f-blind-windows-20261129.json). The module default and bounded direct-call support now pass all 12 as [post-fix regressions](benchmarks/raw/python-guard-release-1-direct-call-regression-windows-20261129.json). A second frozen set of 12 cases then passed on its first run, and six unsupported shapes stayed Unknown. Coverage beyond these synthetic families remains open.
