@@ -4,6 +4,8 @@ Confsequence is a tested development build. V1.0 acceptance is open. The [accept
 
 ## Latest verified results
 
+- The project is now Confsequence. The renamed `aa5e09e` passed the owner-dispatched [Release dry run](https://github.com/Ian684/Confsequence/actions/runs/46363819409) on four platforms and the [VS Code smoke](https://github.com/Ian684/Confsequence/actions/runs/46363927504), plus the local gate, reference suites and the 32-run release matrix.
+
 - One [release matrix](benchmarks/raw/release-matrix-262290d-20261130/matrix.json) reran every frozen evaluation set, CW001 through CW010 plus E03, against the same release CLI and both pinned Compose references. All 32 runs matched their expected outcome. The two historical CW004 sets keep their documented exit 2.
 
 - Prospective sets now exist for every rule family. New sets for CW003, CW005–CW007 and CW008 were frozen before running and checked against pinned Compose on Windows and Ubuntu-D. CW003 passed 8/8 and CW008 12/12 on their first runs. The CW005–CW007 set first scored recall 0.67 because its evaluator gave host bindings the wrong owner. After that fix it found 6/6 defects with exact evidence and cleared 7/7 legal cases. [Task rows CW-P10-40 to CW-P10-42](TASKS.md)
@@ -39,9 +41,8 @@ Confsequence is a tested development build. V1.0 acceptance is open. The [accept
 
 Waiting on the owner:
 
-- Dispatch the hosted `Release dry run` and `VS Code smoke` workflows for the current `main`. Starting them needs GitHub credentials, which the agent does not read.
-- Decide on the project name. A different public repository already uses `confsequence` for a closely related purpose. [Name check](docs/research/NAME_CHECK.md)
-- Run the human E10 session and a manual screen-reader review, following the [operator handoff](docs/release-handoff-zh-TW.md). An [agent-operated walkthrough](benchmarks/raw/usability-agent-walkthrough-20261130.json) already covered the same steps by keyboard and fixed seven issues; it does not replace listening with a screen reader.
+- Run a trademark search for the name Confsequence (for example USPTO and TIPO). The registry and repository check is in the [name check](docs/research/NAME_CHECK.md).
+- Run the human E10 session and a manual screen-reader review, following the [operator handoff](docs/release-handoff-zh-TW.md). An [agent-operated walkthrough](benchmarks/raw/usability-agent-walkthrough-20261130.json) already covered the same steps by keyboard; it does not replace listening with a screen reader.
 - Approve formal publication after these gates.
 
 - The 12-case CW001 guard split had eight passing scans and 50% proven recall in the [first packaged run](benchmarks/raw/python-guard-release-1-b64420f-blind-windows-20261129.json). The module default and bounded direct-call support now pass all 12 as [post-fix regressions](benchmarks/raw/python-guard-release-1-direct-call-regression-windows-20261129.json). A second frozen set of 12 cases then passed on its first run, and six unsupported shapes stayed Unknown. Coverage beyond these synthetic families remains open.
