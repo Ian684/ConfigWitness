@@ -4,6 +4,8 @@ Confsequence is a tested development build. V1.0 acceptance is open. The [accept
 
 ## Latest verified results
 
+- [Confsequence v0.1.0](https://github.com/Ian684/Confsequence/releases/tag/v0.1.0) is published as a GitHub pre-release with four native archives, the VS Code extension and `SHA256SUMS`, built and verified by the tag-driven release workflow.
+
 - The project is now Confsequence. The renamed `aa5e09e` passed the owner-dispatched [Release dry run](https://github.com/Ian684/Confsequence/actions/runs/46363819409) on four platforms and the [VS Code smoke](https://github.com/Ian684/Confsequence/actions/runs/46363927504), plus the local gate, reference suites and the 32-run release matrix.
 
 - One [release matrix](benchmarks/raw/release-matrix-262290d-20261130/matrix.json) reran every frozen evaluation set, CW001 through CW010 plus E03, against the same release CLI and both pinned Compose references. All 32 runs matched their expected outcome. The two historical CW004 sets keep their documented exit 2.
@@ -39,10 +41,9 @@ Confsequence is a tested development build. V1.0 acceptance is open. The [accept
 
 ## Open gates
 
-Waiting on the owner:
+Waiting on the owner: nothing. The project is a personal portfolio piece; the owner declined a human E10 session and a trademark search.
 
 - The owner decided on 2026-11-30 not to run a human E10 session. An [agent-operated keyboard walkthrough](benchmarks/raw/usability-agent-walkthrough-20261130.json) is the E10 evidence; an [NVDA attempt](benchmarks/raw/screen-reader-attempt-nvda-20261130.json) was blocked because Windows kept the test window in the background.
-- Approve formal publication after these gates.
 
 - The 12-case CW001 guard split had eight passing scans and 50% proven recall in the [first packaged run](benchmarks/raw/python-guard-release-1-b64420f-blind-windows-20261129.json). The module default and bounded direct-call support now pass all 12 as [post-fix regressions](benchmarks/raw/python-guard-release-1-direct-call-regression-windows-20261129.json). A second frozen set of 12 cases then passed on its first run, and six unsupported shapes stayed Unknown. Coverage beyond these synthetic families remains open.
 
