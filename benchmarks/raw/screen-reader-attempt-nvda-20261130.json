@@ -1,0 +1,21 @@
+{
+  "schema_version": "confsequence-screen-reader-attempt/1",
+  "date": "2026-11-30",
+  "operator": "Claude Code agent at the owner's request; no human participant",
+  "screen_reader": "NVDA 2026.3.1 portable from download.nvaccess.org, SHA-1 c05b9e7e2a2285ad2f08f8431558b4bb8ac45bf5 as published by the NV Access update service, Authenticode signer NV Access Limited",
+  "configuration": "Silence synthesizer, speech logged at IO level, automatic say-all on page load off, no add-ons",
+  "browser": "Edge 158 with a temporary profile",
+  "status": "blocked",
+  "spoken_studio_lines": [
+    "Confsequence Studio, document",
+    "same page, link, Skip to analysis",
+    "Analysis complete",
+    "Downloading, confsequence.html, 2,036 bytes (Edge download notice)"
+  ],
+  "what_happened": [
+    "Run 1 sent keys through the DevTools protocol. Every focus target was reached and the HTML report downloaded, but the window was not kept in the foreground, so NVDA followed other windows. Edge also signed the temporary profile in and synced extensions; that profile was deleted.",
+    "Run 2 used an InPrivate window without sync or extensions. NVDA announced the page and the skip link, then nothing further, because keys sent through the DevTools protocol do not reach NVDA's focus tracking.",
+    "Runs 3 to 5 switched to operating-system keystrokes with a guard that only types into the test Edge window. Windows foreground lock kept the window in the background, so the guard refused to send any key. Activation by title, by process and with SetForegroundWindow all failed."
+  ],
+  "conclusion": "A screen-reader pass needs keystrokes in the interactive desktop session, which this agent session cannot take over. The keyboard and accessibility-tree walkthrough in usability-agent-walkthrough-20261130.json remains the strongest evidence."
+}

@@ -41,7 +41,7 @@ Confsequence is a tested development build. V1.0 acceptance is open. The [accept
 
 Waiting on the owner:
 
-- Run the human E10 session and a manual screen-reader review, following the [operator handoff](docs/release-handoff-zh-TW.md). An [agent-operated walkthrough](benchmarks/raw/usability-agent-walkthrough-20261130.json) already covered the same steps by keyboard; it does not replace listening with a screen reader.
+- The owner decided on 2026-11-30 not to run a human E10 session. An [agent-operated keyboard walkthrough](benchmarks/raw/usability-agent-walkthrough-20261130.json) is the E10 evidence; an [NVDA attempt](benchmarks/raw/screen-reader-attempt-nvda-20261130.json) was blocked because Windows kept the test window in the background.
 - Approve formal publication after these gates.
 
 - The 12-case CW001 guard split had eight passing scans and 50% proven recall in the [first packaged run](benchmarks/raw/python-guard-release-1-b64420f-blind-windows-20261129.json). The module default and bounded direct-call support now pass all 12 as [post-fix regressions](benchmarks/raw/python-guard-release-1-direct-call-regression-windows-20261129.json). A second frozen set of 12 cases then passed on its first run, and six unsupported shapes stayed Unknown. Coverage beyond these synthetic families remains open.
