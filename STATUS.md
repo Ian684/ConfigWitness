@@ -41,7 +41,6 @@ Confsequence is a tested development build. V1.0 acceptance is open. The [accept
 
 Waiting on the owner:
 
-- Run a trademark search for the name Confsequence (for example USPTO and TIPO). The registry and repository check is in the [name check](docs/research/NAME_CHECK.md).
 - Run the human E10 session and a manual screen-reader review, following the [operator handoff](docs/release-handoff-zh-TW.md). An [agent-operated walkthrough](benchmarks/raw/usability-agent-walkthrough-20261130.json) already covered the same steps by keyboard; it does not replace listening with a screen reader.
 - Approve formal publication after these gates.
 

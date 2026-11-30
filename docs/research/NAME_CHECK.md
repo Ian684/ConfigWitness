@@ -15,4 +15,4 @@ Checked on 2026-11-30 with public, unauthenticated lookups. This is a registry a
 
 **Decision (2026-11-30):** the owner renamed the project to Confsequence. On the same day `confsequence` was unregistered on crates.io, PyPI and npm, and GitHub repository search returned no repositories with that name.
 
-Not done: trademark searches (for example USPTO and TIPO), domain availability, and any contact with the other repository's owner. The owner decides whether to keep the name before formal publication.
+Not done: trademark searches, domain availability, and contact with the other repository's owner. The owner decided on 2026-11-30 that no trademark search is needed because the project is not commercial.

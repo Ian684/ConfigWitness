@@ -1,6 +1,6 @@
 # AGENTS.md — Confsequence v1.0 開發契約
 
-> Name: Confsequence（2026-11-30 擁有者決定由 ConfigWitness 改名；商標檢索仍待完成）。
+> Name: Confsequence（2026-11-30 擁有者決定由 ConfigWitness 改名；非商業專案，擁有者決定不做商標檢索）。
 > Product: The local-first configuration compiler and counterexample engine.
 > Tagline: Don't just diff configurations. Understand their consequences.
 > 本文件由人類制定。不可自行降低驗收門檻、擴張權限或改變產品目標。
