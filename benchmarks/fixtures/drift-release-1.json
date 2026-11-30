@@ -1,0 +1,475 @@
+{
+ "schema_version": "configwitness-drift-release/1",
+ "source": "Project-authored synthetic configurations",
+ "license": "MIT",
+ "split": "prospective-drift-release-1",
+ "compose_version": "2.40.3",
+ "thresholds": {
+  "precision": 0.9,
+  "recall": 0.8
+ },
+ "cases": [
+  {
+   "id": "env-file-base-drifts",
+   "mechanism": "service-env-file",
+   "pair": [
+    [
+     "service",
+     "api",
+     "REGION"
+    ],
+    [
+     "service",
+     "api",
+     "REGION"
+    ]
+   ],
+   "base": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"env_file\": [\"base.api.env\"]}\n}}\n"
+    ],
+    "env_files": {
+     "base.api.env": "REGION=west\n"
+    },
+    "host": {}
+   },
+   "head": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"east\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {}
+   },
+   "oracle": "defect",
+   "expected": "defect",
+   "evidence": [
+    [
+     "base.api.env",
+     1
+    ],
+    [
+     "head.compose.json",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "env-file-base-matches",
+   "mechanism": "service-env-file",
+   "pair": [
+    [
+     "service",
+     "api",
+     "REGION"
+    ],
+    [
+     "service",
+     "api",
+     "REGION"
+    ]
+   ],
+   "base": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"env_file\": [\"base.api.env\"]}\n}}\n"
+    ],
+    "env_files": {
+     "base.api.env": "REGION=west\n"
+    },
+    "host": {}
+   },
+   "head": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"west\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {}
+   },
+   "oracle": "clear",
+   "expected": "clear"
+  },
+  {
+   "id": "declared-host-drifts",
+   "mechanism": "declared-host-input",
+   "pair": [
+    [
+     "service",
+     "api",
+     "REGION"
+    ],
+    [
+     "service",
+     "api",
+     "REGION"
+    ]
+   ],
+   "base": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"west\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {}
+   },
+   "head": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"${DEPLOY_REGION}\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {
+     "DEPLOY_REGION": "east"
+    }
+   },
+   "oracle": "defect",
+   "expected": "defect",
+   "evidence": [
+    [
+     "base.compose.json",
+     2
+    ],
+    [
+     "head.compose.json",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "declared-host-matches",
+   "mechanism": "declared-host-input",
+   "pair": [
+    [
+     "service",
+     "api",
+     "REGION"
+    ],
+    [
+     "service",
+     "api",
+     "REGION"
+    ]
+   ],
+   "base": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"west\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {}
+   },
+   "head": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"${DEPLOY_REGION}\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {
+     "DEPLOY_REGION": "west"
+    }
+   },
+   "oracle": "clear",
+   "expected": "clear"
+  },
+  {
+   "id": "default-for-missing-host-matches",
+   "mechanism": "default-for-missing-host",
+   "pair": [
+    [
+     "service",
+     "api",
+     "REGION"
+    ],
+    [
+     "service",
+     "api",
+     "REGION"
+    ]
+   ],
+   "base": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"west\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {}
+   },
+   "head": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"${DEPLOY_REGION:-west}\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {
+     "DEPLOY_REGION": null
+    }
+   },
+   "oracle": "clear",
+   "expected": "clear"
+  },
+  {
+   "id": "override-file-drifts",
+   "mechanism": "layered-compose-files",
+   "pair": [
+    [
+     "service",
+     "api",
+     "REGION"
+    ],
+    [
+     "service",
+     "api",
+     "REGION"
+    ]
+   ],
+   "base": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"west\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {}
+   },
+   "head": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"west\"}}\n}}\n",
+     "{\"services\": {\n\"api\": {\"environment\": {\"REGION\": \"east\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {}
+   },
+   "oracle": "defect",
+   "expected": "defect",
+   "evidence": [
+    [
+     "base.compose.json",
+     2
+    ],
+    [
+     "head.override.json",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "override-file-restores",
+   "mechanism": "layered-compose-files",
+   "pair": [
+    [
+     "service",
+     "api",
+     "REGION"
+    ],
+    [
+     "service",
+     "api",
+     "REGION"
+    ]
+   ],
+   "base": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"west\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {}
+   },
+   "head": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"east\"}}\n}}\n",
+     "{\"services\": {\n\"api\": {\"environment\": {\"REGION\": \"west\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {}
+   },
+   "oracle": "clear",
+   "expected": "clear"
+  },
+  {
+   "id": "allowed-transition-through-env-file",
+   "mechanism": "directed-allowance",
+   "pair": [
+    [
+     "service",
+     "api",
+     "REGION"
+    ],
+    [
+     "service",
+     "api",
+     "REGION"
+    ]
+   ],
+   "allowed": [
+    [
+     "west",
+     "east"
+    ]
+   ],
+   "base": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"west\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {}
+   },
+   "head": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"env_file\": [\"head.api.env\"]}\n}}\n"
+    ],
+    "env_files": {
+     "head.api.env": "REGION=east\n"
+    },
+    "host": {}
+   },
+   "oracle": "clear",
+   "expected": "clear"
+  },
+  {
+   "id": "reverse-transition-not-allowed",
+   "mechanism": "directed-allowance",
+   "pair": [
+    [
+     "service",
+     "api",
+     "REGION"
+    ],
+    [
+     "service",
+     "api",
+     "REGION"
+    ]
+   ],
+   "allowed": [
+    [
+     "west",
+     "east"
+    ]
+   ],
+   "base": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"env_file\": [\"base.api.env\"]}\n}}\n"
+    ],
+    "env_files": {
+     "base.api.env": "REGION=east\n"
+    },
+    "host": {}
+   },
+   "head": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"west\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {}
+   },
+   "oracle": "defect",
+   "expected": "defect",
+   "evidence": [
+    [
+     "base.api.env",
+     1
+    ],
+    [
+     "head.compose.json",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "cross-owner-list-matches",
+   "mechanism": "list-environment",
+   "pair": [
+    [
+     "service",
+     "api",
+     "REGION"
+    ],
+    [
+     "service",
+     "worker",
+     "ZONE"
+    ]
+   ],
+   "base": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"west\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {}
+   },
+   "head": {
+    "compose": [
+     "{\"services\": {\n\"worker\": {\"image\": \"fixture:synthetic\", \"environment\": [\"ZONE=west\"]}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {}
+   },
+   "oracle": "clear",
+   "expected": "clear"
+  },
+  {
+   "id": "cross-owner-list-drifts",
+   "mechanism": "list-environment",
+   "pair": [
+    [
+     "service",
+     "api",
+     "REGION"
+    ],
+    [
+     "service",
+     "worker",
+     "ZONE"
+    ]
+   ],
+   "base": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"west\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {}
+   },
+   "head": {
+    "compose": [
+     "{\"services\": {\n\"worker\": {\"image\": \"fixture:synthetic\", \"environment\": [\"ZONE=north\"]}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {}
+   },
+   "oracle": "defect",
+   "expected": "defect",
+   "evidence": [
+    [
+     "base.compose.json",
+     2
+    ],
+    [
+     "head.compose.json",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "undeclared-host-stays-unknown",
+   "mechanism": "undeclared-host-input",
+   "pair": [
+    [
+     "service",
+     "api",
+     "REGION"
+    ],
+    [
+     "service",
+     "api",
+     "REGION"
+    ]
+   ],
+   "base": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"west\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {}
+   },
+   "head": {
+    "compose": [
+     "{\"services\": {\n\"api\": {\"image\": \"fixture:synthetic\", \"environment\": {\"REGION\": \"${DEPLOY_REGION}\"}}\n}}\n"
+    ],
+    "env_files": {},
+    "host": {}
+   },
+   "oracle": "defect",
+   "expected": "unknown"
+  }
+ ]
+}

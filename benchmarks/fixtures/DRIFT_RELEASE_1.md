@@ -1,0 +1,5 @@
+# CW008 prospective drift evaluation, release set 1
+
+Freeze the cases and evaluator before running Compose or ConfigWitness. The scoring follows the [first drift set](DRIFT_HOLDOUT.md) and reuses its pair policy and outcome function. That set defined every value as a literal in an explicit service environment. This set delivers one or both sides of each declared pair through other routes: a service env file, a declared host input, a default for a declared-missing host input, a second Compose file, a directed allowance with an env-file side, and a list-form entry under a different owner. One case uses an undeclared host input. Its label records the reference's empty substitution, and the scanner is expected to stay Unknown.
+
+The pinned Compose build renders each side separately with only that side's declared host values. The oracle compares the rendered pair under the declared allowance without querying ConfigWitness. A proven drift must cover every frozen `[path, line]` evidence location, one per side. Precision and recall targets stay at 0.90 and 0.80, with the name-only and regex baselines and per-mechanism metrics reported. Keep the first receipt.
