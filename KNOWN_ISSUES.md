@@ -37,4 +37,4 @@
 
 - A Python file containing an unsupported shape, such as a guard passed as an argument, a conditional or decorated call, a computed key or a function-global import, is reported as a file-level `unsupported_source` issue with no per-read CW001. The boundary set confirms these files stay Unknown. Consumers that read only `findings` will not see that the file was skipped. [Boundary receipt](benchmarks/raw/python-guard-boundary-1-blind-8507c50-windows-20261130.json)
 
-- The demo GIF and terminal recording were captured before the rename and still show the `configwitness` command. Historical receipts, frozen fixtures and evaluator receipt formats also keep the old name. Inputs using `configwitness-*/1` schema versions are accepted as aliases.
+- Historical receipts, frozen fixtures and evaluator receipt formats also keep the old name. Inputs using `configwitness-*/1` schema versions are accepted as aliases.

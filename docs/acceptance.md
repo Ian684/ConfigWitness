@@ -23,7 +23,7 @@ The [V1.0 preparation receipt](../benchmarks/raw/v1-acceptance-prep-bc0315e-2026
 
 The tested workflow connects source evidence, effective Git changes, verified counterexamples and repair. [One guarded regression](../benchmarks/raw/repair-all-interface-parity-cf179ab-windows-wsl-20261129.json) used the extracted Windows CLI at `cf179ab` with the installed VSIX. It produced matching evidence in Studio, MCP and VS Code and replayed the failure and repair in Docker. A selected scenario declares container-to-process links so identically named settings can remain independent. A single Rust core powers CLI, browser API, MCP and editor integration. The work in this session used one development agent and no external AI API.
 
-The README presents a 24.5-second capture from a single synthetic Git, CLI and Docker run. The [terminal recording](demo.cast) and [same-run receipt](../benchmarks/raw/repair-demo-recording-windows-wsl-20261128.json) are included. Local packages, checksums, an English quickstart and a Traditional Chinese guide are available. Public adoption is unmeasured.
+The README presents a 24.5-second capture from a single synthetic Git, CLI and Docker run. The [terminal recording](demo.cast) and [same-run receipt](../benchmarks/raw/repair-demo-recording-confsequence-windows-wsl-20261130.json) are included. Local packages, checksums, an English quickstart and a Traditional Chinese guide are available. Public adoption is unmeasured.
 
 | V1 objective | Verified evidence | Open evidence |
 |---|---|---|

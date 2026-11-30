@@ -30,7 +30,7 @@ QUICKSTART_REFERENCES = (
     ".github/workflows/sarif-example.yml",
     "benchmarks/raw/compose-native-macos-20261128.json",
     "benchmarks/raw/compose-native-windows-20261128.json",
-    "benchmarks/raw/repair-demo-recording-windows-wsl-20261128.json",
+    "benchmarks/raw/repair-demo-recording-confsequence-windows-wsl-20261130.json",
     "benchmarks/raw/semantic-diff-linux-20261128.json",
 )
 

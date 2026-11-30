@@ -24,7 +24,7 @@ cargo run --locked --offline -p confsequence -- scan fixtures/workspace
 
 `demo` 使用內建合成資料。工作區範例則包含 Compose、dotenv 和 Python 設定，能看到服務範圍與主機插值來源的差別。
 
-首頁的 24 秒動畫擷取自同一次合成專案驗收。畫面依序顯示反例、對應的 Git 變更、設定來源、修復補丁和 Docker 重跑結果。[終端機紀錄](demo.cast) · [驗收紀錄](../benchmarks/raw/repair-demo-recording-windows-wsl-20261128.json)
+首頁的 24 秒動畫擷取自同一次合成專案驗收。畫面依序顯示反例、對應的 Git 變更、設定來源、修復補丁和 Docker 重跑結果。[終端機紀錄](demo.cast) · [驗收紀錄](../benchmarks/raw/repair-demo-recording-confsequence-windows-wsl-20261130.json)
 
 另一個對照案例把 Compose 的對外連接埠從 `9000:8000` 改成 `9001:8000`。語意差異顯示主機映射改變，容器目標連接埠和服務設定維持原值。[語意差異紀錄](../benchmarks/raw/semantic-diff-linux-20261128.json)
 

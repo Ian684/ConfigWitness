@@ -4,7 +4,7 @@ Trace where a configuration value came from, compare what a Git change actually 
 
 ![Confsequence shows an optimal counterexample, its matching Git regression, the source chain, and a Docker-verified repair](docs/demo.gif)
 
-The 24-second demo shows selected output from one synthetic run. It was recorded before the rename and shows the earlier `configwitness` command. Docker reproduces the failure and verifies the repaired configuration with the fallback setting preserved. [Terminal recording](docs/demo.cast) · [Verification receipt](benchmarks/raw/repair-demo-recording-windows-wsl-20261128.json)
+The 24-second demo shows selected output from one synthetic run. Docker reproduces the failure and verifies the repaired configuration with the fallback setting preserved. [Terminal recording](docs/demo.cast) · [Verification receipt](benchmarks/raw/repair-demo-recording-confsequence-windows-wsl-20261130.json)
 
 From the extracted development archive, run the included synthetic project without installing dependencies.
 
