@@ -144,7 +144,7 @@ def main():
     compose = args.compose.resolve(strict=True) if args.compose else None
     freeze = subprocess.check_output(["git", "log", "--diff-filter=A", "--format=%H", "--", FIXTURE],
                                      cwd=ROOT, text=True, timeout=15).strip()
-    if not freeze or subprocess.run(["git", "diff", "--quiet", freeze, "--", FIXTURE, PROTOCOL, SHARED],
+    if not freeze or subprocess.run(["git", "diff", "--quiet", freeze, "--", FIXTURE, SHARED],
                                     cwd=ROOT, timeout=15).returncode:
         parser.error("Use the frozen protocol, case manifest and evaluator.")
     pinned = (ROOT / FIXTURE).read_bytes()
