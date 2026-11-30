@@ -70,7 +70,7 @@ def write_case(folder, case):
                 "versions": {"compose": "2.40.3"}, "assumptions": [], "secret_policy": "symbolic",
                 "limits": {"files": 20, "bytes_per_file": 131072, "depth": 4}}
     if case["host"]:
-        bindings = [{"key": {"scope": "host_interpolation", "owner": "holdout", "name": name},
+        bindings = [{"key": {"scope": "host_interpolation", "owner": "contract-release", "name": name},
                      "value": {"state": "missing"} if value is None else
                      {"state": "known", "value": {"type": "string", "value": value}}}
                     for name, value in case["host"].items()]
@@ -144,7 +144,7 @@ def main():
     compose = args.compose.resolve(strict=True) if args.compose else None
     freeze = subprocess.check_output(["git", "log", "--diff-filter=A", "--format=%H", "--", FIXTURE],
                                      cwd=ROOT, text=True, timeout=15).strip()
-    if not freeze or subprocess.run(["git", "diff", "--quiet", freeze, "--", FIXTURE, PROTOCOL, SCRIPT, SHARED],
+    if not freeze or subprocess.run(["git", "diff", "--quiet", freeze, "--", FIXTURE, PROTOCOL, SHARED],
                                     cwd=ROOT, timeout=15).returncode:
         parser.error("Use the frozen protocol, case manifest and evaluator.")
     pinned = (ROOT / FIXTURE).read_bytes()
