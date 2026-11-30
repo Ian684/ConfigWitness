@@ -1,0 +1,39 @@
+{
+  "license": "MIT",
+  "split": "prospective-guarded-required-read-boundary-1",
+  "python": "3.12.10",
+  "programs": {
+    "parameter-guard": "import os\ndef load(flag):\n    if flag:\n        return os.environ['PARAM_DEST']\n    return None\nload(os.getenv('PARAM_MODE'))\n",
+    "conditional-call": "import os\ndef lookup():\n    return os.environ['COND_DEST']\nif os.getenv('COND_MODE'):\n    lookup()\n",
+    "decorated-function": "import functools\nimport os\n@functools.lru_cache\ndef lookup():\n    return os.environ['CACHE_DEST']\nlookup()\n",
+    "dynamic-key": "import os\nprefix = os.getenv('KEY_PREFIX', 'APP')\nvalue = os.environ[prefix + '_DEST']\n",
+    "dynamic-default": "import os\nfallback = os.getenv('BASE_MODE')\nmode = os.getenv('RUN_MODE', fallback)\nif mode:\n    dest = os.environ['RUN_DEST']\n",
+    "function-global-import": "def configure():\n    global os\n    import os\nconfigure()\ntarget = os.environ['GLOBAL_DEST']\n"
+  },
+  "cases": [
+    {"id": "parameter-enabled-missing", "family": "parameter-guard",
+     "declare": ["PARAM_MODE", "PARAM_DEST"], "env": {"PARAM_MODE": "on"}, "required": "PARAM_DEST", "line": 4},
+    {"id": "parameter-disabled", "family": "parameter-guard",
+     "declare": ["PARAM_MODE", "PARAM_DEST"], "env": {}, "required": null},
+    {"id": "conditional-enabled-missing", "family": "conditional-call",
+     "declare": ["COND_MODE", "COND_DEST"], "env": {"COND_MODE": "on"}, "required": "COND_DEST", "line": 3},
+    {"id": "conditional-disabled", "family": "conditional-call",
+     "declare": ["COND_MODE", "COND_DEST"], "env": {"COND_MODE": ""}, "required": null},
+    {"id": "decorated-missing", "family": "decorated-function",
+     "declare": ["CACHE_DEST"], "env": {}, "required": "CACHE_DEST", "line": 5},
+    {"id": "decorated-provided", "family": "decorated-function",
+     "declare": ["CACHE_DEST"], "env": {"CACHE_DEST": "memory"}, "required": null},
+    {"id": "dynamic-key-default-prefix-missing", "family": "dynamic-key",
+     "declare": ["KEY_PREFIX", "APP_DEST"], "env": {}, "required": "APP_DEST", "line": 3},
+    {"id": "dynamic-key-default-prefix-provided", "family": "dynamic-key",
+     "declare": ["KEY_PREFIX", "APP_DEST"], "env": {"APP_DEST": "primary"}, "required": null},
+    {"id": "dynamic-default-enabled-missing", "family": "dynamic-default",
+     "declare": ["BASE_MODE", "RUN_MODE", "RUN_DEST"], "env": {"BASE_MODE": "on"}, "required": "RUN_DEST", "line": 5},
+    {"id": "dynamic-default-disabled", "family": "dynamic-default",
+     "declare": ["BASE_MODE", "RUN_MODE", "RUN_DEST"], "env": {}, "required": null},
+    {"id": "global-import-missing", "family": "function-global-import",
+     "declare": ["GLOBAL_DEST"], "env": {}, "required": "GLOBAL_DEST", "line": 5},
+    {"id": "global-import-provided", "family": "function-global-import",
+     "declare": ["GLOBAL_DEST"], "env": {"GLOBAL_DEST": "edge"}, "required": null}
+  ]
+}
