@@ -1,9 +1,17 @@
 # Status
 
-Confsequence 0.1.0 is a published preview and a finished portfolio project. The full AGENTS.md V1.0 gate is not claimed: there is no real-project corpus and no human usability study. The [acceptance ledger](docs/acceptance.md), [tasks](TASKS.md) and [verification history](docs/verification-history.md) link to the full evidence.
+Confsequence 0.1.1 is a published preview and a finished portfolio project. The full AGENTS.md V1.0 gate is not claimed: the real-project evaluation is small (15 projects, one reviewer, not held out after its fixes), and there is no human usability study. The [acceptance ledger](docs/acceptance.md), [tasks](TASKS.md) and [verification history](docs/verification-history.md) link to the full evidence.
 
 ## Latest verified results
 
+- **0.1.1 (2026-12-03).**
+  - **crates.io:** `confsequence` and `confsequence-core` 0.1.1 are published. `cargo install confsequence` was verified on Windows.
+  - **Online demo:** the read-only Studio is at https://ian684.github.io/Confsequence/ (Pages workflow). All ten views were checked live.
+  - **Release:** the v0.1.1 tag starts the release workflow.
+- **[Real-project evaluation](docs/REAL_PROJECTS.md).** 15 public projects.
+  - First run: no defect, 75 false positives, and 6 main Compose files not modelled.
+  - After ADR-040: 0 false positives, and modelled dependencies rose from 132 to 498.
+  - Reproduce with `benchmarks/real-projects/run.py`.
 - [Confsequence v0.1.0](https://github.com/Ian684/Confsequence/releases/tag/v0.1.0) is published as a GitHub pre-release with four native archives, the VS Code extension and `SHA256SUMS`, built and verified by the tag-driven release workflow.
 
 - The project is now Confsequence. The renamed `aa5e09e` passed the owner-dispatched [Release dry run](https://github.com/Ian684/Confsequence/actions/runs/46363819409) on four platforms and the [VS Code smoke](https://github.com/Ian684/Confsequence/actions/runs/46363927504), plus the local gate, reference suites and the 32-run release matrix.
