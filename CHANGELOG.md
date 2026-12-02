@@ -1,6 +1,10 @@
 
 # Changelog
 
+## 0.1.2
+
+- Release fix: the release archives now include `docs/REAL_PROJECTS.md`, which the README links to. The v0.1.1 release build failed its link check, so no v0.1.1 archives were published; crates.io 0.1.1 has the same code as 0.1.2.
+
 ## 0.1.1
 
 - First evaluation on real projects: 15 public projects with Compose and env files, every finding checked by hand ([report](docs/REAL_PROJECTS.md)). The first run found no real defect and 75 false positives, and the main Compose file of 6 projects was not modelled at all.

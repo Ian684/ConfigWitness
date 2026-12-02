@@ -1,13 +1,13 @@
 # Status
 
-Confsequence 0.1.1 is a published preview and a finished portfolio project. The full AGENTS.md V1.0 gate is not claimed: the real-project evaluation is small (15 projects, one reviewer, not held out after its fixes), and there is no human usability study. The [acceptance ledger](docs/acceptance.md), [tasks](TASKS.md) and [verification history](docs/verification-history.md) link to the full evidence.
+Confsequence 0.1.2 is a published preview and a finished portfolio project. The full AGENTS.md V1.0 gate is not claimed: the real-project evaluation is small (15 projects, one reviewer, not held out after its fixes), and there is no human usability study. The [acceptance ledger](docs/acceptance.md), [tasks](TASKS.md) and [verification history](docs/verification-history.md) link to the full evidence.
 
 ## Latest verified results
 
 - **0.1.1 (2026-12-03).**
   - **crates.io:** `confsequence` and `confsequence-core` 0.1.1 are published. `cargo install confsequence` was verified on Windows.
   - **Online demo:** the read-only Studio is at https://ian684.github.io/Confsequence/ (Pages workflow). All ten views were checked live.
-  - **Release:** the v0.1.1 tag starts the release workflow.
+  - **Release:** the v0.1.1 release build failed its archive link check, because `docs/REAL_PROJECTS.md` was not packaged, so no v0.1.1 archives exist. Fixed and released as 0.1.2.
 - **[Real-project evaluation](docs/REAL_PROJECTS.md).** 15 public projects.
   - First run: no defect, 75 false positives, and 6 main Compose files not modelled.
   - After ADR-040: 0 false positives, and modelled dependencies rose from 132 to 498.

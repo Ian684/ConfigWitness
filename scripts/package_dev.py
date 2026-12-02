@@ -28,7 +28,7 @@ QUICKSTART_DOCS = (
 STUDIO_NOTICES = "apps/studio/generated/studio.bundle.licenses.md"
 QUICKSTART_REFERENCES = (
     ".github/workflows/sarif-example.yml",
-    "docs/DESIGN.md", "docs/EVIDENCE.md", "docs/USAGE.md",
+    "docs/DESIGN.md", "docs/EVIDENCE.md", "docs/USAGE.md", "docs/REAL_PROJECTS.md",
     "benchmarks/raw/compose-native-macos-20261128.json",
     "benchmarks/raw/compose-native-windows-20261128.json",
     "benchmarks/raw/repair-demo-recording-confsequence-windows-wsl-20261130.json",
