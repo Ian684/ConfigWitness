@@ -5,7 +5,6 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 authors.workspace = true
 description = "Core library of Confsequence: a typed configuration IR, version-pinned Compose, dotenv, Dockerfile and Python/Pydantic readers, provenance, rules and finite-domain witnesses."
 keywords = ["configuration", "docker-compose", "dotenv", "static-analysis"]

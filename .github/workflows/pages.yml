@@ -1,0 +1,49 @@
+name: Pages
+# Publishes the read-only online demo of the Studio to GitHub Pages. It shows
+# only the bundled synthetic demo project: scripts/static-demo/snapshot.py runs
+# `confsequence studio` without a workspace and saves its responses.
+# Needs Settings → Pages → Source: "GitHub Actions".
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "apps/studio/**"
+      - "crates/**"
+      - "fixtures/demo/**"
+      - "scripts/static-demo/**"
+      - ".github/workflows/pages.yml"
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - run: rustup toolchain install 1.100.0 --profile minimal
+      - run: rustup default 1.100.0
+      - run: cargo build --release --locked -p confsequence
+      - run: python scripts/static-demo/snapshot.py target/release/confsequence site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

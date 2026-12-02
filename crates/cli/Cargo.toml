@@ -5,7 +5,6 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 authors.workspace = true
 description = "Trace configuration values to their sources across Docker Compose, dotenv, Dockerfile and Python/Pydantic, compare effective changes across Git revisions, and verify counterexamples and repairs offline."
 keywords = ["configuration", "docker-compose", "dotenv", "static-analysis", "cli"]

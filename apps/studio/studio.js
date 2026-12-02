@@ -88,7 +88,38 @@ function announce(message) {
   region.textContent = "";
   window.setTimeout(() => { region.textContent = message; }, 50);
 }
+// The read-only online demo (GitHub Pages) marks <html data-static-demo="1">.
+// It has no server: GET responses and finished analysis jobs were snapshotted
+// from `confsequence studio` on the bundled demo project
+// (scripts/static-demo/snapshot.py), keyed by staticKey(path).
+const STATIC_DEMO = document.documentElement.dataset.staticDemo === "1";
+const STATIC_JOBS = new Set(["analyses","witnesses","repairs","diff","scenario-comparison","scenario-drafts","replay"]);
+function staticMessage() {
+  return tr("This online demo is a read-only snapshot. Install Confsequence to try this.",
+    "這是唯讀的線上快照，請安裝 Confsequence 後使用這項功能。");
+}
+function staticKey(path) {
+  const bytes = new TextEncoder().encode(path);
+  const fnv = (seed) => {
+    let h = seed >>> 0;
+    for (const b of bytes) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16).padStart(8, "0");
+  };
+  return fnv(0x811c9dc5) + fnv(0x2166136b);
+}
+async function staticApi(path, method, asText) {
+  if (method === "DELETE") return {};
+  if (method === "POST") {
+    if (STATIC_JOBS.has(path)) return {job_id:"static-" + path};
+    throw new Error(staticMessage());
+  }
+  const response = await fetch("api/" + staticKey(path) + ".json");
+  if (!response.ok) throw new Error(staticMessage());
+  const text = await response.text();
+  return asText ? text : parseWireJson(text);
+}
 async function api(path, method = "GET", body, asText = false) {
+  if (STATIC_DEMO) return staticApi(path, method, asText);
   const headers = {"Authorization":"Bearer " + session};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const response = await fetch("/api/v1/" + path, {method, headers, body:body === undefined ? undefined : stringifyWireJson(body)});
@@ -596,7 +627,7 @@ byId("analyze").addEventListener("click",()=>analyze());
 byId("global-search").addEventListener("input",(event)=>{ S.query=event.target.value; if(S.view!=="config") S.view="config"; render(); });
 async function start() {
   render();
-  if (!session) return status(tr("Open the session URL printed by the CLI to connect.","請開啟 CLI 顯示的工作階段網址。"),true);
+  if (!session && !STATIC_DEMO) return status(tr("Open the session URL printed by the CLI to connect.","請開啟 CLI 顯示的工作階段網址。"),true);
   try{
     S.capabilities=await api("capabilities");
     if(S.capabilities.workspace) byId("workspace").append(element("option",{value:"local"},"Local workspace"));
