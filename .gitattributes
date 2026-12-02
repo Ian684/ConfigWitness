@@ -1,3 +1,6 @@
 fixtures/demo/.env.example text eol=lf
 /apps/studio/generated/studio.bundle.js text eol=lf
 /AGENTS.md -text
+# Embedded copies for crates.io (scripts/sync-crate-assets.py) keep the line endings of their originals.
+/crates/cli/embedded/fixtures/demo/.env.example text eol=lf
+/crates/cli/embedded/apps/studio/generated/studio.bundle.js text eol=lf
