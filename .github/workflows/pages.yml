@@ -2,7 +2,7 @@ name: Pages
 # Publishes the read-only online demo of the Studio to GitHub Pages. It shows
 # only the bundled synthetic demo project: scripts/static-demo/snapshot.py runs
 # `confsequence studio` without a workspace and saves its responses.
-# Needs Settings → Pages → Source: "GitHub Actions".
+# Needs Settings → Pages → Source: "GitHub Actions" (enabled 2026-12-03).
 on:
   workflow_dispatch:
   push:
