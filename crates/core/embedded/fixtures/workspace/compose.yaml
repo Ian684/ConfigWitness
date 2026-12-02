@@ -1,0 +1,10 @@
+services:
+  api:
+    image: example.invalid/confsequence-demo:synthetic
+    environment:
+      PORT: "${HOST_PORT:-80}"
+      EXTERNAL: "${AUTH_TOKEN}"
+  worker:
+    image: example.invalid/confsequence-demo:synthetic
+    environment:
+      PORT: "7777"

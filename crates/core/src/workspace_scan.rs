@@ -169,22 +169,22 @@ pub fn scan_demo() -> Result<WorkspaceScan, WorkspaceError> {
         (
             ".env.example",
             WorkspaceFileKind::EnvExample,
-            include_str!("../../../fixtures/workspace/.env.example"),
+            include_str!("../embedded/fixtures/workspace/.env.example"),
         ),
         (
             "compose.yaml",
             WorkspaceFileKind::Compose,
-            include_str!("../../../fixtures/workspace/compose.yaml"),
+            include_str!("../embedded/fixtures/workspace/compose.yaml"),
         ),
         (
             "settings example.py",
             WorkspaceFileKind::Python,
-            include_str!("../../../fixtures/workspace/settings example.py"),
+            include_str!("../embedded/fixtures/workspace/settings example.py"),
         ),
         (
             "app.py",
             WorkspaceFileKind::Python,
-            include_str!("../../../fixtures/workspace/app.py"),
+            include_str!("../embedded/fixtures/workspace/app.py"),
         ),
     ] {
         let path = RelativePath::new(name).map_err(|_| WorkspaceError::UnsupportedScenario)?;

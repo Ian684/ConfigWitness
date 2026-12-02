@@ -1,0 +1,138 @@
+{
+  "schema_version": "configwitness-archive-quickstart/1",
+  "timestamp_utc": "2026-11-28T13:23:25+00:00",
+  "source_commit": "b3e0101ba3d68ef3320839419f310790954e1460",
+  "platform": {
+    "os": "Darwin",
+    "release": "25.6.0",
+    "architecture": "x86_64",
+    "processor": "i386",
+    "logical_cpus": 4,
+    "physical_memory_bytes": 15032385536
+  },
+  "python": "3.12.10",
+  "network_interfaces": null,
+  "isolated_network_verified": false,
+  "scope": "Archive extraction through first source-backed diagnostic in the bundled fixture",
+  "summary": {
+    "count": 5,
+    "failed": 0,
+    "median_s": 0.11264397300010387,
+    "p95_nearest_rank_s": 0.11805754900024112,
+    "peak_rss_bytes": null
+  },
+  "goal_s": 60,
+  "passed": true,
+  "raw": [
+    {
+      "archive": "configwitness-0.1.0-dev-macos-x64.tar.gz",
+      "sha256": "c31e6e0dd6de7190deb8ccdb77c8b26ac9912f2a11d13a04718c19e8318490d2",
+      "binary_sha256": "0aaf1d26092198029cc09a7790a8f6ba56cd078b0597db40b79193f23776f298",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-macos)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.08705363799981569,
+        "doctor": 0.009065063999969425,
+        "demo": 0.009044280000125582,
+        "scan": 0.011584416000005149,
+        "explain": 0.012113909000163403,
+        "sdk": 0.11882573100001537,
+        "witness": 0.009060248999958276
+      },
+      "first_diagnostic_seconds": 0.11753761499994653,
+      "fixture": "bundled",
+      "repeat": 0,
+      "ok": true,
+      "elapsed_s": 0.11753761499994653,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-macos-x64.tar.gz",
+      "sha256": "c31e6e0dd6de7190deb8ccdb77c8b26ac9912f2a11d13a04718c19e8318490d2",
+      "binary_sha256": "0aaf1d26092198029cc09a7790a8f6ba56cd078b0597db40b79193f23776f298",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-macos)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.08774921800022639,
+        "doctor": 0.009154177999789681,
+        "demo": 0.008735343000353168,
+        "scan": 0.01168788900031359,
+        "explain": 0.010793134999858012,
+        "sdk": 0.11788822300013635,
+        "witness": 0.009064723999927082
+      },
+      "first_diagnostic_seconds": 0.11805754900024112,
+      "fixture": "bundled",
+      "repeat": 1,
+      "ok": true,
+      "elapsed_s": 0.11805754900024112,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-macos-x64.tar.gz",
+      "sha256": "c31e6e0dd6de7190deb8ccdb77c8b26ac9912f2a11d13a04718c19e8318490d2",
+      "binary_sha256": "0aaf1d26092198029cc09a7790a8f6ba56cd078b0597db40b79193f23776f298",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-macos)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.08466168599989032,
+        "doctor": 0.008558006999919598,
+        "demo": 0.008160256999872217,
+        "scan": 0.010571716999947967,
+        "explain": 0.010362429999986489,
+        "sdk": 0.11761687699981849,
+        "witness": 0.009044920000178536
+      },
+      "first_diagnostic_seconds": 0.11264397300010387,
+      "fixture": "bundled",
+      "repeat": 2,
+      "ok": true,
+      "elapsed_s": 0.11264397300010387,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-macos-x64.tar.gz",
+      "sha256": "c31e6e0dd6de7190deb8ccdb77c8b26ac9912f2a11d13a04718c19e8318490d2",
+      "binary_sha256": "0aaf1d26092198029cc09a7790a8f6ba56cd078b0597db40b79193f23776f298",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-macos)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.0845756479998272,
+        "doctor": 0.008566520000385935,
+        "demo": 0.008255404000010458,
+        "scan": 0.010275447999902099,
+        "explain": 0.010155245000078139,
+        "sdk": 0.1162303820001398,
+        "witness": 0.009113035000154923
+      },
+      "first_diagnostic_seconds": 0.11236407800015513,
+      "fixture": "bundled",
+      "repeat": 3,
+      "ok": true,
+      "elapsed_s": 0.11236407800015513,
+      "peak_rss_bytes": null
+    },
+    {
+      "archive": "configwitness-0.1.0-dev-macos-x64.tar.gz",
+      "sha256": "c31e6e0dd6de7190deb8ccdb77c8b26ac9912f2a11d13a04718c19e8318490d2",
+      "binary_sha256": "0aaf1d26092198029cc09a7790a8f6ba56cd078b0597db40b79193f23776f298",
+      "doctor": "ConfigWitness 0.1.0 (x86_64-macos)",
+      "status": "verified",
+      "steps_seconds": {
+        "extract": 0.08270462600012252,
+        "doctor": 0.008461030000034953,
+        "demo": 0.008100661000298714,
+        "scan": 0.010063802999866311,
+        "explain": 0.010273260000303708,
+        "sdk": 0.11671510699989085,
+        "witness": 0.009507322999979806
+      },
+      "first_diagnostic_seconds": 0.11005556999998589,
+      "fixture": "bundled",
+      "repeat": 4,
+      "ok": true,
+      "elapsed_s": 0.11005556999998589,
+      "peak_rss_bytes": null
+    }
+  ]
+}

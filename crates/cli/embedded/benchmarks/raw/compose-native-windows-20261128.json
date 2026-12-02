@@ -1,0 +1,295 @@
+{
+  "schema_version": "configwitness-compose-native-oracle/1",
+  "timestamp_utc": "2026-11-28T12:01:24+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "reference_version": "2.40.3",
+  "reference_sha256": "4c864dd7f879dd40366e087e68a8a02cbcf018be0128867b13369898e67e1532",
+  "binary_sha256": "ab28c53a86604e648e7c1eb0fb49a55fb0917caa77c63124c5ecb4e652c0256c",
+  "source_commit": "5b25680b68e948f310f5618c16c22cad5478731c",
+  "command": "python -m pytest -q scripts/test_compose_oracle.py",
+  "exit_code": 0,
+  "tests": 56,
+  "passed": 56,
+  "raw": [
+    {
+      "case": "test_empty_vs_unset_and_literal_dollar",
+      "status": "passed",
+      "seconds": 0.108
+    },
+    {
+      "case": "test_required_empty_vs_unset",
+      "status": "passed",
+      "seconds": 0.138
+    },
+    {
+      "case": "test_cw004_follows_required_compose_references[fallback]",
+      "status": "passed",
+      "seconds": 0.111
+    },
+    {
+      "case": "test_cw004_follows_required_compose_references[alternative]",
+      "status": "passed",
+      "seconds": 0.107
+    },
+    {
+      "case": "test_cw004_follows_required_compose_references[empty-fallback]",
+      "status": "passed",
+      "seconds": 0.115
+    },
+    {
+      "case": "test_cw004_follows_required_compose_references[present-fallback]",
+      "status": "passed",
+      "seconds": 0.106
+    },
+    {
+      "case": "test_cw004_follows_required_compose_references[direct-unset]",
+      "status": "passed",
+      "seconds": 0.137
+    },
+    {
+      "case": "test_cw004_follows_required_compose_references[nested-unset]",
+      "status": "passed",
+      "seconds": 0.129
+    },
+    {
+      "case": "test_cw004_follows_required_compose_references[mixed-reference]",
+      "status": "passed",
+      "seconds": 0.125
+    },
+    {
+      "case": "test_cw004_follows_required_compose_references[undeclared-host-input]",
+      "status": "passed",
+      "seconds": 0.188
+    },
+    {
+      "case": "test_cw003_reports_only_comparable_overrides[explicit-empty]",
+      "status": "passed",
+      "seconds": 0.114
+    },
+    {
+      "case": "test_cw003_reports_only_comparable_overrides[env-file-order]",
+      "status": "passed",
+      "seconds": 0.113
+    },
+    {
+      "case": "test_cw003_reports_only_comparable_overrides[compose-layer-order]",
+      "status": "passed",
+      "seconds": 0.117
+    },
+    {
+      "case": "test_cw003_reports_only_comparable_overrides[independent-services]",
+      "status": "passed",
+      "seconds": 0.105
+    },
+    {
+      "case": "test_cw003_keeps_an_unavailable_env_file_inconclusive",
+      "status": "passed",
+      "seconds": 0.107
+    },
+    {
+      "case": "test_selected_env_file_consumes_approved_input_without_a_coverage_gap[standard]",
+      "status": "passed",
+      "seconds": 0.127
+    },
+    {
+      "case": "test_selected_env_file_consumes_approved_input_without_a_coverage_gap[raw]",
+      "status": "passed",
+      "seconds": 0.12
+    },
+    {
+      "case": "test_undisclosed_env_file_selection_keeps_explicit_service_values",
+      "status": "passed",
+      "seconds": 0.193
+    },
+    {
+      "case": "test_cw004_required_compose_input_retains_its_source[missing]",
+      "status": "passed",
+      "seconds": 0.11
+    },
+    {
+      "case": "test_cw004_required_compose_input_retains_its_source[empty-nonempty-required]",
+      "status": "passed",
+      "seconds": 0.111
+    },
+    {
+      "case": "test_cw004_required_compose_input_retains_its_source[empty-allowed]",
+      "status": "passed",
+      "seconds": 0.116
+    },
+    {
+      "case": "test_cw004_required_compose_input_retains_its_source[undeclared]",
+      "status": "passed",
+      "seconds": 0.106
+    },
+    {
+      "case": "test_cw004_validates_nested_operands_before_using_the_outer_value[:--selected-selected]",
+      "status": "passed",
+      "seconds": 0.172
+    },
+    {
+      "case": "test_cw004_validates_nested_operands_before_using_the_outer_value[:+--]",
+      "status": "passed",
+      "seconds": 0.174
+    },
+    {
+      "case": "test_cw004_validates_nested_operands_before_using_the_outer_value[:?-selected-selected]",
+      "status": "passed",
+      "seconds": 0.174
+    },
+    {
+      "case": "test_cw009_retains_a_premerge_required_input[overridden]",
+      "status": "passed",
+      "seconds": 0.21
+    },
+    {
+      "case": "test_cw009_retains_a_premerge_required_input[inactive-profile]",
+      "status": "passed",
+      "seconds": 0.211
+    },
+    {
+      "case": "test_cw005_declared_service_contract_has_scoped_evidence[matching]",
+      "status": "passed",
+      "seconds": 0.108
+    },
+    {
+      "case": "test_cw005_declared_service_contract_has_scoped_evidence[only-host-port-changes]",
+      "status": "passed",
+      "seconds": 0.111
+    },
+    {
+      "case": "test_cw005_declared_service_contract_has_scoped_evidence[internal-setting-mismatch]",
+      "status": "passed",
+      "seconds": 0.176
+    },
+    {
+      "case": "test_cw005_declared_service_contract_has_scoped_evidence[undisclosed-internal-setting]",
+      "status": "passed",
+      "seconds": 0.106
+    },
+    {
+      "case": "test_cw005_keeps_unobserved_host_substitutions_inconclusive[worker-${DEPLOY_ZONE}]",
+      "status": "passed",
+      "seconds": 0.214
+    },
+    {
+      "case": "test_cw005_keeps_unobserved_host_substitutions_inconclusive[${DEPLOY_ZONE:-worker-test}]",
+      "status": "passed",
+      "seconds": 0.187
+    },
+    {
+      "case": "test_cw006_feature_requirement_follows_the_compose_guard[satisfied]",
+      "status": "passed",
+      "seconds": 0.114
+    },
+    {
+      "case": "test_cw006_feature_requirement_follows_the_compose_guard[reachable-missing]",
+      "status": "passed",
+      "seconds": 0.107
+    },
+    {
+      "case": "test_cw006_feature_requirement_follows_the_compose_guard[unobserved-inheritance]",
+      "status": "passed",
+      "seconds": 0.104
+    },
+    {
+      "case": "test_cw006_feature_requirement_follows_the_compose_guard[inactive]",
+      "status": "passed",
+      "seconds": 0.107
+    },
+    {
+      "case": "test_cw006_feature_requirement_follows_the_compose_guard[unknown-guard]",
+      "status": "passed",
+      "seconds": 0.112
+    },
+    {
+      "case": "test_cw006_feature_requirement_follows_the_compose_guard[undisclosed-backend]",
+      "status": "passed",
+      "seconds": 0.105
+    },
+    {
+      "case": "test_cw007_declared_connection_contract_uses_internal_port[same-network-port]",
+      "status": "passed",
+      "seconds": 0.11
+    },
+    {
+      "case": "test_cw007_declared_connection_contract_uses_internal_port[host-port-moves]",
+      "status": "passed",
+      "seconds": 0.111
+    },
+    {
+      "case": "test_cw007_declared_connection_contract_uses_internal_port[client-uses-host-port]",
+      "status": "passed",
+      "seconds": 0.107
+    },
+    {
+      "case": "test_cw007_declared_connection_contract_uses_internal_port[undisclosed-target]",
+      "status": "passed",
+      "seconds": 0.113
+    },
+    {
+      "case": "test_port_scope_and_separate_host_environment",
+      "status": "passed",
+      "seconds": 0.095
+    },
+    {
+      "case": "test_undisclosed_published_port_keeps_independent_bindings[short]",
+      "status": "passed",
+      "seconds": 0.179
+    },
+    {
+      "case": "test_undisclosed_published_port_keeps_independent_bindings[long]",
+      "status": "passed",
+      "seconds": 0.184
+    },
+    {
+      "case": "test_undisclosed_long_port_does_not_hide_required_input",
+      "status": "passed",
+      "seconds": 0.104
+    },
+    {
+      "case": "test_each_file_is_interpolated_before_merge",
+      "status": "passed",
+      "seconds": 0.097
+    },
+    {
+      "case": "test_service_env_files_are_ordered_below_explicit_environment",
+      "status": "passed",
+      "seconds": 0.096
+    },
+    {
+      "case": "test_service_profiles_filter_the_default_project",
+      "status": "passed",
+      "seconds": 0.192
+    },
+    {
+      "case": "test_secret_like_host_input_is_not_exposed_as_a_profile",
+      "status": "passed",
+      "seconds": 0.181
+    },
+    {
+      "case": "test_undisclosed_profile_selection_leaves_other_services_available",
+      "status": "passed",
+      "seconds": 0.184
+    },
+    {
+      "case": "test_compose_dotenv_reference_fixture",
+      "status": "passed",
+      "seconds": 0.101
+    },
+    {
+      "case": "test_raw_env_file_preserves_quotes_dollars_whitespace_and_comments",
+      "status": "passed",
+      "seconds": 0.097
+    },
+    {
+      "case": "test_long_port_records_use_four_part_merge_identity",
+      "status": "passed",
+      "seconds": 0.1
+    },
+    {
+      "case": "test_later_env_file_metadata_replaces_a_duplicate_without_moving_it",
+      "status": "passed",
+      "seconds": 0.102
+    }
+  ]
+}

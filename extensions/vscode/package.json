@@ -3,7 +3,7 @@
   "displayName": "Confsequence",
   "publisher": "confsequence-dev",
   "description": "Read local configuration evidence, Git changes, and repair previews.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "engines": {
     "vscode": "^1.95.0"

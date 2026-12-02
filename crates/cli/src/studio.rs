@@ -31,7 +31,7 @@ use std::{
 
 const JOB_DEADLINE: Duration = Duration::from_secs(25);
 const MAX_ACTIVE_JOBS: usize = 2;
-const DEMO_DOMAIN: &[u8] = include_bytes!("../../../fixtures/demo/witness.domain.json");
+const DEMO_DOMAIN: &[u8] = include_bytes!("../embedded/fixtures/demo/witness.domain.json");
 
 macro_rules! benchmark {
     ($id:literal, $en:literal, $zh:literal) => {
@@ -39,7 +39,7 @@ macro_rules! benchmark {
             $id,
             $en,
             $zh,
-            include_bytes!(concat!("../../../benchmarks/raw/", $id, ".json")),
+            include_bytes!(concat!("../embedded/benchmarks/raw/", $id, ".json")),
         )
     };
 }
@@ -399,15 +399,15 @@ async fn serve(State(studio): State<Arc<Studio>>, request: Request) -> Response 
         let content = match request.route.as_str() {
             "/" => Some((
                 "text/html; charset=utf-8",
-                include_bytes!("../../../apps/studio/index.html").as_slice(),
+                include_bytes!("../embedded/apps/studio/index.html").as_slice(),
             )),
             "/studio.css" => Some((
                 "text/css; charset=utf-8",
-                include_bytes!("../../../apps/studio/studio.css").as_slice(),
+                include_bytes!("../embedded/apps/studio/studio.css").as_slice(),
             )),
             "/studio.js" => Some((
                 "application/javascript; charset=utf-8",
-                include_bytes!("../../../apps/studio/generated/studio.bundle.js").as_slice(),
+                include_bytes!("../embedded/apps/studio/generated/studio.bundle.js").as_slice(),
             )),
             _ => None,
         };
@@ -487,7 +487,7 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
             }),
         ),
         ("GET", "benchmarks") => match serde_json::from_str(include_str!(
-            "../../../benchmarks/raw/windows-x64-20261128.json"
+            "../embedded/benchmarks/raw/windows-x64-20261128.json"
         )) {
             Ok(record) => (200, record),
             Err(_) => unavailable(),
@@ -504,8 +504,8 @@ fn route(studio: &Arc<Studio>, request: &studio_http::Request) -> (u16, Value) {
         ("GET", "documentation") => (
             200,
             json!({
-                "support_markdown":include_str!("../../../docs/semantics/SUPPORT.md"),
-                "security_markdown":include_str!("../../../SECURITY.md"),
+                "support_markdown":include_str!("../embedded/docs/semantics/SUPPORT.md"),
+                "security_markdown":include_str!("../embedded/SECURITY.md"),
             }),
         ),
         ("GET", "domains/demo") => match serde_json::from_slice(DEMO_DOMAIN) {
@@ -754,7 +754,7 @@ impl Studio {
                     None => DomainBook::parse_json(DEMO_DOMAIN).map_err(|_| ())?,
                 };
                 let book = RuleBook::parse_json(include_bytes!(
-                    "../../../fixtures/demo/witness.rules.json"
+                    "../embedded/fixtures/demo/witness.rules.json"
                 ))
                 .map_err(|_| ())?;
                 let rule = book

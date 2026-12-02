@@ -132,3 +132,48 @@ fn unavailable_environment_and_unknown_adapter_never_claim_example_values() {
     );
     assert!(!report.issues.is_empty());
 }
+
+fn cw009_names(files: &[(&str, &str)], tag: &str) -> Vec<String> {
+    let root =
+        std::env::temp_dir().join(format!("confsequence-cw009-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    for (name, text) in files {
+        std::fs::create_dir_all(root.join(name).parent().unwrap()).unwrap();
+        std::fs::write(root.join(name), text).unwrap();
+    }
+    let report = scan_workspace(&root, &Scenario::working_tree()).unwrap();
+    let mut names: Vec<String> = report
+        .findings
+        .iter()
+        .filter(|finding| finding.rule == RuleCode::CW009)
+        .flat_map(|finding| finding.keys.iter().map(|key| key.name.clone()))
+        .collect();
+    names.sort();
+    let _ = std::fs::remove_dir_all(&root);
+    names
+}
+
+// Found on real projects (2026-11-30): langgenius/dify sets COMPOSE_PROFILES
+// in .env.example, which Compose itself reads; supabase/supabase had 72
+// candidates because the Compose file that uses them could not be modelled.
+#[test]
+fn cw009_skips_compose_variables_and_abstains_when_a_compose_file_is_not_modelled() {
+    let example = (
+        ".env.example",
+        "UNUSED_SETTING=1\nCOMPOSE_PROFILES=web\nUSED=1\n",
+    );
+    let modelled = (
+        "compose.yaml",
+        "services:\n  api:\n    image: x\n    environment:\n      A: ${USED}\n",
+    );
+    assert_eq!(
+        cw009_names(&[example, modelled], "modelled"),
+        vec!["UNUSED_SETTING".to_owned()]
+    );
+
+    let not_modelled = (
+        "compose.yaml",
+        "include:\n  - other.yaml\nservices:\n  api:\n    image: x\n",
+    );
+    assert!(cw009_names(&[example, not_modelled], "gap").is_empty());
+}

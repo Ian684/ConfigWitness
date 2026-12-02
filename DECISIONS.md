@@ -195,3 +195,11 @@ Require an immediate direct zero-argument invocation and validate the full suppo
 ## ADR-039 · 2026-11-30 · Rename ConfigWitness to Confsequence
 
 The owner chose the name Confsequence after a registry check found another public repository named `configwitness` with a closely related purpose ([name check](docs/research/NAME_CHECK.md)). Crates, the executable, the VS Code extension, the SDK module, schemas, output schema versions, documents and workflows use the new name. Every input format still accepts its previous `configwitness-*/1` schema version as an alias, so frozen evaluators and saved drafts keep working. Historical receipts, frozen fixtures and evaluators, the recorded demo, TASKS, earlier ADRs and the verification history keep the old name because they record what ran. The project is not commercial, and the owner decided that no trademark search is needed.
+
+## ADR-040 · 2026-11-30 · Expand YAML anchors in Compose and abstain CW009 on coverage gaps
+
+The first [real-project evaluation](docs/REAL_PROJECTS.md) scanned 15 public projects. In 6 of them, the main Compose file was rejected as a whole, because of YAML anchors and merge keys, a plain decimal in `environment`, or dotted container names. CW009 then reported 74 variables as unused when the files that use them had not been modelled.
+
+The Compose reader now expands anchors, aliases and merge keys with the precedence pinned Compose 2.40.3 applies, verified with `docker compose config`. Alias expansion is bounded to 100,000 nodes per document. The structural YAML parser still rejects aliases, because it reports spans.
+
+A plain boolean or non-integer number makes only its binding Unknown. Container names follow Compose: not empty, no `=`, whitespace or control characters. CW009 abstains when any Compose file in the workspace has a read, parse, support or limit issue, and it does not report variables that Compose itself reads.

@@ -1,0 +1,20 @@
+{
+  "schema_version": "configwitness-repair-evaluation/1",
+  "fixture": "synthetic-cache-or-fallback",
+  "diff_new_finding": "CW006",
+  "witness_cost": 2,
+  "repair_weight": 2,
+  "protected_rule": "protect-fallback",
+  "git_patch_check": true,
+  "workspace_preserved_in_preview": true,
+  "backup_identical": true,
+  "removed_finding_after_apply": true,
+  "replay": {
+    "schema_version": "configwitness-replay/1",
+    "status": "replay_confirmed",
+    "reason": null,
+    "runtime": "29.1.3",
+    "oracle": "cache-or-fallback-unavailable",
+    "repair_status": "replay_confirmed"
+  }
+}

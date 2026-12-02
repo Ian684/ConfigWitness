@@ -1,6 +1,13 @@
 
 # Changelog
 
+## 0.1.1
+
+- First evaluation on real projects: 15 public projects with Compose and env files, every finding checked by hand ([report](docs/REAL_PROJECTS.md)). The first run found no real defect and 75 false positives, and the main Compose file of 6 projects was not modelled at all.
+- Compose: YAML anchors, aliases and merge keys are expanded with the precedence of pinned Compose 2.40.3, with a bounded expansion. A plain boolean or non-integer number makes only its binding Unknown, not the whole file. Container names with dots, dashes and slashes are accepted (ADR-040).
+- CW009 abstains when a Compose file in the workspace could not be modelled, and does not report variables that Compose reads itself (`COMPOSE_*`, `DOCKER_HOST`, …). On the real projects, false positives went from 75 to 0 and modelled dependencies from 132 to 498.
+- Published to crates.io: `cargo install confsequence`. The crates embed copies of the files they include (`scripts/sync-crate-assets.py`, checked by `scripts/check.py`).
+
 ## 0.1.0 preview
 
 - Added a release workflow that builds the four native archives and the VS Code extension and publishes a GitHub pre-release when a version tag is pushed.

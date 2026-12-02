@@ -1,0 +1,874 @@
+{
+  "schema_version": "configwitness-predicate-smt/1",
+  "timestamp_utc": "2026-11-28T11:44:30+00:00",
+  "solver": "Z3 Z3 4.15.4.0",
+  "python_package": "z3-solver==4.15.4.0",
+  "oracle_receipt_sha256": "47a5d1f13db442b58ea9677dfcafd50f69fdb9818db0f90d72b9fcec9b7268dd",
+  "benchmark_sha256": "22590ad6f5f2971e80212657fb0ebca2a0c8c874e0ad64dffdb5f67c6a8deca2",
+  "binary_sha256": "acc781e3ecc64bb968165a05e02d90f3b8bc59dda01ee591229a5761e8c2cf9e",
+  "summary": {
+    "inputs": 12,
+    "strategy_comparisons": 48,
+    "matched": 48,
+    "proved_ranked_costs": 18,
+    "statuses": {
+      "sat": 8,
+      "unsat": 2,
+      "unknown": 2
+    }
+  },
+  "raw": [
+    {
+      "case": 0,
+      "family": "presence",
+      "status": "sat",
+      "ranked": [
+        {
+          "cost": 6,
+          "assignment": {
+            "ON": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            "MAIN": {
+              "state": "missing"
+            },
+            "BACKUP": {
+              "state": "missing"
+            },
+            "REGION": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "west"
+              }
+            }
+          }
+        },
+        {
+          "cost": 7,
+          "assignment": {
+            "ON": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            "MAIN": {
+              "state": "missing"
+            },
+            "BACKUP": {
+              "state": "missing"
+            },
+            "REGION": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "east"
+              }
+            }
+          }
+        }
+      ],
+      "checks": [
+        {
+          "strategy": "full",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "full",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": 1,
+      "family": "presence",
+      "status": "sat",
+      "ranked": [
+        {
+          "cost": 3,
+          "assignment": {
+            "ON": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            "MAIN": {
+              "state": "missing"
+            },
+            "BACKUP": {
+              "state": "missing"
+            },
+            "REGION": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "east"
+              }
+            }
+          }
+        },
+        {
+          "cost": 4,
+          "assignment": {
+            "ON": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            "MAIN": {
+              "state": "missing"
+            },
+            "BACKUP": {
+              "state": "missing"
+            },
+            "REGION": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "west"
+              }
+            }
+          }
+        }
+      ],
+      "checks": [
+        {
+          "strategy": "full",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "full",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "family": "presence",
+      "status": "sat",
+      "ranked": [
+        {
+          "cost": 5,
+          "assignment": {
+            "ON": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            "MAIN": {
+              "state": "missing"
+            },
+            "BACKUP": {
+              "state": "missing"
+            },
+            "REGION": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "west"
+              }
+            }
+          }
+        },
+        {
+          "cost": 6,
+          "assignment": {
+            "ON": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            "MAIN": {
+              "state": "missing"
+            },
+            "BACKUP": {
+              "state": "missing"
+            },
+            "REGION": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "east"
+              }
+            }
+          }
+        }
+      ],
+      "checks": [
+        {
+          "strategy": "full",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "full",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": 3,
+      "family": "presence",
+      "status": "sat",
+      "ranked": [
+        {
+          "cost": 0,
+          "assignment": {
+            "ON": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            "MAIN": {
+              "state": "missing"
+            },
+            "BACKUP": {
+              "state": "missing"
+            },
+            "REGION": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "east"
+              }
+            }
+          }
+        },
+        {
+          "cost": 1,
+          "assignment": {
+            "ON": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            "MAIN": {
+              "state": "missing"
+            },
+            "BACKUP": {
+              "state": "missing"
+            },
+            "REGION": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "west"
+              }
+            }
+          }
+        }
+      ],
+      "checks": [
+        {
+          "strategy": "full",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "full",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": 4,
+      "family": "string-enum",
+      "status": "sat",
+      "ranked": [
+        {
+          "cost": 5,
+          "assignment": {
+            "MODE": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "proxy"
+              }
+            },
+            "ROUTE": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "invalid"
+              }
+            },
+            "AUDIT": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          }
+        },
+        {
+          "cost": 6,
+          "assignment": {
+            "MODE": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "proxy"
+              }
+            },
+            "ROUTE": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "invalid"
+              }
+            },
+            "AUDIT": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            }
+          }
+        }
+      ],
+      "checks": [
+        {
+          "strategy": "full",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "full",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": 5,
+      "family": "string-enum",
+      "status": "sat",
+      "ranked": [
+        {
+          "cost": 0,
+          "assignment": {
+            "MODE": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "proxy"
+              }
+            },
+            "ROUTE": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "invalid"
+              }
+            },
+            "AUDIT": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            }
+          }
+        },
+        {
+          "cost": 1,
+          "assignment": {
+            "MODE": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "proxy"
+              }
+            },
+            "ROUTE": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "invalid"
+              }
+            },
+            "AUDIT": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            }
+          }
+        }
+      ],
+      "checks": [
+        {
+          "strategy": "full",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "full",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": 6,
+      "family": "string-enum",
+      "status": "unsat",
+      "ranked": [],
+      "checks": [
+        {
+          "strategy": "full",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "full",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": 7,
+      "family": "string-enum",
+      "status": "unsat",
+      "ranked": [],
+      "checks": [
+        {
+          "strategy": "full",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "full",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": 8,
+      "family": "string-enum",
+      "status": "unknown",
+      "ranked": [],
+      "checks": [
+        {
+          "strategy": "full",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "full",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": 9,
+      "family": "string-enum",
+      "status": "unknown",
+      "ranked": [],
+      "checks": [
+        {
+          "strategy": "full",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "full",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": 10,
+      "family": "equal-cost",
+      "status": "sat",
+      "ranked": [
+        {
+          "cost": 1,
+          "assignment": {
+            "A": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            },
+            "B": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            "SITE": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "east"
+              }
+            }
+          }
+        },
+        {
+          "cost": 1,
+          "assignment": {
+            "A": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            "B": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            },
+            "SITE": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "east"
+              }
+            }
+          }
+        },
+        {
+          "cost": 2,
+          "assignment": {
+            "A": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            },
+            "B": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            },
+            "SITE": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "east"
+              }
+            }
+          }
+        }
+      ],
+      "checks": [
+        {
+          "strategy": "full",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "full",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": 11,
+      "family": "equal-cost",
+      "status": "sat",
+      "ranked": [
+        {
+          "cost": 0,
+          "assignment": {
+            "A": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            "B": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            },
+            "SITE": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "west"
+              }
+            }
+          }
+        },
+        {
+          "cost": 1,
+          "assignment": {
+            "A": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            },
+            "B": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            },
+            "SITE": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "west"
+              }
+            }
+          }
+        },
+        {
+          "cost": 2,
+          "assignment": {
+            "A": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": true
+              }
+            },
+            "B": {
+              "state": "known",
+              "value": {
+                "type": "boolean",
+                "value": false
+              }
+            },
+            "SITE": {
+              "state": "known",
+              "value": {
+                "type": "string",
+                "value": "east"
+              }
+            }
+          }
+        }
+      ],
+      "checks": [
+        {
+          "strategy": "full",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "full",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 1,
+          "assignments_match": true,
+          "matched": true
+        },
+        {
+          "strategy": "sliced",
+          "max_results": 3,
+          "assignments_match": true,
+          "matched": true
+        }
+      ]
+    }
+  ]
+}

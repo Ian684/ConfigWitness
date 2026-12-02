@@ -94,13 +94,16 @@ fn trusted_assignment(bytes: &[u8]) -> Option<[bool; 2]> {
         query["rule_id"] == "cache-or-fallback" && query["status"] == "sat"
     })?["witnesses"].as_array()?.first()?.clone();
     let witness: Witness = serde_json::from_value(first).ok()?;
-    let rule = RuleBook::parse_json(include_bytes!("../../../fixtures/demo/witness.rules.json"))
-        .ok()?
-        .rules
-        .remove(0);
-    let domain =
-        DomainBook::parse_json(include_bytes!("../../../fixtures/demo/witness.domain.json"))
-            .ok()?;
+    let rule = RuleBook::parse_json(include_bytes!(
+        "../embedded/fixtures/demo/witness.rules.json"
+    ))
+    .ok()?
+    .rules
+    .remove(0);
+    let domain = DomainBook::parse_json(include_bytes!(
+        "../embedded/fixtures/demo/witness.domain.json"
+    ))
+    .ok()?;
     if !verify_witness(&rule, &domain, &BTreeMap::new(), &witness) {
         return None;
     }
@@ -161,7 +164,7 @@ fn exercise(flags: [bool; 2], repaired: Option<[bool; 2]>, distro: Option<&str>)
     let runtime = Some(ENGINE_VERSION);
     if fs::write(
         scratch.path.join("probe.c"),
-        include_str!("../../../fixtures/demo/replay_probe.c"),
+        include_str!("../embedded/fixtures/demo/replay_probe.c"),
     )
     .is_err()
         || fs::write(

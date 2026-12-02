@@ -1,7 +1,7 @@
 use crate::{
     CandidateStatus, ConfigValue, DependencyEdge, DependencyGraph, DependencyKind,
     DiagnosticStatus, EvidenceKind, Finding, KeyId, LinkGuard, RuleCode, ScopeKind, Severity,
-    WorkspaceError, WorkspaceScan,
+    WorkspaceError, WorkspaceIssueKind, WorkspaceScan,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -13,6 +13,20 @@ pub(crate) fn findings(scan: &WorkspaceScan) -> Result<Vec<Finding>, WorkspaceEr
         .filter(|edge| edge.guard != LinkGuard::FalseInModel)
         .map(|edge| &edge.from)
         .collect::<BTreeSet<_>>();
+    // CW009 says a host variable has no observed consumer. A Compose file
+    // that could not be read or modelled may consume it, so the rule abstains.
+    let compose_gap = scan.issues.iter().any(|issue| {
+        matches!(
+            issue.kind,
+            WorkspaceIssueKind::Parse
+                | WorkspaceIssueKind::UnsupportedSource
+                | WorkspaceIssueKind::Read
+                | WorkspaceIssueKind::Limit
+        ) && issue
+            .path
+            .as_ref()
+            .is_some_and(|path| looks_like_compose(path.as_str()))
+    });
     let values: BTreeMap<&KeyId, &ConfigValue> = scan
         .values
         .iter()
@@ -42,6 +56,8 @@ pub(crate) fn findings(scan: &WorkspaceScan) -> Result<Vec<Finding>, WorkspaceEr
                 .starts_with("example-dotenv/")
         });
         if value.key.scope == ScopeKind::HostInterpolation
+            && !compose_gap
+            && !read_by_compose(&value.key.name)
             && !used.contains(&value.key)
             && let Some(candidate) = sample
         {
@@ -157,6 +173,28 @@ fn known_cycle_edge(edge: &DependencyEdge) -> bool {
         && matches!(
             edge.evidence,
             EvidenceKind::Observed | EvidenceKind::Derived
+        )
+}
+
+/// A Compose file by name: `compose.yaml`, `docker-compose.override.yml`,
+/// `docker-compose.caddy.yml`, ...
+fn looks_like_compose(path: &str) -> bool {
+    let name = path.rsplit('/').next().unwrap_or(path).to_ascii_lowercase();
+    name.contains("compose") && (name.ends_with(".yml") || name.ends_with(".yaml"))
+}
+
+/// Variables that Docker Compose itself reads from the project `.env`
+/// (Compose 2.40 environment variables), so they have a consumer even when no
+/// file references them.
+fn read_by_compose(name: &str) -> bool {
+    name.starts_with("COMPOSE_")
+        || matches!(
+            name,
+            "DOCKER_HOST"
+                | "DOCKER_CONTEXT"
+                | "DOCKER_CERT_PATH"
+                | "DOCKER_TLS_VERIFY"
+                | "DOCKER_DEFAULT_PLATFORM"
         )
 }
 

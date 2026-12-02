@@ -1,0 +1,139 @@
+{
+  "schema": "confsequence-real-corpus/1",
+  "fetched": "2026-11-30",
+  "note": "Public repositories, fetched read-only with a shallow clone; their code is never executed.",
+  "projects": [
+    {
+      "name": "appwrite",
+      "repository": "https://github.com/appwrite/appwrite",
+      "commit": "8da2a1f9180b152a7c786038b2c5dc1ceee46775",
+      "sparse_paths": [
+        "/docker-compose.yml",
+        "/.env",
+        "/Dockerfile"
+      ],
+      "scan_root": "."
+    },
+    {
+      "name": "authentik",
+      "repository": "https://github.com/goauthentik/authentik",
+      "commit": "4f6fc1cfe9e309cfad9cf99be2bf2b7044888f1c",
+      "sparse_paths": [
+        "/docker-compose.yml",
+        "/lifecycle/container/"
+      ],
+      "scan_root": "."
+    },
+    {
+      "name": "dify",
+      "repository": "https://github.com/langgenius/dify",
+      "commit": "5d50d5fe8d92389db5d88655c72331e8e0410dff",
+      "sparse_paths": [
+        "/docker/"
+      ],
+      "scan_root": "docker"
+    },
+    {
+      "name": "docker-zulip",
+      "repository": "https://github.com/zulip/docker-zulip",
+      "commit": "921b41b19471ac1e3c4da2ecf9010b0525c49f26",
+      "sparse_paths": [],
+      "scan_root": "."
+    },
+    {
+      "name": "fastapi-template",
+      "repository": "https://github.com/fastapi/full-stack-fastapi-template",
+      "commit": "f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd",
+      "sparse_paths": [],
+      "scan_root": "."
+    },
+    {
+      "name": "immich",
+      "repository": "https://github.com/immich-app/immich",
+      "commit": "75d6f5b55ac05e334245b57e6d2a6968721f290c",
+      "sparse_paths": [
+        "/docker/"
+      ],
+      "scan_root": "docker"
+    },
+    {
+      "name": "mastodon",
+      "repository": "https://github.com/mastodon/mastodon",
+      "commit": "2f5bc409b0f4587330b18cda86811aa9126a23b4",
+      "sparse_paths": [
+        "/docker-compose.yml",
+        "/.env.production.sample",
+        "/Dockerfile",
+        "/streaming/Dockerfile"
+      ],
+      "scan_root": "."
+    },
+    {
+      "name": "mattermost-docker",
+      "repository": "https://github.com/mattermost/docker",
+      "commit": "12bbeda5009e1d8381be294a88d1cb69dc624290",
+      "sparse_paths": [],
+      "scan_root": "."
+    },
+    {
+      "name": "netbox-docker",
+      "repository": "https://github.com/netbox-community/netbox-docker",
+      "commit": "43db6086490e3914816f33ecccd318416a34bfb6",
+      "sparse_paths": [],
+      "scan_root": "."
+    },
+    {
+      "name": "outline",
+      "repository": "https://github.com/outline/outline",
+      "commit": "be0e2c882c5b2a3012a3b1b93859c64656853385",
+      "sparse_paths": [
+        "/docker-compose.yml",
+        "/.env.sample",
+        "/Dockerfile",
+        "/Dockerfile.base"
+      ],
+      "scan_root": "."
+    },
+    {
+      "name": "paperless-ngx",
+      "repository": "https://github.com/paperless-ngx/paperless-ngx",
+      "commit": "e7ead755d3df5ca551f4ddd663d1e0bfce5582ef",
+      "sparse_paths": [
+        "/docker/compose/"
+      ],
+      "scan_root": "docker/compose"
+    },
+    {
+      "name": "penpot",
+      "repository": "https://github.com/penpot/penpot",
+      "commit": "ad8c6c09b20588b92fe6b9425a1430704a28a70c",
+      "sparse_paths": [
+        "/docker/images/"
+      ],
+      "scan_root": "docker/images"
+    },
+    {
+      "name": "plausible-ce",
+      "repository": "https://github.com/plausible/community-edition",
+      "commit": "5ce37d85f75fba08f2aeef016310f9f7abab5804",
+      "sparse_paths": [],
+      "scan_root": "."
+    },
+    {
+      "name": "sentry-self-hosted",
+      "repository": "https://github.com/getsentry/self-hosted",
+      "commit": "835245951d6023dd4a7dd47466c455967a1c732b",
+      "sparse_paths": [],
+      "scan_root": "."
+    },
+    {
+      "name": "supabase",
+      "repository": "https://github.com/supabase/supabase",
+      "commit": "ce6c5e71faf021016a4da1fe9cbb51a65750c972",
+      "sparse_paths": [
+        "/docker/"
+      ],
+      "scan_root": "docker"
+    }
+  ]
+}

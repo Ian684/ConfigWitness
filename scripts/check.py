@@ -11,6 +11,7 @@ def main():
     if not cargo:
         sys.exit("cargo is required on PATH")
     steps = [
+        [sys.executable, "scripts/sync-crate-assets.py", "--check"],
         [cargo, "fmt", "--all", "--", "--check"],
         [cargo, "check", "--workspace", "--locked"],
         [cargo, "clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"],

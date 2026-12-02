@@ -1,0 +1,159 @@
+{
+  "schema_version": "configwitness-repair-baseline/1",
+  "compose_version": "2.40.3+ds1-0ubuntu1~24.04.1",
+  "compose_version_exit": 0,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "passed": true,
+  "timestamp_utc": "2026-11-28T07:46:29+00:00",
+  "binary_sha256": "4c22c4ddc32cece468ddaf5f68ee25d004895ab1138199640056b09a2ab4fa13",
+  "source_commit": "d2ab23d671c75fdceee060e73603484c28a073b3",
+  "reference_command": "docker compose config --format json",
+  "runtime_replay": "not_run",
+  "baseline": "Apply the first declared replacement literal. The comparison does not search for a second edit.",
+  "cases": [
+    {
+      "case": "cache-protection",
+      "expected_guided_status": "verified",
+      "expected_naive_outcomes": [
+        true,
+        false
+      ],
+      "original": {
+        "exit_code": 0,
+        "observed": {
+          "CACHE_ENABLED": "0",
+          "FALLBACK_ENABLED": "0"
+        },
+        "target_satisfied": false,
+        "protected_satisfied": true
+      },
+      "naive_edit": {
+        "FALLBACK_ENABLED": "1"
+      },
+      "naive": {
+        "exit_code": 0,
+        "observed": {
+          "CACHE_ENABLED": "0",
+          "FALLBACK_ENABLED": "1"
+        },
+        "target_satisfied": true,
+        "protected_satisfied": false
+      },
+      "guided": {
+        "exit_code": 0,
+        "observed": {
+          "CACHE_ENABLED": "1",
+          "FALLBACK_ENABLED": "0"
+        },
+        "target_satisfied": true,
+        "protected_satisfied": true
+      },
+      "preview_exit": 0,
+      "preview_status": "verified",
+      "preview_error": null,
+      "preview_preserved_bytes": true,
+      "considered": 2,
+      "rejected_protected": 1,
+      "patch_exit": 0,
+      "patch": "--- a/.env.example\n+++ b/.env.example\n@@ -1,1 +1,1 @@\n-CACHE_ENABLED=0\n+CACHE_ENABLED=1\n",
+      "cost": {
+        "files": 1,
+        "keys": 1,
+        "weight": 1
+      },
+      "passed": true
+    },
+    {
+      "case": "unhelpful-port",
+      "expected_guided_status": "verified",
+      "expected_naive_outcomes": [
+        false,
+        true
+      ],
+      "original": {
+        "exit_code": 0,
+        "observed": {
+          "PORT": "8080",
+          "WORKER_PORT": "7777"
+        },
+        "target_satisfied": false,
+        "protected_satisfied": true
+      },
+      "naive_edit": {
+        "PORT": "8081"
+      },
+      "naive": {
+        "exit_code": 0,
+        "observed": {
+          "PORT": "8081",
+          "WORKER_PORT": "7777"
+        },
+        "target_satisfied": false,
+        "protected_satisfied": true
+      },
+      "guided": {
+        "exit_code": 0,
+        "observed": {
+          "PORT": "9080",
+          "WORKER_PORT": "7777"
+        },
+        "target_satisfied": true,
+        "protected_satisfied": true
+      },
+      "preview_exit": 0,
+      "preview_status": "verified",
+      "preview_error": null,
+      "preview_preserved_bytes": true,
+      "considered": 2,
+      "rejected_protected": 0,
+      "patch_exit": 0,
+      "patch": "--- a/.env.example\n+++ b/.env.example\n@@ -1,1 +1,1 @@\n-PORT=8080\n+PORT=9080\n",
+      "cost": {
+        "files": 1,
+        "keys": 1,
+        "weight": 1
+      },
+      "passed": true
+    },
+    {
+      "case": "no-safe-cache-edit",
+      "expected_guided_status": "no_safe_candidate",
+      "expected_naive_outcomes": [
+        true,
+        false
+      ],
+      "original": {
+        "exit_code": 0,
+        "observed": {
+          "CACHE_ENABLED": "0",
+          "FALLBACK_ENABLED": "0"
+        },
+        "target_satisfied": false,
+        "protected_satisfied": true
+      },
+      "naive_edit": {
+        "FALLBACK_ENABLED": "1"
+      },
+      "naive": {
+        "exit_code": 0,
+        "observed": {
+          "CACHE_ENABLED": "0",
+          "FALLBACK_ENABLED": "1"
+        },
+        "target_satisfied": true,
+        "protected_satisfied": false
+      },
+      "guided": null,
+      "preview_exit": 0,
+      "preview_status": "no_safe_candidate",
+      "preview_error": null,
+      "preview_preserved_bytes": true,
+      "considered": 1,
+      "rejected_protected": 1,
+      "patch_exit": null,
+      "patch": null,
+      "cost": null,
+      "passed": true
+    }
+  ]
+}

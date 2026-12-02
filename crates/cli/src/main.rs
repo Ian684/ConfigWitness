@@ -371,7 +371,7 @@ fn run(command: Command, output: &mut impl Write) -> CommandResult {
             .map_err(|_| "Cannot write output.")?;
         }
         Command::Demo { format } => {
-            let cir: Cir = serde_json::from_str(include_str!("../../../fixtures/demo/cir.json"))
+            let cir: Cir = serde_json::from_str(include_str!("../embedded/fixtures/demo/cir.json"))
                 .map_err(|_| "Cannot load the embedded CIR fixture.")?;
             match format {
                 OutputFormat::Text => writeln!(

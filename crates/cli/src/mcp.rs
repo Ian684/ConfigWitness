@@ -320,11 +320,12 @@ impl Service {
             timeout: Duration::from_secs(3),
         };
         let result = if self.demo {
-            let rules =
-                RuleBook::parse_json(include_bytes!("../../../fixtures/demo/witness.rules.json"))
-                    .map_err(|_| "Demo unavailable.")?;
+            let rules = RuleBook::parse_json(include_bytes!(
+                "../embedded/fixtures/demo/witness.rules.json"
+            ))
+            .map_err(|_| "Demo unavailable.")?;
             let domain = DomainBook::parse_json(include_bytes!(
-                "../../../fixtures/demo/witness.domain.json"
+                "../embedded/fixtures/demo/witness.domain.json"
             ))
             .map_err(|_| "Demo unavailable.")?;
             let rule = rule(&rules.rules, input.rule_id.as_deref())?;

@@ -412,7 +412,6 @@ fn compose_yaml_rejects_unknown_hidden_structure_and_bounds_input() {
     let path = RelativePath::new("compose.yaml").unwrap();
     for input in [
         "services: {api: {environment: {A: one, A: two}}}",
-        "services: {api: {environment: &base {A: one}}, worker: {environment: *base}}",
         "services: {api: {environment: !reset {A: one}}}",
         "services: {api: {extends: remote-service}}",
         "include: [unknown.yaml]\nservices: {api: {}}",
@@ -432,4 +431,113 @@ fn compose_yaml_rejects_unknown_hidden_structure_and_bounds_input() {
         parse_compose_yaml(&too_deep, &path, &BTreeMap::new(), 4096),
         Err(ComposeYamlError::Limit)
     ));
+}
+
+// Real projects (getsentry/self-hosted, langgenius/dify, netbox-docker,
+// appwrite) share settings through anchors and merge keys; before 2026-11-30
+// every such file was Unsupported as a whole.
+#[test]
+fn compose_anchors_aliases_and_merge_keys() {
+    let text = "x-env: &env\n  SHARED: one\n  OVERRIDE: base\nx-more: &more\n  SHARED: two\n  EXTRA: more\nx-restart: &restart unless-stopped\nservices:\n  api:\n    restart: *restart\n    environment:\n      <<: [*env, *more]\n      OVERRIDE: local\n  worker:\n    environment: *env\n";
+    let path = RelativePath::new("compose.yaml").unwrap();
+    let project = parse_compose_yaml(text, &path, &BTreeMap::new(), 4096).unwrap();
+    let api = &project.services["api"].environment;
+    assert_eq!(
+        api["OVERRIDE"].value,
+        string("local"),
+        "explicit keys win over merged ones"
+    );
+    assert_eq!(
+        api["SHARED"].value,
+        string("one"),
+        "the earlier merged mapping wins"
+    );
+    assert_eq!(api["EXTRA"].value, string("more"));
+    assert_eq!(
+        project.services["worker"].environment["SHARED"].value,
+        string("one")
+    );
+}
+
+#[test]
+fn compose_alias_expansion_is_bounded() {
+    // Each level doubles the previous one: 2^20 nodes after expansion.
+    let mut text = String::from("x-a0: &a0 [x, x]\n");
+    for level in 1..=20 {
+        text.push_str(&format!(
+            "x-a{level}: &a{level} [*a{}, *a{}]\n",
+            level - 1,
+            level - 1
+        ));
+    }
+    text.push_str("services:\n  api:\n    image: x\n");
+    let path = RelativePath::new("compose.yaml").unwrap();
+    assert_eq!(
+        parse_compose_yaml(&text, &path, &BTreeMap::new(), 1024 * 1024).err(),
+        Some(ComposeYamlError::Limit)
+    );
+}
+
+#[test]
+fn compose_unknown_alias_and_tags_stay_rejected() {
+    let path = RelativePath::new("compose.yaml").unwrap();
+    for text in [
+        "services:\n  api:\n    environment: *missing\n",
+        "services:\n  api:\n    environment: !reset {}\n",
+        "x-a: &a scalar\nservices:\n  api:\n    environment:\n      <<: *a\n",
+    ] {
+        assert!(
+            parse_compose_yaml(text, &path, &BTreeMap::new(), 4096).is_err(),
+            "{text}"
+        );
+    }
+}
+
+// supabase/supabase's imgproxy service sets `IMGPROXY_MAX_SRC_RESOLUTION: 16.8`.
+// Compose formats such plain numbers and booleans with Go rules that are not
+// modelled, so that one binding is Unknown and the rest of the file is read.
+#[test]
+fn compose_plain_numbers_and_booleans_are_unknown_bindings_not_file_failures() {
+    use confsequence_core::UnknownReason;
+    let text = "services:\n  api:\n    environment:\n      RATIO: 16.8\n      FLAG: true\n      COUNT: 52428800\n      NAME: api\n";
+    let path = RelativePath::new("compose.yaml").unwrap();
+    let project = parse_compose_yaml(text, &path, &BTreeMap::new(), 4096).unwrap();
+    let env = &project.services["api"].environment;
+    let unknown = ConfigValue::Unknown {
+        reason: UnknownReason::Unsupported,
+    };
+    assert_eq!(env["RATIO"].value, unknown);
+    assert_eq!(env["FLAG"].value, unknown);
+    assert_eq!(env["COUNT"].value, string("52428800"));
+    assert_eq!(env["NAME"].value, string("api"));
+}
+
+// langgenius/dify's elasticsearch service sets `cluster.name` and similar
+// dotted names, which pinned Compose 2.40.3 passes through unchanged.
+#[test]
+fn compose_accepts_dotted_and_dashed_container_names() {
+    let text = "services:\n  es:\n    environment:\n      cluster.name: c1\n      my-key: v\n  li:\n    environment:\n      - node.name=n0\n";
+    let path = RelativePath::new("compose.yaml").unwrap();
+    let project = parse_compose_yaml(text, &path, &BTreeMap::new(), 4096).unwrap();
+    assert_eq!(
+        project.services["es"].environment["cluster.name"].value,
+        string("c1")
+    );
+    assert_eq!(
+        project.services["es"].environment["my-key"].value,
+        string("v")
+    );
+    assert_eq!(
+        project.services["li"].environment["node.name"].value,
+        string("n0")
+    );
+    for bad in [
+        "services: {api: {environment: {'a b': x}}}",
+        "services: {api: {environment: ['=x']}}",
+    ] {
+        assert!(
+            parse_compose_yaml(bad, &path, &BTreeMap::new(), 4096).is_err(),
+            "{bad}"
+        );
+    }
 }

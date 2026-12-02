@@ -4,7 +4,7 @@ This page collects the measured results behind the README. Every number links to
 
 ## How the evaluations were run
 
-- **Synthetic, project-authored data.** No real-world projects were used. Each case records its source, oracle and license.
+- **Synthetic, project-authored data.** Each case records its source, oracle and license. Separately, a [real-project evaluation](REAL_PROJECTS.md) scanned 15 public projects on 2026-11-30 and triaged every finding by hand.
 - **Frozen before the first run.** Each evaluation set was committed to Git before Confsequence or the reference ran on it. The evaluator refuses to run if the frozen files have changed.
 - **Independent oracles.** Labels are checked by the pinned reference implementation, such as `docker compose config`, CPython, Pydantic Settings or independent enumeration. They never come from Confsequence's own output.
 - **First results are kept.** When a first run failed, the receipt stays in the repository next to the later fix, and the fix is counted as a regression check, not as a blind result.

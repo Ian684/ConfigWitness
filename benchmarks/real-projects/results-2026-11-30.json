@@ -1,0 +1,257 @@
+{
+  "schema": "confsequence-real-results/1",
+  "date": "2026-11-30",
+  "before": "v0.1.0 (58f8502)",
+  "after": "this change",
+  "projects": [
+    {
+      "name": "appwrite",
+      "before": {
+        "values": 0,
+        "dependencies": 0,
+        "issues": 2,
+        "findings": {}
+      },
+      "after": {
+        "values": 0,
+        "dependencies": 0,
+        "issues": 2,
+        "findings": {}
+      }
+    },
+    {
+      "name": "authentik",
+      "before": {
+        "values": 0,
+        "dependencies": 0,
+        "issues": 1,
+        "findings": {}
+      },
+      "after": {
+        "values": 0,
+        "dependencies": 0,
+        "issues": 1,
+        "findings": {}
+      }
+    },
+    {
+      "name": "dify",
+      "before": {
+        "values": 2,
+        "dependencies": 0,
+        "issues": 6,
+        "findings": {
+          "CW009/candidate": 2
+        }
+      },
+      "after": {
+        "values": 30,
+        "dependencies": 25,
+        "issues": 17,
+        "findings": {}
+      }
+    },
+    {
+      "name": "docker-zulip",
+      "before": {
+        "values": 32,
+        "dependencies": 16,
+        "issues": 18,
+        "findings": {}
+      },
+      "after": {
+        "values": 32,
+        "dependencies": 16,
+        "issues": 18,
+        "findings": {}
+      }
+    },
+    {
+      "name": "fastapi-template",
+      "before": {
+        "values": 20,
+        "dependencies": 20,
+        "issues": 32,
+        "findings": {
+          "CW004/inconclusive": 1
+        }
+      },
+      "after": {
+        "values": 20,
+        "dependencies": 20,
+        "issues": 32,
+        "findings": {
+          "CW004/inconclusive": 1
+        }
+      }
+    },
+    {
+      "name": "immich",
+      "before": {
+        "values": 12,
+        "dependencies": 9,
+        "issues": 3,
+        "findings": {
+          "CW004/inconclusive": 3
+        }
+      },
+      "after": {
+        "values": 12,
+        "dependencies": 9,
+        "issues": 3,
+        "findings": {
+          "CW004/inconclusive": 3
+        }
+      }
+    },
+    {
+      "name": "mastodon",
+      "before": {
+        "values": 6,
+        "dependencies": 3,
+        "issues": 5,
+        "findings": {}
+      },
+      "after": {
+        "values": 6,
+        "dependencies": 3,
+        "issues": 5,
+        "findings": {}
+      }
+    },
+    {
+      "name": "mattermost-docker",
+      "before": {
+        "values": 16,
+        "dependencies": 16,
+        "issues": 0,
+        "findings": {}
+      },
+      "after": {
+        "values": 16,
+        "dependencies": 16,
+        "issues": 0,
+        "findings": {}
+      }
+    },
+    {
+      "name": "netbox-docker",
+      "before": {
+        "values": 2,
+        "dependencies": 2,
+        "issues": 7,
+        "findings": {
+          "CW003/candidate": 2
+        }
+      },
+      "after": {
+        "values": 2,
+        "dependencies": 2,
+        "issues": 11,
+        "findings": {
+          "CW003/candidate": 2
+        }
+      }
+    },
+    {
+      "name": "outline",
+      "before": {
+        "values": 6,
+        "dependencies": 3,
+        "issues": 4,
+        "findings": {}
+      },
+      "after": {
+        "values": 6,
+        "dependencies": 3,
+        "issues": 4,
+        "findings": {}
+      }
+    },
+    {
+      "name": "paperless-ngx",
+      "before": {
+        "values": 0,
+        "dependencies": 0,
+        "issues": 0,
+        "findings": {}
+      },
+      "after": {
+        "values": 0,
+        "dependencies": 0,
+        "issues": 0,
+        "findings": {}
+      }
+    },
+    {
+      "name": "penpot",
+      "before": {
+        "values": 0,
+        "dependencies": 0,
+        "issues": 7,
+        "findings": {}
+      },
+      "after": {
+        "values": 94,
+        "dependencies": 51,
+        "issues": 6,
+        "findings": {}
+      }
+    },
+    {
+      "name": "plausible-ce",
+      "before": {
+        "values": 64,
+        "dependencies": 61,
+        "issues": 0,
+        "findings": {
+          "CW004/inconclusive": 2
+        }
+      },
+      "after": {
+        "values": 64,
+        "dependencies": 61,
+        "issues": 0,
+        "findings": {
+          "CW004/inconclusive": 2
+        }
+      }
+    },
+    {
+      "name": "sentry-self-hosted",
+      "before": {
+        "values": 2,
+        "dependencies": 2,
+        "issues": 15,
+        "findings": {
+          "CW003/candidate": 2
+        }
+      },
+      "after": {
+        "values": 2,
+        "dependencies": 2,
+        "issues": 15,
+        "findings": {
+          "CW003/candidate": 2
+        }
+      }
+    },
+    {
+      "name": "supabase",
+      "before": {
+        "values": 72,
+        "dependencies": 0,
+        "issues": 6,
+        "findings": {
+          "CW009/candidate": 72
+        }
+      },
+      "after": {
+        "values": 400,
+        "dependencies": 290,
+        "issues": 5,
+        "findings": {}
+      }
+    }
+  ]
+}

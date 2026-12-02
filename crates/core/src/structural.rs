@@ -1,4 +1,4 @@
-use crate::compose_yaml::{Node, Yaml, read_yaml};
+use crate::compose_yaml::{Node, Yaml, read_yaml_without_aliases};
 use crate::{ComposeYamlError, RelativePath, SourceSpan};
 use saphyr_parser::ScalarStyle;
 use serde::{Deserialize, Deserializer, Serialize, de};
@@ -87,7 +87,7 @@ pub fn parse_structure(
             visitor.json(raw)?;
         }
         StructuralFormat::Yaml => {
-            let yaml = read_yaml(input).map_err(|error| match error {
+            let yaml = read_yaml_without_aliases(input).map_err(|error| match error {
                 ComposeYamlError::Limit => StructuralError::Limit,
                 ComposeYamlError::Unsupported => StructuralError::Unsupported,
                 _ => StructuralError::Malformed,

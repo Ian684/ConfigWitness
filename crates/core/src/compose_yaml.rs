@@ -12,7 +12,7 @@ use serde::Serialize;
 use std::{
     borrow::Cow,
     cell::RefCell,
-    collections::{BTreeMap, BTreeSet},
+    collections::{BTreeMap, BTreeSet, HashMap},
     iter::Peekable,
     net::{IpAddr, Ipv4Addr},
 };
@@ -511,11 +511,13 @@ fn merge_env_files(files: &mut Vec<ComposeEnvFile>, next: Vec<ComposeEnvFile>) {
     }
 }
 
+#[derive(Clone)]
 pub(crate) struct Node<'a> {
     pub(crate) value: Yaml<'a>,
     pub(crate) span: Span,
 }
 
+#[derive(Clone)]
 pub(crate) enum Yaml<'a> {
     Map(BTreeMap<Cow<'a, str>, Node<'a>>),
     List(Vec<Node<'a>>),
@@ -538,14 +540,30 @@ pub fn parse_compose_yaml(
     lower_compose(root, input, path, host, false, limit)
 }
 
+/// Reads a Compose document: anchors, aliases and merge keys are expanded.
 pub(crate) fn read_yaml(input: &str) -> Result<Node<'_>, ComposeYamlError> {
+    read_yaml_with(input, true)
+}
+
+/// Reads a YAML document for structural spans. Aliases are rejected there:
+/// an expanded alias would report the span of its anchor.
+pub(crate) fn read_yaml_without_aliases(input: &str) -> Result<Node<'_>, ComposeYamlError> {
+    read_yaml_with(input, false)
+}
+
+fn read_yaml_with(input: &str, aliases: bool) -> Result<Node<'_>, ComposeYamlError> {
     let mut stream = Parser::new_from_iter(input.chars()).peekable();
     if !matches!(stream.next(), Some(Ok((Event::StreamStart, _))))
         || !matches!(stream.next(), Some(Ok((Event::DocumentStart(_), _))))
     {
         return Err(ComposeYamlError::Malformed);
     }
-    let root = parse_node(&mut stream, 0)?;
+    let mut anchors = Anchors {
+        nodes: HashMap::new(),
+        budget: ALIAS_NODE_BUDGET,
+        enabled: aliases,
+    };
+    let root = parse_node(&mut stream, 0, &mut anchors)?;
     if !matches!(stream.next(), Some(Ok((Event::DocumentEnd, _))))
         || !matches!(stream.next(), Some(Ok((Event::StreamEnd, _))))
     {
@@ -612,9 +630,34 @@ fn lower_compose(
     Ok(ComposeDocument { services: result })
 }
 
+/// Nodes that aliases may copy in one document. Aliases share structure in
+/// YAML but are expanded here, so a small file could otherwise expand
+/// exponentially ("billion laughs").
+const ALIAS_NODE_BUDGET: usize = 100_000;
+
+struct Anchors<'a> {
+    nodes: HashMap<usize, Node<'a>>,
+    budget: usize,
+    /// When false, any anchor, alias or merge key is Unsupported.
+    enabled: bool,
+}
+
+fn node_count(node: &Node<'_>) -> usize {
+    match &node.value {
+        Yaml::Scalar(..) => 1,
+        Yaml::List(items) => 1 + items.iter().map(node_count).sum::<usize>(),
+        Yaml::Map(map) => 1 + map.values().map(node_count).sum::<usize>(),
+    }
+}
+
+/// Reads one node. Anchors (`&a`), aliases (`*a`) and merge keys (`<<: *a`,
+/// `<<: [*a, *b]`) follow YAML 1.1 as Compose applies them: keys written in
+/// the mapping win over merged ones, and an earlier merged mapping wins over a
+/// later one. Tags stay unsupported.
 fn parse_node<'a>(
     stream: &mut Peekable<impl Iterator<Item = Result<(Event<'a>, Span), ScanError>>>,
     depth: usize,
+    anchors: &mut Anchors<'a>,
 ) -> Result<Node<'a>, ComposeYamlError> {
     if depth >= 32 {
         return Err(ComposeYamlError::Limit);
@@ -623,35 +666,83 @@ fn parse_node<'a>(
         .next()
         .ok_or(ComposeYamlError::Malformed)?
         .map_err(|_| ComposeYamlError::Malformed)?;
-    let (value, span) = match event {
-        Event::Scalar(data, style, 0, None) => (Yaml::Scalar(data, style), start),
-        Event::SequenceStart(0, None) => {
+    let (value, span, anchor) = match event {
+        Event::Alias(_) if !anchors.enabled => return Err(ComposeYamlError::Unsupported),
+        Event::Alias(id) => {
+            let node = anchors
+                .nodes
+                .get(&id)
+                .cloned()
+                .ok_or(ComposeYamlError::Malformed)?;
+            anchors.budget = anchors
+                .budget
+                .checked_sub(node_count(&node))
+                .ok_or(ComposeYamlError::Limit)?;
+            return Ok(node);
+        }
+        Event::Scalar(data, style, anchor, None) => (Yaml::Scalar(data, style), start, anchor),
+        Event::SequenceStart(anchor, None) => {
             let mut list = Vec::new();
             while !matches!(stream.peek(), Some(Ok((Event::SequenceEnd, _)))) {
-                list.push(parse_node(stream, depth + 1)?);
+                list.push(parse_node(stream, depth + 1, anchors)?);
             }
-            (Yaml::List(list), closing(stream, start)?)
+            (Yaml::List(list), closing(stream, start)?, anchor)
         }
-        Event::MappingStart(0, None) => {
+        Event::MappingStart(anchor, None) => {
             let mut map = BTreeMap::new();
+            let mut merged = Vec::new();
             while !matches!(stream.peek(), Some(Ok((Event::MappingEnd, _)))) {
-                let key = parse_node(stream, depth + 1)?;
+                let key = parse_node(stream, depth + 1, anchors)?;
                 let Yaml::Scalar(name, _) = key.value else {
                     return Err(ComposeYamlError::Unsupported);
                 };
-                if name.is_empty() || name.as_ref() == "<<" || name.chars().any(char::is_control) {
+                if name.is_empty() || name.chars().any(char::is_control) {
                     return Err(ComposeYamlError::Unsupported);
                 }
-                let node = parse_node(stream, depth + 1)?;
+                let node = parse_node(stream, depth + 1, anchors)?;
+                if name.as_ref() == "<<" && !anchors.enabled {
+                    return Err(ComposeYamlError::Unsupported);
+                }
+                if name.as_ref() == "<<" {
+                    match node.value {
+                        Yaml::Map(m) => merged.push(m),
+                        Yaml::List(items) => {
+                            for item in items {
+                                match item.value {
+                                    Yaml::Map(m) => merged.push(m),
+                                    _ => return Err(ComposeYamlError::Unsupported),
+                                }
+                            }
+                        }
+                        Yaml::Scalar(..) => return Err(ComposeYamlError::Unsupported),
+                    }
+                    continue;
+                }
                 if map.insert(name, node).is_some() {
                     return Err(ComposeYamlError::DuplicateKey);
                 }
             }
-            (Yaml::Map(map), closing(stream, start)?)
+            for m in merged {
+                for (k, v) in m {
+                    map.entry(k).or_insert(v);
+                }
+            }
+            (Yaml::Map(map), closing(stream, start)?, anchor)
         }
         _ => return Err(ComposeYamlError::Unsupported),
     };
-    Ok(Node { value, span })
+    let node = Node { value, span };
+    if anchor != 0 && !anchors.enabled {
+        return Err(ComposeYamlError::Unsupported);
+    }
+    if anchor != 0 {
+        anchors.budget = anchors
+            .budget
+            .checked_sub(node_count(&node))
+            .ok_or(ComposeYamlError::Limit)?;
+        anchors.nodes.insert(anchor, node.clone());
+    }
+    Ok(node)
 }
 
 fn closing<'a>(
@@ -742,7 +833,18 @@ impl Lower<'_> {
         match &node.value {
             Yaml::Map(map) => {
                 for (key, item) in map {
-                    self.insert(&mut bindings, key, item.text()?, item.span, remaining)?;
+                    match item.text() {
+                        Ok(text) => self.insert(&mut bindings, key, text, item.span, remaining)?,
+                        // A plain boolean or non-integer number: Compose
+                        // converts it to text with Go formatting, which is not
+                        // modelled. Only this binding is Unknown, not the file.
+                        Err(ComposeYamlError::Unsupported)
+                            if matches!(item.value, Yaml::Scalar(_, ScalarStyle::Plain)) =>
+                        {
+                            self.insert_unknown(&mut bindings, key, item.span)?;
+                        }
+                        Err(error) => return Err(error),
+                    }
                 }
             }
             Yaml::List(items) => {
@@ -759,6 +861,31 @@ impl Lower<'_> {
         Ok(bindings)
     }
 
+    fn insert_unknown(
+        &self,
+        bindings: &mut BTreeMap<String, ComposeBinding>,
+        name: &str,
+        span: Span,
+    ) -> Result<(), ComposeYamlError> {
+        if !container_key(name) {
+            return Err(ComposeYamlError::Unsupported);
+        }
+        let binding = ComposeBinding {
+            value: ConfigValue::Unknown {
+                reason: UnknownReason::Unsupported,
+            },
+            source: self.source(span)?,
+            shadowed: Vec::new(),
+            host_references: BTreeSet::new(),
+            host_guards: BTreeSet::new(),
+            validation_inputs: Vec::new(),
+        };
+        if bindings.insert(name.to_owned(), binding).is_some() {
+            return Err(ComposeYamlError::DuplicateKey);
+        }
+        Ok(())
+    }
+
     fn insert(
         &self,
         bindings: &mut BTreeMap<String, ComposeBinding>,
@@ -767,11 +894,7 @@ impl Lower<'_> {
         span: Span,
         remaining: &mut usize,
     ) -> Result<(), ComposeYamlError> {
-        if name.is_empty()
-            || !name
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
-        {
+        if !container_key(name) {
             return Err(ComposeYamlError::Unsupported);
         }
         let references = RefCell::new(BTreeMap::new());
@@ -1151,4 +1274,14 @@ fn port_ip(text: &str) -> Result<IpAddr, ComposeYamlError> {
         .unwrap_or(text)
         .parse()
         .map_err(|_| ComposeYamlError::Unsupported)
+}
+
+/// A container environment name as pinned Compose 2.40.3 accepts it:
+/// `cluster.name`, `my-key` and `a/b` are all valid (Elasticsearch settings use
+/// dotted names). Host interpolation names keep their own, stricter rule.
+fn container_key(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 256
+        && !name.contains('=')
+        && !name.chars().any(|c| c.is_control() || c.is_whitespace())
 }

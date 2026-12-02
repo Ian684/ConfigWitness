@@ -52,8 +52,8 @@ pub(crate) fn run(args: CounterexampleArgs, output: &mut impl Write) -> CommandR
     let (rules, domain, synthetic) = match (&args.rules, &args.domain) {
         (Some(rules), Some(domain)) => (read_input(rules)?, read_input(domain)?, false),
         (None, None) if args.root.is_none() => (
-            include_bytes!("../../../fixtures/demo/witness.rules.json").to_vec(),
-            include_bytes!("../../../fixtures/demo/witness.domain.json").to_vec(),
+            include_bytes!("../embedded/fixtures/demo/witness.rules.json").to_vec(),
+            include_bytes!("../embedded/fixtures/demo/witness.domain.json").to_vec(),
             true,
         ),
         _ => return Err("Workspace search requires an explicit rule file and finite domain."),
