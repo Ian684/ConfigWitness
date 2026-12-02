@@ -1,6 +1,10 @@
 
 # Changelog
 
+## 0.1.3
+
+- Release fix: the v0.1.2 release build stopped because `docs/release-notes-v0.1.2.md` did not exist. 0.1.3 adds release notes, and the release workflow falls back to the version's CHANGELOG section when no notes file exists. The analysis code is unchanged since 0.1.1.
+
 ## 0.1.2
 
 - Release fix: the release archives now include `docs/REAL_PROJECTS.md`, which the README links to. The v0.1.1 release build failed its link check, so no v0.1.1 archives were published; crates.io 0.1.1 has the same code as 0.1.2.
